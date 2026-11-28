@@ -102,11 +102,10 @@ export default function PricingPage() {
       <section className="mk-page-intro mk-pricing-intro">
         <div className="mk-container">
           <span className="mk-eyebrow">Pricing</span>
-          <h1>Pilot terms first. Planned pricing for what follows.</h1>
+          <h1>Pilot terms now. These plans after the pilot.</h1>
           <p>
-            Arbor is in a private pilot. Access is by invitation and pilot terms are agreed directly. The
-            plans below are planned for after the pilot. They are not a checkout, and pilot terms are agreed
-            separately.
+            Arbor is in a private pilot. Access is by invitation, and terms are agreed with each organisation.
+            The plans below are what we expect to offer once the pilot ends; none of them can be bought yet.
           </p>
           <a className="mk-button mk-button-navy" href={pilotRequestHref()}>
             Request pilot access
@@ -192,11 +191,8 @@ export default function PricingPage() {
         <div className="mk-container mk-close-inner">
           <div>
             <span className="mk-eyebrow mk-eyebrow-light">Private pilot</span>
-            <h2>Talk through the right starting point.</h2>
-            <p>
-              Tell us whether you supply operational data or request it from suppliers. We will discuss pilot
-              terms directly.
-            </p>
+            <h2>Tell us where you want to start.</h2>
+            <p>Say whether you answer data requests or send them, and we will agree pilot terms with you.</p>
           </div>
           <a className="mk-button mk-button-light" href={pilotRequestHref()}>
             Request pilot access

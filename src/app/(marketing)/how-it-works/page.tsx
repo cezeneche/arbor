@@ -4,7 +4,7 @@ import { RecordExample } from '@/components/marketing/RecordExample'
 import { pilotRequestHref } from '@/lib/marketing/pilot'
 
 export const metadata: Metadata = {
-  title: 'How Arbor works | From documents to reusable records',
+  title: 'How Arbor works',
   description:
     'See how Arbor extracts operational figures, handles review, keeps evidence-quality labels visible and shares records with permission.',
 }
@@ -13,27 +13,27 @@ const steps = [
   {
     number: '01',
     title: 'Upload a supported document',
-    body: 'Choose the document type and upload a PDF, JPEG or PNG up to 50 MB. You can add a reporting period where it helps place the figures in context.',
+    body: 'Choose what kind of document it is and upload a PDF, JPEG or PNG of up to 50 MB. Add the reporting period if the document does not make it clear.',
     detail: 'Electricity bills, freight invoices and production logs are typical examples.',
   },
   {
     number: '02',
     title: 'Review what was extracted',
-    body: 'Arbor identifies relevant fields, preserves available source text and flags extraction or document-quality concerns for review.',
+    body: 'Arbor finds the figures, keeps the words each was read from, and marks anything it is unsure of, or any page that was hard to read, for you to check.',
     detail:
       'Each field shows the text it was read from and how clearly it was read. Anything uncertain is flagged for you to check.',
   },
   {
     number: '03',
     title: 'Keep a labelled record',
-    body: 'Eligible documents can create Declared records automatically. Other documents require review before a record is created. A record’s label follows the applicable evidence and review rules.',
+    body: 'A clear document can be saved straight away as Declared. Anything else waits for your review before it is saved. The label each figure gets follows fixed rules; nobody picks it.',
     detail:
       'When a figure is corrected, a new record supersedes the earlier one. The change history remains available within the account’s retention rules.',
   },
   {
     number: '04',
     title: 'Share what you choose',
-    body: 'Authorised buyers can see records you grant access to, including the evidence-quality information Arbor holds. The same stored data can be queried or exported for another request.',
+    body: 'A buyer sees the records you give them access to, with each label and source. The same records answer the next request, in whatever format it asks for.',
     detail: 'Labels travel with every record Arbor shares or exports.',
   },
 ]
@@ -64,10 +64,10 @@ export default function HowItWorksPage() {
         <div className="mk-container mk-page-intro-grid">
           <div>
             <span className="mk-eyebrow">How it works</span>
-            <h1>From a document to a record you can inspect and reuse.</h1>
+            <h1>How a document becomes a figure you can share.</h1>
             <p>
-              Arbor separates extraction, review and sharing. The result is a stored operational figure with a
-              visible evidence-quality label and available source information.
+              Arbor reads the document, you check what it found, and the figure is kept with its label and the
+              words it was read from, ready for any customer you choose to share it with.
             </p>
             <a className="mk-text-link" href={pilotRequestHref()}>
               Request pilot access <span aria-hidden="true">→</span>
@@ -81,7 +81,7 @@ export default function HowItWorksPage() {
         <div className="mk-container">
           <div className="mk-section-head">
             <span className="mk-eyebrow">The workflow</span>
-            <h2>Four steps, with evidence quality visible throughout.</h2>
+            <h2>Four steps. The label on each figure shows what backs it.</h2>
           </div>
           <div className="mk-detailed-steps">
             {steps.map(step => (

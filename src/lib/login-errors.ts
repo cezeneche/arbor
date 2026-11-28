@@ -21,7 +21,7 @@ const MESSAGES: Record<string, string> = {
     'This account has been switched off. Ask your organisation’s administrator to switch it back on.',
   account_disabled:
     'This account has been switched off. Ask your organisation’s administrator to switch it back on.',
-  session_revoked: 'You were signed out because your sessions were ended. Sign in again.',
+  session_revoked: 'You were signed out because this account’s password or access changed. Sign in again.',
 }
 
 export function loginErrorMessage(code: string | null | undefined): string | null {

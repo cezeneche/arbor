@@ -153,15 +153,21 @@ Two source-code reviews of the product and the public site, every finding checke
 
 ### Product polish
 
-- [ ] **F11. Jargon on supplier screens.** The upload page ("certify", "confidence threshold", "records are written"), integrations and API keys ("Declared (Tier B)").
-- [ ] **F12. Generic errors and a wrong way out.** The app-wide error page offers "Go to dashboard" to visitors who are not signed in.
-- [ ] **F13. Leftovers from the project template.** Unused starter images in `public/`, a lowercase `'arbor'` site title, no robots file or sitemap.
-- [ ] **F14. Inconsistent dashes.** Spaced hyphens used as dashes in some screens.
+- [x] **F11. Jargon on supplier screens.** The upload page ("certify", "confidence threshold", "records are written"), integrations and API keys ("Declared (Tier B)").
+  - Done: plain wording on the upload, sharing, integrations and API-key screens. `src/lib/__tests__/plain-copy.test.ts` fails if a tier code or the old jargon returns to a supplier screen.
+- [x] **F12. Generic errors and a wrong way out.** The app-wide error page offers "Go to dashboard" to visitors who are not signed in.
+  - Done: the root error page (which also catches public and sign-in pages) says what happened, links to the home page instead of the dashboard, and keeps the reference to quote.
+- [x] **F13. Leftovers from the project template.** Unused starter images in `public/`, a lowercase `'arbor'` site title, no robots file or sitemap.
+  - Done: starter images removed, site title `Arbor`, `robots.ts` (token links, API and sign-in pages kept out) and `sitemap.ts` (public pages only, tested against the public-path list).
+- [x] **F14. Inconsistent dashes.** Spaced hyphens used as dashes in some screens.
+  - Done: 16 strings rewritten; the same scan test catches a spaced hyphen between words in signed-in screens.
 
 ### Public site copy
 
-- [ ] **F15. The security page undersells what is in place** ("a two-factor setup flow", "relying on any particular deployment posture") and names none of verified TLS, encrypted off-provider backups, scrubbed error tracking or hashed API keys.
-- [ ] **F16. Home, About, How it works, Pricing and Institutional read as over-hedged.** Repeated "From X to Y" headlines, the "What labels don't claim" section three times, vague closing lines, and institutional claims the data cannot back yet (regulator cross-referencing, explorable statistics).
+- [x] **F15. The security page undersells what is in place** ("a two-factor setup flow", "relying on any particular deployment posture") and names none of verified TLS, encrypted off-provider backups, scrubbed error tracking or hashed API keys.
+  - Done: the page now states each control, every one checked in code: admin two-factor (`auth-helpers-pure.ts`), sign-in limits, password hashing, sign-out on password reset, verified database TLS, nightly encrypted off-provider backups with a restore check, scrubbed error reports. Pinned by its test. Cloudflare R2, which holds the backups, was missing from the sub-processor list; added (see O-F6).
+- [x] **F16. Home, About, How it works, Pricing and Institutional read as over-hedged.** Repeated "From X to Y" headlines, the "What labels don't claim" section three times, vague closing lines, and institutional claims the data cannot back yet (regulator cross-referencing, explorable statistics).
+  - Done: headlines and closing lines rewritten on Home, About, How it works, CBAM and Pricing; the institutional page frames its four uses as what a partnership would explore. Every claims-register fact kept (C05–C07: clear documents saved as Declared, the link to the limits section). Home pinned by a test.
 
 ### Owner decisions (not built)
 
@@ -170,3 +176,5 @@ Two source-code reviews of the product and the public site, every finding checke
 - **O-F3. Signup links to legal pages marked as samples.** Clears with legal sign-off (`docs/marketing/todo.md` D4).
 - **O-F4. Seven planned price plans during an invitation-only pilot**, and an About page with no people or company. Content decisions.
 - **O-F5. A real favicon and social preview image.** Brand work.
+- **O-F6. Cloudflare R2 added to the sub-processor list** (`src/lib/legal/subprocessors.ts`, appendix date moved to 28 November 2026). It already holds the encrypted backups, so the list was incomplete. Check the entry with counsel as part of D4.
+- **O-F7. Direct upload needs one real try.** On a preview, upload a PDF over 4.5 MB and confirm it reaches review (F2).

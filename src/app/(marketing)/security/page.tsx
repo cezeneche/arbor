@@ -1,16 +1,18 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Security and data access | Arbor',
+  title: 'Security | Arbor',
   description:
-    'How Arbor structures access to operational records, tracks corrections and supports security reviews.',
+    'How Arbor protects your records: access grants, required two-factor sign-in for administrators, encrypted connections and backups, and a signed audit chain.',
 }
 
 const nav = [
-  ['access', 'Access controls'],
-  ['integrity', 'Record integrity'],
-  ['documents', 'Documents and API keys'],
-  ['assurance', 'Assurance requests'],
+  ['access', 'Who can see what'],
+  ['signin', 'Signing in'],
+  ['data', 'Your data in transit and at rest'],
+  ['integrity', 'Changes to records'],
+  ['monitoring', 'Monitoring'],
+  ['assurance', 'For security reviews'],
   ['disclosure', 'Report a vulnerability'],
 ] as const
 
@@ -20,10 +22,10 @@ export default function SecurityPage() {
       <header className="mk-page-intro">
         <div className="mk-container">
           <span className="mk-eyebrow">Security</span>
-          <h1>Controls that keep operational records accountable.</h1>
+          <h1>How Arbor protects your records.</h1>
           <p>
-            Arbor combines account and grant controls with a history of record changes. This page explains the
-            controls built into the application. Ask us for current deployment details and assessment status.
+            What is in place today, in plain terms. If your security review needs more detail, write to us and
+            we will answer with what exists now, not what is planned.
           </p>
         </div>
       </header>
@@ -38,63 +40,82 @@ export default function SecurityPage() {
         </nav>
         <div className="mk-doc-content">
           <section id="access">
-            <h2>Access controls</h2>
+            <h2>Who can see what</h2>
             <p>
-              Organisation accounts use roles to separate administrators, contributors, viewers, verifiers and
-              auditors. Sharing grants scope a buyer’s access to a supplier’s records; revocation stops
-              subsequent reads through Arbor. Previously downloaded copies remain outside the service’s
-              control.
+              Each organisation&apos;s records are its own. People in an organisation have a role:
+              administrator, contributor, viewer, verifier or auditor. A buyer sees a supplier&apos;s records
+              only when the supplier grants access, for the kinds of data and the period the supplier chooses,
+              and the supplier can remove that access at any time.
             </p>
             <p>
-              Administrative accounts have a two-factor setup flow. API keys belong to one organisation and
-              have read or read/write scope. Where configured, single sign-on and provisioning are available
-              through the connected identity provider.
+              Removing access stops any further reads through Arbor. Copies downloaded from Arbor are outside
+              its control, so a buyer who exported records before access was removed still has that copy.
+            </p>
+          </section>
+          <section id="signin">
+            <h2>Signing in</h2>
+            <p>
+              Two-factor sign-in is required for every administrator. Passwords are stored only as a salted
+              hash. Failed sign-in attempts are limited, and resetting a password signs the account out
+              everywhere. Organisations that use single sign-on can connect their own identity provider.
+            </p>
+            <p>
+              API keys belong to one organisation and are either read-only or read and write. A key&apos;s
+              secret is shown once, when it is made, and is stored only as a hash.
+            </p>
+          </section>
+          <section id="data">
+            <h2>Your data in transit and at rest</h2>
+            <p>
+              Connections to the database are encrypted, and the server checks the database&apos;s certificate
+              before it sends anything. Uploaded documents are kept in private storage and are opened only for
+              people with permission to see them.
+            </p>
+            <p>
+              Every night the database and the uploaded documents are backed up, encrypted with a key held
+              only by Arbor, to storage with a different provider in the EU. Each night&apos;s database backup
+              is restored into a separate database and checked, so we know it can be restored.
             </p>
           </section>
           <section id="integrity">
-            <h2>Record integrity</h2>
+            <h2>Changes to records</h2>
             <p>
-              Stored records are linked in an HMAC audit chain. A correction creates a superseding record
-              instead of rewriting the prior value. Checking the chain can reveal a change to historical chain
-              content at verification time.
+              A stored figure is never overwritten. A correction is a new record that replaces the old one,
+              and both stay in the history. Every record is linked into a signed audit chain, so a change made
+              to a past record outside Arbor shows up when the chain is checked. Audit packages carry proofs
+              that anyone can check without an Arbor account.
             </p>
             <p>
-              The audit chain establishes provenance within Arbor. It does not independently verify a
-              document’s factual accuracy or a supplier’s underlying activity. Audit packages include a
-              separate way to inspect their inclusion proofs.
+              The chain shows what was submitted, when and by whom. Arbor does not check that a document is
+              accurate, or that it reflects what a supplier actually did.
             </p>
           </section>
-          <section id="documents">
-            <h2>Documents and API keys</h2>
+          <section id="monitoring">
+            <h2>Monitoring</h2>
             <p>
-              Document retrieval is controlled through authenticated or authorised access paths. API key
-              secrets are stored as hashes rather than retrievable plaintext, and keys can be limited by
-              scope. The application also supports account session revocation.
-            </p>
-            <p>
-              Specific encryption, storage-region and contractual transfer guarantees depend on the deployed
-              services and provider agreements. Ask for the current evidence before relying on any particular
-              deployment posture.
+              Errors are reported to us as they happen, to a monitoring service in the EU (Frankfurt). The
+              reports carry no request bodies, cookies, user details or extracted figures, and links that
+              contain an access token are masked first.
             </p>
           </section>
           <section id="assurance">
-            <h2>Assurance requests</h2>
+            <h2>For security reviews</h2>
             <p>
-              For current hosting regions, sub-processor details, contractual safeguards or external
-              assessment status, contact <a href="mailto:security@arbor.io">security@arbor.io</a>. We share
-              what is in place today, not what is planned.
+              Our <a href="/legal/privacy">Privacy Policy</a> lists the services that process data for us. For
+              hosting regions, contractual safeguards or anything this page does not cover, write to{' '}
+              <a href="mailto:security@arbor.io">security@arbor.io</a>.
             </p>
             <p>
-              The draft <a href="/legal/dpa">Data Processing Agreement</a> needs legal approval for your
-              specific arrangement before it is executed.
+              The <a href="/legal/dpa">Data Processing Agreement</a> is a draft. We agree its final terms with
+              each customer before it is signed.
             </p>
           </section>
           <section id="disclosure">
             <h2>Report a vulnerability</h2>
             <p>
               Send a suspected vulnerability to <a href="mailto:security@arbor.io">security@arbor.io</a> with
-              the affected area and steps to reproduce. Please do not include production customer data or
-              secrets in the report.
+              the affected area and the steps to reproduce it. Please do not include customer data or secrets
+              in the report.
             </p>
           </section>
         </div>

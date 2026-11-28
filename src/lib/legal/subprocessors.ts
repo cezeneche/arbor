@@ -2,7 +2,7 @@
 // actual deployment, provider contracts, processing locations and transfer
 // safeguards before using this list in an executed DPA.
 export const DPA_VERSION = 'v1'
-export const DPA_LAST_UPDATED = '7 November 2026'
+export const DPA_LAST_UPDATED = '28 November 2026'
 
 export interface SubProcessor {
   name: string
@@ -23,6 +23,13 @@ export const SUB_PROCESSORS: SubProcessor[] = [
     activity: 'Managed PostgreSQL database',
     location: 'To confirm',
     dpaUrl: 'https://supabase.com/legal/dpa',
+  },
+  {
+    name: 'Cloudflare, Inc. (R2)',
+    activity:
+      'Nightly backups of the database and uploaded documents, encrypted before they leave with a key Cloudflare does not hold',
+    location: 'EU (R2 EU jurisdiction)',
+    dpaUrl: 'https://www.cloudflare.com/cloudflare-customer-dpa/',
   },
   {
     name: 'Anthropic PBC',
