@@ -26,7 +26,7 @@ const valid = {
   contactName: 'Alex Morgan',
   email: 'ALEX@example.com',
   audience: 'buyer',
-  plan: 'Business',
+  plan: 'Growth',
   message: 'Supplier records',
 }
 
@@ -40,7 +40,7 @@ test('stores a validated pilot request and normalises the email', async () => {
   const response = await POST(request(valid))
   expect(response.status).toBe(201)
   expect(create).toHaveBeenCalledWith({
-    data: expect.objectContaining({ audience: 'buyer', plan: 'Business', email: 'alex@example.com' }),
+    data: expect.objectContaining({ audience: 'buyer', plan: 'Growth', email: 'alex@example.com' }),
   })
 })
 

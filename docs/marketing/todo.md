@@ -62,3 +62,11 @@ Started 30 September 2026. Decisions: CBAM is a **second audience** with its own
     - The built site returned 200 for all 13 public pages, and redirected signed-out visitors from `/cbam` and `/admin/enquiries` to `/login`.
     - Rendered HTML confirmed the CBAM nav link, the home band, the Verified example, `#limits`, the CBAM page's dates and boundary, the importer request page, and the Pricing and About changes.
   - Still open: visual review at 320/390/768/1024/desktop (the new colour tokens especially), keyboard and screen-reader pass, and a form submission against a **non-production** database. Local `.env` points at production, so don't submit forms from a local server.
+
+## G. Generic-design audit (28 November 2026)
+
+- [x] G1. Rendering faults: headings with no weight, Verified and Estimated labels alike, invisible inline links, missing list bullets, CBAM hero buttons, pricing paragraph and button gaps.
+- [x] G2. One system in `marketing.css`: Libre Franklin for the site, IBM Plex Mono only for words and figures quoted from a document and for code; eight type sizes, two corners, one shadow, one spacing scale. Institutional, the header, the footer and the legal pages use it. Pinned by `src/app/(marketing)/__tests__/marketing-css.test.ts`.
+- [x] G3. Pricing follows PRD section 22 (owner's decision). Capacities come from `PLAN_LIMITS`, now 25 and 100 suppliers. The stored tiers keep their names: GROWTH is sold as Medium, BUSINESS as Growth.
+- [x] G4. Composition: the product example fills the home opening; CBAM has its own (`CbamExample`, one goods line with the words behind each figure) and How it works shows a corrected record (`CorrectionExample`). Principles and CBAM evidence are plain text, the labels are rows, the CBAM band is a strip, plan highlights are gone, and no page has more than three small-capital labels. Pinned by `composition.test.ts`.
+- [ ] G5. **Owner:** About names no people, company facts or place. Supply what may be published.

@@ -18,7 +18,7 @@ const nav = [
 
 export default function SecurityPage() {
   return (
-    <div className="mk-doc-page">
+    <div>
       <header className="mk-page-intro">
         <div className="mk-container">
           <span className="mk-eyebrow">Security</span>

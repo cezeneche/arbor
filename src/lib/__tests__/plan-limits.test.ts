@@ -26,9 +26,9 @@ describe('PLAN_LIMITS', () => {
     expect(PLAN_LIMITS.GROWTH).toMatchObject({ maxActiveRecords: 10000, maxUploadsPerMonth: null })
   })
 
-  it('matches the pricing page: buyer connections STANDARD 10, BUSINESS 50, ENTERPRISE unlimited', () => {
-    expect(PLAN_LIMITS.STANDARD.maxSupplierConnections).toBe(10)
-    expect(PLAN_LIMITS.BUSINESS.maxSupplierConnections).toBe(50)
+  it('matches the pricing page: buyer connections STANDARD 25, BUSINESS 100, ENTERPRISE unlimited (PRD 22.3)', () => {
+    expect(PLAN_LIMITS.STANDARD.maxSupplierConnections).toBe(25)
+    expect(PLAN_LIMITS.BUSINESS.maxSupplierConnections).toBe(100)
     expect(PLAN_LIMITS.ENTERPRISE.maxSupplierConnections).toBeNull()
   })
 })
@@ -61,11 +61,11 @@ describe('checkRecordCapacity', () => {
 
 describe('checkSupplierConnection', () => {
   it('an existing connection is always allowed (never strands an in-flight relationship)', () => {
-    expect(checkSupplierConnection('STANDARD', 10, true).allowed).toBe(true)
+    expect(checkSupplierConnection('STANDARD', 25, true).allowed).toBe(true)
   })
   it('a new connection is blocked at the cap', () => {
-    expect(checkSupplierConnection('STANDARD', 9, false).allowed).toBe(true)
-    expect(checkSupplierConnection('STANDARD', 10, false).allowed).toBe(false)
+    expect(checkSupplierConnection('STANDARD', 24, false).allowed).toBe(true)
+    expect(checkSupplierConnection('STANDARD', 25, false).allowed).toBe(false)
   })
   it('ENTERPRISE and PILOT are unlimited', () => {
     expect(checkSupplierConnection('ENTERPRISE', 10_000, false).allowed).toBe(true)

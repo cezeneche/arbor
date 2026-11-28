@@ -1,15 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { planNames } from '@/lib/marketing/plans'
 
 type Audience = 'supplier' | 'buyer' | 'importer' | 'general'
-
-const plans: Record<Audience, string[]> = {
-  supplier: ['Starter', 'Micro', 'Small', 'Growth'],
-  buyer: ['Standard', 'Business', 'Enterprise'],
-  importer: [],
-  general: [],
-}
 
 export function PilotRequestForm({
   initialAudience,
@@ -154,14 +148,14 @@ export function PilotRequestForm({
               <option value="importer">Importer with CBAM obligations</option>
             </select>
           </div>
-          {plans[form.audience].length > 0 && (
+          {planNames(form.audience).length > 0 && (
             <div>
               <label htmlFor="pilot-plan">
                 Plan of interest <span>(optional, indicative plans)</span>
               </label>
               <select id="pilot-plan" value={form.plan} onChange={e => set('plan', e.target.value)}>
                 <option value="">No plan selected</option>
-                {plans[form.audience].map(plan => (
+                {planNames(form.audience).map(plan => (
                   <option key={plan} value={plan}>
                     {plan}
                   </option>

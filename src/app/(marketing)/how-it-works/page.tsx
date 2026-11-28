@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { RecordExample } from '@/components/marketing/RecordExample'
+import { CorrectionExample } from '@/components/marketing/CorrectionExample'
 import { pilotRequestHref } from '@/lib/marketing/pilot'
 
 export const metadata: Metadata = {
@@ -11,27 +11,27 @@ export const metadata: Metadata = {
 
 const steps = [
   {
-    number: '01',
+    number: '1',
     title: 'Upload a supported document',
     body: 'Choose what kind of document it is and upload a PDF, JPEG or PNG of up to 50 MB. Add the reporting period if the document does not make it clear.',
     detail: 'Electricity bills, freight invoices and production logs are typical examples.',
   },
   {
-    number: '02',
+    number: '2',
     title: 'Review what was extracted',
     body: 'Arbor finds the figures, keeps the words each was read from, and marks anything it is unsure of, or any page that was hard to read, for you to check.',
     detail:
       'Each field shows the text it was read from and how clearly it was read. Anything uncertain is flagged for you to check.',
   },
   {
-    number: '03',
+    number: '3',
     title: 'Keep a labelled record',
     body: 'A clear document can be saved straight away as Declared. Anything else waits for your review before it is saved. The label each figure gets follows fixed rules; nobody picks it.',
     detail:
       'When a figure is corrected, a new record supersedes the earlier one. The change history remains available within the account’s retention rules.',
   },
   {
-    number: '04',
+    number: '4',
     title: 'Share what you choose',
     body: 'A buyer sees the records you give them access to, with each label and source. The same records answer the next request, in whatever format it asks for.',
     detail: 'Labels travel with every record Arbor shares or exports.',
@@ -61,10 +61,9 @@ export default function HowItWorksPage() {
   return (
     <>
       <section className="mk-page-intro">
-        <div className="mk-container mk-page-intro-grid">
+        <div className="mk-container mk-opening">
+          <h1>How a document becomes a figure you can share.</h1>
           <div>
-            <span className="mk-eyebrow">How it works</span>
-            <h1>How a document becomes a figure you can share.</h1>
             <p>
               Arbor reads the document, you check what it found, and the figure is kept with its label and the
               words it was read from, ready for any customer you choose to share it with.
@@ -73,14 +72,12 @@ export default function HowItWorksPage() {
               Request pilot access <span aria-hidden="true">→</span>
             </a>
           </div>
-          <RecordExample compact />
         </div>
       </section>
 
       <section className="mk-section">
         <div className="mk-container">
           <div className="mk-section-head">
-            <span className="mk-eyebrow">The workflow</span>
             <h2>Four steps. The label on each figure shows what backs it.</h2>
           </div>
           <div className="mk-detailed-steps">
@@ -101,46 +98,33 @@ export default function HowItWorksPage() {
       <section className="mk-section mk-section-sage">
         <div className="mk-container">
           <div className="mk-section-head">
-            <span className="mk-eyebrow">Evidence quality</span>
             <h2>What each label tells you.</h2>
             <p>
               The label belongs to the record and can change only through a new qualifying record, such as
               after further evidence and review. It is not a user-selected badge.
             </p>
           </div>
-          <div className="mk-tier-grid">
+          <dl className="mk-rows">
             {tiers.map(tier => (
-              <article className="mk-tier-card" key={tier.name}>
-                <span className={`mk-tier-pill mk-tier-${tier.style}`}>{tier.name}</span>
-                <p>{tier.example}</p>
-              </article>
+              <div key={tier.name}>
+                <dt>
+                  <span className={`mk-tier-pill mk-tier-${tier.style}`}>{tier.name}</span>
+                </dt>
+                <dd>{tier.example}</dd>
+              </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="mk-section mk-section-warm">
-        <div className="mk-container mk-editorial-grid">
-          <div>
-            <span className="mk-eyebrow">Correction history</span>
-            <h2>A record can change without losing its history.</h2>
-          </div>
-          <div className="mk-editorial-copy">
-            <p>
-              If a figure needs correction, Arbor creates a new record that supersedes it. You can see the
-              current value and every earlier one.
-            </p>
-          </div>
+          </dl>
         </div>
       </section>
 
       <section className="mk-section">
         <div className="mk-container mk-editorial-grid">
           <div>
-            <span className="mk-eyebrow">Technical assurance</span>
-            <h2>Changes to stored records can be checked.</h2>
-          </div>
-          <div className="mk-editorial-copy">
+            <h2>A record can change without losing its history.</h2>
+            <p>
+              If a figure needs correction, Arbor creates a new record that supersedes it. You can see the
+              current value and every earlier one.
+            </p>
             <p>
               An HMAC audit chain links stored records, so a change to a historical record is detected when
               the chain is checked. Audit packages carry their own inclusion proofs.
@@ -149,13 +133,13 @@ export default function HowItWorksPage() {
               Read about security <span aria-hidden="true">→</span>
             </Link>
           </div>
+          <CorrectionExample />
         </div>
       </section>
 
       <section className="mk-section mk-section-warm" id="limits">
         <div className="mk-container mk-editorial-grid">
           <div>
-            <span className="mk-eyebrow">Plain limits</span>
             <h2>What labels and checks don’t claim.</h2>
           </div>
           <div className="mk-editorial-copy">
@@ -182,7 +166,6 @@ export default function HowItWorksPage() {
       <section className="mk-close">
         <div className="mk-container mk-close-inner">
           <div>
-            <span className="mk-eyebrow mk-eyebrow-light">Private pilot</span>
             <h2>See whether your documents fit.</h2>
             <p>
               Tell us what you need to extract and which requests you need to answer. We can discuss pilot

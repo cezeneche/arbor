@@ -11,7 +11,7 @@ import { join, relative } from 'path'
 // directly before each <table> must not set overflow to hidden.
 
 const ROOT = join(__dirname, '..', '..')
-const EXEMPT = ['app/(marketing)/', 'components/marketing/', 'app/institutional/']
+const EXEMPT = ['app/(marketing)/', 'components/marketing/']
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap(name => {

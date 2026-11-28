@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { pilotRequestHref } from '@/lib/marketing/pilot'
+import { MARKETING_PLANS, type MarketingPlan, type PlanAudience } from '@/lib/marketing/plans'
 
 export const metadata: Metadata = {
   title: 'Pilot access and planned pricing | Arbor',
@@ -7,76 +8,10 @@ export const metadata: Metadata = {
     'Arbor is in a private pilot with invitation-only access and individually agreed terms. Explore the planned supplier and buyer plans.',
 }
 
-type Plan = {
-  name: string
-  price: string
-  description: string
-  capacity: string
-  detail: string
-  highlighted?: boolean
-}
-
-const supplierPlans: Plan[] = [
-  {
-    name: 'Starter',
-    price: 'Free',
-    description: 'Respond to buyer requests using manual declarations.',
-    capacity: 'Up to 5 active records',
-    detail: 'No document uploads.',
-  },
-  {
-    name: 'Micro',
-    price: '£29',
-    description: 'Start building a document-backed operational record.',
-    capacity: 'Up to 500 active records',
-    detail: 'Up to 10 document uploads each calendar month.',
-  },
-  {
-    name: 'Small',
-    price: '£79',
-    description: 'For teams handling documents more regularly.',
-    capacity: 'Up to 2,500 active records',
-    detail: 'Up to 50 document uploads each calendar month.',
-    highlighted: true,
-  },
-  {
-    name: 'Growth',
-    price: '£149',
-    description: 'For a larger record and document workload.',
-    capacity: 'Up to 10,000 active records',
-    detail: 'No monthly cap on document uploads.',
-  },
-]
-
-const buyerPlans: Plan[] = [
-  {
-    name: 'Standard',
-    price: '£299',
-    description: 'Begin requesting and reviewing supplier records.',
-    capacity: 'Up to 10 connected suppliers',
-    detail: 'A connection is a distinct supplier organisation.',
-  },
-  {
-    name: 'Business',
-    price: '£699',
-    description: 'Work across a wider supplier portfolio.',
-    capacity: 'Up to 50 connected suppliers',
-    detail: 'Requests to an already-connected supplier do not use another connection.',
-    highlighted: true,
-  },
-  {
-    name: 'Enterprise',
-    price: '£1,499',
-    description: 'Discuss larger-scale supplier access and integration needs.',
-    capacity: 'No cap on connected suppliers',
-    detail: 'Service and support terms are agreed separately.',
-  },
-]
-
-function PlanCard({ plan, audience }: { plan: Plan; audience: 'supplier' | 'buyer' }) {
+function PlanCard({ plan, audience }: { plan: MarketingPlan; audience: PlanAudience }) {
   return (
-    <article className={`mk-plan-card${plan.highlighted ? ' mk-plan-featured' : ''}`}>
-      <span className="mk-plan-name">{plan.name}</span>
+    <article aria-label={plan.name} className="mk-plan-card">
+      <h3 className="mk-plan-name">{plan.name}</h3>
       <div className="mk-plan-price">
         {plan.price}
         {plan.price !== 'Free' && <small> / month</small>}
@@ -86,10 +21,7 @@ function PlanCard({ plan, audience }: { plan: Plan; audience: 'supplier' | 'buye
         <strong>{plan.capacity}</strong>
         <span>{plan.detail}</span>
       </div>
-      <a
-        className={`mk-button ${plan.highlighted ? 'mk-button-light' : 'mk-button-navy'}`}
-        href={pilotRequestHref(audience, plan.name)}
-      >
+      <a className="mk-button mk-button-outline" href={pilotRequestHref(audience, plan.name)}>
         Discuss {plan.name}
       </a>
     </article>
@@ -99,9 +31,8 @@ function PlanCard({ plan, audience }: { plan: Plan; audience: 'supplier' | 'buye
 export default function PricingPage() {
   return (
     <>
-      <section className="mk-page-intro mk-pricing-intro">
+      <section className="mk-page-intro">
         <div className="mk-container">
-          <span className="mk-eyebrow">Pricing</span>
           <h1>Pilot terms now. These plans after the pilot.</h1>
           <p>
             Arbor is in a private pilot. Access is by invitation, and terms are agreed with each organisation.
@@ -113,25 +44,25 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section className="mk-section">
+      <section className="mk-section" aria-label="Supplier plans">
         <div className="mk-container">
           <div className="mk-section-head">
             <span className="mk-eyebrow">For suppliers</span>
-            <h2>Choose the record capacity your work needs.</h2>
+            <h2>Priced by the size of your company.</h2>
             <p>
-              Responding to buyer data requests through the submission flow is not capped by these supplier
-              record limits.
+              Answering a customer’s request is always free and does not count towards these limits. A paid
+              plan is for keeping your own documents and records.
             </p>
           </div>
           <div className="mk-plan-grid mk-plan-grid-supplier">
-            {supplierPlans.map(plan => (
+            {MARKETING_PLANS.supplier.map(plan => (
               <PlanCard key={plan.name} plan={plan} audience="supplier" />
             ))}
           </div>
         </div>
       </section>
 
-      <section className="mk-section mk-section-warm">
+      <section className="mk-section mk-section-warm" aria-label="Buyer plans">
         <div className="mk-container">
           <div className="mk-section-head">
             <span className="mk-eyebrow">For buyers</span>
@@ -142,7 +73,7 @@ export default function PricingPage() {
             </p>
           </div>
           <div className="mk-plan-grid mk-plan-grid-buyer">
-            {buyerPlans.map(plan => (
+            {MARKETING_PLANS.buyer.map(plan => (
               <PlanCard key={plan.name} plan={plan} audience="buyer" />
             ))}
           </div>
@@ -168,12 +99,11 @@ export default function PricingPage() {
       </section>
 
       <section className="mk-section mk-section-sage">
-        <div className="mk-container mk-pricing-explain">
+        <div className="mk-container mk-editorial-grid">
           <div>
-            <span className="mk-eyebrow">A practical example</span>
             <h2>What is an active record?</h2>
           </div>
-          <div>
+          <div className="mk-editorial-copy">
             <p>
               An active record is a current stored figure. A single electricity bill can produce several
               figures, such as consumption and cost, so one document may use more than one record slot. When a
@@ -190,7 +120,6 @@ export default function PricingPage() {
       <section className="mk-close">
         <div className="mk-container mk-close-inner">
           <div>
-            <span className="mk-eyebrow mk-eyebrow-light">Private pilot</span>
             <h2>Tell us where you want to start.</h2>
             <p>Say whether you answer data requests or send them, and we will agree pilot terms with you.</p>
           </div>

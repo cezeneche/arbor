@@ -13,9 +13,9 @@ test('preserves audience and plan, keeps entries after failure, and confirms a r
     .mockResolvedValueOnce({ ok: true })
   global.fetch = fetchMock
 
-  render(<PilotRequestForm initialAudience="buyer" initialPlan="Business" />)
+  render(<PilotRequestForm initialAudience="buyer" initialPlan="Growth" />)
   expect(screen.getByLabelText(/what best describes you/i)).toHaveValue('buyer')
-  expect(screen.getByLabelText(/plan of interest/i)).toHaveValue('Business')
+  expect(screen.getByLabelText(/plan of interest/i)).toHaveValue('Growth')
   await user.type(screen.getByLabelText(/organisation/i), 'Example Buyer Ltd')
   await user.type(screen.getByLabelText(/your name/i), 'Alex Morgan')
   await user.type(screen.getByLabelText(/work email/i), 'alex@example.com')
@@ -24,7 +24,7 @@ test('preserves audience and plan, keeps entries after failure, and confirms a r
   expect(await screen.findByRole('alert')).toHaveTextContent('Please try again.')
   expect(screen.getByLabelText(/organisation/i)).toHaveValue('Example Buyer Ltd')
   const firstPayload = JSON.parse(fetchMock.mock.calls[0][1].body)
-  expect(firstPayload).toMatchObject({ audience: 'buyer', plan: 'Business', orgName: 'Example Buyer Ltd' })
+  expect(firstPayload).toMatchObject({ audience: 'buyer', plan: 'Growth', orgName: 'Example Buyer Ltd' })
 
   await user.click(screen.getByRole('button', { name: 'Send request' }))
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Request saved'))
@@ -34,8 +34,8 @@ test('preserves audience and plan, keeps entries after failure, and confirms a r
 
 test('changing audience clears an incompatible plan', async () => {
   const user = userEvent.setup()
-  render(<PilotRequestForm initialAudience="supplier" initialPlan="Growth" />)
-  expect(screen.getByLabelText(/plan of interest/i)).toHaveValue('Growth')
+  render(<PilotRequestForm initialAudience="supplier" initialPlan="Medium" />)
+  expect(screen.getByLabelText(/plan of interest/i)).toHaveValue('Medium')
   await user.selectOptions(screen.getByLabelText(/what best describes you/i), 'buyer')
   expect(screen.getByLabelText(/plan of interest/i)).toHaveValue('')
 })

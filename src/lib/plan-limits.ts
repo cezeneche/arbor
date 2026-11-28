@@ -1,4 +1,5 @@
-// Plan-tier limits, mirroring the public pricing page exactly. Pure and DB-free.
+// Plan-tier limits, which the public pricing page states (src/lib/marketing/plans.ts
+// reads them; PRD 22 sets the buyer limits). Pure and DB-free.
 //
 // PILOT is the default for every entity while Arbor is at demo/pilot stage —
 // deliberately uncapped so no demo or pilot customer ever hits a wall. Paid-tier
@@ -73,14 +74,14 @@ export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
   STANDARD: {
     maxActiveRecords: null,
     maxUploadsPerMonth: null,
-    maxSupplierConnections: 10,
+    maxSupplierConnections: 25,
     allowsUploads: true,
     allowsAuditPackage: true,
   },
   BUSINESS: {
     maxActiveRecords: null,
     maxUploadsPerMonth: null,
-    maxSupplierConnections: 50,
+    maxSupplierConnections: 100,
     allowsUploads: true,
     allowsAuditPackage: true,
   },

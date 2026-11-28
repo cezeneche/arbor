@@ -3,9 +3,7 @@ import React from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
-import InstitutionalPage from '@/app/institutional/page'
-
-jest.mock('@/app/(marketing)/marketing.css', () => ({}))
+import InstitutionalPage from '@/app/(marketing)/institutional/page'
 
 const originalFetch = global.fetch
 afterEach(() => {
