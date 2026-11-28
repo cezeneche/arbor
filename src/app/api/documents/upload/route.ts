@@ -2,15 +2,13 @@ import { NextRequest } from 'next/server'
 import { getSessionUser } from '@/lib/session'
 import { z } from 'zod'
 import { requireWriteAccess } from '@/lib/auth-helpers'
-import { ok, err } from '@/lib/api-helpers'
-import { prisma } from '@/lib/prisma'
+import { err } from '@/lib/api-helpers'
 import { storeDocument } from '@/lib/storage'
 import { sniffFileType } from '@/lib/upload/sniff'
-import { inngest } from '@/inngest/client'
 import { documentTypeSchema, DOCUMENT_MAX_BYTES, ALLOWED_MIME_TYPES } from '@/lib/constants'
+import { TOO_LARGE_MESSAGE } from '@/lib/upload/messages'
 import { assertUploadAllowed } from '@/lib/plan-guard'
-import { createDocumentWithinQuota, UploadQuotaError } from '@/lib/document-quota'
-import { logError } from '@/lib/log'
+import { registerStoredDocument } from '@/lib/upload/register'
 import { REQUEST_ID_HEADER } from '@/lib/request-id'
 
 const bodySchema = z.object({
@@ -47,7 +45,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (!file) return err('No file provided', 'NO_FILE', 400)
-  if (file.size > DOCUMENT_MAX_BYTES) return err('File exceeds 50 MB limit', 'FILE_TOO_LARGE', 413)
+  if (file.size > DOCUMENT_MAX_BYTES) return err(TOO_LARGE_MESSAGE, 'FILE_TOO_LARGE', 413)
   if (!ALLOWED_MIME_TYPES.has(file.type)) {
     return err('Unsupported file type. Accepted: PDF, JPEG, PNG', 'UNSUPPORTED_FILE_TYPE', 415)
   }
@@ -62,62 +60,14 @@ export async function POST(req: NextRequest) {
 
   const { url } = await storeDocument(file, entityId, sniffedType)
 
-  const entity = await prisma.entity.findUnique({ where: { id: entityId } })
-  if (!entity) return err('Entity not found', 'ENTITY_NOT_FOUND', 404)
-
-  // Counted again inside the write: the check above is a fast refusal, this
-  // one is binding under concurrent uploads.
-  let document: Awaited<ReturnType<typeof createDocumentWithinQuota>>
-  try {
-    document = await createDocumentWithinQuota({
-      entityId,
-      fileName: file.name,
-      fileType: sniffedType,
-      documentType,
-      blobUrl: url,
-      submittedById: session.user!.id!,
-      status: 'PENDING',
-    })
-  } catch (e) {
-    if (e instanceof UploadQuotaError) return err(e.message, 'PLAN_LIMIT', 402)
-    throw e
-  }
-
-  try {
-    await inngest.send({
-      name: 'document/uploaded',
-      data: {
-        documentId: document.id,
-        entityId,
-        entityName: entity.legalName,
-        documentType,
-        reportingPeriodEnd,
-      },
-    })
-  } catch (e) {
-    // The file is stored, but nothing is going to read it. Left as PENDING the
-    // document sits in the list saying "Reading your document…" for ever, and the
-    // user has no way to tell that nothing is happening. Mark it so the state is
-    // the truth and the sweeper below can pick it up.
-    logError('upload: inngest.send failed', e, {
-      requestId: req.headers.get(REQUEST_ID_HEADER),
-      documentId: document.id,
-    })
-    await prisma.document
-      .update({
-        where: { id: document.id },
-        data: { status: 'REVIEW_REQUIRED' },
-      })
-      .catch(() => {})
-    return ok(
-      {
-        documentId: document.id,
-        status: 'REVIEW_REQUIRED',
-        note: 'Your document was saved, but reading it could not be started. Try again from your documents list.',
-      },
-      201,
-    )
-  }
-
-  return ok({ documentId: document.id, status: 'PENDING' }, 201)
+  return registerStoredDocument({
+    entityId,
+    userId: session.user!.id!,
+    fileName: file.name,
+    fileType: sniffedType,
+    path: url,
+    documentType,
+    reportingPeriodEnd,
+    requestId: req.headers.get(REQUEST_ID_HEADER),
+  })
 }

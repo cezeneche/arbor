@@ -108,7 +108,7 @@ export default async function UploadPage({
             margin: 0,
           }}
         >
-          Accepted formats: PDF, JPEG, PNG. Maximum file size: 20 MB. Documents are stored securely and only
+          Accepted formats: PDF, JPEG, PNG. Maximum file size: 50 MB. Documents are stored securely and only
           accessible to your organisation and buyers you have granted access.
         </p>
         {uploadEmail && (

@@ -125,10 +125,15 @@ Two source-code reviews of the product and the public site, every finding checke
 
 ### Uploads
 
-- [ ] **F2. Files over 4.5 MB cannot be uploaded.** The form posts the file through a Vercel Function, whose request body limit is 4.5 MB. Vercel's refusal is not JSON, so the screen says "Network error." The upload page says 20 MB, How it works says 50 MB, the route enforces 50 MB. The CBAM verifier statement (20 MB) goes the same way.
-- [ ] **F3. Retrying a batch uploads the successful files again**, making duplicate documents and spending upload allowance. A selected file cannot be removed either.
-- [ ] **F4. "Ready" is shown while the document is still being read**, and the progress check gives up after 2 minutes (extraction may take 240 s) with "may be unsupported or unreadable. Try uploading it again", which invites a duplicate.
-- [ ] **F5. The upload picker cannot be opened with the keyboard.**
+- [x] **F2. Files over 4.5 MB cannot be uploaded.** The form posts the file through a Vercel Function, whose request body limit is 4.5 MB. Vercel's refusal is not JSON, so the screen says "Network error." The upload page says 20 MB, How it works says 50 MB, the route enforces 50 MB. The CBAM verifier statement (20 MB) goes the same way.
+  - Done: a file over 4 MB goes straight to storage. `/api/documents/upload/start` signs a path in the organisation's own folder; the browser PUTs the file; `/api/documents/upload/finish` accepts only such a path, once, and judges the file by its bytes, removing anything too large, unreadable or not the type it was signed for. Files up to 4 MB keep the existing route. Every refusal reads as a sentence (`src/lib/upload/client.ts`), and the upload page now says 50 MB. The CBAM verifier statement still goes through a function, so its limit is now an honest 4 MB, checked in the browser as well.
+  - To prove on a preview before relying on it: upload a PDF over 4.5 MB. Tests cover the logic, not Supabase's signed-upload endpoint itself.
+- [x] **F3. Retrying a batch uploads the successful files again**, making duplicate documents and spending upload allowance. A selected file cannot be removed either.
+  - Done: after a batch only the failed files stay selected, so Upload retries those alone; each selected file has a Remove button; each failure shows its reason, not "Failed".
+- [x] **F4. "Ready" is shown while the document is still being read**, and the progress check gives up after 2 minutes (extraction may take 240 s) with "may be unsupported or unreadable. Try uploading it again", which invites a duplicate.
+  - Done: an arrived file reads "Uploaded, reading now" (or the server's note when reading could not start). The progress check waits 5 minutes (extraction is allowed 4), then says it is taking longer and keeps checking. Only a document the server marks FAILED is called unreadable.
+- [x] **F5. The upload picker cannot be opened with the keyboard.**
+  - Done: a Choose files button opens the picker; the file input stays in the page with a label instead of `display: none`.
 
 ### Sharing
 

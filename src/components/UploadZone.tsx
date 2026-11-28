@@ -3,6 +3,7 @@
 import { useState, useRef, DragEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { colours, typography, spacing, textStyles } from '@/lib/design-system'
+import { uploadDocument } from '@/lib/upload/client'
 
 const DOCUMENT_TYPES = [
   { value: 'ELECTRICITY_BILL', label: 'Electricity Bill' },
@@ -33,12 +34,29 @@ const DOCUMENT_TYPES = [
   { value: 'OTHER', label: 'Other' },
 ]
 
-// per-file status while a batch uploads.
+// per-file status while a batch uploads. 'saved' means the file arrived, not
+// that it has been read: reading takes a minute or more after that.
 interface QueueItem {
   file: File
-  status: 'queued' | 'uploading' | 'ready' | 'error'
+  status: 'queued' | 'uploading' | 'saved' | 'error'
   documentId?: string
+  /** For 'saved': the file arrived but reading could not be started. */
+  note?: string
   error?: string
+}
+
+// Hidden from view but still in the page, so the Choose files button can open it
+// and assistive technology can name it (display: none does neither).
+const visuallyHidden = {
+  position: 'absolute' as const,
+  width: '1px',
+  height: '1px',
+  margin: '-1px',
+  padding: 0,
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap' as const,
+  border: 0,
 }
 
 const MAX_BATCH = 20
@@ -58,6 +76,14 @@ export function UploadZone({ initialType = '' }: { initialType?: string }) {
     if (!list) return
     const incoming = Array.from(list)
     setFiles(prev => [...prev, ...incoming].slice(0, MAX_BATCH))
+  }
+
+  function removeFile(index: number) {
+    setFiles(prev => prev.filter((_, i) => i !== index))
+  }
+
+  function openPicker() {
+    fileInputRef.current?.click()
   }
 
   function handleDragOver(e: DragEvent) {
@@ -80,20 +106,12 @@ export function UploadZone({ initialType = '' }: { initialType?: string }) {
   }
 
   async function uploadOne(file: File): Promise<QueueItem> {
-    const formData = new FormData()
-    formData.append('file', file)
-    formData.append('documentType', documentType)
-    if (reportingPeriodEnd) {
-      formData.append('reportingPeriodEnd', new Date(reportingPeriodEnd).toISOString())
-    }
-    try {
-      const res = await fetch('/api/documents/upload', { method: 'POST', body: formData })
-      const data = await res.json()
-      if (!res.ok) return { file, status: 'error', error: data.error ?? 'Upload failed.' }
-      return { file, status: 'ready', documentId: data.documentId }
-    } catch {
-      return { file, status: 'error', error: 'Network error.' }
-    }
+    const result = await uploadDocument(file, {
+      documentType,
+      reportingPeriodEnd: reportingPeriodEnd || undefined,
+    })
+    if (!result.ok) return { file, status: 'error', error: result.error }
+    return { file, status: 'saved', documentId: result.documentId, note: result.note }
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -114,9 +132,13 @@ export function UploadZone({ initialType = '' }: { initialType?: string }) {
 
     setUploading(false)
 
+    // Keep only what failed, so pressing Upload again retries those and never
+    // sends a file that already arrived (a duplicate document, and allowance spent).
+    setFiles(results.filter(r => r.status === 'error').map(r => r.file))
+
     // Single successful file: jump straight to its review (unchanged behaviour).
-    const successes = results.filter(r => r.status === 'ready')
-    if (results.length === 1 && successes.length === 1) {
+    const successes = results.filter(r => r.status === 'saved')
+    if (results.length === 1 && successes.length === 1 && !successes[0].note) {
       router.push(`/upload/${successes[0].documentId}/review`)
     }
   }
@@ -155,7 +177,7 @@ export function UploadZone({ initialType = '' }: { initialType?: string }) {
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          onClick={() => fileInputRef.current?.click()}
+          onClick={openPicker}
           style={{
             border: `2px dashed ${dragging ? colours.navy : colours.border}`,
             borderRadius: '8px',
@@ -175,17 +197,20 @@ export function UploadZone({ initialType = '' }: { initialType?: string }) {
             accept=".pdf,.jpg,.jpeg,.png"
             multiple
             onChange={handleFileChange}
-            style={{ display: 'none' }}
+            aria-label="Files to upload"
+            tabIndex={-1}
+            style={visuallyHidden}
           />
 
           {files.length > 0 ? (
             <div>
               <p style={textStyles.sectionTitle}>
-                {files.length === 1 ? files[0].name : `${files.length} files selected`}
+                {files.length === 1 ? '1 file selected' : `${files.length} files selected`}
               </p>
-              <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 0` }}>
-                Click to add more · up to {MAX_BATCH}
+              <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 ${spacing[2]}` }}>
+                Drop or choose more · up to {MAX_BATCH}
               </p>
+              <ChooseButton onClick={openPicker} />
             </div>
           ) : (
             <div>
@@ -197,7 +222,7 @@ export function UploadZone({ initialType = '' }: { initialType?: string }) {
                   margin: 0,
                 }}
               >
-                Drop files here, or click to browse
+                Drop files here
               </p>
               <p
                 style={{
@@ -207,8 +232,11 @@ export function UploadZone({ initialType = '' }: { initialType?: string }) {
                   margin: `${spacing[1]} 0 0`,
                 }}
               >
-                PDF, JPEG, or PNG · upload several at once
+                PDF, JPEG or PNG, up to 50 MB each · upload several at once
               </p>
+              <div style={{ marginTop: spacing[2] }}>
+                <ChooseButton onClick={openPicker} />
+              </div>
             </div>
           )}
         </div>
@@ -315,21 +343,79 @@ export function UploadZone({ initialType = '' }: { initialType?: string }) {
         </div>
       </div>
 
+      {/* files chosen but not yet sent, each removable */}
+      {files.length > 0 && !uploading && (
+        <ul
+          aria-label="Selected files"
+          style={{
+            listStyle: 'none',
+            margin: 0,
+            padding: 0,
+            border: `1px solid ${colours.border}`,
+            borderRadius: '8px',
+          }}
+        >
+          {files.map((f, i) => (
+            <li
+              key={`${f.name}-${i}`}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: `${spacing[1]} ${spacing[2]}`,
+                borderBottom: i < files.length - 1 ? `1px solid ${colours.border}` : 'none',
+              }}
+            >
+              <span
+                style={{
+                  fontSize: typography.sizes.sm,
+                  fontWeight: typography.weights.light,
+                  color: colours.textPrimary,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap' as const,
+                }}
+              >
+                {f.name}
+              </span>
+              <button
+                type="button"
+                onClick={() => removeFile(i)}
+                aria-label={`Remove ${f.name}`}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  cursor: 'pointer',
+                  fontSize: typography.sizes.xs,
+                  fontWeight: typography.weights.medium,
+                  color: colours.textSecondary,
+                }}
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {/* upload queue with per-file status */}
       {queue.length > 0 && (
         <div style={{ border: `1px solid ${colours.border}`, borderRadius: '8px', overflow: 'hidden' }}>
           {queue.map((item, i) => {
             const statusLabel =
               item.status === 'queued'
-                ? 'Queued'
+                ? 'Waiting'
                 : item.status === 'uploading'
-                  ? 'Reading…'
-                  : item.status === 'ready'
-                    ? 'Ready'
-                    : 'Failed'
+                  ? 'Uploading…'
+                  : item.status === 'saved'
+                    ? (item.note ?? 'Uploaded, reading now')
+                    : (item.error ?? 'Not uploaded')
             const statusColour =
-              item.status === 'ready'
-                ? colours.green
+              item.status === 'saved'
+                ? item.note
+                  ? colours.amber
+                  : colours.green
                 : item.status === 'error'
                   ? colours.red
                   : item.status === 'uploading'
@@ -360,7 +446,7 @@ export function UploadZone({ initialType = '' }: { initialType?: string }) {
                   {item.file.name}
                 </span>
                 <span style={{ display: 'flex', gap: spacing[2], alignItems: 'center' }}>
-                  {item.status === 'ready' && item.documentId && (
+                  {item.status === 'saved' && item.documentId && (
                     <a
                       href={`/upload/${item.documentId}/review`}
                       style={{
@@ -370,7 +456,7 @@ export function UploadZone({ initialType = '' }: { initialType?: string }) {
                         textDecoration: 'none',
                       }}
                     >
-                      Review →
+                      Open
                     </a>
                   )}
                   <span
@@ -390,5 +476,30 @@ export function UploadZone({ initialType = '' }: { initialType?: string }) {
         </div>
       )}
     </form>
+  )
+}
+
+function ChooseButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={e => {
+        // The drop area opens the picker on click too; do it once.
+        e.stopPropagation()
+        onClick()
+      }}
+      style={{
+        padding: `${spacing[1]} ${spacing[3]}`,
+        backgroundColor: colours.surface,
+        color: colours.navy,
+        border: `1px solid ${colours.navy}`,
+        borderRadius: '4px',
+        cursor: 'pointer',
+        fontSize: typography.sizes.sm,
+        fontWeight: typography.weights.medium,
+      }}
+    >
+      Choose files
+    </button>
   )
 }
