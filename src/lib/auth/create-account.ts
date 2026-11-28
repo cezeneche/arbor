@@ -6,6 +6,9 @@
 // is the real check; a violation of it rolls the organisation back with it.
 import { randomBytes } from 'crypto'
 import type { EntityType, PrismaClient } from '@prisma/client'
+import { appendAuditEntry } from '@/lib/layer2/audit-append'
+import type { AuditPayload } from '@/lib/layer2/audit-chain'
+import { ONBOARDING_ACKNOWLEDGEMENT } from '@/lib/legal/terms-version'
 
 export class EmailTakenError extends Error {
   constructor() {
@@ -23,6 +26,8 @@ export interface NewAccount {
   /** Already lower-cased. */
   email: string
   passwordHash: string
+  /** The Terms and Privacy Policy version the user agreed to (TERMS_VERSION). */
+  termsVersion: string
 }
 
 function isEmailUniqueViolation(e: unknown): boolean {
@@ -57,6 +62,37 @@ export async function createAccount(
           role: 'ADMIN',
         },
       })
+
+      // PRD §23.3: the onboarding acknowledgement is recorded in the audit chain,
+      // as the organisation's first entry. 'consent_' marks it as synthetic, so
+      // chain verification does not look for a DataRecord behind it.
+      const now = new Date().toISOString()
+      const payload: AuditPayload = {
+        recordId: `consent_terms_${user.id}`,
+        entityId: entity.id,
+        domain: 'COMPLIANCE',
+        fieldName: 'terms_acknowledged',
+        value: 1,
+        unit: 'acknowledgement',
+        originalValue: 1,
+        originalUnit: 'acknowledgement',
+        periodStart: now,
+        periodEnd: now,
+        trustTier: 'A',
+        confidenceScore: 1.0,
+        sourceText: `${ONBOARDING_ACKNOWLEDGEMENT} Agreed to the Terms of Service and Privacy Policy (${input.termsVersion}) at signup.`,
+        documentId: null,
+        extractionMethod: 'MANUAL_ENTRY',
+        submittedAt: now,
+        submittedById: user.id,
+      }
+      await appendAuditEntry(tx, {
+        entityId: entity.id,
+        recordId: payload.recordId,
+        eventType: 'TERMS_ACKNOWLEDGED',
+        payload,
+      })
+
       return { entityId: entity.id, userId: user.id }
     })
   } catch (e) {

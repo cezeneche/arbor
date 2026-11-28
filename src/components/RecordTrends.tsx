@@ -55,7 +55,7 @@ export function RecordTrends({ trends }: { trends: Trends }) {
             margin: 0,
           }}
         >
-          No records yet - trends appear once you have data across more than one quarter.
+          No trends yet. They appear once you have records for more than one quarter.
         </p>
       </div>
     )

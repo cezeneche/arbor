@@ -11,6 +11,8 @@ import { BenchmarkConsentToggle } from './api-keys/BenchmarkConsentToggle'
 import { JurisdictionSelector } from './JurisdictionSelector'
 import { TwoFactorSetup } from './TwoFactorSetup'
 import { resolveJurisdiction } from '@/lib/nucleos/jurisdiction'
+import { logsAndAccessLinks } from '@/lib/settings-links'
+import { OrganisationIdCard } from '@/components/OrganisationIdCard'
 
 export default async function SettingsPage() {
   const session = await requirePageSession()
@@ -81,6 +83,7 @@ export default async function SettingsPage() {
             entityType={entity.entityType}
             isAdmin={sessionRole === 'ADMIN'}
           />
+          <OrganisationIdCard entityId={entityId} />
         </div>
 
         {/* Imports — whether CBAM is shown, and the regime every CBAM document is read under. */}
@@ -125,27 +128,7 @@ export default async function SettingsPage() {
             Records.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {[
-              {
-                href: '/settings/stewards',
-                label: 'Who looks after what',
-                desc: 'Name one person for each kind of data, so anything that needs checking goes to them.',
-              },
-              {
-                href: '/activity',
-                label: entity.entityType === 'BUYER' ? 'Audit log' : 'Activity',
-                desc: 'A time-ordered log of every action taken on your data.',
-              },
-              ...(entity.entityType === 'BUYER'
-                ? [
-                    {
-                      href: '/access',
-                      label: 'Access control',
-                      desc: 'Manage which buyers can see which of your records.',
-                    },
-                  ]
-                : []),
-            ].map(row => (
+            {logsAndAccessLinks(entity.entityType).map(row => (
               <div
                 key={row.href}
                 style={{

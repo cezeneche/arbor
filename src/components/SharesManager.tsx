@@ -230,7 +230,7 @@ export function SharesManager({ initial, origin }: { initial: ShareRow[]; origin
                 textTransform: 'uppercase',
               }}
             >
-              Link ready - anyone with it can view this data
+              Link ready. Anyone with it can view this data.
             </p>
             <div style={{ display: 'flex', gap: spacing[1], alignItems: 'center', marginTop: '6px' }}>
               <input

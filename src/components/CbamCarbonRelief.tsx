@@ -222,6 +222,10 @@ function ClaimList({
 
 // ── The verifier's statement behind the claim that counts ──────────────────
 
+// Mirrors MAX_STATEMENT_BYTES in src/lib/layer2/cbam-verification.ts (a server
+// module this client component cannot import).
+const MAX_STATEMENT_UPLOAD_BYTES = 4 * 1024 * 1024
+
 function StatementForm({ caseId, lineId, onDone }: { caseId: string; lineId: string; onDone: () => void }) {
   const [name, setName] = useState('')
   const [accreditation, setAccreditation] = useState('')
@@ -232,6 +236,14 @@ function StatementForm({ caseId, lineId, onDone }: { caseId: string; lineId: str
 
   async function submit() {
     if (!file) return
+    // Checked here too: a larger file never reaches the route (the platform
+    // refuses it first), so the route's own message would never be seen.
+    if (file.size > MAX_STATEMENT_UPLOAD_BYTES) {
+      setError(
+        'The statement must be a PDF of up to 4 MB. Ask the verifier for a smaller copy, or save it at a lower resolution.',
+      )
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -295,7 +307,7 @@ function StatementForm({ caseId, lineId, onDone }: { caseId: string; lineId: str
           />
         </div>
         <div style={{ gridColumn: '1 / -1' }}>
-          <p style={labelStyle}>Statement (PDF, up to 20 MB)</p>
+          <p style={labelStyle}>Statement (PDF, up to 4 MB)</p>
           <input
             type="file"
             accept="application/pdf"

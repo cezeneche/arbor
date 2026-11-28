@@ -220,25 +220,25 @@ export default function InstitutionalPage() {
               margin: `0 0 ${spacing[2]}`,
             }}
           >
-            Institutional use cases to explore
+            What we would explore with a partner
           </h2>
           <div className="mk-institutional-pairs" style={{ gap: spacing[2] }}>
             {[
               {
                 label: 'CBAM compliance',
-                text: 'Regulators can cross-reference declared embedded emissions against supplier records labelled by evidence quality.',
+                text: 'Comparing the embedded emissions importers declare with the supplier records behind them, each labelled by how well it is backed.',
               },
               {
                 label: 'Supply chain due diligence',
-                text: 'Policy teams can assess Scope 3 data quality across sectors without requiring proprietary calculations.',
+                text: 'Seeing, sector by sector, how much supplier data is read from documents and how much is declared or estimated.',
               },
               {
                 label: 'Benchmark research',
-                text: 'Explore available energy, water, and emissions statistics, with coverage and methodology assessed for your research question.',
+                text: 'Sector figures for energy, water and emissions, shown only where at least 10 organisations in a sector have opted in.',
               },
               {
                 label: 'Audit and verification',
-                text: 'Third-party auditors can access structured, source-linked records rather than unstructured documents.',
+                text: 'Auditors reading records linked to the documents they came from, instead of a folder of PDFs.',
               },
             ].map(item => (
               <div

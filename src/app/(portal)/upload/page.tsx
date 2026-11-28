@@ -40,8 +40,8 @@ export default async function UploadPage({
           Upload document
         </h2>
         <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 0` }}>
-          Upload a document to extract and certify its data. Fields below the confidence threshold will be
-          flagged for your review before records are written.
+          Upload a bill, invoice or record. Arbor reads the figures in it and asks you to check anything it is
+          not sure about before saving.
         </p>
 
         {/* Provenance guard - an ingested document becomes the uploader's OWN
@@ -62,7 +62,7 @@ export default async function UploadPage({
             }}
           >
             Documents you ingest are recorded as your organisation&apos;s own data. To obtain a
-            supplier&apos;s certified data - under their name and trust tier -{' '}
+            supplier&apos;s data under their name, with its Verified or Declared label,{' '}
             <Link
               href="/supply-chain"
               style={{ color: colours.navy, textDecoration: 'none', fontWeight: typography.weights.medium }}
@@ -108,7 +108,7 @@ export default async function UploadPage({
             margin: 0,
           }}
         >
-          Accepted formats: PDF, JPEG, PNG. Maximum file size: 20 MB. Documents are stored securely and only
+          Accepted formats: PDF, JPEG, PNG. Maximum file size: 50 MB. Documents are stored securely and only
           accessible to your organisation and buyers you have granted access.
         </p>
         {uploadEmail && (

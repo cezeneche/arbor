@@ -108,7 +108,7 @@ export function WebhookManager({ initialSubscriptions }: { initialSubscriptions:
               margin: `0 0 6px`,
             }}
           >
-            Signing secret - copy it now. This is the only time it will be shown.
+            Signing secret. Copy it now: this is the only time it is shown.
           </p>
           <code
             style={{

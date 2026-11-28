@@ -46,9 +46,9 @@ export default async function SharesPage() {
           maxWidth: '640px',
         }}
       >
-        Share a set of your records as a link. Whoever opens it sees the records and their trust tiers, and
-        can confirm the data hasn&apos;t been altered - without needing an Arbor account. Revoke any link at
-        any time.
+        Share a set of your records as a link. Whoever opens it sees the records, whether each is Verified,
+        Declared or Estimated, and can confirm the data hasn&apos;t been altered. They do not need an Arbor
+        account. Revoke any link at any time.
       </p>
 
       <SharesManager initial={initial} origin={origin} />

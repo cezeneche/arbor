@@ -55,7 +55,7 @@ export function FlaggedRecords({ initial }: { initial: FlaggedRecordItem[] }) {
     setDone(d => [
       ...d,
       kind === 'correct'
-        ? `${what}: corrected. A value typed in without a document is marked Declared - upload the corrected document to make it Verified.`
+        ? `${what}: corrected. A value typed in without a document is marked Declared. Upload the corrected document to make it Verified.`
         : `${what}: kept, with your note.`,
     ])
     setItems(list => list.filter(i => i.flagId !== item.flagId))

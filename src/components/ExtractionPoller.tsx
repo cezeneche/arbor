@@ -5,77 +5,81 @@ import { useRouter } from 'next/navigation'
 import { colours, spacing, textStyles } from '@/lib/design-system'
 
 const POLL_INTERVAL_MS = 3000
-const MAX_ATTEMPTS = 40 // ~2 minutes at 3s intervals
+const SLOW_POLL_INTERVAL_MS = 15000
+
+/**
+ * How long a reading may honestly take before we say it is slow. Extraction
+ * calls are allowed 240 s (worstCaseMs('extraction') in src/lib/ai/anthropic-client.ts,
+ * which this client component cannot import), plus queueing. Past this the page
+ * says so, and keeps checking: only a document the server marks FAILED failed.
+ */
+export const EXPECTED_READ_MS = 300_000
+
+type Phase = 'reading' | 'slow' | 'failed'
 
 export function ExtractionPoller({ documentId }: { documentId: string }) {
   const router = useRouter()
-  const [failed, setFailed] = useState(false)
+  const [phase, setPhase] = useState<Phase>('reading')
 
   useEffect(() => {
-    let attempts = 0
+    const startedAt = Date.now()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let stopped = false
 
-    const interval = setInterval(async () => {
-      attempts++
-
-      if (attempts > MAX_ATTEMPTS) {
-        clearInterval(interval)
-        setFailed(true)
-        return
-      }
-
+    async function check() {
       try {
         const res = await fetch(`/api/documents/${documentId}`, { cache: 'no-store' })
-        if (!res.ok) return
-
-        const data = await res.json()
-
-        if (data.status === 'FAILED') {
-          clearInterval(interval)
-          setFailed(true)
-          return
-        }
-
-        if (data.status !== 'EXTRACTING' && data.status !== 'PENDING') {
-          clearInterval(interval)
-          router.refresh()
+        if (res.ok) {
+          const data = await res.json()
+          if (data.status === 'FAILED') {
+            stopped = true
+            setPhase('failed')
+            return
+          }
+          if (data.status !== 'EXTRACTING' && data.status !== 'PENDING') {
+            stopped = true
+            router.refresh()
+            return
+          }
         }
       } catch {
-        // Network error - keep polling; will surface as timeout after MAX_ATTEMPTS.
+        // A dropped connection says nothing about the document. Keep checking.
       }
-    }, POLL_INTERVAL_MS)
+      if (stopped) return
+      const slow = Date.now() - startedAt > EXPECTED_READ_MS
+      if (slow) setPhase('slow')
+      timer = setTimeout(check, slow ? SLOW_POLL_INTERVAL_MS : POLL_INTERVAL_MS)
+    }
 
-    return () => clearInterval(interval)
+    timer = setTimeout(check, POLL_INTERVAL_MS)
+    return () => {
+      stopped = true
+      if (timer) clearTimeout(timer)
+    }
   }, [documentId, router])
 
-  if (failed) {
+  const box = {
+    backgroundColor: colours.surface,
+    border: `1px solid ${colours.border}`,
+    borderRadius: '8px',
+    padding: spacing[6],
+    textAlign: 'center' as const,
+  }
+
+  if (phase === 'failed') {
     return (
-      <div
-        style={{
-          backgroundColor: colours.surface,
-          border: `1px solid ${colours.border}`,
-          borderRadius: '8px',
-          padding: spacing[6],
-          textAlign: 'center',
-        }}
-      >
-        <p style={textStyles.sectionTitle}>Extraction could not be completed</p>
+      <div style={box}>
+        <p style={textStyles.sectionTitle}>This document could not be read</p>
         <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 0` }}>
-          The document may be unsupported or unreadable. Try uploading it again.
+          Arbor could not find the figures in it. Check it is a clear PDF or photo of the whole page, then
+          upload it again.
         </p>
       </div>
     )
   }
 
   return (
-    <div
-      style={{
-        backgroundColor: colours.surface,
-        border: `1px solid ${colours.border}`,
-        borderRadius: '8px',
-        padding: spacing[6],
-        textAlign: 'center',
-      }}
-    >
+    <div style={box}>
       <div
         style={{
           width: '32px',
@@ -90,7 +94,9 @@ export function ExtractionPoller({ documentId }: { documentId: string }) {
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
       <p style={textStyles.sectionTitle}>Reading your document…</p>
       <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 0` }}>
-        This usually takes 10–30 seconds.
+        {phase === 'slow'
+          ? 'This is taking longer than usual. You can leave this page: the document will be in your list when it is ready, and nothing needs uploading again.'
+          : 'This usually takes under a minute. Long or scanned documents can take a few minutes.'}
       </p>
     </div>
   )

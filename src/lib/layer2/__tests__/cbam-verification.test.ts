@@ -1,6 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test doubles stand in for Prisma's generic argument types */
 import { createHash } from 'crypto'
-import { decideStatement, submitStatement, type VerificationDeps } from '../cbam-verification'
+import {
+  checkStatement,
+  decideStatement,
+  MAX_STATEMENT_BYTES,
+  submitStatement,
+  type VerificationDeps,
+} from '../cbam-verification'
 import { VerificationRejectedError } from '@/lib/nucleos/verification-client'
 
 // A verifier's statement: stored in Arbor, recorded in Nucleos by reference.
@@ -296,5 +302,28 @@ describe('statements about relief', () => {
     )
     expect(out).toMatchObject({ ok: false, code: 'NOT_FOUND' })
     expect(calls).toEqual([])
+  })
+})
+
+describe('checkStatement size', () => {
+  // The statement is posted through a Vercel Function, which refuses a body over
+  // 4.5 MB before this code runs (and not in JSON). The limit stated to the user
+  // must be one that can actually be uploaded.
+  const pdf = (size: number) => {
+    const b = Buffer.alloc(size)
+    b.write('%PDF-1.7')
+    return b
+  }
+  const named = { verifierName: 'Verifier Ltd', verifierAccreditation: 'UKAS 9876' }
+
+  it('accepts a statement under the platform limit', () => {
+    expect(checkStatement({ ...named, bytes: pdf(3 * 1024 * 1024) }).ok).toBe(true)
+  })
+
+  it('refuses one the platform could not have delivered, and says the real limit', () => {
+    const out = checkStatement({ ...named, bytes: pdf(MAX_STATEMENT_BYTES + 1) })
+    expect(out).toMatchObject({ ok: false, code: 'TOO_LARGE' })
+    expect(MAX_STATEMENT_BYTES).toBeLessThanOrEqual(4 * 1024 * 1024)
+    expect(!out.ok && out.message).toContain('4 MB')
   })
 })

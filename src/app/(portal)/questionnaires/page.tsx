@@ -22,8 +22,8 @@ export default async function QuestionnairesPage() {
           maxWidth: '640px',
         }}
       >
-        Pick a questionnaire and Arbor fills in the answers from the documents you have already uploaded - so
-        you answer the question once. Each answer shows where it came from and how trustworthy it is.
+        Pick a questionnaire and Arbor fills in the answers from the documents you have already uploaded, so
+        you answer each question once. Each answer shows where it came from and how trustworthy it is.
       </p>
 
       <div style={{ display: 'grid', gap: spacing[2], width: '100%' }}>

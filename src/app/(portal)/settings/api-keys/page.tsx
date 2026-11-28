@@ -72,7 +72,7 @@ export default async function ApiKeysPage() {
               method: 'POST',
               path: '/api/v1/ingest',
               description:
-                'Send structured records from your ERP or accounting system. Returns per-record status. Records are created as Declared (Tier B). Submit supporting documents to upgrade to Verified.',
+                'Send structured records from your ERP or accounting system. Returns per-record status. Records are created as Declared. Submit supporting documents to upgrade to Verified.',
             },
             {
               label: 'Read your records',

@@ -113,3 +113,68 @@ From the 17 October 2026 audit in `docs/production-readiness.md`, which says why
   - Done with E2: `isCronRequest` in `src/lib/cron.ts` (SHA-256 then `timingSafeEqual`), used by the seven cron routes and readiness.
 - [x] **E8. Write it down.** Postmortems for the Supabase and Upstash losses (`docs/postmortems/`); three SLOs (readiness availability, extraction completion time, certified-write success); refresh the risk register.
   - Done (#167): four postmortems (the two September losses and both Nucleos outages of 7 November), `docs/slos.md` with targets, measures and error budgets, and the risk register reviewed with five new risks, each with an owner and an open action.
+
+## F. Review of 28 November 2026
+
+Two source-code reviews of the product and the public site, every finding checked against the code before it was listed. Neither was a signed-in walkthrough of the live site. Owner decisions are listed separately at the end.
+
+### Breaking
+
+- [x] **F1. CI fails on a new `effect` advisory** (GHSA-7589-6fvf-x4pw, high), reached through `prisma` → `@prisma/config`, which pins `effect` 3.20.0. Every PR is blocked by the dependency gate.
+  - Done: an npm override lifts `effect` to the patched 3.22 line (3.22.5). Same major version; only Prisma's config loader uses it.
+
+### Uploads
+
+- [x] **F2. Files over 4.5 MB cannot be uploaded.** The form posts the file through a Vercel Function, whose request body limit is 4.5 MB. Vercel's refusal is not JSON, so the screen says "Network error." The upload page says 20 MB, How it works says 50 MB, the route enforces 50 MB. The CBAM verifier statement (20 MB) goes the same way.
+  - Done: a file over 4 MB goes straight to storage. `/api/documents/upload/start` signs a path in the organisation's own folder; the browser PUTs the file; `/api/documents/upload/finish` accepts only such a path, once, and judges the file by its bytes, removing anything too large, unreadable or not the type it was signed for. Files up to 4 MB keep the existing route. Every refusal reads as a sentence (`src/lib/upload/client.ts`), and the upload page now says 50 MB. The CBAM verifier statement still goes through a function, so its limit is now an honest 4 MB, checked in the browser as well.
+  - To prove on a preview before relying on it: upload a PDF over 4.5 MB. Tests cover the logic, not Supabase's signed-upload endpoint itself.
+- [x] **F3. Retrying a batch uploads the successful files again**, making duplicate documents and spending upload allowance. A selected file cannot be removed either.
+  - Done: after a batch only the failed files stay selected, so Upload retries those alone; each selected file has a Remove button; each failure shows its reason, not "Failed".
+- [x] **F4. "Ready" is shown while the document is still being read**, and the progress check gives up after 2 minutes (extraction may take 240 s) with "may be unsupported or unreadable. Try uploading it again", which invites a duplicate.
+  - Done: an arrived file reads "Uploaded, reading now" (or the server's note when reading could not start). The progress check waits 5 minutes (extraction is allowed 4), then says it is taking longer and keeps checking. Only a document the server marks FAILED is called unreadable.
+- [x] **F5. The upload picker cannot be opened with the keyboard.**
+  - Done: a Choose files button opens the picker; the file input stays in the page with a label instead of `display: none`.
+
+### Sharing
+
+- [x] **F6. Suppliers have no link to Access control.** The settings link is shown only to buyers, though its text describes the supplier's view. PRD §21.1: the supplier can revoke access at any time.
+  - Done: Access control is listed in Settings for every organisation (`src/lib/settings-links.ts`).
+- [x] **F7. Granting or revoking access can fail silently.** A dropped connection leaves the button busy for good; a refused revoke shows nothing. Sign-in has the same stuck-button fault.
+  - Done: grant and revoke recover from a dropped connection and a refusal that is not JSON, and a failed revoke says the buyer still has access. Sign-in recovers the same way (with F9).
+- [x] **F8. Sharing asks for a buyer's "system ID" that settings never shows.** Show the organisation's ID in settings, with a copy button, and say where to find it.
+  - Done: Settings → Organisation shows "Your Arbor ID" with a Copy button; the sharing form asks for the buyer's Arbor ID and says where they find it.
+
+### Sign-in and sign-up
+
+- [x] **F9. Company sign-in errors are discarded.** The SSO routes return to `/login?error=sso_…` with nine reasons; the login page reads none of them.
+  - Done: `src/lib/login-errors.ts` gives every code a sentence (the nine SSO codes, plus `account_disabled` and `session_revoked` from the session checks, which were also unread). Sign-in recovers from a dropped connection (F7).
+- [x] **F10. The terms checkbox is only checked in the browser, and acceptance is not recorded.** PRD §23.3 requires the acknowledgement to be recorded.
+  - Done without a migration: signup refuses an account unless `acceptTerms` is `true`, and `createAccount` writes a `TERMS_ACKNOWLEDGED` entry as the organisation's first audit-chain entry, in the same transaction, with the PRD §23.3 wording and the terms version (`src/lib/legal/terms-version.ts`). The signup page now shows that wording. Accounts made by company sign-in are not asked; their organisation's admin agreed at signup.
+
+### Product polish
+
+- [x] **F11. Jargon on supplier screens.** The upload page ("certify", "confidence threshold", "records are written"), integrations and API keys ("Declared (Tier B)").
+  - Done: plain wording on the upload, sharing, integrations and API-key screens. `src/lib/__tests__/plain-copy.test.ts` fails if a tier code or the old jargon returns to a supplier screen.
+- [x] **F12. Generic errors and a wrong way out.** The app-wide error page offers "Go to dashboard" to visitors who are not signed in.
+  - Done: the root error page (which also catches public and sign-in pages) says what happened, links to the home page instead of the dashboard, and keeps the reference to quote.
+- [x] **F13. Leftovers from the project template.** Unused starter images in `public/`, a lowercase `'arbor'` site title, no robots file or sitemap.
+  - Done: starter images removed, site title `Arbor`, `robots.ts` (token links, API and sign-in pages kept out) and `sitemap.ts` (public pages only, tested against the public-path list).
+- [x] **F14. Inconsistent dashes.** Spaced hyphens used as dashes in some screens.
+  - Done: 16 strings rewritten; the same scan test catches a spaced hyphen between words in signed-in screens.
+
+### Public site copy
+
+- [x] **F15. The security page undersells what is in place** ("a two-factor setup flow", "relying on any particular deployment posture") and names none of verified TLS, encrypted off-provider backups, scrubbed error tracking or hashed API keys.
+  - Done: the page now states each control, every one checked in code: admin two-factor (`auth-helpers-pure.ts`), sign-in limits, password hashing, sign-out on password reset, verified database TLS, nightly encrypted off-provider backups with a restore check, scrubbed error reports. Pinned by its test. Cloudflare R2, which holds the backups, was missing from the sub-processor list; added (see O-F6).
+- [x] **F16. Home, About, How it works, Pricing and Institutional read as over-hedged.** Repeated "From X to Y" headlines, the "What labels don't claim" section three times, vague closing lines, and institutional claims the data cannot back yet (regulator cross-referencing, explorable statistics).
+  - Done: headlines and closing lines rewritten on Home, About, How it works, CBAM and Pricing; the institutional page frames its four uses as what a partnership would explore. Every claims-register fact kept (C05–C07: clear documents saved as Declared, the link to the limits section). Home pinned by a test.
+
+### Owner decisions (not built)
+
+- **O-F1. Contact domain.** `arbor.io` points at Amazon CloudFront, not this project, and forwards mail through forwardmx.io; settings uses `support@arbor.uk`. Confirm which domain is ours before any address changes.
+- **O-F2. Auto-accepted documents when the constraint check is down.** Today they stay accepted with no check ("degrade, never block"). The alternative is to send them to review.
+- **O-F3. Signup links to legal pages marked as samples.** Clears with legal sign-off (`docs/marketing/todo.md` D4).
+- **O-F4. Seven planned price plans during an invitation-only pilot**, and an About page with no people or company. Content decisions.
+- **O-F5. A real favicon and social preview image.** Brand work.
+- **O-F6. Cloudflare R2 added to the sub-processor list** (`src/lib/legal/subprocessors.ts`, appendix date moved to 28 November 2026). It already holds the encrypted backups, so the list was incomplete. Check the entry with counsel as part of D4.
+- **O-F7. Direct upload needs one real try.** On a preview, upload a PDF over 4.5 MB and confirm it reaches review (F2).

@@ -13,8 +13,12 @@ import { sniffFileType } from '@/lib/upload/sniff'
 import type { SniffedType } from '@/lib/upload/sniff'
 import { VerificationRejectedError, type StatementReference } from '@/lib/nucleos/verification-client'
 
-/** Large enough for a scanned statement; small enough not to be something else. */
-export const MAX_STATEMENT_BYTES = 20 * 1024 * 1024
+/**
+ * The statement is posted through a Vercel Function, which refuses any request
+ * body over 4.5 MB before this code runs. 4 MB leaves room for the form's other
+ * fields; a verifier's statement is a few pages and fits easily.
+ */
+export const MAX_STATEMENT_BYTES = 4 * 1024 * 1024
 
 export interface VerificationDeps {
   db: Pick<PrismaClient, 'cbamVerificationStatement'>
@@ -65,7 +69,7 @@ export function checkStatement(input: {
     }
   }
   if (input.bytes.length === 0 || input.bytes.length > MAX_STATEMENT_BYTES) {
-    return { ok: false, code: 'TOO_LARGE', message: 'The statement must be a PDF of up to 20 MB.' }
+    return { ok: false, code: 'TOO_LARGE', message: 'The statement must be a PDF of up to 4 MB.' }
   }
   if (sniffFileType(input.bytes) !== 'application/pdf') {
     return { ok: false, code: 'NOT_PDF', message: 'The statement must be the verifier’s PDF.' }

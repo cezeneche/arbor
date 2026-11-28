@@ -98,7 +98,7 @@ export default function CbamCompliancePage() {
         <div className="mk-container mk-editorial-grid">
           <div>
             <span className="mk-eyebrow">The deadline</span>
-            <h2>The UK return has a date and a price on it.</h2>
+            <h2>UK CBAM charges start on 1 January 2027.</h2>
           </div>
           <div className="mk-editorial-copy">
             <p>
@@ -127,7 +127,7 @@ export default function CbamCompliancePage() {
         <div className="mk-container">
           <div className="mk-section-head">
             <span className="mk-eyebrow">How it works</span>
-            <h2>From customs entry to a return you can stand behind.</h2>
+            <h2>What Arbor does with each customs entry.</h2>
           </div>
           <div className="mk-detailed-steps">
             {steps.map(step => (
@@ -148,7 +148,7 @@ export default function CbamCompliancePage() {
         <div className="mk-container">
           <div className="mk-section-head">
             <span className="mk-eyebrow">Evidence</span>
-            <h2>Every figure can answer for itself.</h2>
+            <h2>See the source behind each figure.</h2>
             <p>
               When HMRC, an auditor or your own finance team asks where a number came from, the answer is in
               the case.

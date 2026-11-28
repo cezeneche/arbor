@@ -3,23 +3,23 @@ import Link from 'next/link'
 import { pilotRequestHref } from '@/lib/marketing/pilot'
 
 export const metadata: Metadata = {
-  title: 'About Arbor | Operational data with visible evidence quality',
+  title: 'About Arbor',
   description:
-    'Why Arbor is building a reusable operational data record for suppliers and the customers who request their information.',
+    'Why we built Arbor: suppliers answer the same data requests again and again, from documents they already hold.',
 }
 
 const principles = [
   {
     title: 'Evidence stays close',
-    body: 'A stored figure carries its evidence-quality label and available source information, so the person using it can see what supports it.',
+    body: 'A figure read from a document keeps the words it was read from, and every figure carries a label saying how well it is backed.',
   },
   {
     title: 'Corrections stay visible',
-    body: 'A correction creates a new record that supersedes the earlier one. Teams can follow the change history instead of losing the original value.',
+    body: 'A correction is a new record that replaces the old one. The old value stays in the history, so anyone can see what changed.',
   },
   {
     title: 'The supplier chooses access',
-    body: 'Buyers see the records a supplier authorises for them. A downloaded copy remains outside Arbor’s access controls.',
+    body: 'Buyers see only the records a supplier shares with them. A copy a buyer downloads is outside Arbor’s control.',
   },
 ]
 
@@ -29,10 +29,11 @@ export default function AboutPage() {
       <section className="mk-hero mk-about-hero">
         <div className="mk-container">
           <span className="mk-eyebrow mk-eyebrow-light">About Arbor</span>
-          <h1>Operational data should be easier to explain and reuse.</h1>
+          <h1>Answer each data request once.</h1>
           <p>
-            Suppliers are asked for figures that already exist in their bills, logs and invoices. Arbor helps
-            them turn those sources into records that can be reviewed, corrected and shared with permission.
+            Suppliers are asked for the same figures again and again, and those figures already exist in their
+            bills, production logs and invoices. Arbor reads them once and keeps them, with their sources,
+            ready for the next request.
           </p>
         </div>
       </section>
@@ -41,16 +42,18 @@ export default function AboutPage() {
         <div className="mk-container mk-editorial-grid">
           <div>
             <span className="mk-eyebrow">Our purpose</span>
-            <h2>Less rebuilding. More clarity about the figure.</h2>
+            <h2>Stop finding and copying the same figures for every customer.</h2>
           </div>
           <div className="mk-editorial-copy">
             <p>
-              The same electricity or production figure may be requested by several customers in several
-              formats. Re-entering it each time takes work and makes its provenance harder to follow.
+              Several customers ask for the same electricity or production figure, each in their own format.
+              Copying it out again each time takes hours, and after a few rounds nobody can say which bill it
+              came from.
             </p>
             <p>
-              Arbor keeps the operational record and its evidence-quality status together. A team can start
-              the next response from a figure it can inspect rather than searching for the document again.
+              Arbor keeps each figure with its label and, where it came from a document, the words it was read
+              from. The next answer starts from a figure your team can check, not from a search through the
+              files.
             </p>
           </div>
         </div>
@@ -60,19 +63,19 @@ export default function AboutPage() {
         <div className="mk-container">
           <div className="mk-section-head">
             <span className="mk-eyebrow">What we build</span>
-            <h2>A repository for operational records.</h2>
+            <h2>Your business figures and their source documents, kept together.</h2>
             <p>
-              Arbor extracts supported fields from documents, stores records with visible labels and enables
-              controlled sharing. AI reads documents and helps answer questions about your records; answering
-              a question never changes a record.
+              Arbor reads the figures in your documents, stores each with a label, and shares them only with
+              the customers you choose. AI reads the documents and helps answer questions about your records;
+              answering a question never changes a record.
             </p>
           </div>
           <div className="mk-about-boundary">
             <div>
               <strong>What Arbor helps with</strong>
               <p>
-                Collecting documents, reviewing figures, keeping correction history and reusing authorised
-                records.
+                Collecting documents, checking figures, keeping a history of corrections, and answering
+                customer requests from records you have already checked.
               </p>
             </div>
             <div>
@@ -98,7 +101,7 @@ export default function AboutPage() {
         <div className="mk-container">
           <div className="mk-section-head">
             <span className="mk-eyebrow">Our principles</span>
-            <h2>Make each record useful to the next person who needs it.</h2>
+            <h2>What we hold ourselves to.</h2>
           </div>
           <div className="mk-tier-grid">
             {principles.map(item => (
@@ -115,12 +118,12 @@ export default function AboutPage() {
         <div className="mk-container mk-editorial-grid">
           <div>
             <span className="mk-eyebrow">Get in touch</span>
-            <h2>Tell us what you are trying to manage or request.</h2>
+            <h2>Tell us what you need.</h2>
           </div>
           <div className="mk-editorial-copy">
             <p>
-              We welcome conversations with suppliers, buyers and institutional teams about operational
-              documents, data requests and pilot fit.
+              Whether you answer data requests, send them, or need them for research or policy, tell us which
+              documents and requests you deal with and we will say whether the pilot fits.
             </p>
             <div className="mk-about-contacts">
               <a href="mailto:hello@arbor.io">General enquiries · hello@arbor.io</a>

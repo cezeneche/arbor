@@ -10,7 +10,7 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'arbor',
+  title: 'Arbor',
   description: 'Certified operational data infrastructure for manufacturers, suppliers, and producers.',
 }
 

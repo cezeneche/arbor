@@ -6,7 +6,7 @@ import { pilotRequestHref } from '@/lib/marketing/pilot'
 export const metadata: Metadata = {
   title: 'Arbor | Operational records you can reuse',
   description:
-    'Turn supported operational documents into evidence-labelled records. Review the figures, keep their sources in view, and share current records with authorised customers.',
+    'Upload the bills, invoices and production logs you already have. Arbor reads the figures, shows where each one came from, and keeps them ready to share when a customer asks.',
 }
 
 const workflow = [
@@ -68,10 +68,10 @@ export default function HomePage() {
         <div className="mk-container mk-hero-grid">
           <div className="mk-hero-copy">
             <span className="mk-eyebrow mk-eyebrow-light">For manufacturers, suppliers and producers</span>
-            <h1>Operational data, ready to reuse.</h1>
+            <h1>Find a figure once. Use it for every customer who asks.</h1>
             <p>
-              Upload supported documents. Arbor extracts key figures, shows their evidence and review status,
-              and helps you share current records with authorised customers.
+              Upload the bills, invoices and production logs you already have. Arbor reads the figures, shows
+              the words each one was read from, and keeps them ready to share when a customer asks.
             </p>
             <div className="mk-actions">
               <a className="mk-button mk-button-light" href={pilotRequestHref('supplier')}>
@@ -91,11 +91,13 @@ export default function HomePage() {
         <div className="mk-container mk-benefit-grid">
           <div>
             <strong>Reuse figures</strong>
-            <span>Answer another request without starting from the document search.</span>
+            <span>Answer the next request without searching for the bill again.</span>
           </div>
           <div>
             <strong>See the evidence</strong>
-            <span>Keep available source information and review status beside each record.</span>
+            <span>
+              A figure read from a document keeps the words it came from, and whether someone checked it.
+            </span>
           </div>
           <div>
             <strong>Track corrections</strong>
@@ -103,7 +105,7 @@ export default function HomePage() {
           </div>
           <div>
             <strong>Choose access</strong>
-            <span>Share authorised records with the customers who need them.</span>
+            <span>Share only the records you choose, with the customers you choose.</span>
           </div>
         </div>
       </section>
@@ -139,8 +141,8 @@ export default function HomePage() {
               different format.
             </p>
             <p>
-              Arbor keeps the figure, its label and available evidence together, so the next response can
-              start with a record your team can inspect and correct.
+              With Arbor, the second request starts from the figure already on file, beside the bill it was
+              read from and a label saying how well it is backed. Your team checks it and sends it.
             </p>
           </div>
         </div>
@@ -150,10 +152,10 @@ export default function HomePage() {
         <div className="mk-container">
           <div className="mk-section-head">
             <span className="mk-eyebrow">How it works</span>
-            <h2>From document to a record you can use again.</h2>
+            <h2>Four steps, once per document.</h2>
             <p>
-              The workflow keeps extraction, review and sharing distinct, so the evidence quality stays
-              visible.
+              Anything Arbor is unsure of waits for you to check it, and every figure keeps its label when you
+              share it.
             </p>
           </div>
           <div className="mk-workflow-grid">
@@ -166,7 +168,7 @@ export default function HomePage() {
             ))}
           </div>
           <Link className="mk-text-link" href="/how-it-works">
-            Explore the full workflow <span aria-hidden="true">→</span>
+            How it works in detail <span aria-hidden="true">→</span>
           </Link>
         </div>
       </section>
@@ -175,7 +177,7 @@ export default function HomePage() {
         <div className="mk-container">
           <div className="mk-section-head">
             <span className="mk-eyebrow">Evidence quality</span>
-            <h2>A label that tells you what sits behind the figure.</h2>
+            <h2>Three labels, so nobody mistakes an estimate for a measurement.</h2>
             <p>
               Each label says what sits behind a figure: its source and whether it was reviewed.{' '}
               <Link href="/how-it-works#limits">What labels don’t claim</Link>.
@@ -196,15 +198,15 @@ export default function HomePage() {
         <div className="mk-container">
           <div className="mk-section-head">
             <span className="mk-eyebrow">Two sides of the exchange</span>
-            <h2>Useful for the team sending data and the team requesting it.</h2>
+            <h2>For the supplier answering, and the customer asking.</h2>
           </div>
           <div className="mk-audience-grid">
             <article className="mk-audience-card">
               <span className="mk-eyebrow">For suppliers</span>
-              <h3>Keep answers close to their source.</h3>
+              <h3>Answer from what you already hold.</h3>
               <p>
-                Organise operational figures from documents you already hold. Review exceptions, track
-                corrections and share authorised records when a customer asks.
+                Upload the documents you already keep. Check anything Arbor is unsure of, correct what is
+                wrong, and share records when a customer asks.
               </p>
               <a className="mk-text-link" href={pilotRequestHref('supplier')}>
                 Request supplier pilot access <span aria-hidden="true">→</span>
@@ -212,10 +214,10 @@ export default function HomePage() {
             </article>
             <article className="mk-audience-card mk-audience-card-dark">
               <span className="mk-eyebrow mk-eyebrow-light">For buyers</span>
-              <h3>Ask for data you can assess.</h3>
+              <h3>See what backs each figure you receive.</h3>
               <p>
-                Request structured information from participating suppliers and review the evidence quality of
-                records they choose to share with you.
+                Send suppliers a request for the figures you need. For each record they share, you see whether
+                it was read from a document, declared or estimated.
               </p>
               <a className="mk-text-link" href={pilotRequestHref('buyer')}>
                 Request buyer pilot access <span aria-hidden="true">→</span>
@@ -229,10 +231,10 @@ export default function HomePage() {
         <div className="mk-container">
           <div className="mk-section-head">
             <span className="mk-eyebrow">Operational domains</span>
-            <h2>Make different kinds of operational data easier to find.</h2>
+            <h2>Eight kinds of data, each kept in its place.</h2>
             <p>
-              Records are grouped into eight domains, so figures are easy to find again. Which figures Arbor
-              can read depends on the document type.
+              Arbor files every figure under one of eight headings, so you can find it again. You never sort
+              anything yourself. Which figures Arbor can read depends on the document.
             </p>
           </div>
           <div className="mk-domain-grid">
@@ -250,8 +252,8 @@ export default function HomePage() {
         <div className="mk-container mk-close-inner">
           <div>
             <span className="mk-eyebrow mk-eyebrow-light">Private pilot</span>
-            <h2>Bring your next data request into a clearer workflow.</h2>
-            <p>Tell us what documents and customer requests you handle. Pilot access is by invitation.</p>
+            <h2>Answer your next customer request from records you already hold.</h2>
+            <p>Tell us which documents you keep and which requests you get. Pilot access is by invitation.</p>
           </div>
           <a className="mk-button mk-button-light" href={pilotRequestHref()}>
             Request pilot access

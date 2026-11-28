@@ -126,9 +126,9 @@ export default async function ReviewPage() {
       >
         {items.length === 0
           ? flaggedItems.length === 0
-            ? 'Everything is up to date - nothing needs checking right now.'
-            : 'No documents to check. Some saved records need a decision - see below.'
-          : `${totalFields} value${totalFields === 1 ? '' : 's'} across ${items.length} document${items.length === 1 ? '' : 's'} to check - about ${estimatedMinutes} minute${estimatedMinutes === 1 ? '' : 's'}.${flaggedTotal > 0 ? ` ${flaggedTotal} we weren't sure about are highlighted.` : ''}`}
+            ? 'Everything is up to date. Nothing needs checking.'
+            : 'No documents to check. Some saved records need a decision; they are listed below.'
+          : `${totalFields} value${totalFields === 1 ? '' : 's'} across ${items.length} document${items.length === 1 ? '' : 's'} to check, about ${estimatedMinutes} minute${estimatedMinutes === 1 ? '' : 's'}.${flaggedTotal > 0 ? ` ${flaggedTotal} we weren't sure about are highlighted.` : ''}`}
       </p>
 
       <ReviewQueue
