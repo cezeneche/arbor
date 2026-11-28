@@ -149,7 +149,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
         >
           This document appears to be in{' '}
           <strong style={{ fontWeight: typography.weights.medium }}>{detectedLanguage}</strong>. Values are
-          shown as extracted - check numeric fields and units carefully.
+          shown as written in it. Check numbers and units carefully.
         </div>
       )}
 
@@ -168,7 +168,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
         >
           This image was flagged as{' '}
           <strong style={{ fontWeight: typography.weights.medium }}>{qualityLabel}</strong> quality
-          {qualityIssues ? ` (${qualityIssues})` : ''}. Some values may have been misread - verify before
+          {qualityIssues ? ` (${qualityIssues})` : ''}. Some values may have been misread. Check them before
           confirming.
         </div>
       )}

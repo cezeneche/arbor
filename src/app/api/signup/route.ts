@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
       {
         error:
           access.reason === 'closed'
-            ? 'arbor is in a private pilot and is not taking new sign-ups. Email hello@arbor.io to ask for access.'
+            ? 'Arbor is in a private pilot and is not taking new sign-ups. Email hello@arbor.io to ask for access.'
             : 'That invite code is not valid. Email hello@arbor.io if you need one.',
         code: access.reason === 'closed' ? 'SIGNUP_CLOSED' : 'INVITE_REQUIRED',
       },

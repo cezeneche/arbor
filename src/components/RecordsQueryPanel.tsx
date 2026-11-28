@@ -404,7 +404,7 @@ export function RecordsQueryPanel({
                       marginLeft: 'auto',
                     }}
                   >
-                    Showing top results - refine your query for more
+                    Showing the first results. Narrow your question to see the rest.
                   </span>
                 )}
               </div>

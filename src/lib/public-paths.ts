@@ -8,6 +8,8 @@
 
 const PUBLIC_PREFIXES = [
   // Marketing + informational
+  '/robots.txt',
+  '/sitemap.xml',
   '/pricing',
   '/legal',
   '/security',

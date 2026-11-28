@@ -51,7 +51,7 @@ export default function RootError({
             margin: `0 0 ${spacing[1]}`,
           }}
         >
-          Something went wrong
+          This page could not be shown
         </h1>
         <p
           style={{
@@ -62,8 +62,8 @@ export default function RootError({
             margin: `0 0 ${spacing[3]}`,
           }}
         >
-          An unexpected error occurred. Your data is safe — nothing has been changed. Try again, or return to
-          the dashboard.
+          Something failed on our side. Nothing you saved has changed. Try again, or go to the home page. If
+          it keeps happening, quote the reference below when you contact us.
           {error.digest && (
             <span
               style={{
@@ -95,7 +95,7 @@ export default function RootError({
             Try again
           </button>
           <a
-            href="/dashboard"
+            href="/"
             style={{
               padding: '10px 20px',
               fontSize: typography.sizes.sm,
@@ -107,7 +107,7 @@ export default function RootError({
               textDecoration: 'none',
             }}
           >
-            Go to dashboard
+            Go to the home page
           </a>
         </div>
       </div>

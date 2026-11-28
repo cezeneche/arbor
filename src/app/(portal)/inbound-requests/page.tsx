@@ -414,7 +414,7 @@ export default async function InboundRequestsPage() {
                     {missingFields.length > 0
                       ? `Missing: ${missingFields.map(m => m.replace(/_/g, ' ')).join(', ')}. Upload a document covering this to answer it.`
                       : pf.reason === 'could_not_parse'
-                        ? "We couldn't tell exactly what was being asked - open the email and respond manually."
+                        ? "We couldn't tell exactly what was being asked. Open the email and reply to it yourself."
                         : 'Some requested data is not in your records yet.'}
                   </div>
                   <div

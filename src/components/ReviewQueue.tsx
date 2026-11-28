@@ -144,7 +144,7 @@ export function ReviewQueue({
     setDocs(remaining)
     router.refresh()
     if (remaining.some(d => !d.needsImportDate))
-      setError('Some documents could not be confirmed automatically - check their values below.')
+      setError('Some documents could not be confirmed automatically. Check their values below.')
   }
 
   // Survives the row leaving the queue. Once a document is confirmed it is gone
@@ -357,7 +357,7 @@ export function ReviewQueue({
                           }}
                         >
                           {f.flagReason ??
-                            `We weren't sure - please check (${(f.confidenceScore * 100).toFixed(0)}%)`}
+                            `We weren't sure about this. Check it (${(f.confidenceScore * 100).toFixed(0)}%)`}
                         </div>
                       )}
                     </div>
