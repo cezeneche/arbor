@@ -113,3 +113,50 @@ From the 17 October 2026 audit in `docs/production-readiness.md`, which says why
   - Done with E2: `isCronRequest` in `src/lib/cron.ts` (SHA-256 then `timingSafeEqual`), used by the seven cron routes and readiness.
 - [x] **E8. Write it down.** Postmortems for the Supabase and Upstash losses (`docs/postmortems/`); three SLOs (readiness availability, extraction completion time, certified-write success); refresh the risk register.
   - Done (#167): four postmortems (the two September losses and both Nucleos outages of 7 November), `docs/slos.md` with targets, measures and error budgets, and the risk register reviewed with five new risks, each with an owner and an open action.
+
+## F. Review of 28 November 2026
+
+Two source-code reviews of the product and the public site, every finding checked against the code before it was listed. Neither was a signed-in walkthrough of the live site. Owner decisions are listed separately at the end.
+
+### Breaking
+
+- [x] **F1. CI fails on a new `effect` advisory** (GHSA-7589-6fvf-x4pw, high), reached through `prisma` → `@prisma/config`, which pins `effect` 3.20.0. Every PR is blocked by the dependency gate.
+  - Done: an npm override lifts `effect` to the patched 3.22 line (3.22.5). Same major version; only Prisma's config loader uses it.
+
+### Uploads
+
+- [ ] **F2. Files over 4.5 MB cannot be uploaded.** The form posts the file through a Vercel Function, whose request body limit is 4.5 MB. Vercel's refusal is not JSON, so the screen says "Network error." The upload page says 20 MB, How it works says 50 MB, the route enforces 50 MB. The CBAM verifier statement (20 MB) goes the same way.
+- [ ] **F3. Retrying a batch uploads the successful files again**, making duplicate documents and spending upload allowance. A selected file cannot be removed either.
+- [ ] **F4. "Ready" is shown while the document is still being read**, and the progress check gives up after 2 minutes (extraction may take 240 s) with "may be unsupported or unreadable. Try uploading it again", which invites a duplicate.
+- [ ] **F5. The upload picker cannot be opened with the keyboard.**
+
+### Sharing
+
+- [ ] **F6. Suppliers have no link to Access control.** The settings link is shown only to buyers, though its text describes the supplier's view. PRD §21.1: the supplier can revoke access at any time.
+- [ ] **F7. Granting or revoking access can fail silently.** A dropped connection leaves the button busy for good; a refused revoke shows nothing. Sign-in has the same stuck-button fault.
+- [ ] **F8. Sharing asks for a buyer's "system ID" that settings never shows.** Show the organisation's ID in settings, with a copy button, and say where to find it.
+
+### Sign-in and sign-up
+
+- [ ] **F9. Company sign-in errors are discarded.** The SSO routes return to `/login?error=sso_…` with nine reasons; the login page reads none of them.
+- [ ] **F10. The terms checkbox is only checked in the browser, and acceptance is not recorded.** PRD §23.3 requires the acknowledgement to be recorded. Needs a migration (applied by hand before merge).
+
+### Product polish
+
+- [ ] **F11. Jargon on supplier screens.** The upload page ("certify", "confidence threshold", "records are written"), integrations and API keys ("Declared (Tier B)").
+- [ ] **F12. Generic errors and a wrong way out.** The app-wide error page offers "Go to dashboard" to visitors who are not signed in.
+- [ ] **F13. Leftovers from the project template.** Unused starter images in `public/`, a lowercase `'arbor'` site title, no robots file or sitemap.
+- [ ] **F14. Inconsistent dashes.** Spaced hyphens used as dashes in some screens.
+
+### Public site copy
+
+- [ ] **F15. The security page undersells what is in place** ("a two-factor setup flow", "relying on any particular deployment posture") and names none of verified TLS, encrypted off-provider backups, scrubbed error tracking or hashed API keys.
+- [ ] **F16. Home, About, How it works, Pricing and Institutional read as over-hedged.** Repeated "From X to Y" headlines, the "What labels don't claim" section three times, vague closing lines, and institutional claims the data cannot back yet (regulator cross-referencing, explorable statistics).
+
+### Owner decisions (not built)
+
+- **O-F1. Contact domain.** `arbor.io` points at Amazon CloudFront, not this project, and forwards mail through forwardmx.io; settings uses `support@arbor.uk`. Confirm which domain is ours before any address changes.
+- **O-F2. Auto-accepted documents when the constraint check is down.** Today they stay accepted with no check ("degrade, never block"). The alternative is to send them to review.
+- **O-F3. Signup links to legal pages marked as samples.** Clears with legal sign-off (`docs/marketing/todo.md` D4).
+- **O-F4. Seven planned price plans during an invitation-only pilot**, and an About page with no people or company. Content decisions.
+- **O-F5. A real favicon and social preview image.** Brand work.
