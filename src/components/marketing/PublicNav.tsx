@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { colours, typography } from '@/lib/design-system'
 import { pilotRequestHref } from '@/lib/marketing/pilot'
 
 const links = [
@@ -49,20 +48,9 @@ function Navigation({ pathname }: { pathname: string }) {
       onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
       }}
-      style={{ backgroundColor: colours.surface, borderBottom: `1px solid ${colours.border}` }}
     >
       <div className="mk-site-frame mk-nav-inner">
-        <Link
-          href="/"
-          onClick={() => setOpen(false)}
-          style={{
-            fontSize: typography.sizes.base,
-            fontWeight: typography.weights.medium,
-            color: colours.navy,
-            textDecoration: 'none',
-          }}
-          aria-label="arbor home"
-        >
+        <Link href="/" onClick={() => setOpen(false)} className="mk-wordmark" aria-label="arbor home">
           arbor
         </Link>
         <button

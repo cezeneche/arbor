@@ -1,14 +1,12 @@
 import type { Metadata } from 'next'
 import { PilotRequestForm } from '@/components/marketing/PilotRequestForm'
+import { planNames } from '@/lib/marketing/plans'
 
 export const metadata: Metadata = {
   title: 'Request Arbor pilot access',
   description:
     'Tell Arbor about your organisation, your role and the operational data you need to manage or request. Pilot access is by invitation.',
 }
-
-const supplierPlans = ['Starter', 'Micro', 'Small', 'Growth']
-const buyerPlans = ['Standard', 'Business', 'Enterprise']
 
 export default async function RequestAccessPage({
   searchParams,
@@ -21,11 +19,11 @@ export default async function RequestAccessPage({
       ? params.audience
       : 'general'
   const importer = audience === 'importer'
-  const plans = audience === 'supplier' ? supplierPlans : audience === 'buyer' ? buyerPlans : []
+  const plans = planNames(audience)
   const plan = params.plan && plans.includes(params.plan) ? params.plan : ''
 
   return (
-    <section className="mk-section mk-section-warm mk-request-section">
+    <section className="mk-section mk-section-warm">
       <div className="mk-container mk-request-grid">
         <div className="mk-request-intro">
           <span className="mk-eyebrow">Private pilot</span>

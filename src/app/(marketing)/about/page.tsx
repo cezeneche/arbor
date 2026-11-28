@@ -10,15 +10,15 @@ export const metadata: Metadata = {
 
 const principles = [
   {
-    title: 'Evidence stays close',
+    title: 'Evidence stays close.',
     body: 'A figure read from a document keeps the words it was read from, and every figure carries a label saying how well it is backed.',
   },
   {
-    title: 'Corrections stay visible',
+    title: 'Corrections stay visible.',
     body: 'A correction is a new record that replaces the old one. The old value stays in the history, so anyone can see what changed.',
   },
   {
-    title: 'The supplier chooses access',
+    title: 'The supplier chooses access.',
     body: 'Buyers see only the records a supplier shares with them. A copy a buyer downloads is outside Arbor’s control.',
   },
 ]
@@ -26,7 +26,7 @@ const principles = [
 export default function AboutPage() {
   return (
     <>
-      <section className="mk-hero mk-about-hero">
+      <section className="mk-hero">
         <div className="mk-container">
           <span className="mk-eyebrow mk-eyebrow-light">About Arbor</span>
           <h1>Answer each data request once.</h1>
@@ -39,12 +39,9 @@ export default function AboutPage() {
       </section>
 
       <section className="mk-section">
-        <div className="mk-container mk-editorial-grid">
+        <div className="mk-container mk-statement">
+          <h2>Stop finding and copying the same figures for every customer.</h2>
           <div>
-            <span className="mk-eyebrow">Our purpose</span>
-            <h2>Stop finding and copying the same figures for every customer.</h2>
-          </div>
-          <div className="mk-editorial-copy">
             <p>
               Several customers ask for the same electricity or production figure, each in their own format.
               Copying it out again each time takes hours, and after a few rounds nobody can say which bill it
@@ -62,7 +59,6 @@ export default function AboutPage() {
       <section className="mk-section mk-section-warm">
         <div className="mk-container">
           <div className="mk-section-head">
-            <span className="mk-eyebrow">What we build</span>
             <h2>Your business figures and their source documents, kept together.</h2>
             <p>
               Arbor reads the figures in your documents, stores each with a label, and shares them only with
@@ -70,7 +66,7 @@ export default function AboutPage() {
               answering a question never changes a record.
             </p>
           </div>
-          <div className="mk-about-boundary">
+          <div className="mk-columns">
             <div>
               <strong>What Arbor helps with</strong>
               <p>
@@ -97,27 +93,22 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="mk-section mk-section-sage">
-        <div className="mk-container">
-          <div className="mk-section-head">
-            <span className="mk-eyebrow">Our principles</span>
-            <h2>What we hold ourselves to.</h2>
-          </div>
-          <div className="mk-tier-grid">
+      <section className="mk-section">
+        <div className="mk-container mk-editorial-grid">
+          <h2>What we hold ourselves to.</h2>
+          <div className="mk-prose">
             {principles.map(item => (
-              <article className="mk-tier-card" key={item.title}>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-              </article>
+              <p key={item.title}>
+                <strong>{item.title}</strong> {item.body}
+              </p>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="mk-section">
+      <section className="mk-section mk-section-sage">
         <div className="mk-container mk-editorial-grid">
           <div>
-            <span className="mk-eyebrow">Get in touch</span>
             <h2>Tell us what you need.</h2>
           </div>
           <div className="mk-editorial-copy">

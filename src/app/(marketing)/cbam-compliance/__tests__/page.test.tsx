@@ -31,6 +31,10 @@ describe('CBAM compliance page', () => {
     for (const link of links) expect(link).toHaveAttribute('href', '/request-access?audience=importer')
   })
 
+  it('says when charges begin once, in the opening, not again as a heading', () => {
+    expect(screen.queryByRole('heading', { name: /1 January 2027/ })).not.toBeInTheDocument()
+  })
+
   it('gives no EU deadline it could not check', () => {
     expect(screen.queryByText(/31 August 2027|30 September 2027/)).not.toBeInTheDocument()
   })

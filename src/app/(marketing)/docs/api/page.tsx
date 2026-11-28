@@ -52,7 +52,7 @@ def verify(raw_body: bytes, header: str, secret: str) -> bool:
 
 export default function ApiDocsPage() {
   return (
-    <div className="mk-doc-page">
+    <div>
       <header className="mk-page-intro">
         <div className="mk-container">
           <span className="mk-eyebrow">Developer guide</span>
