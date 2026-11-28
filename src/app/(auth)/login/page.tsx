@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { signIn } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { colours, typography, spacing, textStyles } from '@/lib/design-system'
+import { loginErrorMessage } from '@/lib/login-errors'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -18,18 +19,21 @@ export default function LoginPage() {
     setError(null)
     setLoading(true)
 
-    const result = await signIn('credentials', {
-      email,
-      password,
-      redirect: false,
-    })
-
-    setLoading(false)
-
-    if (result?.error) {
-      setError('Invalid email or password.')
-    } else {
-      router.push('/dashboard')
+    try {
+      const result = await signIn('credentials', {
+        email,
+        password,
+        redirect: false,
+      })
+      if (result?.error) {
+        setError('Invalid email or password.')
+      } else {
+        router.push('/dashboard')
+      }
+    } catch {
+      setError('Sign-in did not reach Arbor. Check your connection and try again.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -120,6 +124,14 @@ export default function LoginPage() {
             }}
           />
         </div>
+
+        {/* Why company sign-in or a session check sent the user here, if it did.
+            In Suspense: reading the address must not stop the form rendering. */}
+        {!error && (
+          <Suspense fallback={null}>
+            <ReturnedWithReason />
+          </Suspense>
+        )}
 
         {error && (
           <p
@@ -238,5 +250,28 @@ export default function LoginPage() {
         </Link>
       </p>
     </div>
+  )
+}
+
+// Company sign-in (src/app/api/workos/*) and the session checks send people
+// back to /login?error=<code>. Shown until the next sign-in attempt.
+function ReturnedWithReason() {
+  const message = loginErrorMessage(useSearchParams().get('error'))
+  if (!message) return null
+  return (
+    <p
+      role="alert"
+      style={{
+        fontSize: typography.sizes.sm,
+        fontWeight: typography.weights.light,
+        color: colours.red,
+        backgroundColor: colours.redBg,
+        padding: '10px 12px',
+        borderRadius: '4px',
+        margin: 0,
+      }}
+    >
+      {message}
+    </p>
   )
 }

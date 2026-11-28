@@ -7,6 +7,7 @@ import { getClientIp } from '@/lib/rate-limit-pure'
 import { createAccount, EmailTakenError } from '@/lib/auth/create-account'
 import { checkSignupAccess } from '@/lib/signup-access'
 import { sendEmailVerification } from '@/lib/auth/verify-email-send'
+import { TERMS_VERSION } from '@/lib/legal/terms-version'
 
 const signupSchema = z.object({
   companyName: z.string().min(1).max(200),
@@ -17,6 +18,9 @@ const signupSchema = z.object({
   password: z.string().min(8),
   entityType: z.enum(['SUPPLIER', 'BUYER']).default('SUPPLIER'),
   inviteCode: z.string().max(100).optional(),
+  // Agreement to the Terms and Privacy Policy, checked here and not only in the
+  // browser; createAccount records it in the audit chain (PRD §23.3).
+  acceptTerms: z.literal(true).optional(),
 })
 
 export async function POST(req: NextRequest) {
@@ -31,6 +35,15 @@ export async function POST(req: NextRequest) {
 
   if (!parsed.success) {
     return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
+  }
+  if (parsed.data.acceptTerms !== true) {
+    return NextResponse.json(
+      {
+        error: 'Agree to the Terms of Service and Privacy Policy to create an account.',
+        code: 'TERMS_REQUIRED',
+      },
+      { status: 400 },
+    )
   }
 
   const access = checkSignupAccess(parsed.data.inviteCode, process.env)
@@ -70,6 +83,7 @@ export async function POST(req: NextRequest) {
       name,
       email,
       passwordHash,
+      termsVersion: TERMS_VERSION,
     }))
   } catch (e) {
     if (e instanceof EmailTakenError) {

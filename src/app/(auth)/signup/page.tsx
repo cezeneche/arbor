@@ -5,6 +5,7 @@ import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { colours, typography, spacing, textStyles } from '@/lib/design-system'
+import { ONBOARDING_ACKNOWLEDGEMENT } from '@/lib/legal/terms-version'
 import { pilotRequestHref } from '@/lib/marketing/pilot'
 
 const SECTORS = [
@@ -65,7 +66,17 @@ export default function SignupPage() {
       const res = await fetch('/api/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ companyName, sector, country, name, email, password, entityType, inviteCode }),
+        body: JSON.stringify({
+          companyName,
+          sector,
+          country,
+          name,
+          email,
+          password,
+          entityType,
+          inviteCode,
+          acceptTerms: agreedToTerms,
+        }),
       })
 
       const data = await res.json().catch(() => null)
@@ -316,7 +327,18 @@ export default function SignupPage() {
           </p>
         </div>
 
-        {/* Terms acceptance */}
+        {/* Terms acceptance, with the onboarding acknowledgement it records (PRD §23.3) */}
+        <p
+          style={{
+            fontSize: typography.sizes.xs,
+            fontWeight: typography.weights.light,
+            color: colours.textSecondary,
+            lineHeight: '1.5',
+            margin: `${spacing[1]} 0 0`,
+          }}
+        >
+          {ONBOARDING_ACKNOWLEDGEMENT}
+        </p>
         <label
           style={{
             display: 'flex',

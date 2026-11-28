@@ -140,14 +140,16 @@ Two source-code reviews of the product and the public site, every finding checke
 - [x] **F6. Suppliers have no link to Access control.** The settings link is shown only to buyers, though its text describes the supplier's view. PRD §21.1: the supplier can revoke access at any time.
   - Done: Access control is listed in Settings for every organisation (`src/lib/settings-links.ts`).
 - [x] **F7. Granting or revoking access can fail silently.** A dropped connection leaves the button busy for good; a refused revoke shows nothing. Sign-in has the same stuck-button fault.
-  - Done for grant and revoke: both recover from a dropped connection and a refusal that is not JSON; a failed revoke says the buyer still has access. Sign-in is in F9's change.
+  - Done: grant and revoke recover from a dropped connection and a refusal that is not JSON, and a failed revoke says the buyer still has access. Sign-in recovers the same way (with F9).
 - [x] **F8. Sharing asks for a buyer's "system ID" that settings never shows.** Show the organisation's ID in settings, with a copy button, and say where to find it.
   - Done: Settings → Organisation shows "Your Arbor ID" with a Copy button; the sharing form asks for the buyer's Arbor ID and says where they find it.
 
 ### Sign-in and sign-up
 
-- [ ] **F9. Company sign-in errors are discarded.** The SSO routes return to `/login?error=sso_…` with nine reasons; the login page reads none of them.
-- [ ] **F10. The terms checkbox is only checked in the browser, and acceptance is not recorded.** PRD §23.3 requires the acknowledgement to be recorded. Needs a migration (applied by hand before merge).
+- [x] **F9. Company sign-in errors are discarded.** The SSO routes return to `/login?error=sso_…` with nine reasons; the login page reads none of them.
+  - Done: `src/lib/login-errors.ts` gives every code a sentence (the nine SSO codes, plus `account_disabled` and `session_revoked` from the session checks, which were also unread). Sign-in recovers from a dropped connection (F7).
+- [x] **F10. The terms checkbox is only checked in the browser, and acceptance is not recorded.** PRD §23.3 requires the acknowledgement to be recorded.
+  - Done without a migration: signup refuses an account unless `acceptTerms` is `true`, and `createAccount` writes a `TERMS_ACKNOWLEDGED` entry as the organisation's first audit-chain entry, in the same transaction, with the PRD §23.3 wording and the terms version (`src/lib/legal/terms-version.ts`). The signup page now shows that wording. Accounts made by company sign-in are not asked; their organisation's admin agreed at signup.
 
 ### Product polish
 
