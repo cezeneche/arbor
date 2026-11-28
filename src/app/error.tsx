@@ -2,6 +2,7 @@
 
 import * as Sentry from '@sentry/nextjs'
 import { useEffect } from 'react'
+import Link from 'next/link'
 import { colours, typography, spacing } from '@/lib/design-system'
 
 // Root error boundary — catches any uncaught render/server error below the root
@@ -94,7 +95,7 @@ export default function RootError({
           >
             Try again
           </button>
-          <a
+          <Link
             href="/"
             style={{
               padding: '10px 20px',
@@ -108,7 +109,7 @@ export default function RootError({
             }}
           >
             Go to the home page
-          </a>
+          </Link>
         </div>
       </div>
     </div>
