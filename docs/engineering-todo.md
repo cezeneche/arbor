@@ -137,9 +137,12 @@ Two source-code reviews of the product and the public site, every finding checke
 
 ### Sharing
 
-- [ ] **F6. Suppliers have no link to Access control.** The settings link is shown only to buyers, though its text describes the supplier's view. PRD §21.1: the supplier can revoke access at any time.
-- [ ] **F7. Granting or revoking access can fail silently.** A dropped connection leaves the button busy for good; a refused revoke shows nothing. Sign-in has the same stuck-button fault.
-- [ ] **F8. Sharing asks for a buyer's "system ID" that settings never shows.** Show the organisation's ID in settings, with a copy button, and say where to find it.
+- [x] **F6. Suppliers have no link to Access control.** The settings link is shown only to buyers, though its text describes the supplier's view. PRD §21.1: the supplier can revoke access at any time.
+  - Done: Access control is listed in Settings for every organisation (`src/lib/settings-links.ts`).
+- [x] **F7. Granting or revoking access can fail silently.** A dropped connection leaves the button busy for good; a refused revoke shows nothing. Sign-in has the same stuck-button fault.
+  - Done for grant and revoke: both recover from a dropped connection and a refusal that is not JSON; a failed revoke says the buyer still has access. Sign-in is in F9's change.
+- [x] **F8. Sharing asks for a buyer's "system ID" that settings never shows.** Show the organisation's ID in settings, with a copy button, and say where to find it.
+  - Done: Settings → Organisation shows "Your Arbor ID" with a Copy button; the sharing form asks for the buyer's Arbor ID and says where they find it.
 
 ### Sign-in and sign-up
 

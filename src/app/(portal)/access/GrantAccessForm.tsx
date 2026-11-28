@@ -57,23 +57,30 @@ export function GrantAccessForm({ knownBuyers }: { knownBuyers: Buyer[] }) {
     setSubmitting(true)
     setError(null)
 
-    const res = await fetch('/api/grants', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        granteeEntityId: effectiveBuyerId,
-        domain,
-        periodStart: new Date(periodStart).toISOString(),
-        periodEnd: new Date(periodEnd).toISOString(),
-        consent,
-      }),
-    })
-
-    const data = await res.json()
-    setSubmitting(false)
+    let res: Response
+    let data: { error?: string } = {}
+    try {
+      res = await fetch('/api/grants', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          granteeEntityId: effectiveBuyerId,
+          domain,
+          periodStart: new Date(periodStart).toISOString(),
+          periodEnd: new Date(periodEnd).toISOString(),
+          consent,
+        }),
+      })
+      data = await res.json().catch(() => ({}))
+    } catch {
+      setError('Nothing was shared. Check your connection and try again.')
+      return
+    } finally {
+      setSubmitting(false)
+    }
 
     if (!res.ok) {
-      setError(data.error ?? 'Something went wrong. Please try again.')
+      setError(data.error ?? 'Nothing was shared. Try again.')
       return
     }
 
@@ -147,9 +154,12 @@ export function GrantAccessForm({ knownBuyers }: { knownBuyers: Buyer[] }) {
       <form onSubmit={handleSubmit}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div>
-            <label style={labelStyle}>Buyer</label>
+            <label htmlFor="grant-buyer" style={labelStyle}>
+              Buyer
+            </label>
             {knownBuyers.length > 0 && (
               <select
+                id={knownBuyers.length > 0 ? 'grant-buyer' : undefined}
                 value={customBuyerId ? '' : buyerEntityId}
                 onChange={e => {
                   setBuyerEntityId(e.target.value)
@@ -162,13 +172,15 @@ export function GrantAccessForm({ knownBuyers }: { knownBuyers: Buyer[] }) {
                     {b.legalName}
                   </option>
                 ))}
-                <option value="">Other: enter buyer ID below</option>
+                <option value="">Another buyer: enter their Arbor ID below</option>
               </select>
             )}
             {(knownBuyers.length === 0 || !buyerEntityId || customBuyerId !== '') && (
               <input
                 type="text"
-                placeholder="Buyer entity ID (provided by the buyer)"
+                id={knownBuyers.length > 0 ? 'grant-buyer-id' : 'grant-buyer'}
+                aria-label={knownBuyers.length > 0 ? "Buyer's Arbor ID" : undefined}
+                placeholder="The buyer's Arbor ID"
                 value={customBuyerId}
                 onChange={e => setCustomBuyerId(e.target.value)}
                 style={inputStyle}
@@ -182,7 +194,7 @@ export function GrantAccessForm({ knownBuyers }: { knownBuyers: Buyer[] }) {
                 margin: '4px 0 0',
               }}
             >
-              The buyer&apos;s system ID. They can find it in their account settings.
+              The buyer finds their Arbor ID in Settings, under Organisation, and can copy it from there.
             </p>
           </div>
 
@@ -199,8 +211,11 @@ export function GrantAccessForm({ knownBuyers }: { knownBuyers: Buyer[] }) {
 
           <div style={{ display: 'flex', gap: '12px' }}>
             <div style={{ flex: 1 }}>
-              <label style={labelStyle}>Period from</label>
+              <label htmlFor="grant-from" style={labelStyle}>
+                Period from
+              </label>
               <input
+                id="grant-from"
                 type="date"
                 required
                 value={periodStart}
@@ -209,8 +224,11 @@ export function GrantAccessForm({ knownBuyers }: { knownBuyers: Buyer[] }) {
               />
             </div>
             <div style={{ flex: 1 }}>
-              <label style={labelStyle}>Period to</label>
+              <label htmlFor="grant-to" style={labelStyle}>
+                Period to
+              </label>
               <input
+                id="grant-to"
                 type="date"
                 required
                 value={periodEnd}
