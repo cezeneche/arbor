@@ -1,9 +1,9 @@
-// Batched review policy. Pure: no DB, no AI, no side effects.
-// Decides which documents may be auto-accepted (low-stakes) versus which must
-// still block on per-document review (high-stakes), and the maths behind the
-// weekly review digest.
+// Review policy. Pure: no DB, no AI, no side effects. Nothing is saved as a
+// record before a person has checked it (PRD section 13), so this decides what a
+// person is asked, what period a record covers, and the weekly digest's counts.
 
 import { isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
+import { parseDocumentDate } from '@/lib/normalise/date'
 
 // High-stakes types always route to per-document review and are never silently
 // declared — a wrong CBAM/customs/certificate record carries real liability.
@@ -21,17 +21,8 @@ export function isCriticalDocumentType(documentType: string): boolean {
   return CRITICAL_DOCUMENT_TYPES.has(documentType)
 }
 
-/**
- * Auto-accept (write Tier B records immediately, no blocking) only when the
- * document is low-stakes AND raised no critical admissibility flags. Everything
- * else routes to the per-document review queue.
- */
-export function shouldAutoAccept(documentType: string, criticalCount: number): boolean {
-  return !isCriticalDocumentType(documentType) && criticalCount === 0
-}
-
-// Numeric fields that become DataRecords. Single source of truth, shared by the
-// review UI and the Layer-2 auto-accept writer.
+// Numeric fields that become DataRecords. Single source of truth, shared by
+// the review screens and the admissibility rules.
 export const NUMERIC_FIELDS = new Set([
   'total_consumption_kwh',
   'total_consumption_m3',
@@ -57,20 +48,20 @@ export const NUMERIC_FIELDS = new Set([
   'average_herd_size',
 ])
 
+/** Quantities that cannot be below nothing. An amount of money can: a credit. */
+export const NON_NEGATIVE_FIELDS: readonly string[] = [...NUMERIC_FIELDS].filter(f => f !== 'total_value')
+
 /**
- * How many values a document adds to the weekly digest. A document awaiting
- * review counts the fields it was unsure of. An auto-accepted one counts every
- * figure it saved: none was checked, and checking them is what makes them
- * Verified. It has no flags by construction, so counting flags left it out.
+ * How many values a document adds to the weekly digest: every figure it would
+ * save, since none is saved until it is checked, and anything else it was unsure
+ * of. Counting flags alone left out a document with none, which still waits.
  */
 export function digestFieldCount(doc: {
-  autoAccepted: boolean
   fields: readonly { fieldName: string; rawValue: string | null; flagged: boolean }[]
 }): number {
-  if (doc.autoAccepted) {
-    return doc.fields.filter(f => NUMERIC_FIELDS.has(f.fieldName) && (f.rawValue ?? '').trim() !== '').length
-  }
-  return doc.fields.filter(f => f.flagged).length
+  return doc.fields.filter(
+    f => f.flagged || (NUMERIC_FIELDS.has(f.fieldName) && (f.rawValue ?? '').trim() !== ''),
+  ).length
 }
 
 export interface ReviewQueueSummary {
@@ -102,7 +93,7 @@ export function summariseReviewQueue(fieldCount: number): ReviewQueueSummary {
 //   1. explicit period fields
 //   2. the document type's own activity date → that whole day
 //   3. a year field → that whole calendar year
-//   4. a day-truncated trailing window, so it is at least stable within a day
+//   4. otherwise none: the reviewer is asked
 
 /**
  * When the activity happened, per document type — deliberately the activity date
@@ -142,43 +133,33 @@ const PERIOD_ANCHOR_YEAR_FIELDS: Record<string, string[]> = {
   ESG_REPORT: ['reporting_year'],
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000
-
-function parseDate(raw: string | null | undefined): Date | null {
-  if (!raw || !raw.trim()) return null
-  const ms = Date.parse(raw)
-  return Number.isNaN(ms) ? null : new Date(ms)
-}
-
 const startOfDay = (d: Date) =>
   new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 0, 0, 0, 0))
 
 const endOfDay = (d: Date) =>
   new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 23, 59, 59, 999))
 
-export interface DerivePeriodOptions {
-  now?: Date
-  /** Selects the anchor date field. Omit and only steps 1 and 4 apply. */
-  documentType?: string
-}
-
 /**
  * The period the document itself states or dates, or null when it does
- * neither. Steps 1-3 of the resolution order, with no fallback.
+ * neither. There is no fallback: a period nobody stated used to become the last
+ * 365 days, and a bill was filed over a year it did not cover. A person is asked.
  */
 export function documentPeriod(
   values: Record<string, string | null | undefined>,
-  opts: Pick<DerivePeriodOptions, 'documentType'> = {},
+  /** documentType selects the anchor date field; without it only a stated period counts. */
+  opts: { documentType?: string } = {},
 ): { periodStart: Date; periodEnd: Date } | null {
   // 1. The document states its own period.
-  const statedStart = parseDate(values['period_start'] ?? values['production_period_start'])
-  const statedEnd = parseDate(values['period_end'] ?? values['production_period_end'])
-  if (statedStart && statedEnd) return { periodStart: statedStart, periodEnd: statedEnd }
+  const statedStart = parseDocumentDate(values['period_start'] ?? values['production_period_start'])
+  const statedEnd = parseDocumentDate(values['period_end'] ?? values['production_period_end'])
+  // A period that ends before it starts is a misread, not a period.
+  if (statedStart && statedEnd && statedEnd >= statedStart)
+    return { periodStart: statedStart, periodEnd: statedEnd }
 
   // 2. A single activity date — the record covers that day.
   const anchorFields = opts.documentType ? (PERIOD_ANCHOR_FIELDS[opts.documentType] ?? []) : []
   for (const field of anchorFields) {
-    const anchor = parseDate(values[field])
+    const anchor = parseDocumentDate(values[field])
     if (anchor) return { periodStart: startOfDay(anchor), periodEnd: endOfDay(anchor) }
   }
 
@@ -201,10 +182,9 @@ export function documentPeriod(
 /**
  * Whether a CBAM document still needs its import date before it is confirmed.
  *
- * A CBAM case is filed for the quarter its period ends in. derivePeriod's last
- * resort is the day of review, so an undated declaration was filed, silently,
- * for the quarter someone happened to review it in — and its records carried
- * that period too. The date is asked for at review, where the document is in
+ * A CBAM case is filed for the quarter its period ends in, and an undated
+ * declaration was once filed, silently, for the quarter someone happened to
+ * review it in. The date is asked for at review, where the document is in
  * front of the person, rather than after the records are certified.
  */
 export function missingCbamDocumentDate(
@@ -212,30 +192,4 @@ export function missingCbamDocumentDate(
   values: Record<string, string | null | undefined>,
 ): boolean {
   return isCbamRelevant(documentType) && documentPeriod(values, { documentType }) === null
-}
-
-/**
- * Derive a record's period from extracted field values. Pure and deterministic:
- * given the same document, it returns the same period no matter when it runs,
- * which is what lets a re-upload supersede rather than duplicate.
- */
-export function derivePeriod(
-  values: Record<string, string | null | undefined>,
-  opts: DerivePeriodOptions = {},
-): { periodStart: Date; periodEnd: Date } {
-  const now = opts.now ?? new Date()
-
-  const stated = documentPeriod(values, opts)
-  if (stated) return stated
-
-  const statedStart = parseDate(values['period_start'] ?? values['production_period_start'])
-  const statedEnd = parseDate(values['period_end'] ?? values['production_period_end'])
-
-  // 4. Half a period is not enough to trust, so a lone stated bound falls through
-  //    to the day-truncated window rather than being paired with a guess.
-  const periodEnd = endOfDay(statedEnd ?? now)
-  const periodStart = statedStart
-    ? startOfDay(statedStart)
-    : startOfDay(new Date(periodEnd.getTime() - 365 * DAY_MS))
-  return { periodStart, periodEnd }
 }

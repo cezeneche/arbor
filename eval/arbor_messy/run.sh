@@ -1,0 +1,22 @@
+#!/bin/bash
+# Runs the messy-data audit against the real pipeline. Reads only
+# ANTHROPIC_API_KEY from .env, never the database URL.
+#   eval/arbor_messy/run.sh            all cases
+#   ONLY=06,24 OUT=repeat.json eval/arbor_messy/run.sh
+set -u
+cd "$(dirname "$0")/../.."
+export ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-$(grep -hE '^ANTHROPIC_API_KEY=' .env .env.local 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"'"'"'')}"
+export OUT="${OUT:-run.json}"
+export USAGE_FILE="$PWD/eval/arbor_messy/results/${OUT%.json}.usage.jsonl"
+export PROXY_PORT=8787 ANTHROPIC_BASE_URL=http://127.0.0.1:8787
+export DATABASE_URL=postgresql://none:none@127.0.0.1:1/none AUDIT_CHAIN_SECRET=messy-audit-only-secret-not-real-0001 TZ=UTC
+LOGS="$(mktemp -d)"
+node eval/arbor_messy/usage-proxy.mjs > "$LOGS/proxy.log" 2>&1 & P1=$!
+(cd nucleos && DATABASE_URL="sqlite:///$LOGS/n.db" JWT_SECRET=test-jwt-secret-for-testing-only-32b JWT_ISSUER=scope3-agentic JWT_AUDIENCE=scope3-clients AUDIT_SIGNING_KEY=boundary-check-audit-signing-key-distinct FIELD_ENCRYPTION_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= AUTH_DEV_TOKEN_ENDPOINT=true exec .venv/bin/python -m uvicorn main:app --app-dir api --host 127.0.0.1 --port 8931 --log-level warning) > "$LOGS/nucleos.log" 2>&1 & P2=$!
+(cd brain && BRAIN_INTERNAL_TOKEN=messy-audit exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8933 --log-level warning) > "$LOGS/brain.log" 2>&1 & P3=$!
+trap 'kill $P1 $P2 $P3 2>/dev/null' EXIT
+for i in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:8931/health && curl -sf -o /dev/null http://127.0.0.1:8933/health && break; sleep 1; done
+export NUCLEOS_URL=http://127.0.0.1:8931 BRAIN_URL=http://127.0.0.1:8933 BRAIN_INTERNAL_TOKEN=messy-audit
+export NUCLEOS_INTERNAL_TOKEN="$(curl -s -X POST $NUCLEOS_URL/api/auth/token -H 'content-type: application/json' -d '{"sub":"messy","tenant_id":"messy","scopes":["cbam:read","cbam:write"]}' | node -pe 'const j=JSON.parse(require("fs").readFileSync(0));j.access_token??j.token')"
+npx jest --config eval/arbor_messy/jest.config.ts pipeline 2>&1 | tail -60
+echo "logs: $LOGS"; tail -3 "$LOGS/nucleos.log" "$LOGS/brain.log"

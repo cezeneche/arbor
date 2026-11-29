@@ -1,6 +1,10 @@
 import { DOCUMENT_FIELD_DEFINITIONS } from './field-definitions'
 import type { ExtractedFieldResult } from './types'
 import { confidenceThreshold } from '@/lib/design-system'
+import { normaliseIdentityName } from '@/lib/entity-resolution/blocking'
+import { parseDocumentDate } from '@/lib/normalise/date'
+import { parseNumericValue } from '@/lib/parse-numeric'
+import { NON_NEGATIVE_FIELDS } from '@/lib/review/review-policy'
 
 export type TrustTierResult = 'A' | 'B' | 'C'
 export type FlagTypeResult =
@@ -11,6 +15,7 @@ export type FlagTypeResult =
   | 'CODE_INSUFFICIENT'
   | 'GENERIC_VALUE'
   | 'EXPIRED_CERTIFICATE'
+  | 'INTERNAL_INCONSISTENCY'
 export type SeverityResult = 'INFO' | 'WARNING' | 'CRITICAL'
 
 export interface AdmissibilityFlag {
@@ -50,6 +55,31 @@ function confidencePenalty(calibration?: CalibrationInput): number {
     penalty += LOW_QUALITY_CONFIDENCE_PENALTY
   }
   return penalty
+}
+
+const ESTIMATED_READ = /estimat|calculated|\bE\b/i
+
+function isActualRead(read: string): boolean {
+  if (ESTIMATED_READ.test(read)) return false
+  return /actual|smart|customer read|meter read|\bA\b/i.test(read)
+}
+
+/** Whether a printed name is the organisation's, allowing for how names are cut short. */
+function sameOrganisation(printed: string, registered: string): boolean {
+  const a = normaliseIdentityName(printed).split(' ').filter(Boolean)
+  const b = normaliseIdentityName(registered).split(' ').filter(Boolean)
+  if (a.length === 0 || b.length === 0) return false
+  // Each word of the shorter name in order, whole or abbreviated ("Eng" for
+  // "Engineering"), starting from the first: a name that merely shares a word
+  // is another company.
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a]
+  return short.every((word, i) => {
+    const other = long[i] ?? ''
+    return (
+      word === other ||
+      (Math.min(word.length, other.length) >= 3 && (word.startsWith(other) || other.startsWith(word)))
+    )
+  })
 }
 
 export function evaluateAdmissibility(
@@ -119,12 +149,27 @@ export function evaluateAdmissibility(
 
   // Estimated meter read → Tier B
   if (documentType === 'ELECTRICITY_BILL' || documentType === 'GAS_BILL') {
-    if (fieldValues['read_type'] === 'ESTIMATED') {
+    // Bills say "E", "Estimated" or a sentence, never the enum's own word, and
+    // only an actual read can be Verified. One nobody recognises is not actual.
+    const read = fieldValues['read_type'] ?? ''
+    if (read && !isActualRead(read)) {
       flags.push({
         fieldName: 'read_type',
         flagType: 'COMPLETENESS_GAP',
-        message:
-          'Meter read is ESTIMATED. Record is Tier B. Submit an ACTUAL read for the same period to upgrade.',
+        message: `Meter read is ${ESTIMATED_READ.test(read) ? 'ESTIMATED' : 'not stated to be an actual read'}. Record is Tier B. Submit an ACTUAL read for the same period to upgrade.`,
+        severity: 'CRITICAL',
+      })
+    }
+  }
+
+  // A quantity below nothing is a misread or a mistake, not a measurement.
+  for (const field of NON_NEGATIVE_FIELDS) {
+    const value = parseNumericValue(fieldValues[field])
+    if (value !== null && value < 0) {
+      flags.push({
+        fieldName: field,
+        flagType: 'INTERNAL_INCONSISTENCY',
+        message: `'${field}' is ${fieldValues[field]}. A quantity cannot be negative.`,
         severity: 'CRITICAL',
       })
     }
@@ -167,7 +212,8 @@ export function evaluateAdmissibility(
   ) {
     const expiryStr = fieldValues['expiry_date']
     if (expiryStr && reportingPeriodEnd) {
-      if (new Date(expiryStr) < reportingPeriodEnd) {
+      const expiry = parseDocumentDate(expiryStr)
+      if (expiry && expiry < reportingPeriodEnd) {
         flags.push({
           fieldName: 'expiry_date',
           flagType: 'EXPIRED_CERTIFICATE',
@@ -294,13 +340,13 @@ export function evaluateAdmissibility(
   for (const nameField of nameFields) {
     const val = fieldValues[nameField]
     if (val && entityName) {
-      const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
-      if (!norm(val).includes(norm(entityName)) && !norm(entityName).includes(norm(val))) {
+      if (!sameOrganisation(val, entityName)) {
         flags.push({
           fieldName: nameField,
           flagType: 'ENTITY_MISMATCH',
           message: `'${nameField}' value '${val}' does not match registered entity '${entityName}'.`,
-          severity: 'WARNING',
+          // Entity match is one of the quality checks Verified requires.
+          severity: 'CRITICAL',
         })
       }
     }

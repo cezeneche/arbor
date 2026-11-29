@@ -83,9 +83,35 @@ const RULES: Rule[] = [
     serious: false,
   },
   {
-    match: /^claude_line_(?:invalid|.*not_evidenced)_mass/,
-    explain: () => 'A goods line had no usable mass and was not added.',
+    match: /^claude_line_cn_code_not_evidenced/,
+    explain: () => 'A goods line’s code does not appear on the document, so the line was not added.',
+    serious: true,
+  },
+  {
+    match: /^claude_line_(?:invalid_mass|mass_not_evidenced)/,
+    explain: () => 'A goods line’s weight does not appear on the document, so it was left empty.',
+    serious: true,
+  },
+  {
+    match: /^claude_line_(?:in)?direct_embedded_kgco2e_not_evidenced/,
+    explain: () => 'An emissions total that the document does not print was left empty.',
     serious: false,
+  },
+  {
+    match: /^ambiguous_quantity:[^:]+:could be (.*)$/,
+    explain: d => `This figure could be ${d} kg. Check the decimal point against the document.`,
+    serious: true,
+  },
+  {
+    match: /^text_not_read:(.*)$/,
+    explain: d => `Part of this document was not read: ${d}.`,
+    serious: true,
+  },
+  {
+    match: /^claude_(?:reply_unreadable|api_call_failed)/,
+    explain: () =>
+      'The second reader could not be used, so fewer values were found. Check for missing goods.',
+    serious: true,
   },
   {
     match: /^source_truncated:(.*)$/,

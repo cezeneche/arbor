@@ -16,7 +16,13 @@
 // nothing objected to. Each is marked below.
 
 import type { CbamExtractionResult } from './contract'
-import { CBAM_NUMERIC_GOODS_LINE_FIELDS } from './cbam-fields'
+import { CBAM_NUMERIC_GOODS_LINE_FIELDS, isCbamFieldName, parseGoodsLineFieldName } from './cbam-fields'
+
+/** Flags that are true of every value confirmed from this document. */
+const ABOUT_EVERY_VALUE = /^(source_truncated|text_not_read)/
+
+/** A value nothing on the page was cited for. */
+const UNEVIDENCED_CONFIDENCE = 0.5
 
 /** Below this, Arbor flags a field for human review (PRD §13, Layer 1). */
 const CONFIDENCE_THRESHOLD = 0.85
@@ -47,7 +53,8 @@ function hasValue(raw: string | null): boolean {
 // spells out who disagreed after it — `arbiter_conflict:invoice_number:
 // customs_parser!=rule` — and taking all of that as the name put
 // "INVOICE NUMBER:CUSTOMS PARSER!=RULE" on the reviewer's screen as a field.
-const FIELD_NAMING_FLAG = /^(repair_failed|arbiter_conflict):([^:]+)/
+const FIELD_NAMING_FLAG =
+  /^(repair_failed|arbiter_conflict|ambiguous_quantity|claude_[a-z0-9_]+|deterministic_validation_failed):([^:]+)/
 
 function fieldNamedBy(flag: string): string | null {
   const m = flag.match(FIELD_NAMING_FLAG)
@@ -115,16 +122,21 @@ function cnCodeFlag(code: string | null): string | null {
 export function toExtractedFieldRows(result: CbamExtractionResult): ExtractedFieldRow[] {
   const allDocumentFlags = [...(result.flags ?? [])]
 
-  // Split once: flags that name a field are routed to it, the rest apply to
-  // everything confirmed from this document (source_truncated genuinely does).
+  // A flag that names a field goes to it. A few are about every value read from
+  // the document. The rest are said once: copied onto every field, one line about
+  // a date put a warning on forty values that had nothing wrong with them, and a
+  // reviewer learned to ignore all of them.
   const targetedFlags = new Map<string, string[]>()
   const generalFlags: string[] = []
+  const saidOnce: string[] = []
   for (const flag of allDocumentFlags) {
     const target = fieldNamedBy(flag)
-    if (target) {
+    if (target && isCbamFieldName(target)) {
       targetedFlags.set(target, [...(targetedFlags.get(target) ?? []), flag])
-    } else {
+    } else if (ABOUT_EVERY_VALUE.test(flag)) {
       generalFlags.push(flag)
+    } else {
+      saidOnce.push(flag)
     }
   }
 
@@ -144,14 +156,6 @@ export function toExtractedFieldRows(result: CbamExtractionResult): ExtractedFie
         generalFlags,
       ),
     )
-  }
-
-  // A flag naming a field that produced no row at all is the only record that
-  // the field was sought and not found. Dropping it would make the field simply
-  // not appear, which reads as "not applicable" rather than "missing".
-  for (const [fieldName, flags] of targetedFlags) {
-    if (seen.has(fieldName)) continue
-    rows.push(buildRow(fieldName, null, null, null, 0, flags, generalFlags))
   }
 
   for (const line of result.lines ?? []) {
@@ -179,7 +183,7 @@ export function toExtractedFieldRows(result: CbamExtractionResult): ExtractedFie
     for (const [name, value, unit] of scalars) {
       if (value === null || value === undefined) continue
 
-      const extra = [...lineFlags]
+      const extra = [...lineFlags, ...(targetedFlags.get(`${prefix}.${name}`) ?? [])]
       if (name === 'cn_code') {
         const flag = cnCodeFlag(String(value))
         if (flag) extra.push(flag)
@@ -190,18 +194,35 @@ export function toExtractedFieldRows(result: CbamExtractionResult): ExtractedFie
       // missing still says so rather than borrowing another value's.
       const atom = (line.evidence ?? []).find(e => e.field === `${prefix}.${name}`)
 
+      seen.add(`${prefix}.${name}`)
       rows.push(
         buildRow(
           `${prefix}.${name}`,
           String(value),
           unit,
           atom?.snippet ?? null,
-          atom?.confidence ?? 1,
+          // No evidence is not certainty. It used to be 1.0.
+          atom?.confidence ?? UNEVIDENCED_CONFIDENCE,
           extra,
           generalFlags,
         ),
       )
     }
+  }
+
+  // A flag naming a field that produced no row at all is the only record that
+  // the field was sought and not found. Dropping it would make the field simply
+  // not appear, which reads as "not applicable" rather than "missing".
+  for (const [fieldName, flags] of targetedFlags) {
+    if (seen.has(fieldName)) continue
+    const unit = CBAM_NUMERIC_GOODS_LINE_FIELDS[parseGoodsLineFieldName(fieldName)?.field ?? ''] ?? null
+    rows.push(buildRow(fieldName, null, unit, null, 0, flags, generalFlags))
+  }
+
+  if (saidOnce.length > 0 && rows.length > 0) {
+    const at = rows.find(r => r.fieldName.endsWith('.cn_code')) ?? rows[0]
+    at.flagged = true
+    at.flagReason = [at.flagReason, ...saidOnce].filter(Boolean).join('; ')
   }
 
   return rows

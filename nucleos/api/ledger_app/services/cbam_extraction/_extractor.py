@@ -4,16 +4,18 @@ Architecture:
   1. Regex always runs first and is the primary source of truth.
   2. Claude is called once to fill fields regex could not find.
      A Claude value is accepted only when it passes field validation AND
-     its string representation appears literally in raw_text.
+     the page prints it, in whatever form (evidence_in_text).
   3. No valid deterministic value is ever overridden.
-  4. Claude line items are merged only when deterministic extraction found zero
-     lines, and only after CN-code and positive-mass validation with evidence.
+  4. Claude line items are added beside the deterministic ones, each only with
+     its code evidenced on the page; a mass or emissions figure that is not
+     evidenced is left empty and flagged.
 """
 from __future__ import annotations
 
 import json
 import logging
 import os
+import re
 from pathlib import Path
 from typing import Any, Callable, Protocol
 
@@ -21,19 +23,37 @@ from ._validators import (
     _FIELD_VALIDATOR_REASONS,
     _FIELD_VALIDATORS,
     _normalize_method,
-    _parse_number,
+    AMBIGUOUS_CONFIDENCE,
     _valid_cn_code,
     _valid_mass,
     _validate_deterministic_fields,
-    _value_in_text,
+    ambiguity_flag,
+    decimal_separator_in,
+    evidence_in_text,
+    json_number,
+    mass_in_kg,
 )
-from ._evidence import _ensure_value_evidence
+from ._evidence import _append_evidence_atom, _ensure_value_evidence, _find_page_bbox_for_value
 from ._regex import (
     _build_extraction_payload,
     _parse_structured_response,
 )
 
 _logger = logging.getLogger("ledger.cbam_extractor")
+
+
+# One attempt that fits inside Arbor's own wait (extraction-client.ts). Arbor's
+# queue retries the step; retrying here as well outlasted it.
+CALL_TIMEOUT_SECONDS = 100.0
+# Forty goods lines is about 4,000 tokens of reply.
+MAX_REPLY_TOKENS = 16_000
+# Far beyond a long declaration. It was 6,000: the 40-item declaration in the
+# messy-data set is 7,378, and its tail was not sent and not mentioned.
+MAX_TEXT_CHARACTERS = 200_000
+
+
+class ReplyCutOff(RuntimeError):
+    """The model ran out of room before finishing its answer."""
 
 
 class CBAMExtractor(Protocol):
@@ -76,17 +96,59 @@ _CLAUDE_SCALAR_NORMALISERS: dict[str, Callable[[Any], Any]] = {
     "incoterm": lambda v: str(v).strip().upper() or None,
     "entry_reference": lambda v: str(v).strip() or None,
     "method": lambda v: _normalize_method(str(v)),
-    "net_mass_kg": lambda v: _parse_number(str(v)),
-    "direct_embedded_kgco2e": lambda v: _parse_number(str(v)),
-    "indirect_embedded_kgco2e": lambda v: _parse_number(str(v)),
+    "net_mass_kg": json_number,
+    "direct_embedded_kgco2e": json_number,
+    "indirect_embedded_kgco2e": json_number,
     "operator_name": lambda v: str(v).strip() or None,
     "installation_name": lambda v: str(v).strip() or None,
     "installation_id": lambda v: str(v).strip().upper() or None,
     "production_route": lambda v: str(v).strip() or None,
     "import_date": lambda v: str(v).strip() or None,
-    "carbon_price_paid_eur": lambda v: _parse_number(str(v)),
+    "carbon_price_paid_eur": json_number,
     "carbon_price_paid_currency": lambda v: str(v).strip().upper() or None,
 }
+
+
+# The dotted names a reviewer's evidence is looked up under (cbam_extraction.py).
+# Evidence filed under any other name is evidence nobody sees.
+_DOTTED = {
+    "importer_name": "importer.name",
+    "importer_eori": "importer.eori",
+    "operator_name": "cbam.operator_name",
+    "installation_name": "cbam.installation_name",
+    "installation_id": "cbam.installation_id",
+    "invoice_number": "invoice.invoice_number",
+    "invoice_date": "invoice.invoice_date",
+    "import_date": "invoice.import_date",
+    "origin_country": "invoice.origin_country",
+    "incoterm": "invoice.incoterm",
+    "entry_reference": "invoice.entry_reference",
+    "production_route": "cbam.production_route",
+    "carbon_price_paid_eur": "cbam.carbon_price_paid_eur",
+    "carbon_price_paid_currency": "cbam.carbon_price_paid_currency",
+}
+
+
+def _note(
+    evidence: list[dict[str, Any]],
+    field: str,
+    value: Any,
+    text: str,
+    span: tuple[int, int],
+    pages: list[dict[str, Any]] | None,
+    confidence: float = 0.85,
+) -> None:
+    """File a value with the text on the page that supports it."""
+    if span == (0, 0):
+        _ensure_value_evidence(
+            evidence, field=field, value=value, text=text, source="claude_validated", pages=pages
+        )
+        return
+    page, bbox = _find_page_bbox_for_value(pages, text[span[0]:span[1]])
+    _append_evidence_atom(
+        evidence, field=field, value=value, source="claude_validated", text=text,
+        start=span[0], end=span[1], page=page, bbox=bbox, confidence=confidence,
+    )
 
 
 def _merge_claude_scalar_fields(
@@ -103,7 +165,7 @@ def _merge_claude_scalar_fields(
     1. Valid deterministic value present → keep it; if Claude differs, log flag.
     2. Deterministic value absent → accept Claude's value only when:
        a. It passes the field validator (if one exists).
-       b. The value appears literally in raw_text (evidence requirement).
+       b. The page prints it, in whatever form (evidence_in_text).
     No valid deterministic value is ever overridden.
     """
     for field, normalise in _CLAUDE_SCALAR_NORMALISERS.items():
@@ -140,7 +202,8 @@ def _merge_claude_scalar_fields(
             )
             continue
 
-        if not _value_in_text(claude_val, raw_text):
+        found = evidence_in_text(field, claude_val, raw_text)
+        if found is None:
             flags.append(
                 {
                     "field": field,
@@ -152,14 +215,7 @@ def _merge_claude_scalar_fields(
             continue
 
         det[field] = claude_val
-        _ensure_value_evidence(
-            evidence,
-            field=field,
-            value=claude_val,
-            text=raw_text,
-            source="claude_validated",
-            pages=pages,
-        )
+        _note(evidence, _DOTTED.get(field, field), claude_val, raw_text, found, pages)
 
 
 class ClaudeCBAMExtractor:
@@ -173,14 +229,13 @@ class ClaudeCBAMExtractor:
     2. Claude is called once (when ``ANTHROPIC_API_KEY`` is set) to fill
        fields that regex could not find.  A Claude value is accepted only when:
        a. It passes the same field validator.
-       b. Its string representation appears literally in ``raw_text``
-          (evidence requirement).
+       b. The page prints it, in whatever form (``evidence_in_text``).
     3. No valid deterministic value is ever overridden.  All conflicts and
        rejected Claude suggestions are recorded in the top-level ``flags``
        array of the returned payload.
-    4. Line items from Claude are merged only when deterministic extraction
-       found zero lines, and only after each line passes CN-code and
-       positive-mass validation with evidence in ``raw_text``.
+    4. Line items from Claude are added beside the deterministic ones, each only
+       with its code evidenced in ``raw_text``. A figure that is not evidenced is
+       left empty and flagged.
     5. Output is fully deterministic across runs (no stochastic post-
        processing; Claude's role is purely gap-filling after strict
        validation).
@@ -245,20 +300,23 @@ class ClaudeCBAMExtractor:
     def _call_claude(self, document_text: str) -> str:
         import anthropic  # lazy import; fails gracefully if not installed
 
-        client = anthropic.Anthropic(timeout=25.0, max_retries=2)
+        client = anthropic.Anthropic(timeout=CALL_TIMEOUT_SECONDS, max_retries=0)
         message = client.messages.create(
             model=self.model,
-            max_tokens=1500,
+            max_tokens=MAX_REPLY_TOKENS,
             messages=[
                 {
                     "role": "user",
                     "content": self._PROMPT.replace(
-                        "{document_text}", document_text[:6000]
+                        "{document_text}", document_text[:MAX_TEXT_CHARACTERS]
                     ),
                 }
             ],
         )
-        return message.content[0].text
+        if message.stop_reason == "max_tokens":
+            # Half a reply parses as no reply, and the goods in it vanish.
+            raise ReplyCutOff()
+        return "".join(block.text for block in message.content if block.type == "text")
 
     def _merge_claude_lines(
         self,
@@ -292,109 +350,118 @@ class ClaudeCBAMExtractor:
 
         existing: list[dict[str, Any]] = list(payload.get("lines") or [])
         existing_pairs = {
-            (str(line.get("cn_code") or ""), _parse_number(str(line.get("net_mass_kg"))))
+            (str(line.get("cn_code") or ""), json_number(line.get("net_mass_kg")))
             for line in existing
         }
         existing_codes = {str(line.get("cn_code") or "") for line in existing}
+        decimal = decimal_separator_in(raw_text)
 
         lines: list[dict[str, Any]] = list(existing)
         for i, cl in enumerate(claude_lines):
             if not isinstance(cl, dict):
                 continue
 
-            cn_code = cl.get("cn_code")
-            if not cn_code:
-                flags.append(
-                    {"issue": "claude_line_missing_cn_code", "line_index": i, "source": "claude"}
-                )
+            def report(issue: str, **extra: Any) -> None:
+                flags.append({"issue": issue, "line_index": i, **extra, "source": "claude"})
+
+            if not cl.get("cn_code"):
+                report("claude_line_missing_cn_code")
                 continue
-            cn_code = str(cn_code).strip()
+            cn_code = str(cl["cn_code"]).strip()
             if not _valid_cn_code(cn_code):
-                flags.append(
-                    {"issue": "claude_line_invalid_cn_code", "line_index": i,
-                     "value": cn_code, "source": "claude"}
-                )
+                report("claude_line_invalid_cn_code", value=cn_code)
                 continue
-            if not _value_in_text(cn_code, raw_text):
-                flags.append(
-                    {"issue": "claude_line_cn_code_not_evidenced", "line_index": i,
-                     "value": cn_code, "source": "claude"}
-                )
+            code_at = evidence_in_text("cn_code", cn_code, raw_text)
+            if code_at is None:
+                report("claude_line_cn_code_not_evidenced", value=cn_code)
                 continue
 
-            mass = (
-                _parse_number(str(cl["net_mass_kg"]))
-                if cl.get("net_mass_kg") is not None
-                else None
-            )
+            # A goods line whose mass cannot be supported keeps its place with no
+            # mass, where a reviewer sees it. Dropping the line made the
+            # declaration short, and a short one looks exactly like a full one.
+            mass = json_number(cl.get("net_mass_kg"))
+            mass_at = None
             if not _valid_mass(mass):
-                flags.append(
-                    {"issue": "claude_line_invalid_mass", "line_index": i,
-                     "value": mass, "source": "claude"}
-                )
-                continue
-            if not _value_in_text(mass, raw_text):
-                flags.append(
-                    {"issue": "claude_line_mass_not_evidenced", "line_index": i,
-                     "value": mass, "source": "claude"}
-                )
-                continue
+                report("claude_line_invalid_mass", value=mass)
+                mass = None
+            else:
+                mass_at = evidence_in_text("net_mass_kg", mass, raw_text)
+                if mass_at is None:
+                    report("claude_line_mass_not_evidenced", value=mass)
+                    mass = None
 
-            if (cn_code, mass) in existing_pairs:
+            if mass is not None and (cn_code, mass) in existing_pairs:
                 continue  # the deterministic layer already has this line
 
-            if cn_code in existing_codes:
-                # Either a second consignment of the same product or the two
-                # extractors disagreeing about its mass. Both need a human.
-                flags.append(
-                    {"issue": "claude_line_same_cn_different_mass", "line_index": i,
-                     "value": cn_code, "mass": mass, "source": "claude"}
-                )
-            else:
-                flags.append(
-                    {"issue": "claude_line_added_beyond_deterministic", "line_index": i,
-                     "value": cn_code, "mass": mass, "source": "claude"}
-                )
+            figures: dict[str, tuple[float, tuple[int, int]]] = {}
+            for key in ("direct_embedded_kgco2e", "indirect_embedded_kgco2e"):
+                number = json_number(cl.get(key))
+                if number is None:
+                    continue
+                at = evidence_in_text(key, number, raw_text)
+                if at is None:
+                    # A total the page does not print was worked out, and working
+                    # out is the engine's job, not the reader's.
+                    report(f"claude_line_{key}_not_evidenced", value=number)
+                else:
+                    figures[key] = (number, at)
 
-            line: dict[str, Any] = {
-                "cn_code": cn_code,
+            read = {
                 "description": cl.get("description"),
-                "quantity": mass,
-                "quantity_unit": "kg",
                 "net_mass_kg": mass,
-                "direct_embedded_kgco2e": (
-                    _parse_number(str(cl["direct_embedded_kgco2e"]))
-                    if cl.get("direct_embedded_kgco2e") is not None else None
-                ),
-                "indirect_embedded_kgco2e": (
-                    _parse_number(str(cl["indirect_embedded_kgco2e"]))
-                    if cl.get("indirect_embedded_kgco2e") is not None else None
-                ),
+                "quantity": mass,
+                "quantity_unit": "kg" if mass is not None else None,
+                **{key: figures[key][0] if key in figures else None for key in (
+                    "direct_embedded_kgco2e", "indirect_embedded_kgco2e")},
                 "method": _normalize_method(cl.get("method")),
                 "installation_id": (
-                    str(cl["installation_id"]).strip().upper()
-                    if cl.get("installation_id") else None
+                    str(cl["installation_id"]).strip().upper() if cl.get("installation_id") else None
                 ),
                 "installation_name": (
-                    str(cl["installation_name"]).strip()
-                    if cl.get("installation_name") else None
+                    str(cl["installation_name"]).strip() if cl.get("installation_name") else None
                 ),
                 "production_route": (
-                    str(cl["production_route"]).strip()
-                    if cl.get("production_route") else None
+                    str(cl["production_route"]).strip() if cl.get("production_route") else None
                 ),
             }
-            lines.append(line)
-            _ensure_value_evidence(
-                evidence,
-                # Index into the merged list, not Claude's — the two diverge as
-                # soon as a deterministic line is kept ahead of an added one.
-                field=f"lines[{len(lines) - 1}].cn_code",
-                value=cn_code,
-                text=raw_text,
-                source="claude_validated",
-                pages=pages,
+
+            # A deterministic line with the code and no mass is this line, unread.
+            unread = next(
+                (n for n, line in enumerate(lines)
+                 if str(line.get("cn_code") or "") == cn_code and line.get("net_mass_kg") is None),
+                None,
             )
+            if unread is not None:
+                lines[unread] = {
+                    **lines[unread],
+                    **{k: v for k, v in read.items() if lines[unread].get(k) is None and v is not None},
+                }
+                index = unread
+            else:
+                if mass is None and cn_code in existing_codes:
+                    continue  # nothing new about a line already here
+                report(
+                    "claude_line_same_cn_different_mass"
+                    if cn_code in existing_codes
+                    else "claude_line_added_beyond_deterministic",
+                    value=cn_code,
+                    mass=mass,
+                )
+                lines.append({"cn_code": cn_code, **read})
+                index = len(lines) - 1
+                _note(evidence, f"lines[{index}].cn_code", cn_code, raw_text, code_at, pages)
+
+            if mass_at is not None:
+                printed = raw_text[mass_at[0]:mass_at[1]].split("|")[0].strip()
+                ambiguous = mass_in_kg(re.split(r"\s*[A-Za-z]", printed)[0], None, decimal)[1]
+                _note(
+                    evidence, f"lines[{index}].net_mass_kg", mass, raw_text, mass_at, pages,
+                    AMBIGUOUS_CONFIDENCE if ambiguous else 0.85,
+                )
+                if ambiguous:
+                    flags.append(ambiguity_flag(f"lines[{index}].net_mass_kg", mass))
+            for key, (number, at) in figures.items():
+                _note(evidence, f"lines[{index}].{key}", number, raw_text, at, pages)
 
         claude_line_count = sum(1 for cl in claude_lines if isinstance(cl, dict))
         if existing and claude_line_count != len(existing):
@@ -448,10 +515,17 @@ class ClaudeCBAMExtractor:
             layout=layout,
             evidence=evidence,
             pages=pages,
+            flags=flags,
         )
 
         # 3. Validate all deterministic fields; clear invalids, record flags
         _validate_deterministic_fields(det_structured, flags)
+
+        if len(raw_text) > MAX_TEXT_CHARACTERS:
+            flags.append(
+                f"text_not_read:only the first {MAX_TEXT_CHARACTERS:,} of {len(raw_text):,} characters "
+                "were read by the model"
+            )
 
         # 4. Claude gap-filling (one API call, scalar fields then lines)
         api_key = os.getenv("ANTHROPIC_API_KEY")
@@ -462,6 +536,8 @@ class ClaudeCBAMExtractor:
             try:
                 response_text = self._call_claude(raw_text)
                 claude_json = _parse_claude_json_only(response_text)
+                if not claude_json:
+                    flags.append({"issue": "claude_reply_unreadable", "source": "claude"})
                 _merge_claude_scalar_fields(
                     det_structured, claude_json, raw_text, flags, evidence, pages
                 )
@@ -484,8 +560,8 @@ class ClaudeCBAMExtractor:
             flags=flags,
         )
 
-        # 6. Merge Claude lines only when deterministic found none
-        if not payload.get("lines") and claude_json:
+        # 6. Add the goods lines the deterministic layer missed
+        if claude_json:
             self._merge_claude_lines(payload, claude_json, evidence, raw_text, flags, pages)
 
         payload["extractor"] = extractor_tag

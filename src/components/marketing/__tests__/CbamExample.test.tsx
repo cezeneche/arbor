@@ -18,7 +18,7 @@ describe('CbamExample', () => {
 
   it('shows the words behind each figure read from the declaration', () => {
     expect(row(/commodity code/i).getByText('“Commodity code: 72081000”')).toBeInTheDocument()
-    expect(row(/net mass/i).getByText('“Net mass (kg): 24500.000”')).toBeInTheDocument()
+    expect(row(/net mass/i).getByText('“Net mass (kg): 24500”')).toBeInTheDocument()
     expect(row(/country of origin/i).getByText('“Country of origin: TR”')).toBeInTheDocument()
   })
 

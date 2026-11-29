@@ -16,7 +16,7 @@ const workflow = [
   },
   {
     title: 'Extract and review figures',
-    body: 'Arbor reads the fields and shows where each came from. Clear documents are stored straight away as Declared; anything uncertain waits for your review.',
+    body: 'Arbor reads the fields and shows where each came from. Nothing is stored until you have checked it, and anything it was unsure of is pointed out.',
   },
   {
     title: 'Keep a usable record',

@@ -258,13 +258,13 @@ describe('evaluateAdmissibility  -  land use certificate', () => {
     expect(flag?.severity).toBe('CRITICAL')
   })
 
-  // [Admissibility Spec §7.1] entity_name mismatch → WARNING ENTITY_MISMATCH
-  it('entity_name mismatch → WARNING ENTITY_MISMATCH flag', () => {
+  // [Admissibility Spec §7.1] entity_name mismatch → CRITICAL ENTITY_MISMATCH
+  it('entity_name mismatch → CRITICAL ENTITY_MISMATCH flag', () => {
     const fields = fullLandUseCertFields({ entity_name: 'Different Farm Co' })
     const result = evaluateAdmissibility('LAND_USE_CERTIFICATE', fields, 'Green Farm Ltd')
     const flag = result.flags.find(f => f.fieldName === 'entity_name' && f.flagType === 'ENTITY_MISMATCH')
     expect(flag).toBeDefined()
-    expect(flag?.severity).toBe('WARNING')
+    expect(flag?.severity).toBe('CRITICAL')
   })
 })
 

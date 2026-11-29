@@ -8,7 +8,7 @@ import HomePage from '../page'
 
 // The home page names the task it helps with, in the reader's words, and keeps
 // the facts the claims register requires (docs/marketing/sprint-1.md C05–C07):
-// clear documents are stored as Declared, and the limits of a label are linked.
+// nothing is stored before it is checked, and the limits of a label are linked.
 
 describe('Home page', () => {
   beforeEach(() => render(<HomePage />))
@@ -18,7 +18,7 @@ describe('Home page', () => {
   })
 
   it('keeps the facts the claims register requires', () => {
-    expect(screen.getByText(/stored straight away as Declared/i)).toBeInTheDocument()
+    expect(screen.getByText(/nothing is stored until you have checked it/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /what labels don’t claim/i })).toHaveAttribute(
       'href',
       '/how-it-works#limits',

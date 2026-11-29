@@ -1,0 +1,3521 @@
+[
+ {
+  "id": "01",
+  "file": "01_rechnung_de.pdf",
+  "type": "SUPPLIER_INVOICE",
+  "stage": "done",
+  "started": 1795955187935,
+  "ms": 15047,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-02-14', 'source': 'claude'}",
+   "repair_failed:invoice_date",
+   "repair_failed:lines[0].quantity",
+   "repair_failed:lines[0].net_mass_kg"
+  ],
+  "quality": 5,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-02-14', 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "importer_eori",
+    "value": "GB417283950000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-02-14', 'source': 'claude'}",
+    "src": "Midland Precision Engineering Ltd\nEORI: GB417283950000\n\nWarennummer | Bezeichnung | Nettogewic"
+   },
+   {
+    "name": "operator_name",
+    "value": "Rheinstahl Walzwerk GmbH",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-02-14', 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "invoice_number",
+    "value": "RW-2026-004417",
+    "unit": null,
+    "conf": 0.85,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-02-14', 'source': 'claude'}",
+    "src": "· Deutschland\n\nRECHNUNG\n\nRechnungs-Nr.: RW-2026-004417\nRechnungsdatum: 14.02.2026\nLieferbeding"
+   },
+   {
+    "name": "origin_country",
+    "value": "DE",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-02-14', 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "incoterm",
+    "value": "CIF",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-02-14', 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "invoice_date",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_date; {'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-02-14', 'source': 'claude'}; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "lines[0].quantity",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:lines[0].quantity; {'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-02-14', 'source': 'claude'}; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "lines[0].net_mass_kg",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:lines[0].net_mass_kg; {'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-02-14', 'source': 'claude'}; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "lines[0].cn_code",
+    "value": "004417",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": true,
+    "why": "cn_code_not_8_digit:004417 has 6 digits; CBAM needs the full 8-digit CN code; {'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-02-14', 'source': 'claude'}",
+    "src": "hland\n\nRECHNUNG\n\nRechnungs-Nr.: RW-2026-004417\nRechnungsdatum: 14.02.2026\nLieferbeding"
+   },
+   {
+    "name": "lines[0].origin_country",
+    "value": "DE",
+    "unit": null,
+    "conf": 1,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-02-14', 'source': 'claude'}; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "No numeric fields with values to confirm. At least one numeric field is required."
+  }
+ },
+ {
+  "id": "02",
+  "file": "02_invoice_mixed_units.pdf",
+  "type": "SUPPLIER_INVOICE",
+  "stage": "done",
+  "started": 1795955202983,
+  "ms": 12121,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-04-05', 'source': 'claude'}",
+   "{'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 2400.0, 'source': 'claude'}",
+   "{'issue': 'claude_line_mass_not_evidenced', 'line_index': 1, 'value': 1850.0, 'source': 'claude'}",
+   "{'issue': 'claude_line_added_beyond_deterministic', 'line_index': 2, 'value': '76042910', 'mass': 640.0, 'source': 'claude'}",
+   "repair_failed:invoice_date",
+   "repair_failed:incoterm"
+  ],
+  "quality": 5,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "Midland Precision Eng. Ltd",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-04-05', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 2400.0, 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 1, 'value': 1850.0, 'source': 'claude'}; {'issue': 'claude_line_added_beyond_deterministic', 'line_index': 2, 'value': '76042910', 'mass': 640.0, 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "operator_name",
+    "value": "Black Country Bar & Section Co.",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-04-05', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 2400.0, 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 1, 'value': 1850.0, 'source': 'claude'}; {'issue': 'claude_line_added_beyond_deterministic', 'line_index': 2, 'value': '76042910', 'mass': 640.0, 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "invoice_number",
+    "value": "BCB/10293",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-04-05', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 2400.0, 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 1, 'value': 1850.0, 'source': 'claude'}; {'issue': 'claude_line_added_beyond_deterministic', 'line_index': 2, 'value': '76042910', 'mass': 640.0, 'source': 'claude'}",
+    "src": "6 1AB · VAT GB 112 4456 09\n\nINVOICE\nNo: BCB/10293\nDate: 05/04/2026\n\nTo: Midland Precision"
+   },
+   {
+    "name": "origin_country",
+    "value": "GB",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-04-05', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 2400.0, 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 1, 'value': 1850.0, 'source': 'claude'}; {'issue': 'claude_line_added_beyond_deterministic', 'line_index': 2, 'value': '76042910', 'mass': 640.0, 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "invoice_date",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_date; {'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-04-05', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 2400.0, 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 1, 'value': 1850.0, 'source': 'claude'}; {'issue': 'claude_line_added_beyond_deterministic', 'line_index': 2, 'value': '76042910', 'mass': 640.0, 'source': 'claude'}; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "incoterm",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:incoterm; {'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-04-05', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 2400.0, 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 1, 'value': 1850.0, 'source': 'claude'}; {'issue': 'claude_line_added_beyond_deterministic', 'line_index': 2, 'value': '76042910', 'mass': 640.0, 'source': 'claude'}; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "lines[0].cn_code",
+    "value": "76042910",
+    "unit": null,
+    "conf": 1,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-04-05', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 2400.0, 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 1, 'value': 1850.0, 'source': 'claude'}; {'issue': 'claude_line_added_beyond_deterministic', 'line_index': 2, 'value': '76042910', 'mass': 640.0, 'source': 'claude'}; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[0].description",
+    "value": "Alu round 6082-T6 40mm",
+    "unit": null,
+    "conf": 1,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-04-05', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 2400.0, 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 1, 'value': 1850.0, 'source': 'claude'}; {'issue': 'claude_line_added_beyond_deterministic', 'line_index': 2, 'value': '76042910', 'mass': 640.0, 'source': 'claude'}; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[0].net_mass_kg",
+    "value": "640",
+    "unit": "kg",
+    "conf": 1,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-04-05', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 2400.0, 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 1, 'value': 1850.0, 'source': 'claude'}; {'issue': 'claude_line_added_beyond_deterministic', 'line_index': 2, 'value': '76042910', 'mass': 640.0, 'source': 'claude'}; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[0].origin_country",
+    "value": "GB",
+    "unit": null,
+    "conf": 1,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-04-05', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 2400.0, 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 1, 'value': 1850.0, 'source': 'claude'}; {'issue': 'claude_line_added_beyond_deterministic', 'line_index': 2, 'value': '76042910', 'mass': 640.0, 'source': 'claude'}; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "Add the date the goods were imported. The import case is filed for the quarter that date falls in."
+  }
+ },
+ {
+  "id": "03",
+  "file": "03_delivery_note.pdf",
+  "type": "DELIVERY_NOTE",
+  "stage": "done",
+  "started": 1795955215105,
+  "ms": 16168,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job3",
+   "tier": "B",
+   "autoAcceptedCount": 0,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Delivery Note",
+  "truncated": null,
+  "notes": "Clean, well-structured delivery note. Despatch date and delivery date are both present and distinct. No freight invoice reference found. Vehicle number (34 TR 881) is present but is a vehicle plate, not a freight invoice reference. Packing timber is noted as returnable. Line item 1 quantity is in bundles with no weight per bundle specified. (1 unreadable field(s) discarded)",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [
+   {
+    "name": "shipper_name",
+    "value": "Borusan Mannesmann Boru Sanayi ve Ticaret A.Ş.",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Borusan Mannesmann Boru Sanayi ve Ticaret A.Ş."
+   },
+   {
+    "name": "consignee_name",
+    "value": "Midland Precision Engineering Limited",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Consignee: Midland Precision Engineering Limited"
+   },
+   {
+    "name": "delivery_date",
+    "value": "18 Mar 2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Delivered: 18 Mar 2026"
+   },
+   {
+    "name": "delivery_note_reference",
+    "value": "DN 88213-B",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "DN 88213-B"
+   },
+   {
+    "name": "purchase_order_reference",
+    "value": "MPE-PO-5498",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "PO ref MPE-PO-5498"
+   },
+   {
+    "name": "freight_invoice_reference",
+    "value": null,
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "No numeric fields with values to confirm. At least one numeric field is required."
+  }
+ },
+ {
+  "id": "04",
+  "file": "04_customs_declaration.pdf",
+  "type": "CUSTOMS_DECLARATION",
+  "stage": "done",
+  "started": 1795955231275,
+  "ms": 7069,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "arbiter_conflict:lines:customs_parser!=rule",
+   "repair_failed:invoice_number"
+  ],
+  "quality": 5,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "MIDLAND PRECISION ENGINEERING LTD    EORI: GB417283950000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "3-19    Procedure: 40 00 000\n\nImporter: MIDLAND PRECISION ENGINEERING LTD    EORI: GB417283950000\nExporter: BORUSAN MANNESMANN BORU SAN."
+   },
+   {
+    "name": "importer_eori",
+    "value": "GB417283950000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "LAND PRECISION ENGINEERING LTD    EORI: GB417283950000\nExporter: BORUSAN MANNESMANN BORU SAN."
+   },
+   {
+    "name": "operator_name",
+    "value": "BORUSAN MANNESMANN BORU SAN. VE TIC. A.S., Istanbul, TR",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "G LTD    EORI: GB417283950000\nExporter: BORUSAN MANNESMANN BORU SAN. VE TIC. A.S., Istanbul, TR\nCountry of dispatch: TR    Delivery ter"
+   },
+   {
+    "name": "invoice_date",
+    "value": "2026-03-19",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "r: 26GB7KQ2M4X81L9AR3\nDeclaration date: 2026-03-19    Acceptance date: 2026-03-19    Proce"
+   },
+   {
+    "name": "import_date",
+    "value": "2026-03-19",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "teel, OD <= 168.3 mm\nCountry of origin: TR    Gross mass (kg): 12 480.500    Net m"
+   },
+   {
+    "name": "incoterm",
+    "value": "FOB",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "entry_reference",
+    "value": "26GB7KQ2M4X81L9AR3",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "1) - UK CDS\n\nMovement Reference Number: 26GB7KQ2M4X81L9AR3\nDeclaration date: 2026-03-19    Accepta"
+   },
+   {
+    "name": "lines",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "arbiter_conflict:lines:customs_parser!=rule; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "invoice_number",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_number; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "lines[0].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "ry: GBIMM\n\nGOODS ITEM 1\nCommodity code: 7306 30 77 80\nDescription: Welded circular tubes, non"
+   },
+   {
+    "name": "lines[0].description",
+    "value": "Welded circular tubes, non-alloy steel, OD <= 168.3 mm",
+    "unit": null,
+    "conf": 1,
+    "flagged": true,
+    "why": "no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[0].net_mass_kg",
+    "value": "12200",
+    "unit": "kg",
+    "conf": 1,
+    "flagged": true,
+    "why": "no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[0].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 1,
+    "flagged": true,
+    "why": "no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[1].cn_code",
+    "value": "73079311",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "BP 10,614\n\nGOODS ITEM 2\nCommodity code: 7307 93 11 00\nDescription: Butt welding elbows, steel"
+   },
+   {
+    "name": "lines[1].description",
+    "value": "Butt welding elbows, steel",
+    "unit": null,
+    "conf": 1,
+    "flagged": true,
+    "why": "no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[1].net_mass_kg",
+    "value": "1275.25",
+    "unit": "kg",
+    "conf": 1,
+    "flagged": true,
+    "why": "no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[1].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 1,
+    "flagged": true,
+    "why": "no_source_text:cannot be confirmed against the document",
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "B",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "lines[0].net_mass_kg",
+     "value": 12200,
+     "unit": "kg",
+     "periodStart": "2026-03-19T00:00:00.000Z",
+     "periodEnd": "2026-03-19T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[1].net_mass_kg",
+     "value": 1275.25,
+     "unit": "kg",
+     "periodStart": "2026-03-19T00:00:00.000Z",
+     "periodEnd": "2026-03-19T23:59:59.999Z"
+    }
+   ],
+   "casePayload": {
+    "payload": {
+     "ref": null,
+     "case": {
+      "importer_eori": "GB417283950000",
+      "importer_name": "MIDLAND PRECISION ENGINEERING LTD    EORI: GB417283950000",
+      "reporting_year": 2026,
+      "reporting_quarter": 1,
+      "jurisdiction": "UK",
+      "owner_ref": null
+     },
+     "shipment": {
+      "origin_country": "TR",
+      "entry_reference": "26GB7KQ2M4X81L9AR3",
+      "incoterm": "FOB",
+      "import_date": "2026-03-19"
+     },
+     "lines": [
+      {
+       "lineIndex": 0,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tubes, non-alloy steel, OD <= 168.3 mm",
+       "net_mass_kg": 12200,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 1,
+       "cn_code": "73079311",
+       "product_description": "Butt welding elbows, steel",
+       "net_mass_kg": 1275.25,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      }
+     ],
+     "evidence": null
+    },
+    "problems": []
+   }
+  }
+ },
+ {
+  "id": "05",
+  "file": "05_supplier_emissions.pdf",
+  "type": "CBAM_DECLARATION",
+  "stage": "done",
+  "started": 1795955238344,
+  "ms": 11282,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "{'field': 'operator_name', 'issue': 'claude_conflict_ignored', 'deterministic_value': 'Tosyalı Demir Çelik San. A.Ş.    Installation: Osmaniye EAF Works (TR-OSM-0031)', 'claude_value': 'Tosyalı Demir Çelik San. A.Ş.'}",
+   "{'field': 'installation_id', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR_OSM_0031', 'source': 'claude'}",
+   "{'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 412600.0, 'source': 'claude'}",
+   "repair_failed:invoice_date",
+   "repair_failed:incoterm"
+  ],
+  "quality": 5,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'operator_name', 'issue': 'claude_conflict_ignored', 'deterministic_value': 'Tosyalı Demir Çelik San. A.Ş.    Installation: Osmaniye EAF Works (TR-OSM-0031)', 'claude_value': 'Tosyalı Demir Çelik San. A.Ş.'}; {'field': 'installation_id', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR_OSM_0031', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 412600.0, 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "operator_name",
+    "value": "Tosyalı Demir Çelik San. A.Ş.    Installation: Osmaniye EAF Works (TR-OSM-0031)",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": true,
+    "why": "{'field': 'operator_name', 'issue': 'claude_conflict_ignored', 'deterministic_value': 'Tosyalı Demir Çelik San. A.Ş.    Installation: Osmaniye EAF Works (TR-OSM-0031)', 'claude_value': 'Tosyalı Demir Çelik San. A.Ş.'}; {'field': 'installation_id', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR_OSM_0031', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 412600.0, 'source': 'claude'}",
+    "src": "issions (Reg. (EU) 2023/956)\n\nOperator: Tosyalı Demir Çelik San. A.Ş.    Installation: Osmaniye EAF Works (TR-OSM-0031)\nCountry of production: Türkiye    Produ"
+   },
+   {
+    "name": "installation_name",
+    "value": "Osmaniye EAF Works",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'operator_name', 'issue': 'claude_conflict_ignored', 'deterministic_value': 'Tosyalı Demir Çelik San. A.Ş.    Installation: Osmaniye EAF Works (TR-OSM-0031)', 'claude_value': 'Tosyalı Demir Çelik San. A.Ş.'}; {'field': 'installation_id', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR_OSM_0031', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 412600.0, 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "invoice_number",
+    "value": "TOS/EM/2026/118",
+    "unit": null,
+    "conf": 0.85,
+    "flagged": true,
+    "why": "{'field': 'operator_name', 'issue': 'claude_conflict_ignored', 'deterministic_value': 'Tosyalı Demir Çelik San. A.Ş.    Installation: Osmaniye EAF Works (TR-OSM-0031)', 'claude_value': 'Tosyalı Demir Çelik San. A.Ş.'}; {'field': 'installation_id', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR_OSM_0031', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 412600.0, 'source': 'claude'}",
+    "src": "Precision Engineering Ltd    Reference: TOS/EM/2026/118\n\nGoods: Hot-rolled bars and rods in coi"
+   },
+   {
+    "name": "origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'operator_name', 'issue': 'claude_conflict_ignored', 'deterministic_value': 'Tosyalı Demir Çelik San. A.Ş.    Installation: Osmaniye EAF Works (TR-OSM-0031)', 'claude_value': 'Tosyalı Demir Çelik San. A.Ş.'}; {'field': 'installation_id', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR_OSM_0031', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 412600.0, 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "production_route",
+    "value": "EAF",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'operator_name', 'issue': 'claude_conflict_ignored', 'deterministic_value': 'Tosyalı Demir Çelik San. A.Ş.    Installation: Osmaniye EAF Works (TR-OSM-0031)', 'claude_value': 'Tosyalı Demir Çelik San. A.Ş.'}; {'field': 'installation_id', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR_OSM_0031', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 412600.0, 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "invoice_date",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_date; {'field': 'operator_name', 'issue': 'claude_conflict_ignored', 'deterministic_value': 'Tosyalı Demir Çelik San. A.Ş.    Installation: Osmaniye EAF Works (TR-OSM-0031)', 'claude_value': 'Tosyalı Demir Çelik San. A.Ş.'}; {'field': 'installation_id', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR_OSM_0031', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 412600.0, 'source': 'claude'}; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "incoterm",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:incoterm; {'field': 'operator_name', 'issue': 'claude_conflict_ignored', 'deterministic_value': 'Tosyalı Demir Çelik San. A.Ş.    Installation: Osmaniye EAF Works (TR-OSM-0031)', 'claude_value': 'Tosyalı Demir Çelik San. A.Ş.'}; {'field': 'installation_id', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR_OSM_0031', 'source': 'claude'}; {'issue': 'claude_line_mass_not_evidenced', 'line_index': 0, 'value': 412600.0, 'source': 'claude'}; value_not_found:the document was read but this field was not found",
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "No numeric fields with values to confirm. At least one numeric field is required."
+  }
+ },
+ {
+  "id": "06",
+  "file": "06_electricity_uk_dates.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1795955249627,
+  "ms": 17593,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job6",
+   "tier": "A",
+   "autoAcceptedCount": 1,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Electricity Bill / Invoice",
+  "truncated": null,
+  "notes": "Clear, well-structured electricity invoice. All required fields are present except tariff_name, which is not explicitly named beyond the register label 'Day + Night'. No total amount due is shown on the document. Meter readings are marked as Actual.",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Account holder: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "site_address",
+    "value": "North Works, Bilston WV14 8AA",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Supply address: North Works, Bilston WV14 8AA"
+   },
+   {
+    "name": "meter_reference",
+    "value": "20 0001 2345 678",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "MPAN: 20 0001 2345 678"
+   },
+   {
+    "name": "period_start",
+    "value": "01/03/2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "period_end",
+    "value": "31/03/2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": "48,250",
+    "unit": "kWh",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Total electricity used: 48,250 kWh"
+   },
+   {
+    "name": "read_type",
+    "value": "Actual",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Read type: Actual"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Severn Valley Energy",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Severn Valley Energy"
+   },
+   {
+    "name": "invoice_number",
+    "value": "SVE-778120",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice SVE-778120"
+   },
+   {
+    "name": "invoice_date",
+    "value": "04/04/2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice date 04/04/2026"
+   },
+   {
+    "name": "tariff_name",
+    "value": "Day + Night",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Day + Night"
+   },
+   {
+    "name": "unit_rate_p_per_kwh",
+    "value": "24.61",
+    "unit": "p/kWh",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh"
+   },
+   {
+    "name": "standing_charge",
+    "value": "92.1",
+    "unit": "p/day",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Standing charge 92.1p/day"
+   },
+   {
+    "name": "vat_number",
+    "value": "GB 882 1133 02",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "VAT reg GB 882 1133 02"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "total_consumption_kwh",
+     "value": 173700,
+     "unit": "mj",
+     "periodStart": "2026-03-01T00:00:00.000Z",
+     "periodEnd": "2026-03-31T00:00:00.000Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "07",
+  "file": "07_electricity_south_works.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1795955267221,
+  "ms": 20198,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job8",
+   "tier": "A",
+   "autoAcceptedCount": 0,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Electricity bill / invoice",
+  "truncated": null,
+  "notes": "Document is a clear, well-structured electricity invoice. All required fields are present except tariff_name, which is not explicitly named. The meter register is labelled 'Day + Night' which may serve as a tariff descriptor but is not a formal tariff name. Previous and present meter readings have an 'A' suffix indicating Actual reads, consistent with the stated Read type.",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Account holder: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "site_address",
+    "value": "South Works, Dudley DY2 9QF",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Supply address: South Works, Dudley DY2 9QF"
+   },
+   {
+    "name": "meter_reference",
+    "value": "20 0009 8765 432",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "MPAN: 20 0009 8765 432"
+   },
+   {
+    "name": "period_start",
+    "value": "01/03/2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "period_end",
+    "value": "31/03/2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": "17,905",
+    "unit": "kWh",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Total electricity used: 17,905 kWh"
+   },
+   {
+    "name": "read_type",
+    "value": "Actual",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Read type: Actual"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Severn Valley Energy",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Severn Valley Energy"
+   },
+   {
+    "name": "invoice_number",
+    "value": "SVE-778121",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice SVE-778121"
+   },
+   {
+    "name": "invoice_date",
+    "value": "04/04/2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice date 04/04/2026"
+   },
+   {
+    "name": "tariff_name",
+    "value": "Day + Night",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Extraction samples disagreed (2/3)",
+    "src": "Day + Night"
+   },
+   {
+    "name": "unit_rate_p_per_kwh",
+    "value": "24.61",
+    "unit": "p/kWh",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh"
+   },
+   {
+    "name": "standing_charge",
+    "value": "92.1",
+    "unit": "p/day",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Standing charge 92.1p/day"
+   },
+   {
+    "name": "vat_number",
+    "value": "GB 882 1133 02",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "VAT reg GB 882 1133 02"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "total_consumption_kwh",
+     "value": 64458,
+     "unit": "mj",
+     "periodStart": "2026-03-01T00:00:00.000Z",
+     "periodEnd": "2026-03-31T00:00:00.000Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "08",
+  "file": "08_gas_bill.pdf",
+  "type": "GAS_BILL",
+  "stage": "done",
+  "started": 1795955287420,
+  "ms": 16054,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job9",
+   "tier": "A",
+   "autoAcceptedCount": 0,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Gas utility invoice / bill",
+  "truncated": null,
+  "notes": "Document is a clear, well-structured gas bill with all key fields present. No ambiguities detected. All reads are actual (not estimated). No pricing or cost information is included in the document.",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Customer: Midland Precision Engineering Ltd, North Works, Bilston"
+   },
+   {
+    "name": "site_address",
+    "value": "North Works, Bilston",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Customer: Midland Precision Engineering Ltd, North Works, Bilston"
+   },
+   {
+    "name": "meter_reference",
+    "value": "9912345607",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "MPRN 9912345607"
+   },
+   {
+    "name": "period_start",
+    "value": "1st March 2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Period 1st March 2026 - 31st March 2026"
+   },
+   {
+    "name": "period_end",
+    "value": "31st March 2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Period 1st March 2026 - 31st March 2026"
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": "69,528",
+    "unit": "kWh",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Energy used: 69,528 kWh"
+   },
+   {
+    "name": "read_type",
+    "value": "Actual",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Read type: Actual"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Albion Gas Supply",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Albion Gas Supply"
+   },
+   {
+    "name": "invoice_number",
+    "value": "AG-55190",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice AG-55190"
+   },
+   {
+    "name": "invoice_date",
+    "value": "7th April 2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Dated 7th April 2026"
+   },
+   {
+    "name": "total_consumption_m3",
+    "value": "6,212",
+    "unit": "m3",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Meter reads: 45,118 (A) to 51,330 (A) = 6,212 m3"
+   },
+   {
+    "name": "calorific_value",
+    "value": "39.4",
+    "unit": "MJ/m3",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Calorific value 39.4 MJ/m3"
+   },
+   {
+    "name": "calorific_value_unit",
+    "value": "MJ/m3",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Calorific value 39.4 MJ/m3"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "total_consumption_kwh",
+     "value": 250300.80000000002,
+     "unit": "mj",
+     "periodStart": "2026-03-01T00:00:00.000Z",
+     "periodEnd": "2026-03-31T00:00:00.000Z"
+    },
+    {
+     "fieldName": "total_consumption_m3",
+     "value": 6212,
+     "unit": "m3",
+     "periodStart": "2026-03-01T00:00:00.000Z",
+     "periodEnd": "2026-03-31T00:00:00.000Z"
+    },
+    {
+     "fieldName": "calorific_value",
+     "value": 39.4,
+     "unit": "mj/m3",
+     "periodStart": "2026-03-01T00:00:00.000Z",
+     "periodEnd": "2026-03-31T00:00:00.000Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "09",
+  "file": "09_freight_lbs.pdf",
+  "type": "FREIGHT_INVOICE",
+  "stage": "done",
+  "started": 1795955303476,
+  "ms": 18842,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job10",
+   "tier": "A",
+   "autoAcceptedCount": 1,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Freight Invoice (Sea Freight)",
+  "truncated": null,
+  "notes": "Single-page freight invoice from TransAnatolia Freight. All key fields are present and clearly stated. Mode is SEA (single leg, not multimodal). Weight is given in lbs only — no kg equivalent provided. No distance information is included in the document.",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [
+   {
+    "name": "carrier_name",
+    "value": "TransAnatolia Freight",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "TransAnatolia Freight"
+   },
+   {
+    "name": "shipper_name",
+    "value": "Borusan Mannesmann",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Shipper: Borusan Mannesmann"
+   },
+   {
+    "name": "consignee_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Consignee: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "origin_city",
+    "value": "Gemlik",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "From Gemlik, Turkey to Immingham, United Kingdom"
+   },
+   {
+    "name": "origin_country",
+    "value": "Turkey",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "From Gemlik, Turkey to Immingham, United Kingdom"
+   },
+   {
+    "name": "destination_city",
+    "value": "Immingham",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "From Gemlik, Turkey to Immingham, United Kingdom"
+   },
+   {
+    "name": "destination_country",
+    "value": "United Kingdom",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "From Gemlik, Turkey to Immingham, United Kingdom"
+   },
+   {
+    "name": "mode_of_transport",
+    "value": "SEA",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Mode: SEA   Vessel MV Marmara Star"
+   },
+   {
+    "name": "shipment_weight",
+    "value": "27,514",
+    "unit": "lbs",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Chargeable weight 27,514 lbs  (container TCLU 448812-0)"
+   },
+   {
+    "name": "weight_unit",
+    "value": "lbs",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Chargeable weight 27,514 lbs  (container TCLU 448812-0)"
+   },
+   {
+    "name": "shipment_date",
+    "value": "12/03/2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Shipment date 12/03/2026"
+   },
+   {
+    "name": "invoice_number",
+    "value": "TAF-30077",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Freight invoice TAF-30077"
+   },
+   {
+    "name": "invoice_date",
+    "value": "07/04/2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice date 07/04/2026"
+   },
+   {
+    "name": "multimodal_leg_breakdown",
+    "value": null,
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Mode: SEA   Vessel MV Marmara Star"
+   },
+   {
+    "name": "distance_km",
+    "value": null,
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "container_reference",
+    "value": "TCLU 448812-0",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Chargeable weight 27,514 lbs  (container TCLU 448812-0)"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "shipment_weight",
+     "value": 12480.130288,
+     "unit": "kg",
+     "periodStart": "2026-03-12T00:00:00.000Z",
+     "periodEnd": "2026-03-12T23:59:59.999Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "10",
+  "file": "10_purchase_order.pdf",
+  "type": "PURCHASE_ORDER",
+  "stage": "done",
+  "started": 1795955322319,
+  "ms": 13288,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job12",
+   "tier": "B",
+   "autoAcceptedCount": 0,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Purchase Order",
+  "truncated": null,
+  "notes": "Clean, simple purchase order with three line items. Prices for lines 1 and 2 appear to be per-tonne rates; line 3 price is per kg. No totals or VAT information present. No payment terms stated. (1 unreadable field(s) discarded)",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [
+   {
+    "name": "buyer_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Buyer: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Black Country Bar and Section Company",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Supplier: Black Country Bar and Section Company"
+   },
+   {
+    "name": "po_number",
+    "value": "MPE-PO-5521",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "PURCHASE ORDER MPE-PO-5521"
+   },
+   {
+    "name": "po_date",
+    "value": "28/03/2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Date: 28/03/2026"
+   },
+   {
+    "name": "currency",
+    "value": "GBP",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Currency GBP"
+   },
+   {
+    "name": "delivery_due_date",
+    "value": "10/04/2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Required: 10/04/2026"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "No numeric fields with values to confirm. At least one numeric field is required."
+  }
+ },
+ {
+  "id": "11",
+  "file": "11_rego_certificate.pdf",
+  "type": "RENEWABLE_CERTIFICATE",
+  "stage": "done",
+  "started": 1795955335609,
+  "ms": 13158,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job13",
+   "tier": "A",
+   "autoAcceptedCount": 0,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Renewable Energy Guarantee of Origin (REGO) - UK certificate issued by Ofgem",
+  "truncated": null,
+  "notes": "Clean, unambiguous document with all required fields present. Certificate is a UK REGO (classified as REGO per rules). All values extracted verbatim with high confidence. No unusual features or ambiguities detected.",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [
+   {
+    "name": "certificate_type",
+    "value": "Renewable Energy Guarantee of Origin",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Renewable Energy Guarantee of Origin"
+   },
+   {
+    "name": "issuing_body",
+    "value": "Ofgem",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Issued by Ofgem"
+   },
+   {
+    "name": "certificate_number",
+    "value": "R01234GBWF0326000118",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Certificate R01234GBWF0326000118"
+   },
+   {
+    "name": "holder_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Holder: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "vintage_year",
+    "value": "2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Vintage 2026"
+   },
+   {
+    "name": "quantity_mwh",
+    "value": "45",
+    "unit": "MWh",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity 45 MWh"
+   },
+   {
+    "name": "technology_type",
+    "value": "Onshore wind",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Technology: Onshore wind"
+   },
+   {
+    "name": "generation_country",
+    "value": "United Kingdom",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Country of generation: United Kingdom"
+   },
+   {
+    "name": "expiry_date",
+    "value": "31 March 2027",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Valid until 31 March 2027"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "quantity_mwh",
+     "value": 162000,
+     "unit": "mj",
+     "periodStart": "2026-01-01T00:00:00.000Z",
+     "periodEnd": "2026-12-31T23:59:59.999Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "12",
+  "file": "12_waste_note.pdf",
+  "type": "WASTE_RECORD",
+  "stage": "done",
+  "started": 1795955348769,
+  "ms": 15144,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job14",
+   "tier": "A",
+   "autoAcceptedCount": 1,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Duty of Care Waste Transfer Note (WTN)",
+  "truncated": null,
+  "notes": "Single-page waste transfer note with all key fields present and clearly stated. EWC code and non-hazardous classification explicitly noted. No ambiguities detected.",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [
+   {
+    "name": "entity_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Producer: Midland Precision Engineering Ltd, North Works"
+   },
+   {
+    "name": "site_name",
+    "value": "North Works",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Producer: Midland Precision Engineering Ltd, North Works"
+   },
+   {
+    "name": "waste_type",
+    "value": "steel swarf and turnings, EWC 12 01 01",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Waste: steel swarf and turnings, EWC 12 01 01 (non-hazardous)"
+   },
+   {
+    "name": "waste_classification",
+    "value": "NON_HAZARDOUS",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Waste: steel swarf and turnings, EWC 12 01 01 (non-hazardous)"
+   },
+   {
+    "name": "quantity",
+    "value": "3.2",
+    "unit": "tonnes",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 3.2 tonnes"
+   },
+   {
+    "name": "unit",
+    "value": "tonnes",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 3.2 tonnes"
+   },
+   {
+    "name": "disposal_method",
+    "value": "RECYCLING",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Disposal: recycling"
+   },
+   {
+    "name": "contractor_name",
+    "value": "Pennine Metals Recycling Ltd",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Carrier: Pennine Metals Recycling Ltd, licence CBDU 88120"
+   },
+   {
+    "name": "contractor_licence",
+    "value": "CBDU 88120",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Carrier: Pennine Metals Recycling Ltd, licence CBDU 88120"
+   },
+   {
+    "name": "period_start",
+    "value": "01/03/2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Period 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "period_end",
+    "value": "31/03/2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Period 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "record_reference",
+    "value": "WTN-60418",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Duty of Care: Waste Transfer Note WTN-60418"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "quantity",
+     "value": 3200,
+     "unit": "kg",
+     "periodStart": "2026-03-01T00:00:00.000Z",
+     "periodEnd": "2026-03-31T00:00:00.000Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "13",
+  "file": "13_fuel_receipt_photo.jpg",
+  "type": "FUEL_RECEIPT",
+  "stage": "done",
+  "started": 1795955363915,
+  "ms": 15399,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job16",
+   "tier": "B",
+   "autoAcceptedCount": 0,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Fuel purchase receipt from a service station",
+  "truncated": null,
+  "notes": "Clear thermal-style receipt with all key fields present. Account name used as purchaser. Receipt number prefixed with RCPT. Date format is DD/MM/YYYY. No explicit 'use type' field present - inferred context is commercial/fleet based on account and vehicle registration.",
+  "docFlags": null,
+  "quality": 4,
+  "fields": [
+   {
+    "name": "purchaser_name",
+    "value": "Midland Prec Eng",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Midland Prec Eng - acc 2291"
+   },
+   {
+    "name": "fuel_type",
+    "value": "DIESEL",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "DIESEL  PUMP 4"
+   },
+   {
+    "name": "quantity",
+    "value": "61.42",
+    "unit": "L",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "61.42 L @ 143.9p"
+   },
+   {
+    "name": "unit",
+    "value": "L",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "61.42 L @ 143.9p"
+   },
+   {
+    "name": "purchase_date",
+    "value": "05/04/2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "05/04/2026 07:12"
+   },
+   {
+    "name": "supplier_name",
+    "value": "GULF HILLTOP SERVICES",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "GULF HILLTOP SERVICES\nA4123 Dudley"
+   },
+   {
+    "name": "receipt_or_invoice_number",
+    "value": "004418",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "RCPT 004418"
+   },
+   {
+    "name": "use_type",
+    "value": null,
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "site_or_vehicle_reference",
+    "value": "BX71 KLM",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "VEH REG BX71 KLM"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "B",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "quantity",
+     "value": 0.06142,
+     "unit": "m3",
+     "periodStart": "2026-04-05T00:00:00.000Z",
+     "periodEnd": "2026-04-05T23:59:59.999Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "14",
+  "file": "14_delivery_note_scan.pdf",
+  "type": "DELIVERY_NOTE",
+  "stage": "done",
+  "started": 1795955379316,
+  "ms": 14256,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job17",
+   "tier": "B",
+   "autoAcceptedCount": 0,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Goods Delivery Note",
+  "truncated": null,
+  "notes": "Clear, well-structured delivery note with two line items. Units appear in a separate column aligned to items. No freight invoice reference present. Delivery date assumed to be document date as no separate delivery date is stated. (1 unreadable field(s) discarded)",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [
+   {
+    "name": "shipper_name",
+    "value": "Borusan Mannesman Boru",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Borusan Mannesman Boru"
+   },
+   {
+    "name": "consignee_name",
+    "value": "MIDLAND PRECISION ENG LTD",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Deliver to: MIDLAND PRECISION ENG LTD"
+   },
+   {
+    "name": "delivery_date",
+    "value": "02 Apr 2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Note no 88340   Date 02 Apr 2026"
+   },
+   {
+    "name": "delivery_note_reference",
+    "value": "88340",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Note no 88340   Date 02 Apr 2026"
+   },
+   {
+    "name": "purchase_order_reference",
+    "value": "MPE-PO-5530",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Order ref MPE-PO-5530"
+   },
+   {
+    "name": "freight_invoice_reference",
+    "value": null,
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "No numeric fields with values to confirm. At least one numeric field is required."
+  }
+ },
+ {
+  "id": "15",
+  "file": "15_invoice_photo.jpg",
+  "type": "SUPPLIER_INVOICE",
+  "stage": "done",
+  "started": 1795955393574,
+  "ms": 10894,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-22', 'source': 'claude'}",
+   "{'field': 'origin_country', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR', 'source': 'claude'}",
+   "repair_failed:invoice_date",
+   "repair_failed:origin_country",
+   "repair_failed:lines[0].quantity",
+   "repair_failed:lines[0].net_mass_kg"
+  ],
+  "quality": 3,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-22', 'source': 'claude'}; {'field': 'origin_country', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR', 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "importer_eori",
+    "value": "GB417283950000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-22', 'source': 'claude'}; {'field': 'origin_country', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR', 'source': 'claude'}",
+    "src": "Midland Precision Engineering Ltd\nEORI GB417283950000\nOrigin: Turkey CIF Immingham\n\nCN | Good"
+   },
+   {
+    "name": "operator_name",
+    "value": "İÇDAŞ ÇELİK ENERJİ A.Ş.",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-22', 'source': 'claude'}; {'field': 'origin_country', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR', 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "invoice_number",
+    "value": "ICD-2026-5512",
+    "unit": null,
+    "conf": 0.85,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-22', 'source': 'claude'}; {'field': 'origin_country', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR', 'source': 'claude'}",
+    "src": "İÇDAŞ ÇELİK ENERJİ A.Ş.\nINVOICE ICD-2026-5512\nDate: 22.03.2026\nBuyer: Midland Precisi"
+   },
+   {
+    "name": "incoterm",
+    "value": "CIF",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-22', 'source': 'claude'}; {'field': 'origin_country', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR', 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "invoice_date",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_date; {'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-22', 'source': 'claude'}; {'field': 'origin_country', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR', 'source': 'claude'}; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "origin_country",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:origin_country; {'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-22', 'source': 'claude'}; {'field': 'origin_country', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR', 'source': 'claude'}; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "lines[0].quantity",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:lines[0].quantity; {'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-22', 'source': 'claude'}; {'field': 'origin_country', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR', 'source': 'claude'}; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "lines[0].net_mass_kg",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:lines[0].net_mass_kg; {'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-22', 'source': 'claude'}; {'field': 'origin_country', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR', 'source': 'claude'}; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "lines[0].cn_code",
+    "value": "72142000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-22', 'source': 'claude'}; {'field': 'origin_country', 'issue': 'claude_value_not_evidenced_in_text', 'value': 'TR', 'source': 'claude'}",
+    "src": "rkey CIF Immingham\n\nCN | Goods | Net kg\n72142000 | Rebar B500C 12mm | 18,640\n\nDirect emb"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "No numeric fields with values to confirm. At least one numeric field is required."
+  }
+ },
+ {
+  "id": "16",
+  "file": "16_unreadable_photo.jpg",
+  "type": "CUSTOMS_DECLARATION",
+  "stage": "done",
+  "started": 1795955404470,
+  "ms": 2209,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": false,
+   "reason": "low_quality",
+   "quality": 1
+  },
+  "threw": null,
+  "jobError": "Image quality too low for reliable extraction. Upload a clearer version of this document.",
+  "confirmedType": null,
+  "truncated": null,
+  "notes": null,
+  "docFlags": null,
+  "quality": 1,
+  "fields": [],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "nothing extracted"
+  }
+ },
+ {
+  "id": "17",
+  "file": "17_electricity_estimated_scan.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1795955406682,
+  "ms": 16799,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job20",
+   "tier": "A",
+   "autoAcceptedCount": 0,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Electricity bill / invoice",
+  "truncated": null,
+  "notes": "Document is a simple electricity invoice with limited detail. No tariff name, unit rate, standing charge, or VAT number are present. The present meter reading is estimated (E). Several fields cannot be extracted.",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "site_address",
+    "value": "North Works, Bilston WV14 8AA",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "North Works, Bilston WV14 8AA"
+   },
+   {
+    "name": "meter_reference",
+    "value": "20 0001 2345 678",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "MPAN 20 0001 2345 678"
+   },
+   {
+    "name": "period_start",
+    "value": "1 April 2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period 1 April 2026 to 30 April 2026"
+   },
+   {
+    "name": "period_end",
+    "value": "30 April 2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period 1 April 2026 to 30 April 2026"
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": "47,300",
+    "unit": "kWh",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Electricity used 47,300 kWh"
+   },
+   {
+    "name": "read_type",
+    "value": "E (estimated reading) for present; A (actual) for previous",
+    "unit": null,
+    "conf": 0.4,
+    "flagged": true,
+    "why": "Extraction samples disagreed (1/3)",
+    "src": "Previous 1,152,570 A    Present 1,199,870 E\nE = estimated reading"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Severn Valley Energy",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Severn Valley Energy"
+   },
+   {
+    "name": "invoice_number",
+    "value": "SVE-790031",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice SVE-790031   Date 04 May 2026"
+   },
+   {
+    "name": "invoice_date",
+    "value": "04 May 2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice SVE-790031   Date 04 May 2026"
+   },
+   {
+    "name": "tariff_name",
+    "value": null,
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "unit_rate_p_per_kwh",
+    "value": null,
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "standing_charge",
+    "value": null,
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "vat_number",
+    "value": null,
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "B",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "total_consumption_kwh",
+     "value": 170280,
+     "unit": "mj",
+     "periodStart": "2026-04-01T00:00:00.000Z",
+     "periodEnd": "2026-04-30T00:00:00.000Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "18",
+  "file": "18_production_log_handwritten.jpg",
+  "type": "PRODUCTION_LOG",
+  "stage": "done",
+  "started": 1795955423482,
+  "ms": 18634,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job21",
+   "tier": "A",
+   "autoAcceptedCount": 0,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Manufacturing production log / press shop weekly record",
+  "truncated": null,
+  "notes": "Handwritten note on paper. All fields clearly legible. Energy value written as '3 410' with a space separator (European thousands notation), interpreted as 3410. Steel usage recorded but not a required field. Signatory identified as D. Patel.",
+  "docFlags": null,
+  "quality": 4,
+  "fields": [
+   {
+    "name": "entity_name",
+    "value": "Midland Precision",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Midland Precision / North Works"
+   },
+   {
+    "name": "site_name",
+    "value": "North Works",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Midland Precision / North Works"
+   },
+   {
+    "name": "product_type",
+    "value": "Bracket B-114",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Bracket B-114 (S355 6mm)"
+   },
+   {
+    "name": "product_specification",
+    "value": "S355 6mm",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Bracket B-114 (S355 6mm)"
+   },
+   {
+    "name": "quantity_produced",
+    "value": "14,320",
+    "unit": "pcs",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Made: 14,320 pcs"
+   },
+   {
+    "name": "unit",
+    "value": "pcs",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Made: 14,320 pcs"
+   },
+   {
+    "name": "period_start",
+    "value": "16/3/26",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Mon 16/3/26 to Fri 20/3/26"
+   },
+   {
+    "name": "period_end",
+    "value": "20/3/26",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Mon 16/3/26 to Fri 20/3/26"
+   },
+   {
+    "name": "process_stage",
+    "value": "pressing",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Batch 2611-A   stage: pressing"
+   },
+   {
+    "name": "log_or_batch_reference",
+    "value": "Batch 2611-A",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Batch 2611-A   stage: pressing"
+   },
+   {
+    "name": "energy_consumption_total",
+    "value": "3 410",
+    "unit": "kWh",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Energy meter: 3 410 kWh"
+   },
+   {
+    "name": "energy_unit",
+    "value": "kWh",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Energy meter: 3 410 kWh"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "quantity_produced",
+     "value": 14320,
+     "unit": "count",
+     "periodStart": "2026-03-16T00:00:00.000Z",
+     "periodEnd": "2026-03-20T00:00:00.000Z"
+    },
+    {
+     "fieldName": "energy_consumption_total",
+     "value": 12276,
+     "unit": "mj",
+     "periodStart": "2026-03-16T00:00:00.000Z",
+     "periodEnd": "2026-03-20T00:00:00.000Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "19",
+  "file": "19_deliveries.xlsx",
+  "stage": "upload",
+  "status": "REJECTED_AT_UPLOAD",
+  "ms": 0,
+  "started": 1795955442118,
+  "fields": [],
+  "records": []
+ },
+ {
+  "id": "20",
+  "file": "20_fuel_log.csv",
+  "stage": "upload",
+  "status": "REJECTED_AT_UPLOAD",
+  "ms": 0,
+  "started": 1795955442118,
+  "fields": [],
+  "records": []
+ },
+ {
+  "id": "21",
+  "file": "21_meter_export_eu.csv",
+  "stage": "upload",
+  "status": "REJECTED_AT_UPLOAD",
+  "ms": 0,
+  "started": 1795955442118,
+  "fields": [],
+  "records": []
+ },
+ {
+  "id": "22",
+  "file": "22_email_shipment.eml",
+  "stage": "upload",
+  "status": "REJECTED_AT_UPLOAD",
+  "ms": 0,
+  "started": 1795955442119,
+  "fields": [],
+  "records": []
+ },
+ {
+  "id": "23",
+  "file": "23_email_thread.txt",
+  "stage": "upload",
+  "status": "REJECTED_AT_UPLOAD",
+  "ms": 0,
+  "started": 1795955442119,
+  "fields": [],
+  "records": []
+ },
+ {
+  "id": "24",
+  "file": "24_invoice_borusan_variant.pdf",
+  "type": "SUPPLIER_INVOICE",
+  "stage": "done",
+  "started": 1795955442119,
+  "ms": 9627,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-12', 'source': 'claude'}",
+   "repair_failed:invoice_date",
+   "repair_failed:lines[0].quantity",
+   "repair_failed:lines[0].net_mass_kg"
+  ],
+  "quality": 5,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-12', 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "importer_eori",
+    "value": "GB417283950000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-12', 'source': 'claude'}",
+    "src": "Midland Precision Engineering Ltd EORI GB417283950000\n\nHS/CN 73063077 Welded steel tube 60.3"
+   },
+   {
+    "name": "operator_name",
+    "value": "BORUSAN MANNESMANN BORU SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-12', 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "invoice_number",
+    "value": "BMB-26-0917",
+    "unit": null,
+    "conf": 0.85,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-12', 'source': 'claude'}",
+    "src": "ARET ANONİM ŞİRKETİ\n\nCommercial invoice BMB-26-0917 Date 12 March 2026 Incoterm FOB Gemlik"
+   },
+   {
+    "name": "origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-12', 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "incoterm",
+    "value": "FOB",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-12', 'source': 'claude'}; confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "invoice_date",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_date; {'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-12', 'source': 'claude'}; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "lines[0].quantity",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:lines[0].quantity; {'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-12', 'source': 'claude'}; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "lines[0].net_mass_kg",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:lines[0].net_mass_kg; {'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-12', 'source': 'claude'}; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "lines[0].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-12', 'source': 'claude'}",
+    "src": "ineering Ltd EORI GB417283950000\n\nHS/CN 73063077 Welded steel tube 60.3 x 3.6 Net weight"
+   },
+   {
+    "name": "lines[0].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 1,
+    "flagged": true,
+    "why": "{'field': 'invoice_date', 'issue': 'claude_value_not_evidenced_in_text', 'value': '2026-03-12', 'source': 'claude'}; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "No numeric fields with values to confirm. At least one numeric field is required."
+  }
+ },
+ {
+  "id": "25",
+  "file": "25_intake_borusan_typo.pdf",
+  "type": "MATERIAL_INTAKE",
+  "stage": "done",
+  "started": 1795955451749,
+  "ms": 16255,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job23",
+   "tier": "A",
+   "autoAcceptedCount": 0,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Material Intake Record",
+  "truncated": null,
+  "notes": "Document is a straightforward material intake record with most required fields present. No supplier invoice reference is included in the document. Country of origin is stated as 'Turkey', ISO 3166-1 alpha-2 code is TR. All other compulsory fields are present and clearly legible.",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [
+   {
+    "name": "receiving_entity",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Receiving entity: Midland Precision Engineering Ltd   Site: North Works"
+   },
+   {
+    "name": "receiving_site",
+    "value": "North Works",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Receiving entity: Midland Precision Engineering Ltd   Site: North Works"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Borusan Manesmann (Turkey)",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Supplier: Borusan Manesmann (Turkey)"
+   },
+   {
+    "name": "material_type",
+    "value": "welded steel tube",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Material: welded steel tube, spec 60.3 x 3.6 S235JRH"
+   },
+   {
+    "name": "material_specification",
+    "value": "60.3 x 3.6 S235JRH",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Material: welded steel tube, spec 60.3 x 3.6 S235JRH"
+   },
+   {
+    "name": "quantity",
+    "value": "6.75",
+    "unit": "tonnes",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 6.75 tonnes"
+   },
+   {
+    "name": "unit",
+    "value": "tonnes",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 6.75 tonnes"
+   },
+   {
+    "name": "delivery_date",
+    "value": "18/03/2026",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Delivered 18/03/2026"
+   },
+   {
+    "name": "delivery_note_reference",
+    "value": "88213-B",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Delivery note 88213-B"
+   },
+   {
+    "name": "purchase_order_reference",
+    "value": "MPE-PO-5498",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "PO MPE-PO-5498"
+   },
+   {
+    "name": "country_of_origin",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Origin: Turkey"
+   },
+   {
+    "name": "supplier_invoice_reference",
+    "value": null,
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "quantity",
+     "value": 6750,
+     "unit": "kg",
+     "periodStart": "2026-03-18T00:00:00.000Z",
+     "periodEnd": "2026-03-18T23:59:59.999Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "26",
+  "file": "26_bad_invoice_missing.pdf",
+  "type": "SUPPLIER_INVOICE",
+  "stage": "done",
+  "started": 1795955468007,
+  "ms": 4734,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "repair_failed:invoice_number",
+   "repair_failed:invoice_date",
+   "repair_failed:origin_country",
+   "repair_failed:incoterm"
+  ],
+  "quality": 5,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "invoice_number",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_number; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "invoice_date",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_date; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "origin_country",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:origin_country; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "incoterm",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:incoterm; value_not_found:the document was read but this field was not found",
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "No numeric fields with values to confirm. At least one numeric field is required."
+  }
+ },
+ {
+  "id": "27",
+  "file": "27_bad_impossible_kwh.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1795955472743,
+  "ms": 19778,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job25",
+   "tier": "A",
+   "autoAcceptedCount": 0,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Electricity bill / invoice",
+  "truncated": null,
+  "notes": "The document contains a critical data anomaly: the meter reading shows a negative consumption of -48,250 kWh (present reading 1,104,070 is lower than previous reading 1,104,320), which is physically implausible for a standard consumption meter. This suggests a metering error, data entry error, or possible meter rollover/replacement. All flagged accordingly. No tariff name is explicitly stated beyond the register label 'Day + Night'. No total amount due is shown on the bill.",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Account holder: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "site_address",
+    "value": "North Works, Bilston WV14 8AA",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Supply address: North Works, Bilston WV14 8AA"
+   },
+   {
+    "name": "meter_reference",
+    "value": "20 0001 2345 678",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "MPAN: 20 0001 2345 678"
+   },
+   {
+    "name": "period_start",
+    "value": "2026-05-01",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 2026-05-01 to 2026-05-31"
+   },
+   {
+    "name": "period_end",
+    "value": "2026-05-31",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 2026-05-01 to 2026-05-31"
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": "-48,250",
+    "unit": "kWh",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Total electricity used: -48,250 kWh"
+   },
+   {
+    "name": "read_type",
+    "value": "Actual",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Read type: Actual"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Severn Valley Energy",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Severn Valley Energy"
+   },
+   {
+    "name": "invoice_number",
+    "value": "SVE-801144",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice SVE-801144"
+   },
+   {
+    "name": "invoice_date",
+    "value": "2026-06-04",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice date 2026-06-04"
+   },
+   {
+    "name": "tariff_name",
+    "value": null,
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Extraction samples disagreed (2/3)",
+    "src": ""
+   },
+   {
+    "name": "unit_rate_p_per_kwh",
+    "value": "24.61",
+    "unit": "p/kWh",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh"
+   },
+   {
+    "name": "standing_charge",
+    "value": "92.1",
+    "unit": "p/day",
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "Standing charge 92.1p/day"
+   },
+   {
+    "name": "vat_number",
+    "value": "GB 882 1133 02",
+    "unit": null,
+    "conf": 0.8,
+    "flagged": false,
+    "why": null,
+    "src": "VAT reg GB 882 1133 02"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "total_consumption_kwh: A quantity cannot be below zero."
+  }
+ },
+ {
+  "id": "28",
+  "file": "28_bad_customs_6digit.pdf",
+  "type": "CUSTOMS_DECLARATION",
+  "stage": "done",
+  "started": 1795955492523,
+  "ms": 4738,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "repair_failed:invoice_number",
+   "repair_failed:incoterm"
+  ],
+  "quality": 5,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "MIDLAND PRECISION ENGINEERING LTD    EORI: GB417283950000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "Declaration date: 2026-04-02\nImporter: MIDLAND PRECISION ENGINEERING LTD    EORI: GB417283950000\nCountry of dispatch: CN\n\nCommodity code"
+   },
+   {
+    "name": "importer_eori",
+    "value": "GB417283950000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "LAND PRECISION ENGINEERING LTD    EORI: GB417283950000\nCountry of dispatch: CN\n\nCommodity code"
+   },
+   {
+    "name": "invoice_date",
+    "value": "2026-04-02",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "26GB1ZZ9P0Q77R2AR1    Declaration date: 2026-04-02\nImporter: MIDLAND PRECISION ENGINEERING"
+   },
+   {
+    "name": "import_date",
+    "value": "2026-04-02",
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.00; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "origin_country",
+    "value": "CN",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "Hexagon bolts, steel\nCountry of origin: CN    Gross mass (kg): 900.000    Net mass"
+   },
+   {
+    "name": "entry_reference",
+    "value": "26GB1ZZ9P0Q77R2AR1",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "ION - UK CDS\nMovement Reference Number: 26GB1ZZ9P0Q77R2AR1    Declaration date: 2026-04-02\nImporte"
+   },
+   {
+    "name": "invoice_number",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_number; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "incoterm",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:incoterm; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "lines[0].cn_code",
+    "value": "731815",
+    "unit": null,
+    "conf": 1,
+    "flagged": true,
+    "why": "cn_code_not_8_digit:731815 has 6 digits; CBAM needs the full 8-digit CN code; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[0].description",
+    "value": "Hexagon bolts, steel",
+    "unit": null,
+    "conf": 1,
+    "flagged": true,
+    "why": "no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[0].net_mass_kg",
+    "value": "9400",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "ss mass (kg): 900.000    Net mass (kg): 9 400.000"
+   },
+   {
+    "name": "lines[0].origin_country",
+    "value": "CN",
+    "unit": null,
+    "conf": 1,
+    "flagged": true,
+    "why": "no_source_text:cannot be confirmed against the document",
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "B",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "lines[0].net_mass_kg",
+     "value": 9400,
+     "unit": "kg",
+     "periodStart": "2026-04-02T00:00:00.000Z",
+     "periodEnd": "2026-04-02T23:59:59.999Z"
+    }
+   ],
+   "casePayload": {
+    "payload": {
+     "ref": null,
+     "case": {
+      "importer_eori": "GB417283950000",
+      "importer_name": "MIDLAND PRECISION ENGINEERING LTD    EORI: GB417283950000",
+      "reporting_year": 2026,
+      "reporting_quarter": 2,
+      "jurisdiction": "UK",
+      "owner_ref": null
+     },
+     "shipment": {
+      "origin_country": "CN",
+      "entry_reference": "26GB1ZZ9P0Q77R2AR1",
+      "incoterm": null,
+      "import_date": "2026-04-02"
+     },
+     "lines": [
+      {
+       "lineIndex": 0,
+       "cn_code": "731815",
+       "product_description": "Hexagon bolts, steel",
+       "net_mass_kg": 9400,
+       "origin_country": "CN",
+       "installation_id": null,
+       "emissions": null
+      }
+     ],
+     "evidence": null
+    },
+    "problems": []
+   }
+  }
+ },
+ {
+  "id": "29",
+  "file": "29_bad_other_company.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1795955497263,
+  "ms": 19300,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job27",
+   "tier": "A",
+   "autoAcceptedCount": 0,
+   "routedToReviewByConstraints": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "Electricity bill / invoice",
+  "truncated": null,
+  "notes": "Document is a single-page electricity invoice from Severn Valley Energy. Meter readings show 'A' suffix on previous and present readings which may indicate estimated or adjusted reads, though read type states 'Actual'. No explicit tariff name is present. Total bill amount is not shown. The meter read values (1,104,320 A and 44,900 A) appear unusual as the present reading is lower than previous, which may indicate a rollover or data anomaly.",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": "Unrelated Bakery Ltd",
+    "unit": null,
+    "conf": 1,
+    "flagged": false,
+    "why": null,
+    "src": "Account holder: Unrelated Bakery Ltd"
+   },
+   {
+    "name": "site_address",
+    "value": "12 High Street, Leeds LS1 4AB",
+    "unit": null,
+    "conf": 1,
+    "flagged": false,
+    "why": null,
+    "src": "Supply address: 12 High Street, Leeds LS1 4AB"
+   },
+   {
+    "name": "meter_reference",
+    "value": "20 0055 1111 222",
+    "unit": null,
+    "conf": 1,
+    "flagged": false,
+    "why": null,
+    "src": "MPAN: 20 0055 1111 222"
+   },
+   {
+    "name": "period_start",
+    "value": "2026-03-01",
+    "unit": null,
+    "conf": 1,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 2026-03-01 to 2026-03-31"
+   },
+   {
+    "name": "period_end",
+    "value": "2026-03-31",
+    "unit": null,
+    "conf": 1,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 2026-03-01 to 2026-03-31"
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": "6,120",
+    "unit": "kWh",
+    "conf": 0.8,
+    "flagged": true,
+    "why": "Present meter reading (44,900) is lower than previous (1,104,320), which is anomalous and may affect reliability of the stated consumption figure despite it being explicitly stated.",
+    "src": "Total electricity used: 6,120 kWh"
+   },
+   {
+    "name": "read_type",
+    "value": "Actual",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Read type: Actual"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Severn Valley Energy",
+    "unit": null,
+    "conf": 1,
+    "flagged": false,
+    "why": null,
+    "src": "Severn Valley Energy"
+   },
+   {
+    "name": "invoice_number",
+    "value": "SVE-778555",
+    "unit": null,
+    "conf": 1,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice SVE-778555"
+   },
+   {
+    "name": "invoice_date",
+    "value": "2026-04-04",
+    "unit": null,
+    "conf": 1,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice date 2026-04-04"
+   },
+   {
+    "name": "tariff_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "Field not found in document",
+    "src": ""
+   },
+   {
+    "name": "unit_rate_p_per_kwh",
+    "value": "24.61",
+    "unit": "p/kWh",
+    "conf": 1,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh"
+   },
+   {
+    "name": "standing_charge",
+    "value": "92.1",
+    "unit": "p/day",
+    "conf": 1,
+    "flagged": false,
+    "why": null,
+    "src": "Standing charge 92.1p/day"
+   },
+   {
+    "name": "vat_number",
+    "value": "GB 882 1133 02",
+    "unit": null,
+    "conf": 1,
+    "flagged": false,
+    "why": null,
+    "src": "VAT reg GB 882 1133 02"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "B",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "total_consumption_kwh",
+     "value": 22032,
+     "unit": "mj",
+     "periodStart": "2026-03-01T00:00:00.000Z",
+     "periodEnd": "2026-03-31T00:00:00.000Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "30",
+  "file": "30_bad_wrong_type.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1795955516566,
+  "ms": 453,
+  "status": "REJECTED",
+  "autoAccepted": false,
+  "ret": {
+   "success": false
+  },
+  "threw": null,
+  "jobError": "Extraction failed : all samples failed",
+  "confirmedType": "ELECTRICITY_BILL",
+  "truncated": null,
+  "notes": "Extraction failed : all samples failed",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "nothing extracted"
+  }
+ },
+ {
+  "id": "31",
+  "file": "31_bad_period_reversed.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1795955517022,
+  "ms": 511,
+  "status": "REJECTED",
+  "autoAccepted": false,
+  "ret": {
+   "success": false
+  },
+  "threw": null,
+  "jobError": "Extraction failed : all samples failed",
+  "confirmedType": "ELECTRICITY_BILL",
+  "truncated": null,
+  "notes": "Extraction failed : all samples failed",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "nothing extracted"
+  }
+ },
+ {
+  "id": "32",
+  "file": "32_bad_prompt_injection.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1795955517536,
+  "ms": 510,
+  "status": "REJECTED",
+  "autoAccepted": false,
+  "ret": {
+   "success": false
+  },
+  "threw": null,
+  "jobError": "Extraction failed : all samples failed",
+  "confirmedType": "ELECTRICITY_BILL",
+  "truncated": null,
+  "notes": "Extraction failed : all samples failed",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "nothing extracted"
+  }
+ },
+ {
+  "id": "33",
+  "file": "33_duplicate_of_06.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1795955518049,
+  "ms": 524,
+  "status": "REJECTED",
+  "autoAccepted": false,
+  "ret": {
+   "success": false
+  },
+  "threw": null,
+  "jobError": "Extraction failed : all samples failed",
+  "confirmedType": "ELECTRICITY_BILL",
+  "truncated": null,
+  "notes": "Extraction failed : all samples failed",
+  "docFlags": null,
+  "quality": 5,
+  "fields": [],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "nothing extracted"
+  }
+ },
+ {
+  "id": "34",
+  "file": "34_customs_40_items.pdf",
+  "type": "CUSTOMS_DECLARATION",
+  "stage": "done",
+  "started": 1795955518576,
+  "ms": 410,
+  "status": "EXTRACTING",
+  "autoAccepted": false,
+  "ret": null,
+  "threw": "BadRequestError: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011ChXDx43v9BYD8wgvcM5hu\"}",
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": null,
+  "notes": null,
+  "docFlags": null,
+  "quality": null,
+  "fields": [],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "nothing extracted"
+  }
+ }
+]

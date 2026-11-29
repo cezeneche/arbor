@@ -91,8 +91,17 @@ export function buildFusedFields(
     // Beta-smoothed absolute score (unanimous agreement caps at ~0.8 at k=3, so
     // an absolute threshold would flag everything). The posterior is still the
     // (varying) confidence the calibration layer learns from.
-    const flagged = f.agreement < f.k
-    const flagReason = flagged ? `Extraction samples disagreed (${f.agreement}/${f.k})` : null
+    // Agreement is not the only doubt: the model also says when a value it can
+    // read makes no sense, and three samples agreeing on it does not answer that.
+    const disagreed = f.agreement < f.k
+    const doubts = group.perSample.filter(
+      (s): s is ExtractedFieldResult => Boolean(s?.flagged) && s?.rawValue !== null,
+    )
+    const flagged = disagreed || doubts.length > 0
+    const flagReason = disagreed
+      ? `Extraction samples disagreed (${f.agreement}/${f.k})`
+      : (doubts.find(d => d.flagReason)?.flagReason ??
+        (flagged ? 'The reader was unsure of this value.' : null))
 
     return {
       fieldName: group.fieldName,

@@ -3,7 +3,8 @@ import { requirePageSession } from '@/lib/page-auth'
 import { prisma } from '@/lib/prisma'
 import { colours, typography, spacing, textStyles } from '@/lib/design-system'
 import { DOMAIN_BY_DOCUMENT_TYPE, DataDomain } from '@/lib/constants'
-import { derivePeriod, missingCbamDocumentDate, summariseReviewQueue } from '@/lib/review/review-policy'
+import { documentPeriod, missingCbamDocumentDate, summariseReviewQueue } from '@/lib/review/review-policy'
+import { recordUnit } from '@/lib/review/record-unit'
 import { selectReviewableFields } from '@/lib/review/reviewable-fields'
 import { ReviewQueue, type ReviewDoc } from '@/components/ReviewQueue'
 import { FlaggedRecords } from '@/components/FlaggedRecords'
@@ -79,7 +80,7 @@ export default async function ReviewPage() {
     const fields = doc.extractionJobs[0]?.extractedFields ?? []
     const values: Record<string, string | null> = {}
     for (const f of fields) values[f.fieldName] = f.rawValue
-    const { periodStart, periodEnd } = derivePeriod(values, { documentType: doc.documentType })
+    const period = documentPeriod(values, { documentType: doc.documentType })
 
     // Never a silent skip. A document in REVIEW_REQUIRED that the queue drops is
     // unreachable and un-actionable, while the screen reports nothing to review.
@@ -93,14 +94,14 @@ export default async function ReviewPage() {
       fileName: doc.fileName,
       documentType: doc.documentType,
       domain: (DOMAIN_BY_DOCUMENT_TYPE[doc.documentType] ?? DataDomain.COMPLIANCE) as string,
-      periodStart: periodStart.toISOString(),
-      periodEnd: periodEnd.toISOString(),
+      periodStart: period?.periodStart.toISOString() ?? null,
+      periodEnd: period?.periodEnd.toISOString() ?? null,
       autoAccepted: doc.autoAcceptedAt !== null,
       needsImportDate: missingCbamDocumentDate(doc.documentType, values),
       fields: numeric.map(f => ({
         fieldName: f.fieldName,
         value: f.rawValue ?? '',
-        unit: f.rawUnit,
+        unit: recordUnit(f.fieldName, f.rawUnit, values),
         flagged: f.flagged,
         flagReason: f.flagReason,
         sourceText: f.sourceText,

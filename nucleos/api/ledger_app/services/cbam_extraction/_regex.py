@@ -11,7 +11,15 @@ import re
 from pathlib import Path
 from typing import Any
 
-from ._validators import _normalize_method, _parse_number, mass_in_kg
+from ._validators import (
+    AMBIGUOUS_CONFIDENCE,
+    _normalize_method,
+    _parse_number,
+    ambiguity_flag,
+    decimal_separator_in,
+    mass_in_kg,
+    stated_unit,
+)
 from ._evidence import (
     _append_evidence_atom,
     _append_regex_evidence,
@@ -25,8 +33,10 @@ def _extract_lines_from_text(
     evidence: list[dict[str, Any]] | None = None,
     field_prefix: str = "lines",
     pages: list[dict[str, Any]] | None = None,
+    flags: list[Any] | None = None,
 ) -> list[dict[str, Any]]:
     parsed_lines: list[dict[str, Any]] = []
+    decimal = decimal_separator_in(raw_text)
     line_matches = re.finditer(
         r"^\s*Line\s+\d+\s*:\s*(.+)$", raw_text, flags=re.IGNORECASE | re.MULTILINE
     )
@@ -49,7 +59,7 @@ def _extract_lines_from_text(
         quantity_source = parts[2] if len(parts) > 2 else payload
         quantity_match = re.search(r"([0-9][0-9,]*(?:\.[0-9]+)?)\s*([A-Za-z]+)", quantity_source)
         if quantity_match:
-            quantity = _parse_number(quantity_match.group(1))
+            quantity = _parse_number(quantity_match.group(1), decimal)
             quantity_unit = quantity_match.group(2).lower()
 
         net_mass_kg = None
@@ -63,10 +73,15 @@ def _extract_lines_from_text(
             flags=re.IGNORECASE,
         )
         if net_mass_match:
-            net_mass_kg, _ = mass_in_kg(
+            net_mass_kg, ambiguous = mass_in_kg(
                 net_mass_match.group("number"),
-                net_mass_match.group("unit") or net_mass_match.group("label_unit"),
+                stated_unit(net_mass_match.group("unit"), net_mass_match.group("label_unit")),
+                decimal,
             )
+            if ambiguous and net_mass_kg is not None and flags is not None:
+                flags.append(
+                    ambiguity_flag(f"{field_prefix}[{len(parsed_lines)}].net_mass_kg", net_mass_kg)
+                )
 
         direct = None
         direct_match = re.search(
@@ -75,7 +90,7 @@ def _extract_lines_from_text(
             flags=re.IGNORECASE,
         )
         if direct_match:
-            direct = _parse_number(direct_match.group(1))
+            direct = _parse_number(direct_match.group(1), decimal)
 
         indirect = None
         indirect_match = re.search(
@@ -84,7 +99,7 @@ def _extract_lines_from_text(
             flags=re.IGNORECASE,
         )
         if indirect_match:
-            indirect = _parse_number(indirect_match.group(1))
+            indirect = _parse_number(indirect_match.group(1), decimal)
 
         method = None
         method_match = re.search(
@@ -103,7 +118,13 @@ def _extract_lines_from_text(
                     "description": description,
                     "quantity": quantity,
                     "quantity_unit": quantity_unit,
-                    "net_mass_kg": net_mass_kg if net_mass_kg is not None else quantity,
+                    # A quantity is a mass only when its unit is one: "12 bundles"
+                    # was declared as 12 kg.
+                    "net_mass_kg": net_mass_kg
+                    if net_mass_kg is not None
+                    else mass_in_kg(quantity_match.group(1), quantity_unit, decimal)[0]
+                    if quantity_match
+                    else None,
                     "direct_embedded_kgco2e": direct,
                     "indirect_embedded_kgco2e": indirect,
                     "method": method,
@@ -155,9 +176,10 @@ def _extract_global_emissions_from_text(raw_text: str) -> dict[str, Any] | None:
         flags=re.IGNORECASE,
     )
 
+    decimal = decimal_separator_in(raw_text)
     method = _normalize_method(method_match.group(1) if method_match else None)
-    direct = _parse_number(direct_match.group(1) if direct_match else None)
-    indirect = _parse_number(indirect_match.group(1) if indirect_match else None)
+    direct = _parse_number(direct_match.group(1) if direct_match else None, decimal)
+    indirect = _parse_number(indirect_match.group(1) if indirect_match else None, decimal)
 
     if method is None and direct is None and indirect is None:
         return None
@@ -176,6 +198,7 @@ def _parse_structured_response(
     layout: dict[str, Any] | None = None,
     evidence: list[dict[str, Any]] | None = None,
     pages: list[dict[str, Any]] | None = None,
+    flags: list[Any] | None = None,
 ) -> dict[str, Any]:
     fields = [
         "importer_name", "importer_eori", "invoice_number", "entry_reference",
@@ -205,6 +228,7 @@ def _parse_structured_response(
     structured = {key: parsed.get(key) for key in fields}
     header_text = _layout_text(layout, "header")
     full_text = raw_text or _layout_text(layout, "full_text")
+    decimal = decimal_separator_in(full_text)
 
     if not structured.get("importer_name"):
         match = re.search(r"importer(?:\s+name)?\s*[:\-]\s*(.+)", full_text, flags=re.IGNORECASE)
@@ -221,31 +245,41 @@ def _parse_structured_response(
                                    value=structured["importer_eori"],
                                    source_text=full_text, match=match, group_index=0, pages=pages)
     if not structured.get("cn_code"):
-        match = re.search(r"\b\d{6,8}\b", full_text)
+        # A labelled code first, however its digits are grouped. Any six to eight
+        # digits standing alone used to do, and "RW-2026-004417" became the
+        # commodity code 004417.
+        match = re.search(
+            r"(?:commodity|tariff|taric|hs|cn|warennummer|goederencode)[ /a-z.-]{0,24}?[:#|\s]+"
+            r"(\d{4}(?:[ .]?\d{2}){1,3})(?![\w\-/])",
+            full_text, flags=re.IGNORECASE,
+        ) or re.search(r"(?<![\w.\-/])([1-9]\d{5}|[1-9]\d{7})(?![\w.\-/])", full_text)
         if match:
-            structured["cn_code"] = match.group(0)
+            structured["cn_code"] = re.sub(r"\D", "", match.group(1))[:8]
             _append_regex_evidence(evidence, field="lines[0].cn_code",
                                    value=structured["cn_code"],
-                                   source_text=full_text, match=match, group_index=0, pages=pages)
+                                   source_text=full_text, match=match, pages=pages)
     if structured.get("net_mass_kg") is None:
         # The character class must admit separators. Stopping at the first comma
         # read "24,500.00 kg" as 24 — a thousand-fold under-declaration that no
         # downstream check catches, because 24 kg is a plausible quantity.
         match = re.search(
-            r"(?:net\s*mass(?:\s*\(?(?P<label_unit>[A-Za-z]{1,12})\)?)?|quantity)[^0-9+-]*"
+            r"(?:net\s*(?:mass|weight)(?:\s*\(?(?P<label_unit>[A-Za-z]{1,12})\)?)?|quantity)[^0-9+-]*"
             r"(?P<number>-?[0-9][0-9.,\s ]*[0-9]|-?[0-9])[ \t]*(?P<unit>[A-Za-z]{1,12})?",
             full_text, flags=re.IGNORECASE,
         )
         if match:
-            kilograms, _ = mass_in_kg(
-                match.group("number"), match.group("unit") or match.group("label_unit")
+            kilograms, ambiguous = mass_in_kg(
+                match.group("number"), stated_unit(match.group("unit"), match.group("label_unit")), decimal
             )
             structured["net_mass_kg"] = kilograms
             if kilograms is not None:
                 _append_regex_evidence(evidence, field="lines[0].net_mass_kg",
                                        value=structured["net_mass_kg"],
                                        source_text=full_text, match=match,
-                                       group_index="number", pages=pages)
+                                       group_index="number", pages=pages,
+                                       confidence=AMBIGUOUS_CONFIDENCE if ambiguous else 0.96)
+                if ambiguous and flags is not None:
+                    flags.append(ambiguity_flag("lines[0].net_mass_kg", kilograms))
     if not structured.get("origin_country"):
         # "country of origin" is the phrasing on commercial invoices and on
         # customs Box 34; matching only "origin country" missed both. The code
@@ -311,7 +345,7 @@ def _parse_structured_response(
             full_text, flags=re.IGNORECASE,
         )
         if match:
-            structured["direct_embedded_kgco2e"] = _parse_number(match.group(1))
+            structured["direct_embedded_kgco2e"] = _parse_number(match.group(1), decimal)
             _append_regex_evidence(evidence, field="emissions.direct_embedded_kgco2e",
                                    value=structured["direct_embedded_kgco2e"],
                                    source_text=full_text, match=match, pages=pages)
@@ -325,7 +359,7 @@ def _parse_structured_response(
             full_text, flags=re.IGNORECASE,
         )
         if match:
-            structured["indirect_embedded_kgco2e"] = _parse_number(match.group(1))
+            structured["indirect_embedded_kgco2e"] = _parse_number(match.group(1), decimal)
             _append_regex_evidence(evidence, field="emissions.indirect_embedded_kgco2e",
                                    value=structured["indirect_embedded_kgco2e"],
                                    source_text=full_text, match=match, pages=pages)
@@ -403,7 +437,7 @@ def _parse_structured_response(
             full_text, flags=re.IGNORECASE,
         )
         if match:
-            structured["carbon_price_paid_eur"] = _parse_number(match.group(1))
+            structured["carbon_price_paid_eur"] = _parse_number(match.group(1), decimal)
             _append_regex_evidence(evidence, field="cbam.carbon_price_paid_eur",
                                    value=structured["carbon_price_paid_eur"],
                                    source_text=full_text, match=match, pages=pages)
@@ -431,13 +465,15 @@ def _build_extraction_payload(
 ) -> dict[str, Any]:
     body_text = _layout_text(layout, "body")
     extracted_lines = (
-        _extract_lines_from_text(body_text, evidence=evidence, field_prefix="lines", pages=pages)
+        _extract_lines_from_text(
+            body_text, evidence=evidence, field_prefix="lines", pages=pages, flags=flags
+        )
         if body_text
         else []
     )
     if not extracted_lines:
         extracted_lines = _extract_lines_from_text(
-            raw_text, evidence=evidence, field_prefix="lines", pages=pages
+            raw_text, evidence=evidence, field_prefix="lines", pages=pages, flags=flags
         )
     if not extracted_lines and structured.get("cn_code"):
         extracted_lines = [
@@ -498,7 +534,9 @@ def _build_extraction_payload(
     return {
         "status": "parsed",
         "raw_text_preview": (raw_text or "")[:500],
-        "flags": flags or [],
+        # The list itself: the line merge that follows adds to it, and an empty
+        # list replaced by another lost everything it reported.
+        "flags": flags if flags is not None else [],
         "importer": {
             "name": structured.get("importer_name"),
             "eori": structured.get("importer_eori"),

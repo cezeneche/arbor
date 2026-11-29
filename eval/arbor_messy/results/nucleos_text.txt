@@ -1,0 +1,25 @@
+01_rechnung_de.pdf: 0 lines []
+02_invoice_mixed_units.pdf: 1 lines [('72155011', None, None)]
+04_customs_declaration.pdf: 2 lines [('73063077', 12200.0, None), ('73079311', 1275.25, None)]
+05_supplier_emissions.pdf: 1 lines [('72139110', 412600.0, None)]
+24_invoice_borusan_variant.pdf: 1 lines [('73063077', 6750.0, None)]
+28_bad_customs_6digit.pdf: 1 lines [('731815', 9400.0, None)]
+34_customs_40_items.pdf: 40 lines [('73063077', 507.0, None), ('73063077', 514.0, None), ('73063077', 521.0, None), ('73063077', 528.0, None), ('73063077', 535.0, None), ('73063077', 542.0, None)] ...
+  text characters: 7378 | the model gap-filler is sent the first 6000
+  correct masses: 40 of 40; correct 8-digit codes: 40
+same customs item without the words IMPORT DECLARATION: 1 lines [('73063077', 12200.0, None)]
+invoice, two lines, model absent: 1 lines [('72071111', 24500.0, None)]
+--- are the 1000x masses flagged?
+  flags: [] | arbiter: ['arbiter_conflict:lines:customs_parser!=rule'] | repair: ['repair_failed:invoice_number', 'repair_failed:incoterm'] | applied: ['customs_parser']
+customs, Net mass (kg): 507.000: 1 lines [('73063077', 507.0, None)]
+    flags [] ['arbiter_conflict:lines:customs_parser!=rule']
+customs, Net mass (kg): 12200.000: 1 lines [('73063077', 12200.0, None)]
+    flags [] ['arbiter_conflict:lines:customs_parser!=rule']
+customs, Net mass (kg): 12,200.000: 1 lines [('73063077', 12200.0, None)]
+    flags [] ['arbiter_conflict:lines:customs_parser!=rule']
+customs, Net mass (kg): 12200: 1 lines [('73063077', 12200.0, None)]
+    flags [] ['arbiter_conflict:lines:customs_parser!=rule']
+customs, Net mass (kg): 12 200.000: 1 lines [('73063077', 12200.0, None)]
+    flags [] ['arbiter_conflict:lines:customs_parser!=rule']
+customs, Net mass (kg): 1,234.5: 1 lines [('73063077', 1234.5, None)]
+    flags [] ['arbiter_conflict:lines:customs_parser!=rule']

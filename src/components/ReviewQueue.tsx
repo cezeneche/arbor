@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { colours, typography, spacing, confidenceThreshold, textStyles } from '@/lib/design-system'
-import { clearedFieldEntries, splitConfirmFields } from '@/lib/review/confirm-split'
+import { isStorableUnit } from '@/lib/layer2/canonical-measurement'
+import { clearedFieldEntries, isRecordProducingField, splitConfirmFields } from '@/lib/review/confirm-split'
 
 export interface ReviewField {
   fieldName: string
@@ -20,14 +21,27 @@ export interface ReviewDoc {
   fileName: string
   documentType: string
   domain: string
-  periodStart: string
-  periodEnd: string
+  /** Null when the document states none; it is asked for on its own screen. */
+  periodStart: string | null
+  periodEnd: string | null
   /** Already saved as Declared without a check; confirming makes it Verified. */
   autoAccepted?: boolean
   /** A CBAM document with no date to file its case by; dated on its own screen. */
   needsImportDate?: boolean
   fields: ReviewField[]
 }
+
+/** A document that needs an answer before it can be saved, and what for. */
+function needsAnswer(doc: ReviewDoc): string | null {
+  if (doc.needsImportDate) return 'Add the import date'
+  if (!doc.periodStart || !doc.periodEnd) return 'Add the dates'
+  if (doc.fields.some(f => f.unit !== null && isRecordProducingField(f.fieldName) && !isStorableUnit(f.unit)))
+    return 'Check the unit'
+  return null
+}
+
+/** Saved together only when nothing in it is in doubt. */
+const inDoubt = (doc: ReviewDoc) => doc.fields.some(f => f.flagged && f.value.trim() !== '')
 
 function readable(s: string): string {
   return s.replace(/_/g, ' ')
@@ -133,7 +147,8 @@ export function ReviewQueue({
     setError(null)
     const remaining: ReviewDoc[] = []
     for (const doc of docs) {
-      if (doc.needsImportDate) {
+      // A value we were unsure of is checked one at a time, never in a batch.
+      if (needsAnswer(doc) || inDoubt(doc)) {
         remaining.push(doc)
         continue
       }
@@ -143,8 +158,8 @@ export function ReviewQueue({
     setBusy(null)
     setDocs(remaining)
     router.refresh()
-    if (remaining.some(d => !d.needsImportDate))
-      setError('Some documents could not be confirmed automatically. Check their values below.')
+    if (remaining.length > 0)
+      setError('These documents have something to check first. Confirm them one at a time.')
   }
 
   // Survives the row leaving the queue. Once a document is confirmed it is gone
@@ -280,12 +295,13 @@ export function ReviewQueue({
                   }}
                 >
                   {readable(doc.documentType.toLowerCase())} ·{' '}
-                  {new Date(doc.periodStart).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}{' '}
-                  – {new Date(doc.periodEnd).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
+                  {doc.periodStart && doc.periodEnd
+                    ? `${new Date(doc.periodStart).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })} – ${new Date(doc.periodEnd).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}`
+                    : 'no dates read'}
                   {doc.autoAccepted ? ' · saved without a check — confirm to make it Verified' : ''}
                 </span>
               </div>
-              {doc.needsImportDate ? (
+              {needsAnswer(doc) ? (
                 <a
                   href={`/upload/${encodeURIComponent(doc.documentId)}/review`}
                   style={{
@@ -299,7 +315,7 @@ export function ReviewQueue({
                     textDecoration: 'none',
                   }}
                 >
-                  Add the import date
+                  {needsAnswer(doc)}
                 </a>
               ) : (
                 <button

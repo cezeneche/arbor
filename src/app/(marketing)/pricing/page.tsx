@@ -105,9 +105,10 @@ export default function PricingPage() {
           </div>
           <div className="mk-editorial-copy">
             <p>
-              An active record is a current stored figure. A single electricity bill can produce several
-              figures, such as consumption and cost, so one document may use more than one record slot. When a
-              correction supersedes a figure, the previous version is no longer active.
+              An active record is a current stored figure. An electricity bill gives one, the electricity
+              used; a gas bill can give more, such as kilowatt hours and cubic metres, so one document may use
+              more than one record slot. When a correction supersedes a figure, the previous version is no
+              longer active.
             </p>
             <p>
               Upload limits count documents submitted in a calendar month. Where a plan limit applies, Arbor

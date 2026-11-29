@@ -9,6 +9,8 @@
 // extracted field only, so records certified from an expired certificate carried
 // no visible sign of it while still reading Verified.
 
+import { parseDocumentDate } from '@/lib/normalise/date'
+
 export type CertificateExpiryState = 'VALID' | 'EXPIRING' | 'EXPIRED' | 'UNREADABLE'
 
 export const EXPIRY_WARNING_DAYS = 30
@@ -24,8 +26,8 @@ export function classifyCertificateExpiry(
 ): { state: CertificateExpiryState; expiryDate: Date | null } {
   if (!rawValue) return { state: 'UNREADABLE', expiryDate: null }
 
-  const expiryDate = new Date(rawValue)
-  if (Number.isNaN(expiryDate.getTime())) return { state: 'UNREADABLE', expiryDate: null }
+  const expiryDate = parseDocumentDate(rawValue)
+  if (!expiryDate) return { state: 'UNREADABLE', expiryDate: null }
 
   if (expiryDate.getTime() < today.getTime()) return { state: 'EXPIRED', expiryDate }
 

@@ -28,6 +28,10 @@ import { renderCorrectionHints } from './correction-exemplars'
 // confidence; k=1 keeps single-sample extraction (model self-reported score).
 const EXTRACTION_SAMPLES = readPositiveIntEnv(process.env.EXTRACTION_SAMPLES, 3, 10)
 
+// Room for a long document's line items. At 4,096 an answer could stop part-way,
+// and half an answer is not a shorter answer.
+const EXTRACTION_MAX_TOKENS = 16_000
+
 // Lazily instantiated so importing this module (e.g. during `next build` page
 // data collection) never requires ANTHROPIC_API_KEY to be present.
 function getClient(): Anthropic {
@@ -134,17 +138,11 @@ export async function extractDocumentWithConsistency(
   const successes = results.filter(r => r.success)
 
   if (successes.length === 0) {
-    return (
-      results[0] ?? {
-        success: false,
-        fields: [],
-        documentTypeConfirmed: input.documentType,
-        extractionNotes: 'Extraction failed : all samples failed',
-        rawResponse: '',
-        languageNote: null,
-        documentClass: null,
-      }
-    )
+    // The model answered and the answer could not be used: that is about the
+    // document. It did not answer at all: that is about the service, and a
+    // document nobody read must be tried again, not rejected.
+    if (results.length > 0) return results[0]
+    throw (settled.find(r => r.status === 'rejected') as PromiseRejectedResult).reason
   }
   if (successes.length === 1) return successes[0]
 
@@ -202,7 +200,7 @@ export async function extractDocument(input: ExtractionInput): Promise<Extractio
 
   const response = await getClient().messages.create({
     model: EXTRACTION_MODEL,
-    max_tokens: 4096,
+    max_tokens: EXTRACTION_MAX_TOKENS,
     system: [
       {
         type: 'text',
@@ -224,6 +222,10 @@ export async function extractDocument(input: ExtractionInput): Promise<Extractio
     languageNote,
     documentClass: null,
   })
+
+  if (response.stop_reason === 'max_tokens') {
+    return failure('Extraction failed : the answer was cut off before it finished')
+  }
 
   let parsed: unknown
   try {
@@ -266,7 +268,7 @@ async function extractGenericDocument(input: ExtractionInput): Promise<Extractio
 
   const response = await getClient().messages.create({
     model: EXTRACTION_MODEL,
-    max_tokens: 4096,
+    max_tokens: EXTRACTION_MAX_TOKENS,
     system: [{ type: 'text', text: EXTRACTION_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
     messages: [
       {
@@ -280,7 +282,15 @@ async function extractGenericDocument(input: ExtractionInput): Promise<Extractio
   })
 
   const rawText = textFromResponse(response)
-  const parsed = parseGenericExtractionResponse(rawText)
+  const cutOff = response.stop_reason === 'max_tokens'
+  const parsed = cutOff
+    ? {
+        success: false,
+        fields: [],
+        documentClass: null,
+        notes: 'Extraction failed : the answer was cut off before it finished',
+      }
+    : parseGenericExtractionResponse(rawText)
 
   return {
     success: parsed.success,

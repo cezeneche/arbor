@@ -11,52 +11,48 @@
 // 12 of the 20 record-producing document types have no period fields, so this
 // was the majority case, not an edge case.
 
-import { derivePeriod, documentPeriod, missingCbamDocumentDate } from '../review-policy'
+import { documentPeriod, missingCbamDocumentDate } from '../review-policy'
 
-const at = (iso: string) => new Date(iso)
-
-describe('derivePeriod — determinism', () => {
+describe('documentPeriod — determinism', () => {
   it('yields the same period for the same document however long apart the uploads are', () => {
     // The regression test for the actual production defect.
     const values = { declaration_date: '2026-03-14' }
-    const first = derivePeriod(values, {
-      now: at('2026-07-01T20:39:49.709Z'),
+    const first = documentPeriod(values, {
       documentType: 'CUSTOMS_DECLARATION',
-    })
-    const second = derivePeriod(values, {
-      now: at('2026-07-01T22:28:11.260Z'),
+    })!
+    const second = documentPeriod(values, {
       documentType: 'CUSTOMS_DECLARATION',
-    })
+    })!
 
     expect(second.periodStart.getTime()).toBe(first.periodStart.getTime())
     expect(second.periodEnd.getTime()).toBe(first.periodEnd.getTime())
   })
 
   it('does not anchor the period to upload time when the document states a date', () => {
-    const { periodStart, periodEnd } = derivePeriod(
+    const { periodStart, periodEnd } = documentPeriod(
       { declaration_date: '2026-03-14' },
-      { now: at('2026-07-01T22:28:11.260Z'), documentType: 'CUSTOMS_DECLARATION' },
-    )
+      { documentType: 'CUSTOMS_DECLARATION' },
+    )!
     expect(periodStart.toISOString()).toBe('2026-03-14T00:00:00.000Z')
     expect(periodEnd.toISOString()).toBe('2026-03-14T23:59:59.999Z')
   })
 })
 
-describe('derivePeriod — explicit period fields win', () => {
+describe('documentPeriod — explicit period fields win', () => {
   it('uses period_start / period_end when both are present', () => {
-    const { periodStart, periodEnd } = derivePeriod(
+    const { periodStart, periodEnd } = documentPeriod(
       { period_start: '2026-01-01', period_end: '2026-03-31' },
-      { now: at('2026-06-20T00:00:00.000Z'), documentType: 'ELECTRICITY_BILL' },
-    )
+      { documentType: 'ELECTRICITY_BILL' },
+    )!
     expect(periodStart.toISOString().slice(0, 10)).toBe('2026-01-01')
     expect(periodEnd.toISOString().slice(0, 10)).toBe('2026-03-31')
   })
 
   it('honours the production_period_* spelling', () => {
-    const { periodStart, periodEnd } = derivePeriod(
+    const { periodStart, periodEnd } = documentPeriod(
       { production_period_start: '2025-01-01', production_period_end: '2025-12-31' },
-      { now: at('2026-06-20T00:00:00.000Z'), documentType: 'CBAM_DECLARATION' },
-    )
+      { documentType: 'CBAM_DECLARATION' },
+    )!
     expect(periodStart.toISOString().slice(0, 10)).toBe('2025-01-01')
     expect(periodEnd.toISOString().slice(0, 10)).toBe('2025-12-31')
   })
@@ -64,15 +60,15 @@ describe('derivePeriod — explicit period fields win', () => {
   it('falls through to the document date when a period field is present but blank', () => {
     // The second trigger: extraction failed to read the period, and the old code
     // silently substituted upload time.
-    const { periodStart } = derivePeriod(
+    const { periodStart } = documentPeriod(
       { period_start: '', period_end: '', invoice_date: '2026-02-09' },
-      { now: at('2026-07-01T22:28:11.260Z'), documentType: 'SUPPLIER_INVOICE' },
-    )
+      { documentType: 'SUPPLIER_INVOICE' },
+    )!
     expect(periodStart.toISOString()).toBe('2026-02-09T00:00:00.000Z')
   })
 })
 
-describe('derivePeriod — per document type anchor date', () => {
+describe('documentPeriod — per document type anchor date', () => {
   // The anchor is when the ACTIVITY happened, not when the paperwork was filed.
   const cases: [string, Record<string, string>, string][] = [
     ['FUEL_RECEIPT', { purchase_date: '2026-04-02' }, '2026-04-02'],
@@ -86,79 +82,89 @@ describe('derivePeriod — per document type anchor date', () => {
   ]
 
   it.each(cases)('anchors %s to its own date field', (documentType, values, expected) => {
-    const { periodStart } = derivePeriod(values, {
-      now: at('2026-07-01T22:28:11.260Z'),
+    const { periodStart } = documentPeriod(values, {
       documentType,
-    })
+    })!
     expect(periodStart.toISOString().slice(0, 10)).toBe(expected)
   })
 
   it('prefers the shipment date over the invoice date on a freight invoice', () => {
     // The movement is the activity; the invoice date is when it was billed.
-    const { periodStart } = derivePeriod(
+    const { periodStart } = documentPeriod(
       { shipment_date: '2026-04-10', invoice_date: '2026-05-20' },
-      { now: at('2026-07-01T00:00:00.000Z'), documentType: 'FREIGHT_INVOICE' },
-    )
+      { documentType: 'FREIGHT_INVOICE' },
+    )!
     expect(periodStart.toISOString().slice(0, 10)).toBe('2026-04-10')
   })
 })
 
-describe('derivePeriod — year-only documents cover the whole calendar year', () => {
+describe('documentPeriod — year-only documents cover the whole calendar year', () => {
   it('uses data_year on a carbon footprint report, not its publication date', () => {
     // The report's figures describe the data year. Publication is just when it
     // was written up.
-    const { periodStart, periodEnd } = derivePeriod(
+    const { periodStart, periodEnd } = documentPeriod(
       { data_year: '2025', publication_date: '2026-05-01' },
-      { now: at('2026-07-01T00:00:00.000Z'), documentType: 'CARBON_FOOTPRINT_REPORT' },
-    )
+      { documentType: 'CARBON_FOOTPRINT_REPORT' },
+    )!
     expect(periodStart.toISOString()).toBe('2025-01-01T00:00:00.000Z')
     expect(periodEnd.toISOString()).toBe('2025-12-31T23:59:59.999Z')
   })
 
   it('uses reporting_year on emissions factor documentation', () => {
-    const { periodStart } = derivePeriod(
+    const { periodStart } = documentPeriod(
       { reporting_year: '2024', publication_year: '2025' },
-      { now: at('2026-07-01T00:00:00.000Z'), documentType: 'EMISSIONS_FACTOR_DOC' },
-    )
+      { documentType: 'EMISSIONS_FACTOR_DOC' },
+    )!
     expect(periodStart.toISOString()).toBe('2024-01-01T00:00:00.000Z')
   })
 
   it('uses vintage_year on a renewable certificate, not its expiry', () => {
     // Vintage is the generation year — the activity. Expiry is an admin deadline.
-    const { periodStart } = derivePeriod(
+    const { periodStart } = documentPeriod(
       { vintage_year: '2025', expiry_date: '2027-01-01' },
-      { now: at('2026-07-01T00:00:00.000Z'), documentType: 'RENEWABLE_CERTIFICATE' },
-    )
+      { documentType: 'RENEWABLE_CERTIFICATE' },
+    )!
     expect(periodStart.toISOString()).toBe('2025-01-01T00:00:00.000Z')
   })
 })
 
-describe('derivePeriod — last resort', () => {
-  it('truncates the fallback window to whole days so it is stable within a day', () => {
-    // Nothing in the document states a period. The window is still deterministic
-    // for every upload that day, so a same-day re-upload supersedes rather than
-    // duplicating.
-    const morning = derivePeriod({}, { now: at('2026-07-01T06:00:00.000Z') })
-    const evening = derivePeriod({}, { now: at('2026-07-01T23:12:45.123Z') })
-
-    expect(morning.periodStart.toISOString()).toBe('2025-07-01T00:00:00.000Z')
-    expect(morning.periodEnd.toISOString()).toBe('2026-07-01T23:59:59.999Z')
-    expect(evening.periodStart.getTime()).toBe(morning.periodStart.getTime())
-    expect(evening.periodEnd.getTime()).toBe(morning.periodEnd.getTime())
+// Nothing in the document states a period. It used to become the last 365 days,
+// so a bill was filed over a year it did not cover, and every later bill then
+// "overlapped" it. A person is asked instead.
+describe('documentPeriod — no answer', () => {
+  it.each([
+    ['nothing stated', {}],
+    ['half a period', { period_start: '2026-03-01' }],
+    ['an unreadable date', { declaration_date: 'not a date' }],
+    ['a period that ends before it starts', { period_start: '2026-07-31', period_end: '2026-07-01' }],
+  ])('%s', (_name, values) => {
+    expect(
+      documentPeriod(values as Record<string, string>, { documentType: 'CUSTOMS_DECLARATION' }),
+    ).toBeNull()
   })
+})
 
-  it('ignores an unparseable date rather than writing an Invalid Date', () => {
-    const { periodStart } = derivePeriod(
-      { declaration_date: 'not a date' },
-      { now: at('2026-07-01T06:00:00.000Z'), documentType: 'CUSTOMS_DECLARATION' },
-    )
-    expect(Number.isNaN(periodStart.getTime())).toBe(false)
-    expect(periodStart.toISOString()).toBe('2025-07-01T00:00:00.000Z')
-  })
-
-  it('works with no document type at all', () => {
-    const { periodEnd } = derivePeriod({}, { now: at('2026-07-01T06:00:00.000Z') })
-    expect(periodEnd.toISOString()).toBe('2026-07-01T23:59:59.999Z')
+describe('documentPeriod — dates as documents print them', () => {
+  it.each([
+    [
+      'ELECTRICITY_BILL',
+      { period_start: '01/03/2026', period_end: '31/03/2026' },
+      '2026-03-01',
+      '2026-03-31',
+    ],
+    [
+      'ELECTRICITY_BILL',
+      { period_start: '1st March 2026', period_end: '31st March 2026' },
+      '2026-03-01',
+      '2026-03-31',
+    ],
+    ['FUEL_RECEIPT', { purchase_date: '05/04/2026' }, '2026-04-05', '2026-04-05'],
+    ['SUPPLIER_INVOICE', { invoice_date: '14.02.2026' }, '2026-02-14', '2026-02-14'],
+    ['FREIGHT_INVOICE', { shipment_date: '12/03/2026' }, '2026-03-12', '2026-03-12'],
+  ])('%s %j', (documentType, values, start, end) => {
+    const p = documentPeriod(values as Record<string, string>, { documentType })!
+    expect(p.periodStart.toISOString().slice(0, 10)).toBe(start)
+    expect(p.periodEnd.toISOString().slice(0, 10)).toBe(end)
   })
 })
 
@@ -167,53 +173,50 @@ describe('derivePeriod — last resort', () => {
 // the invoice. Anchoring only on declaration_date let every one fall through to
 // the review date, so a March import reviewed in September landed in Q3 — and the
 // CBAM case, whose quarter is this period's end, was opened for the wrong quarter.
-describe('derivePeriod — CBAM-extracted customs declarations', () => {
-  const september = at('2026-09-20T10:00:00.000Z')
-
+describe('documentPeriod — CBAM-extracted customs declarations', () => {
   it('anchors on import_date', () => {
-    const { periodStart, periodEnd } = derivePeriod(
+    const { periodStart, periodEnd } = documentPeriod(
       { import_date: '2026-03-14' },
-      { now: september, documentType: 'CUSTOMS_DECLARATION' },
-    )
+      { documentType: 'CUSTOMS_DECLARATION' },
+    )!
     expect(periodStart.toISOString()).toBe('2026-03-14T00:00:00.000Z')
     expect(periodEnd.toISOString()).toBe('2026-03-14T23:59:59.999Z')
   })
 
   it('falls back to invoice_date when there is no import date', () => {
-    const { periodEnd } = derivePeriod(
+    const { periodEnd } = documentPeriod(
       { invoice_date: '2026-03-10' },
-      { now: september, documentType: 'CUSTOMS_DECLARATION' },
-    )
+      { documentType: 'CUSTOMS_DECLARATION' },
+    )!
     expect(periodEnd.toISOString()).toBe('2026-03-10T23:59:59.999Z')
   })
 
   it('prefers the import date over the invoice date', () => {
-    const { periodEnd } = derivePeriod(
+    const { periodEnd } = documentPeriod(
       { invoice_date: '2026-02-27', import_date: '2026-04-02' },
-      { now: september, documentType: 'CUSTOMS_DECLARATION' },
-    )
+      { documentType: 'CUSTOMS_DECLARATION' },
+    )!
     expect(periodEnd.toISOString().slice(0, 10)).toBe('2026-04-02')
   })
 
   it('still honours declaration_date where the generic extractor supplied one', () => {
-    const { periodEnd } = derivePeriod(
+    const { periodEnd } = documentPeriod(
       { declaration_date: '2026-01-05', import_date: '2026-01-07' },
-      { now: september, documentType: 'CUSTOMS_DECLARATION' },
-    )
+      { documentType: 'CUSTOMS_DECLARATION' },
+    )!
     expect(periodEnd.toISOString().slice(0, 10)).toBe('2026-01-05')
   })
 
   it('anchors a CBAM supplier invoice on its import date before its invoice date', () => {
-    const { periodEnd } = derivePeriod(
+    const { periodEnd } = documentPeriod(
       { invoice_date: '2026-03-28', import_date: '2026-04-03' },
-      { now: september, documentType: 'SUPPLIER_INVOICE' },
-    )
+      { documentType: 'SUPPLIER_INVOICE' },
+    )!
     expect(periodEnd.toISOString().slice(0, 10)).toBe('2026-04-03')
   })
 })
 
-// derivePeriod always answers, falling back to the day of review. That is fine
-// for a record, but a CBAM case is filed for the quarter its period ends in, so
+// A CBAM case is filed for the quarter its period ends in, so
 // an undated CBAM document was silently filed for the quarter it was reviewed
 // in. documentPeriod answers only from the document; a CBAM document with no
 // such answer must be given its import date before it is confirmed.
@@ -229,13 +232,6 @@ describe('documentPeriod', () => {
         { documentType: 'CUSTOMS_DECLARATION' },
       )?.periodEnd.toISOString(),
     ).toBe('2026-03-14T23:59:59.999Z')
-  })
-
-  it('agrees with derivePeriod whenever it answers', () => {
-    const values = { period_start: '2026-01-01', period_end: '2026-03-31' }
-    expect(documentPeriod(values, { documentType: 'ELECTRICITY_BILL' })).toEqual(
-      derivePeriod(values, { documentType: 'ELECTRICITY_BILL', now: new Date('2026-09-01') }),
-    )
   })
 
   // A Nucleos-extracted CBAM declaration carries no production_period_*, only

@@ -155,8 +155,14 @@ def as_eori(value: str, countries: str) -> str | None:
     return m.group(1).replace(" ", "").upper() if m else None
 
 
-def as_mass_kg(value: str, well_formed: re.Pattern[str], parse_quantity: Any) -> float | None:
+def as_mass_kg(
+    value: str,
+    well_formed: re.Pattern[str],
+    parse_quantity: Any,
+    decimal: str | None = None,
+) -> tuple[float | None, bool]:
+    """The mass, and whether the page leaves its decimal separator undecided."""
     m = re.match(r"\s*([0-9][0-9.,\s]*[0-9]|[0-9])", value)
     if not m or not well_formed.fullmatch(m.group(1).strip()):
-        return None
-    return parse_quantity(m.group(1).strip())[0]
+        return None, False
+    return parse_quantity(m.group(1).strip(), decimal)

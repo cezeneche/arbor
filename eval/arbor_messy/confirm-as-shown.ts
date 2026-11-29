@@ -1,0 +1,42 @@
+// Shared by the live run and the replay: ExtractionReview.handleConfirm and the
+// confirm route, using their own functions, without the write.
+import { recordUnit } from '@/lib/review/record-unit'
+import { isRecordProducingField } from '@/lib/review/confirm-split'
+import { confirmFieldErrors, missingDocumentDateError } from '@/lib/layer2/confirm/check'
+import { duplicateCandidates, prepareFields } from '@/lib/layer2/confirm/prepare'
+import { findDuplicates } from '@/lib/layer2/duplicate-check'
+import { canonicaliseMeasurement } from '@/lib/layer2/canonical-measurement'
+import { reviewTier } from '@/lib/layer2/review-tier'
+import { isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
+import { buildCasePayload } from '@/lib/nucleos/case-payload'
+import { documentPeriod } from '@/lib/review/review-policy'
+import { DOMAIN_BY_DOCUMENT_TYPE } from '@/lib/constants'
+
+type Any = any
+
+/** What saving the review screen unchanged would do: ExtractionReview.handleConfirm + the confirm route, without the write. */
+export function confirmAsShown(documentType: string, extracted: Any[], priors: Any[], entityName: string) {
+  const values: Record<string, string> = {}
+  for (const f of extracted) if (f.rawValue !== null && f.rawValue !== '') values[f.fieldName] = f.rawValue
+  const cbam = isCbamRelevant(documentType)
+  const period = documentPeriod(values, { documentType: documentType })
+  if (!period) return { outcome: 'asks for the dates', reason: 'the document states none that can be read' }
+  const { periodStart, periodEnd } = period
+  const domain: Any = DOMAIN_BY_DOCUMENT_TYPE[documentType]
+  const fields: Any[] = extracted
+    .filter((f: Any) => values[f.fieldName] && isRecordProducingField(f.fieldName))
+    .map((f: Any) => ({ fieldName: f.fieldName, confirmedValue: values[f.fieldName], confirmedUnit: recordUnit(f.fieldName, f.rawUnit, values) ?? undefined, domain, periodStart: periodStart.toISOString(), periodEnd: periodEnd.toISOString(), sourceText: f.sourceText || undefined, confidenceScore: f.confidenceScore }))
+  if (fields.length === 0) return { outcome: 'refused', reason: 'No numeric fields with values to confirm. At least one numeric field is required.' }
+  const errors = confirmFieldErrors(documentType, cbam, fields)
+  if (errors.length) return { outcome: 'refused', reason: errors.map((e: Any) => `${e.fieldName}: ${e.message}`).join(' | ') }
+  const confirmed = new Map(Object.entries(values))
+  const missing = missingDocumentDateError(documentType, cbam, confirmed)
+  if (missing) return { outcome: 'refused', reason: missing.message }
+  const prepared = prepareFields(fields)
+  const duplicates = findDuplicates(duplicateCandidates(prepared, cbam), priors)
+  const tier = reviewTier({ documentType: documentType, cbam, hasExtraction: true, extracted: new Map(extracted.map((f: Any) => [f.fieldName, f.rawValue])), confirmed, sourceText: new Map(extracted.map((f: Any) => [f.fieldName, f.sourceText])), entityName: entityName, recordPeriodEnds: fields.map(f => f.periodEnd) })
+  const records = prepared.map((p: Any) => { const c = canonicaliseMeasurement(p.siValue, p.siUnit); return { fieldName: p.field.fieldName, value: c.value, unit: c.unit, periodStart: p.periodStart, periodEnd: p.periodEnd } })
+  const casePayload = cbam ? buildCasePayload({ confirmed, jurisdiction: 'UK' as Any, reportingPeriodEnd: documentPeriod(values, { documentType: documentType })!.periodEnd }) : null
+  return { outcome: duplicates.length ? 'asks about duplicates' : 'saved', tier, duplicates: duplicates.map((d: Any) => d.priorSummary), records, casePayload }
+}
+
