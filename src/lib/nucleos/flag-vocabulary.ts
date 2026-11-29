@@ -103,6 +103,17 @@ const RULES: Rule[] = [
     serious: true,
   },
   {
+    match: /^code_matched_by_order:(.*)$/,
+    explain: () =>
+      'The document lists its codes apart from its goods. They were matched in the order given: check each one.',
+    serious: true,
+  },
+  {
+    match: /^invoice_row_not_read:(.*)$/,
+    explain: d => `A row of the invoice was not read: “${d}”. Check whether it is goods.`,
+    serious: true,
+  },
+  {
     match: /^text_not_read:(.*)$/,
     explain: d => `Part of this document was not read: ${d}.`,
     serious: true,

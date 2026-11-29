@@ -19,6 +19,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable, Protocol
 
+from ledger_app.core.config import AppConfig
 from ._validators import (
     _FIELD_VALIDATOR_REASONS,
     _FIELD_VALIDATORS,
@@ -226,7 +227,7 @@ class ClaudeCBAMExtractor:
     1. Regex/structured parsing always runs first and is the primary source of
        truth.  Every extracted value is validated (incoterm whitelist, ISO-2,
        EORI regex, 6-8 digit CN code, positive numeric mass, YYYY-MM-DD date).
-    2. Claude is called once (when ``ANTHROPIC_API_KEY`` is set) to fill
+    2. Claude is called once (when AI is switched on) to fill
        fields that regex could not find.  A Claude value is accepted only when:
        a. It passes the same field validator.
        b. The page prints it, in whatever form (``evidence_in_text``).
@@ -240,12 +241,13 @@ class ClaudeCBAMExtractor:
        processing; Claude's role is purely gap-filling after strict
        validation).
 
-    Falls back to regex-only extraction when ``ANTHROPIC_API_KEY`` is absent
+    Falls back to regex-only extraction when AI is switched off
     or the API call fails.
 
     Environment variables
     ---------------------
-    ANTHROPIC_API_KEY       Required for live extraction.
+    AI_CALLS                "on" to call Claude at all. Off by default.
+    ANTHROPIC_API_KEY       The key, used only when AI_CALLS=on.
     CBAM_EXTRACTOR_MODEL    Claude model ID to use.
                             Defaults to ``claude-haiku-4-5-20251001``.
     """
@@ -528,7 +530,7 @@ class ClaudeCBAMExtractor:
             )
 
         # 4. Claude gap-filling (one API call, scalar fields then lines)
-        api_key = os.getenv("ANTHROPIC_API_KEY")
+        api_key = AppConfig.anthropic_api_key()
         extractor_tag = "regex"
         claude_json: dict[str, Any] = {}
 

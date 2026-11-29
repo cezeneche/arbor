@@ -121,6 +121,7 @@ class TestRegexFallback:
         """Falls back to regex when _call_claude raises."""
         sample = tmp_path / "invoice.txt"
         sample.write_text(_invoice_text(), encoding="utf-8")
+        monkeypatch.setenv("AI_CALLS", "on")
         monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
 
         extractor = ClaudeCBAMExtractor()
@@ -149,6 +150,7 @@ class TestClaudeAPIPath:
     def test_extractor_field_includes_model_name(self, tmp_path: Path, monkeypatch):
         sample = tmp_path / "invoice.txt"
         sample.write_text(_invoice_text(), encoding="utf-8")
+        monkeypatch.setenv("AI_CALLS", "on")
         monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
 
         extractor = ClaudeCBAMExtractor(model="claude-haiku-4-5-20251001")
@@ -160,6 +162,7 @@ class TestClaudeAPIPath:
     def test_invoice_header_fields_extracted(self, tmp_path: Path, monkeypatch):
         sample = tmp_path / "invoice.txt"
         sample.write_text(_invoice_text(), encoding="utf-8")
+        monkeypatch.setenv("AI_CALLS", "on")
         monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
 
         extractor = ClaudeCBAMExtractor()
@@ -173,6 +176,7 @@ class TestClaudeAPIPath:
     def test_importer_details_extracted(self, tmp_path: Path, monkeypatch):
         sample = tmp_path / "invoice.txt"
         sample.write_text(_invoice_text(), encoding="utf-8")
+        monkeypatch.setenv("AI_CALLS", "on")
         monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
 
         extractor = ClaudeCBAMExtractor()
@@ -194,6 +198,7 @@ class TestClaudeAPIPath:
             "CN code: 72081000\nNet mass kg: 5000\n",
             encoding="utf-8",
         )
+        monkeypatch.setenv("AI_CALLS", "on")
         monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
 
         extractor = ClaudeCBAMExtractor()
@@ -218,6 +223,7 @@ class TestClaudeAPIPath:
             "Line 1: 72081000 | Hot rolled steel | 10000 kg | net mass kg 10000\n",
             encoding="utf-8",
         )
+        monkeypatch.setenv("AI_CALLS", "on")
         monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
 
         # Claude returns a different CN code — regex result should win.
@@ -236,6 +242,7 @@ class TestClaudeAPIPath:
     def test_evidence_chain_populated(self, tmp_path: Path, monkeypatch):
         sample = tmp_path / "invoice.txt"
         sample.write_text(_invoice_text(), encoding="utf-8")
+        monkeypatch.setenv("AI_CALLS", "on")
         monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
 
         extractor = ClaudeCBAMExtractor()
@@ -253,6 +260,7 @@ class TestClaudeAPIPath:
         """_parse_structured_response regex fallback handles non-JSON responses."""
         sample = tmp_path / "invoice.txt"
         sample.write_text(_invoice_text(), encoding="utf-8")
+        monkeypatch.setenv("AI_CALLS", "on")
         monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
 
         extractor = ClaudeCBAMExtractor()
@@ -279,6 +287,7 @@ class TestClaudeAPIPath:
             "No line patterns here.\nHS72081000 M 1000kg\nHS72193100 M 500kg\n",
             encoding="utf-8",
         )
+        monkeypatch.setenv("AI_CALLS", "on")
         monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
 
         multi_response = json.dumps(
@@ -335,6 +344,7 @@ class TestCallClaude:
 
         import anthropic as _real_anthropic
         monkeypatch.setattr(_real_anthropic, "Anthropic", lambda **_: _FakeClient())
+        monkeypatch.setenv("AI_CALLS", "on")
         monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
 
         extractor = ClaudeCBAMExtractor()

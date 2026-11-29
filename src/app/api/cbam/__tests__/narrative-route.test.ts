@@ -26,13 +26,21 @@ import { POST } from '../cases/[caseId]/narrative/route'
 const params = { params: Promise.resolve({ caseId: 'case-1' }) }
 const post = () => POST(new Request('http://arbor.test', { method: 'POST' }), params)
 
+afterAll(() => void delete process.env.AI_CALLS)
 beforeEach(() => {
+  process.env.AI_CALLS = 'on'
   jest.clearAllMocks()
   access.mockResolvedValue({ allowed: true, documentId: 'doc-1' })
   getCase.mockResolvedValue({ importer_eori: 'GB123456789000', reporting_year: 2027, reporting_quarter: 1 })
 })
 
 describe('POST narrative', () => {
+  it('says it is switched off, and asks nobody, when AI is off', async () => {
+    delete process.env.AI_CALLS
+    expect((await post()).status).toBe(503)
+    expect(write).not.toHaveBeenCalled()
+  })
+
   it("writes the narrative for the caller's own case, named by its importer and quarter", async () => {
     write.mockResolvedValue({
       ok: true,

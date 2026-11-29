@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { readingCopy } from '@/lib/marketing/reading'
 import Link from 'next/link'
 import { pilotRequestHref } from '@/lib/marketing/pilot'
 
@@ -62,8 +63,7 @@ export default function AboutPage() {
             <h2>Your business figures and their source documents, kept together.</h2>
             <p>
               Arbor reads the figures in your documents, stores each with a label, and shares them only with
-              the customers you choose. AI reads the documents and helps answer questions about your records;
-              answering a question never changes a record.
+              the customers you choose. {readingCopy().method}
             </p>
           </div>
           <div className="mk-columns">

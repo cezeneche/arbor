@@ -9,6 +9,7 @@ from typing import Any
 from pydantic import BaseModel
 from pydantic import Field
 
+from ledger_app.core.config import AppConfig
 _logger = logging.getLogger("ledger.structured_extractor")
 
 
@@ -39,7 +40,7 @@ def extract_structured_invoice(full_text: str) -> InvoiceSchema:
     if not full_text.strip():
         return _empty_invoice()
 
-    api_key = os.getenv("ANTHROPIC_API_KEY")
+    api_key = AppConfig.anthropic_api_key()
     if not api_key:
         return _empty_invoice()
 

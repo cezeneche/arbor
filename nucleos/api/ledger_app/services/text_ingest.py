@@ -15,12 +15,14 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from ledger_app.core.config import AppConfig
 from ledger_app.services.cbam_arbiter import arbitrate_parsed_invoice
 from ledger_app.services.cbam_customs_parser import (
     is_customs_declaration,
     parse_customs_declaration,
 )
 from ledger_app.services.cbam_extractor import extract as extract_cbam_document
+from ledger_app.services.cbam_invoice_parser import parse_trade_document
 from ledger_app.services.cbam_mill_cert_parser import (
     is_mill_certificate,
     parse_mill_certificate,
@@ -142,6 +144,14 @@ def _specialist_candidates(
             parsed["source"] = "customs_parser"
             candidates.append(parsed)
             applied.append("customs_parser")
+
+    # With AI on, the model reads invoices and its readings are left as they are.
+    elif not authoritative and not AppConfig.ai_enabled():
+        parsed = _try("invoice_parser", lambda: parse_trade_document(text))
+        if parsed:
+            parsed["source"] = "invoice_parser"
+            candidates.append(parsed)
+            applied.append("invoice_parser")
 
     if is_mill_certificate(text):
         parsed = _try("mill_cert_parser", lambda: parse_mill_certificate(text))

@@ -15,6 +15,9 @@ from pathlib import Path
 H = Path(__file__).parent
 spec = json.loads((H / "expected/cases.json").read_text())
 run = {r["id"]: r for r in json.loads((H / "results" / (sys.argv[1] if len(sys.argv) > 1 else "run.json")).read_text())}
+# SKIP=30,31 leaves cases out, to compare with a run that never read them.
+import os
+for skipped in filter(None, os.environ.get("SKIP", "").split(",")): run.pop(skipped, None)
 
 def norm(s): return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", str(s).replace("ı", "i").replace("İ", "I").replace("&", "and")).encode("ascii", "ignore").decode().lower())
 def numbers(s):
@@ -182,5 +185,5 @@ for r in docs:
     r["cost"] = sum(map(cost, cu))
 cs = sorted(docs, key=lambda r: -r["cost"]); L.append("Dearest: " + ", ".join(f"{r['id']} ${r['cost']:.3f}" for r in cs[:4]))
 for name, sel in (("generic route", lambda r: r.get("type") not in ("CUSTOMS_DECLARATION","SUPPLIER_INVOICE","CBAM_DECLARATION")), ("CBAM route", lambda r: r.get("type") in ("CUSTOMS_DECLARATION","SUPPLIER_INVOICE","CBAM_DECLARATION"))):
-    g = [r for r in docs if sel(r) and r["cost"] > 0 and r["id"] not in ("16", "29")]; L.append(f"{name}: {len(g)} documents, ${sum(r['cost'] for r in g)/len(g):.4f} each, mean {sum(r['ms'] for r in g)/len(g)/1000:.1f}s")
+    g = [r for r in docs if sel(r) and r["cost"] > 0 and r["id"] not in ("16", "29")]; g and L.append(f"{name}: {len(g)} documents, ${sum(r['cost'] for r in g)/len(g):.4f} each, mean {sum(r['ms'] for r in g)/len(g)/1000:.1f}s")
 txt = "\n".join(L); (H / "results/scores.md").write_text(txt + "\n"); print(txt)

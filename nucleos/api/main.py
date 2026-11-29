@@ -195,7 +195,7 @@ for warning in optional_startup_warnings():
 
 # Warn about missing narrative LLM key
 if not AppConfig.narrative_enabled():
-    _log.warning("ANTHROPIC_API_KEY is not set; narrative pipeline will fail.")
+    _log.warning("AI is switched off or has no key; the narrative pipeline will not run.")
 
 _MAX_REQUEST_SIZE = AppConfig.max_request_size_bytes()
 

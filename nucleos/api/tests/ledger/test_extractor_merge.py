@@ -60,6 +60,7 @@ class TestEvidence:
 def _extract(tmp_path, monkeypatch, text, reply):
     path = tmp_path / "d.txt"
     path.write_text(text, encoding="utf-8")
+    monkeypatch.setenv("AI_CALLS", "on")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     extractor = ClaudeCBAMExtractor()
     seen = []

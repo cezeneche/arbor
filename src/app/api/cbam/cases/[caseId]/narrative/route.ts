@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { aiEnabled } from '@/lib/ai/switch'
 import { requireWriteAccess } from '@/lib/auth-helpers'
 import { getSessionUser } from '@/lib/session'
 import { resolveCaseAccess } from '@/lib/nucleos/case-ownership'
@@ -19,6 +20,11 @@ export async function POST(_request: Request, { params }: { params: Promise<{ ca
   const user = getSessionUser(session)
   const entityId = user.entityId as string
   const { caseId } = await params
+  if (!aiEnabled())
+    return NextResponse.json(
+      { error: 'Writing narratives is switched off.', code: 'AI_OFF' },
+      { status: 503 },
+    )
 
   const access = await resolveCaseAccess(caseId, entityId)
   if (!access.allowed) return NextResponse.json({ error: 'This case could not be found.' }, { status: 404 })

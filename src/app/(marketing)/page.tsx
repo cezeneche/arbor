@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { RecordExample } from '@/components/marketing/RecordExample'
 import { pilotRequestHref } from '@/lib/marketing/pilot'
+import { readingCopy } from '@/lib/marketing/reading'
 
 export const metadata: Metadata = {
   title: 'Arbor | Operational records you can reuse',
-  description:
-    'Upload the bills, invoices and production logs you already have. Arbor reads the figures, shows where each one came from, and keeps them ready to share when a customer asks.',
+  description: `Upload the bills, invoices and production logs you already have. ${readingCopy().reads}, shows where each one came from, and keeps them ready to share when a customer asks.`,
 }
 
 const workflow = [
@@ -69,8 +69,8 @@ export default function HomePage() {
             </div>
             <div>
               <p>
-                Upload the bills, invoices and production logs you already have. Arbor reads the figures,
-                shows the words each one was read from, and keeps them ready to share when a customer asks.
+                Upload the bills, invoices and production logs you already have. {readingCopy().reads}, shows
+                the words each one was read from, and keeps them ready to share when a customer asks.
               </p>
               <div className="mk-actions">
                 <a className="mk-button mk-button-light" href={pilotRequestHref('supplier')}>

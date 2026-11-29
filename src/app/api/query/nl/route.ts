@@ -25,14 +25,19 @@ import {
 } from '@/lib/layer3/nl-query-scope'
 import { ok, err } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
-import { parseNlQuery } from '@/lib/query-interpreter/nl-parser'
+import { aiEnabled } from '@/lib/ai/switch'
+import { parseNlQuery, type ParsedQuery } from '@/lib/query-interpreter/nl-parser'
+import { parseByKeywords } from '@/lib/query-interpreter/keyword-parser'
 import { composeAnswer, answerWithoutModel } from '@/lib/query-interpreter/answer'
 import type { VocabularyEntry } from '@/lib/query-interpreter/field-vocabulary'
 import { periodOverlapWhere } from '@/lib/layer3/period-filter'
-import type { DataDomain, TrustTier } from '@prisma/client'
+import type { DataDomain, DocumentType, TrustTier } from '@prisma/client'
 
 // Two interactive AI calls in a row (parse, then answer); see AI_CALL_LIMITS.
 export const maxDuration = 75
+
+const NOT_UNDERSTOOD =
+  'Arbor did not follow that. Say what you are looking for and when, for example: electricity in March 2026, or waste records for last year.'
 
 const CALCULATION_NOTE =
   'arbor stores the operational data but does not perform this calculation. ' +
@@ -70,7 +75,7 @@ export async function POST(req: NextRequest) {
         ...GRANT_SCOPE_SELECT,
       },
     }),
-    prisma.entity.findUnique({ where: { id: entityId }, select: { entityType: true } }),
+    prisma.entity.findUnique({ where: { id: entityId }, select: { entityType: true, legalName: true } }),
   ])
   const grants: SupplierGrant[] = grantRows.map(g => ({
     grantorEntityId: g.grantorEntityId,
@@ -98,11 +103,22 @@ export async function POST(req: NextRequest) {
   const vocabulary: VocabularyEntry[] = vocabularyRows
 
   // Parse the question into structured query parameters
-  let parsed
-  try {
-    parsed = await parseNlQuery(question, vocabulary, suppliers)
-  } catch (e) {
-    return err(e instanceof Error ? e.message : 'Failed to parse question', 'PARSE_ERROR', 422)
+  let parsed: ParsedQuery & { documentTypes?: string[]; ignored?: string[] }
+  if (aiEnabled()) {
+    try {
+      parsed = await parseNlQuery(question, vocabulary, suppliers)
+    } catch (e) {
+      return err(e instanceof Error ? e.message : 'Failed to parse question', 'PARSE_ERROR', 422)
+    }
+  } else {
+    const read = parseByKeywords(question, {
+      vocabulary,
+      suppliers,
+      ownName: entity?.legalName,
+      today: new Date(),
+    })
+    if (!read) return err(NOT_UNDERSTOOD, 'PARSE_ERROR', 422)
+    parsed = read
   }
 
   const {
@@ -114,6 +130,8 @@ export async function POST(req: NextRequest) {
     periodStart,
     periodEnd,
     trustTier,
+    documentTypes,
+    ignored = [],
   } = parsed
   const supplier = resolveSupplierScope(parsed, suppliers)
   // A question about one supplier is a question about their shared records,
@@ -122,7 +140,16 @@ export async function POST(req: NextRequest) {
     supplier.kind === 'one' && (parsed.queryType === 'entity' || parsed.queryType === 'historical')
       ? 'supply_chain'
       : parsed.queryType
-  const scope = describeScope({ queryType, domain, fieldName, periodStart, periodEnd, trustTier, supplier })
+  const scope = describeScope({
+    queryType,
+    domain,
+    fieldName,
+    periodStart,
+    periodEnd,
+    trustTier,
+    documentTypes,
+    supplier,
+  })
 
   // A named supplier that matches none the caller may see is said so. It used
   // to widen to every supplier and answer about everyone else.
@@ -152,6 +179,7 @@ export async function POST(req: NextRequest) {
     gapResult = await runGapQuery({
       entityId,
       domain: domain ?? undefined,
+      documentTypes,
       periodStart,
       periodEnd,
       grants: scopedGrants,
@@ -160,6 +188,7 @@ export async function POST(req: NextRequest) {
   } else if (queryType === 'supply_chain') {
     records = await runSupplyChainQuery({
       domain: domain ?? undefined,
+      documentTypes,
       fieldName,
       periodStart,
       periodEnd,
@@ -170,6 +199,7 @@ export async function POST(req: NextRequest) {
     records = await runHistoricalQuery({
       entityId,
       domain: domain ?? undefined,
+      documentTypes,
       fieldName,
       periodStart,
       periodEnd,
@@ -179,6 +209,7 @@ export async function POST(req: NextRequest) {
     records = await runEntityQuery({
       entityId,
       domain: domain ?? undefined,
+      documentTypes,
       fieldName,
       periodStart,
       periodEnd,
@@ -201,7 +232,7 @@ export async function POST(req: NextRequest) {
   // The spoken answer, grounded strictly in the records just retrieved. A model
   // failure degrades to a factual sentence rather than failing the request —
   // the table underneath is the product, and it is already assembled.
-  const answer = isCalculation
+  const composed = isCalculation
     ? `${calculationNote ?? CALCULATION_NOTE} ${answerWithoutModel({ recordCount: records.length, interpretation })}`
     : await composeAnswer({
         question,
@@ -211,6 +242,8 @@ export async function POST(req: NextRequest) {
         plainEnglish,
         scope,
       })
+
+  const answer = ignored.length > 0 ? `${composed} Words not used: ${ignored.join(', ')}.` : composed
 
   return ok({
     interpretation,
@@ -229,6 +262,11 @@ export async function POST(req: NextRequest) {
 }
 
 // QUERY RUNNERS
+
+/** Electricity and gas are stored under one field name; the document tells them apart. */
+function fromDocuments(documentTypes: string[] | undefined) {
+  return documentTypes ? { document: { is: { documentType: { in: documentTypes as DocumentType[] } } } } : {}
+}
 
 type NlRecord = {
   id: string
@@ -264,12 +302,13 @@ const ALL_DOMAINS: DataDomain[] = [
 async function runEntityQuery(params: {
   entityId: string
   domain?: DataDomain
+  documentTypes?: string[]
   fieldName?: string
   periodStart?: string | null
   periodEnd?: string | null
   trustTier?: TrustTier
 }): Promise<NlRecord[]> {
-  const { entityId, domain, fieldName, periodStart, periodEnd, trustTier } = params
+  const { entityId, domain, documentTypes, fieldName, periodStart, periodEnd, trustTier } = params
 
   const entity = await prisma.entity.findUnique({ where: { id: entityId }, select: { legalName: true } })
   const entityName = entity?.legalName ?? 'Your organisation'
@@ -281,6 +320,7 @@ async function runEntityQuery(params: {
       ...(domain ? { domain } : {}),
       ...(fieldName ? { fieldName } : {}),
       ...(trustTier ? { trustTier } : {}),
+      ...fromDocuments(documentTypes),
       ...periodOverlapWhere(periodStart, periodEnd),
     },
     select: {
@@ -305,13 +345,14 @@ async function runEntityQuery(params: {
 
 async function runSupplyChainQuery(params: {
   domain?: DataDomain
+  documentTypes?: string[]
   fieldName?: string
   periodStart?: string | null
   periodEnd?: string | null
   trustTier?: TrustTier
   grants: SupplierGrant[]
 }): Promise<NlRecord[]> {
-  const { domain, fieldName, periodStart, periodEnd, trustTier, grants } = params
+  const { domain, documentTypes, fieldName, periodStart, periodEnd, trustTier, grants } = params
 
   // Scoped in the query, so the cap applies to records the caller may see.
   // Filtering after a capped read hid in-scope records behind out-of-scope ones
@@ -328,6 +369,7 @@ async function runSupplyChainQuery(params: {
           ...(domain ? { domain } : {}),
           ...(fieldName ? { fieldName } : {}),
           ...(trustTier ? { trustTier } : {}),
+          ...fromDocuments(documentTypes),
           ...periodOverlapWhere(periodStart, periodEnd),
         },
       ],
@@ -370,12 +412,13 @@ async function runSupplyChainQuery(params: {
 async function runHistoricalQuery(params: {
   entityId: string
   domain?: DataDomain
+  documentTypes?: string[]
   fieldName?: string | null
   periodStart?: string | null
   periodEnd?: string | null
   trustTier?: TrustTier
 }): Promise<NlRecord[]> {
-  const { entityId, domain, fieldName, periodStart, periodEnd, trustTier } = params
+  const { entityId, domain, documentTypes, fieldName, periodStart, periodEnd, trustTier } = params
 
   const entity = await prisma.entity.findUnique({ where: { id: entityId }, select: { legalName: true } })
   const entityName = entity?.legalName ?? 'Your organisation'
@@ -389,6 +432,7 @@ async function runHistoricalQuery(params: {
       // Parsed and then dropped, once: "verified energy in 2025" returned every
       // energy record of any status from any year.
       ...(trustTier ? { trustTier } : {}),
+      ...fromDocuments(documentTypes),
       ...periodOverlapWhere(periodStart, periodEnd),
     },
     select: {
@@ -414,18 +458,22 @@ async function runHistoricalQuery(params: {
 async function runGapQuery(params: {
   entityId: string
   domain?: DataDomain
+  documentTypes?: string[]
   periodStart?: string | null
   periodEnd?: string | null
   grants: SupplierGrant[]
   suppliers: AuthorisedSupplier[]
 }): Promise<GapResult> {
   const { entityId, domain, periodStart, periodEnd, grants, suppliers } = params
+  // A gap is told by area, so a kind of document narrows it only inside one.
+  const documentTypes = domain ? params.documentTypes : undefined
 
   const ownRecords = await prisma.dataRecord.findMany({
     where: {
       entityId,
       isActive: true,
       ...(domain ? { domain } : {}),
+      ...fromDocuments(documentTypes),
       ...periodOverlapWhere(periodStart, periodEnd),
     },
     select: { domain: true },
@@ -445,7 +493,12 @@ async function runGapQuery(params: {
         where: {
           AND: [
             granted,
-            { isActive: true, ...(domain ? { domain } : {}), ...periodOverlapWhere(periodStart, periodEnd) },
+            {
+              isActive: true,
+              ...(domain ? { domain } : {}),
+              ...fromDocuments(documentTypes),
+              ...periodOverlapWhere(periodStart, periodEnd),
+            },
           ],
         },
         select: { entityId: true, domain: true },

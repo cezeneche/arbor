@@ -51,3 +51,7 @@ it('creates no Anthropic client anywhere else, so none goes back to the defaults
     .map(f => f.slice(ROOT.length + 1))
   expect(offenders).toEqual([])
 })
+
+// These cover the model path, which runs only when AI is switched on.
+beforeAll(() => void (process.env.AI_CALLS = 'on'))
+afterAll(() => void delete process.env.AI_CALLS)

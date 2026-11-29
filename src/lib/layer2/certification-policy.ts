@@ -18,6 +18,7 @@
 import { evaluateAdmissibility } from '@/lib/extraction/admissibility'
 import { DOCUMENT_FIELD_DEFINITIONS } from '@/lib/extraction/field-definitions'
 import { fieldLabel } from '@/lib/layer3/field-label'
+import { NUMERIC_FIELDS } from '@/lib/review/review-policy'
 import type { ExtractedFieldResult } from '@/lib/extraction/types'
 
 export interface CertificationInput {
@@ -62,6 +63,21 @@ function unconfirmableCompulsoryFields(input: CertificationInput): string[] {
     .map(def => def.name)
 }
 
+/**
+ * Figures the person entered where the document gave nothing. Verified means
+ * read from the document with its text recorded; a figure typed in is Declared,
+ * whatever file is attached. Correcting a figure that was read is not this.
+ */
+function typedFigures(input: CertificationInput): string[] {
+  if (!input.sourceText) return []
+  return [...input.confirmed]
+    .filter(([name, value]) => NUMERIC_FIELDS.has(name) && value.trim() !== '')
+    .filter(
+      ([name]) => !(input.extracted.get(name) ?? '').trim() && !(input.sourceText!.get(name) ?? '').trim(),
+    )
+    .map(([name]) => name)
+}
+
 export function certifyTier(input: CertificationInput): CertificationResult {
   if (!input.hasExtraction) {
     return { tier: 'B', reasons: ['Nothing was read from a supporting document.'] }
@@ -86,6 +102,13 @@ export function certifyTier(input: CertificationInput): CertificationResult {
   const result = evaluateAdmissibility(input.documentType, fields, input.entityName, input.reportingPeriodEnd)
 
   if (result.tier === 'A') {
+    const typed = typedFigures(input)
+    if (typed.length > 0) {
+      return {
+        tier: 'B',
+        reasons: typed.map(name => `${fieldLabel(name)} was entered by hand, not read from the document.`),
+      }
+    }
     const unconfirmable = unconfirmableCompulsoryFields(input)
     if (unconfirmable.length === 0) return { tier: 'A', reasons: [] }
     return {

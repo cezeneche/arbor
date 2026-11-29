@@ -54,7 +54,7 @@ function hasValue(raw: string | null): boolean {
 // customs_parser!=rule` — and taking all of that as the name put
 // "INVOICE NUMBER:CUSTOMS PARSER!=RULE" on the reviewer's screen as a field.
 const FIELD_NAMING_FLAG =
-  /^(repair_failed|arbiter_conflict|ambiguous_quantity|claude_[a-z0-9_]+|deterministic_validation_failed):([^:]+)/
+  /^(repair_failed|arbiter_conflict|ambiguous_quantity|code_matched_by_order|claude_[a-z0-9_]+|deterministic_validation_failed):([^:]+)/
 
 function fieldNamedBy(flag: string): string | null {
   const m = flag.match(FIELD_NAMING_FLAG)

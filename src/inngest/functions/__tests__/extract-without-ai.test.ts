@@ -1,0 +1,159 @@
+// With AI switched off (the default), a document is read from its own text and
+// nothing is sent to a model. What cannot be read is left for the person.
+jest.mock('@/inngest/client', () => ({
+  inngest: { createFunction: (config: unknown, handler: unknown) => ({ config, handler }) },
+}))
+jest.mock('@/lib/notifications', () => ({ sendNotification: jest.fn() }))
+const file = { base64: '', mediaType: 'application/pdf' }
+jest.mock('@/lib/storage-retrieval', () => ({ fetchDocumentAsBase64: async () => file }))
+const model = jest.fn()
+jest.mock('@/lib/extraction/engine', () => ({
+  detectLanguage: (...a: unknown[]) => model(...a),
+  assessImageQuality: (...a: unknown[]) => model(...a),
+  extractDocumentWithConsistency: (...a: unknown[]) => model(...a),
+}))
+const items = jest.fn()
+jest.mock('@/lib/extraction/pdf-text', () => ({
+  ...jest.requireActual('@/lib/extraction/pdf-text'),
+  readPdfItems: (...a: unknown[]) => items(...a),
+}))
+const nucleos = jest.fn()
+jest.mock('@/lib/nucleos/extraction-client', () => ({
+  extractCbamFields: (...a: unknown[]) => nucleos(...a),
+}))
+const create = jest.fn()
+const documentUpdate = jest.fn()
+const jobUpdate = jest.fn()
+jest.mock('@/lib/prisma', () => ({
+  prisma: {
+    document: {
+      findUniqueOrThrow: async () => ({ blobUrl: 'x' }),
+      update: (a: unknown) => documentUpdate(a),
+    },
+    extractionJob: { create: async () => ({ id: 'job1' }), update: (a: unknown) => jobUpdate(a) },
+    entity: { findUnique: async () => ({ cbamJurisdiction: 'UK' }) },
+    dataRecord: { create: (a: unknown) => create(a), findMany: async () => [] },
+  },
+}))
+
+import { extractDocumentFunction } from '../extract-document'
+import { LABEL_READER_VERSION } from '@/lib/extraction/extractor-version'
+import { UnreadablePdfError } from '@/lib/extraction/pdf-text'
+
+const fn = extractDocumentFunction as unknown as {
+  handler: (a: unknown) => Promise<{ success: boolean; reason?: string }>
+}
+const run = (documentType: string) =>
+  fn.handler({
+    event: { data: { documentId: 'd', entityId: 'e', entityName: 'Acme Ltd', documentType } },
+    step: { run: async (_: string, f: () => unknown) => f() },
+  })
+const pdf = (...pages: string[][]) =>
+  items.mockResolvedValue({
+    pageCount: pages.length,
+    pages: pages.map(lines =>
+      lines.map((text, i) => ({ text, x: 50, y: 20 + i * 20, width: text.length * 5, height: 10 })),
+    ),
+  })
+const saved = () => jobUpdate.mock.calls.at(-1)![0].data
+const field = (name: string) =>
+  saved().extractedFields.create.find((f: { fieldName: string }) => f.fieldName === name)
+
+beforeEach(() => {
+  ;[model, items, nucleos, create, documentUpdate, jobUpdate].forEach(m => m.mockReset())
+  file.mediaType = 'application/pdf'
+  delete process.env.AI_CALLS
+})
+afterEach(() => expect(model).not.toHaveBeenCalled())
+
+it('reads a bill by its labels and leaves it for a person', async () => {
+  pdf([
+    'Account holder: Acme Ltd',
+    'Total consumption: 48,250 kWh',
+    'Billing period: 01/03/2026 to 31/03/2026',
+  ])
+  expect((await run('ELECTRICITY_BILL')).success).toBe(true)
+  expect(field('total_consumption_kwh')).toMatchObject({
+    rawValue: '48,250',
+    rawUnit: 'kWh',
+    sourceText: 'Total consumption: 48,250 kWh',
+  })
+  expect(field('invoice_number')).toMatchObject({ rawValue: null, confidenceScore: 0 })
+  expect(saved()).toMatchObject({
+    status: 'COMPLETE',
+    extractorVersion: LABEL_READER_VERSION,
+    imageQualityScore: null,
+    truncated: false,
+  })
+  expect(documentUpdate.mock.calls.at(-1)![0].data.status).toBe('REVIEW_REQUIRED')
+  expect(create).not.toHaveBeenCalled()
+})
+
+it('gives a photo of a bill empty fields to fill in, and does not reject it', async () => {
+  file.mediaType = 'image/jpeg'
+  expect((await run('ELECTRICITY_BILL')).success).toBe(true)
+  expect(items).not.toHaveBeenCalled()
+  expect(saved().extractedFields.create.every((f: { rawValue: unknown }) => f.rawValue === null)).toBe(true)
+  expect(documentUpdate.mock.calls.at(-1)![0].data.status).toBe('REVIEW_REQUIRED')
+})
+
+it('sends Nucleos the text a customs declaration carries', async () => {
+  pdf(['IMPORT DECLARATION', 'Commodity code: 7306 30 77 80'], ['Net mass (kg): 12 200.000'])
+  nucleos.mockResolvedValue({
+    document_id: 'd',
+    flags: [],
+    engine: { engine_version: '9' },
+    fields: [],
+    goods_lines: [],
+  })
+  await run('CUSTOMS_DECLARATION')
+  expect(nucleos.mock.calls[0][0]).toMatchObject({
+    text: 'IMPORT DECLARATION\nCommodity code: 7306 30 77 80\n\nNet mass (kg): 12 200.000',
+    ocr_quality: { engine: 'pdf-text', truncated: false },
+  })
+})
+
+it('says which pages of a customs declaration it could not read', async () => {
+  pdf(['IMPORT DECLARATION', 'Commodity code: 7306 30 77 80'], [])
+  nucleos.mockResolvedValue({
+    document_id: 'd',
+    flags: [],
+    engine: { engine_version: '9' },
+    fields: [],
+    goods_lines: [],
+  })
+  await run('CUSTOMS_DECLARATION')
+  expect(nucleos.mock.calls[0][0].ocr_quality).toMatchObject({
+    truncated: true,
+    truncation_reason: 'Page 2 has no text that can be read.',
+  })
+})
+
+it.each([
+  ['a scan', () => pdf([]), /photo or a scan/],
+  ['a locked PDF', () => items.mockRejectedValue(new UnreadablePdfError(true)), /password/],
+  ['a broken PDF', () => items.mockRejectedValue(new UnreadablePdfError(false)), /could not be opened/],
+])('does not present %s of a customs declaration as an empty one', async (_, given, message) => {
+  given()
+  expect(await run('CUSTOMS_DECLARATION')).toEqual({ success: false, reason: 'unreadable' })
+  expect(nucleos).not.toHaveBeenCalled()
+  expect(saved()).toMatchObject({ status: 'FAILED', errorMessage: expect.stringMatching(message) })
+  expect(documentUpdate.mock.calls.at(-1)![0].data.status).toBe('REVIEW_REQUIRED')
+})
+
+it('records that only part of a long document was read', async () => {
+  items.mockResolvedValue({
+    pageCount: 31,
+    pages: [[{ text: 'Total consumption: 48,250 kWh', x: 50, y: 20, width: 140, height: 10 }]],
+  })
+  await run('ELECTRICITY_BILL')
+  expect(saved()).toMatchObject({
+    truncated: true,
+    truncationReason: 'Only the first 1 of 31 pages were read.',
+  })
+})
+
+it('leaves a reading that failed for another reason to be retried', async () => {
+  items.mockRejectedValue(new Error('out of memory'))
+  await expect(run('ELECTRICITY_BILL')).rejects.toThrow('out of memory')
+})

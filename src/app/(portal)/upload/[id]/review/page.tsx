@@ -104,6 +104,8 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
     ? (job?.imageQualityIssues as string[]).join(', ').replace(/_/g, ' ')
     : ''
   const truncation = truncationNotice(job ?? null)
+  const nothingRead =
+    job?.status === 'COMPLETE' && fields.length > 0 && fields.every(f => !(f.rawValue ?? '').trim())
 
   return (
     <div>
@@ -131,6 +133,25 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
           Part of this document has not been read:{' '}
           <strong style={{ fontWeight: typography.weights.medium }}>{truncation.reason}</strong> Anything you
           confirm below covers only the part that was read.
+        </div>
+      )}
+
+      {nothingRead && (
+        <div
+          style={{
+            backgroundColor: colours.amberBg,
+            border: `1px solid ${colours.amber}`,
+            borderRadius: '6px',
+            padding: spacing[2],
+            marginBottom: spacing[3],
+            fontSize: typography.sizes.sm,
+            fontWeight: typography.weights.light,
+            color: colours.amber,
+          }}
+        >
+          Arbor could not find these figures in this file. If it is a photo or a scan, type them in below.
+          Figures you type in are saved as Declared. To have them read for you, upload the PDF your supplier
+          sent instead.
         </div>
       )}
 

@@ -5,12 +5,13 @@
 // Postgres groups and counts instead; one row per group carries its count.
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
+import type { PeriodWhere } from './period-filter'
 import type { QualityRecord } from './record-quality'
 
 const DEFAULT_EXPIRY_WINDOW_DAYS = 30
 
 export async function loadRecordQualityRows(
-  filter: { entityId: string; domain?: string; trustTier?: string },
+  filter: { entityId: string; domain?: string; trustTier?: string; period?: PeriodWhere },
   now: Date = new Date(),
 ): Promise<QualityRecord[]> {
   const horizon = new Date(now.getTime() + DEFAULT_EXPIRY_WINDOW_DAYS * 24 * 60 * 60 * 1000)
@@ -34,6 +35,8 @@ export async function loadRecordQualityRows(
       AND r."isActive" = true
       ${filter.domain ? Prisma.sql`AND r."domain"::text = ${filter.domain}` : Prisma.empty}
       ${filter.trustTier ? Prisma.sql`AND r."trustTier"::text = ${filter.trustTier}` : Prisma.empty}
+    ${filter.period?.periodStart ? Prisma.sql`AND r."periodStart" <= ${filter.period.periodStart.lte}` : Prisma.empty}
+      ${filter.period?.periodEnd ? Prisma.sql`AND r."periodEnd" >= ${filter.period.periodEnd.gte}` : Prisma.empty}
     GROUP BY 1, 2, 3, 4, 5
   `)
   // Expiring rows carry the horizon as their date, which the summariser counts

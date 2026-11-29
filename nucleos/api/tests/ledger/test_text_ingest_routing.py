@@ -115,10 +115,17 @@ class TestRouting:
         # candidate, or the invoice fields would have been wiped out by it.
         assert "invoice" in result["candidate"]
 
-    def test_a_plain_invoice_uses_no_specialist_parser(self):
+    def test_a_plain_invoice_is_read_by_the_invoice_parser_only_while_ai_is_off(self, monkeypatch):
+        monkeypatch.delenv("AI_CALLS", raising=False)
+        result = run_text_ingest(PLAIN_INVOICE)
+        assert result["parsers_applied"] == ["invoice_parser"]
+        assert result["candidate"]["lines"][0]["cn_code"] == "72071111"
+
+        # With AI on, the model reads invoices and nothing else competes.
+        monkeypatch.setenv("AI_CALLS", "on")
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "")
         result = run_text_ingest(PLAIN_INVOICE)
         assert result["parsers_applied"] == []
-        assert result["candidate"]["lines"][0]["cn_code"] == "72071111"
 
     def test_supplementary_is_absent_when_no_certificate_was_seen(self):
         assert run_text_ingest(PLAIN_INVOICE)["supplementary"] is None

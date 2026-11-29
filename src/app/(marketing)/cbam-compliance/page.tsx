@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { aiEnabled } from '@/lib/ai/switch'
 import Link from 'next/link'
 import { CbamExample } from '@/components/marketing/CbamExample'
 import { pilotRequestHref } from '@/lib/marketing/pilot'
@@ -57,10 +58,15 @@ const evidence = [
     name: 'Supplier history.',
     body: 'A supplier’s figure is compared with the same installation’s earlier figures for the same goods, and flagged when it is far out of line.',
   },
-  {
-    name: 'Audit narrative.',
-    body: 'A written account of how the case’s figures were reached, checked against the figures themselves. When they disagree, it is flagged for review.',
-  },
+  // Writing one takes AI, so it is offered only while AI is on.
+  ...(aiEnabled()
+    ? [
+        {
+          name: 'Audit narrative.',
+          body: 'A written account of how the case’s figures were reached, checked against the figures themselves. When they disagree, it is flagged for review.',
+        },
+      ]
+    : []),
 ]
 
 const goods = [

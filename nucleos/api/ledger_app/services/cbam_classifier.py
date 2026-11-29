@@ -35,6 +35,7 @@ from dataclasses import field
 from decimal import Decimal
 from typing import Any
 
+from ledger_app.core.config import AppConfig
 from ledger_app.services.cbam_taric import is_in_cbam_scope
 from ledger_app.services.cbam_taric import lookup_sector
 
@@ -987,7 +988,7 @@ def classify_description(
         and in CBAM scope, it is returned directly with ``method="hint"`` and
         ``confidence=0.95`` without any classification pipeline.
     llm_fallback:
-        If ``True`` (default) and ``ANTHROPIC_API_KEY`` is set, fall back to
+        If ``True`` (default) and AI is switched on, fall back to
         Claude when keyword confidence is below :data:`LLM_TRIGGER_THRESHOLD`.
 
     Returns
@@ -1081,7 +1082,7 @@ def classify_description(
     )
 
     # 4. LLM fallback (optional)
-    api_key = os.getenv("ANTHROPIC_API_KEY", "")
+    api_key = AppConfig.anthropic_api_key()
     use_llm = (
         llm_fallback
         and bool(api_key)

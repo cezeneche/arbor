@@ -199,3 +199,44 @@ describe('what each value can be confirmed against', () => {
     expect(result.tier).toBe('A')
   })
 })
+
+// With documents read without a model, a scan reads as nothing and the person
+// types every figure from it. CLAUDE.md: Verified is extracted from the document
+// with its source text recorded; a figure entered by the user is Declared.
+describe('a figure typed in rather than read', () => {
+  const source = (over: Record<string, string> = {}) =>
+    new Map<string, string | null>(
+      Object.entries({ ...Object.fromEntries(Object.keys(BILL).map(k => [k, 'x'])), ...over }),
+    )
+
+  it('is Declared when nothing on the document was read for it', () => {
+    const result = certifyTier({
+      ...base,
+      extracted: extracted({ total_consumption_kwh: null }),
+      confirmed: new Map(Object.entries(BILL)),
+      sourceText: source({ total_consumption_kwh: '' }),
+    })
+    expect(result.tier).toBe('B')
+    expect(result.reasons.join(' ')).toMatch(/not read from the document/)
+  })
+
+  it('is Declared for a scan where the person typed everything', () => {
+    const result = certifyTier({
+      ...base,
+      extracted: new Map(Object.keys(BILL).map(k => [k, null])),
+      confirmed: new Map(Object.entries(BILL)),
+      sourceText: new Map(Object.keys(BILL).map(k => [k, ''])),
+    })
+    expect(result.tier).toBe('B')
+  })
+
+  it('stays Verified when the figure was read and the person corrected or added around it', () => {
+    const result = certifyTier({
+      ...base,
+      extracted: extracted({ meter_reference: null }),
+      confirmed: new Map(Object.entries(BILL)),
+      sourceText: source({ meter_reference: '' }),
+    })
+    expect(result.tier).toBe('A')
+  })
+})

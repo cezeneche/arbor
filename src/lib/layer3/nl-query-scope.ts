@@ -128,6 +128,7 @@ export interface AppliedScope {
   queryType: 'entity' | 'supply_chain' | 'gap' | 'historical'
   domain?: string | null
   fieldName?: string | null
+  documentTypes?: readonly string[]
   periodStart?: string | null
   periodEnd?: string | null
   trustTier?: 'A' | 'B' | 'C' | null
@@ -149,6 +150,10 @@ export function describeScope(scope: AppliedScope): string {
 
   const parts = [whose, scope.domain ? (DOMAIN_LABELS[scope.domain] ?? scope.domain) : 'all areas']
   if (scope.fieldName) parts.push(fieldLabel(scope.fieldName, scope.domain))
+  if (scope.documentTypes?.length)
+    parts.push(
+      `${scope.documentTypes.map(t => t.replace(/_/g, ' ').toLowerCase()).join(' and ')} documents only`,
+    )
   parts.push(periodText(scope.periodStart, scope.periodEnd))
   if (scope.queryType !== 'gap') parts.push(scope.trustTier ? TIER_ONLY[scope.trustTier] : 'any status')
   return parts.join(' · ')

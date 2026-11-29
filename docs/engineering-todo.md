@@ -61,6 +61,11 @@ Suggested order: A1 and A3 first (small; A1 corrects wrong information shown to 
   - the MaxEnt solver.
 - [x] **C3. Automatic Nucleos service-token renewal.** Renewal is manual once a year (the current token expires around 30 September 2027); the expiry email warns platform admins beforehand. Automating it means Arbor minting its own tokens, which is the owner's security decision.
   - Done differently (owner approved automating, 30 September 2026): instead of Arbor minting tokens, which would put Nucleos's signing secret in Arbor, Arbor presents the OIDC token Vercel issues to its functions, exchanged for a Nucleos-only audience. Nucleos verifies it against Vercel's published keys and pins it to Arbor's team, project and production environment, then grants the same three scopes itself. Nothing to renew and no Nucleos secret in Arbor. The static token stays as a fallback until the rollout in `docs/INTEGRATION-ROLLOUT.md` step 5b is finished.
+- [ ] **C4. AI as a paid choice, per customer.** Owner's decision, 29 November 2026: Arbor runs without paid AI, and the Claude paths stay in the code behind `AI_CALLS=on` (off in production). Build this once there are customers who ask for it. Nothing here is built.
+  - Claude runs for an organisation only if all four hold: `AI_CALLS=on`; someone there turned it on in Settings, told that documents go to Anthropic; the owner approved it; the organisation is under its monthly limit. Otherwise, or once over the limit, the free readers run.
+  - The choice follows the organisation the document belongs to, so a buyer's choice never sends a supplier's documents to Anthropic.
+  - Needs: fields on the entity (a migration), a check per organisation at each AI step (`aiEnabled()` is global today), the choice sent with each Nucleos request, a count of AI use per organisation (none is kept today), and website and sub-processor wording.
+  - Open: who pays Anthropic. Recommended: the owner pays and charges a monthly fee; there is no billing yet, so by invoice.
 
 ## D. Housekeeping
 

@@ -5,6 +5,7 @@ import { DOMAIN_LABELS } from '@/lib/domain-labels'
 import { getSessionUser } from '@/lib/session'
 import { requirePageSession } from '@/lib/page-auth'
 import { prisma } from '@/lib/prisma'
+import { periodOverlapWhere } from '@/lib/layer3/period-filter'
 import { colours, typography, spacing, textStyles } from '@/lib/design-system'
 import { TierBadge } from '@/components/TierBadge'
 import { TrustIndicator } from '@/components/TrustIndicator'
@@ -38,6 +39,10 @@ const DOMAINS = [
 ]
 const TIERS = ['A', 'B', 'C']
 
+/** A day from the address bar, or null when it is not one. */
+const isoDay = (raw: string | undefined) =>
+  raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) && !Number.isNaN(Date.parse(raw)) ? raw : null
+
 export default async function RecordsPage({
   searchParams,
 }: {
@@ -49,6 +54,9 @@ export default async function RecordsPage({
   const sp = await searchParams
   const domainFilter = sp.domain ?? null
   const tierFilter = sp.tier ?? null
+  const from = isoDay(sp.from)
+  const to = isoDay(sp.to)
+  const period = periodOverlapWhere(from, to)
   const recordFilter = typeof sp.record === 'string' ? sp.record : null
   const page = parsePage(sp.page)
   const view = sp.view === 'trends' ? 'trends' : sp.view === 'benchmarks' ? 'benchmarks' : 'records'
@@ -65,6 +73,7 @@ export default async function RecordsPage({
     ...(recordFilter ? { id: recordFilter } : {}),
     ...(domain.success ? { domain: domain.data } : {}),
     ...(tier.success ? { trustTier: tier.data } : {}),
+    ...period,
   }
 
   const [records, total, summaryRecords, entity, suggestionRows] = await Promise.all([
@@ -85,6 +94,7 @@ export default async function RecordsPage({
       entityId,
       domain: domain.success ? domain.data : undefined,
       trustTier: tier.success ? tier.data : undefined,
+      period,
     }),
     prisma.entity.findUnique({ where: { id: entityId }, select: { entityType: true, planTier: true } }),
     // Unfiltered and newest-first: the query suggestions describe what this
@@ -168,6 +178,8 @@ export default async function RecordsPage({
     const qs = new URLSearchParams()
     if (params.domain) qs.set('domain', params.domain)
     if (params.tier) qs.set('tier', params.tier)
+    if (from && params.dates !== 'none') qs.set('from', from)
+    if (to && params.dates !== 'none') qs.set('to', to)
     return `/records${qs.toString() ? '?' + qs.toString() : ''}`
   }
 
@@ -176,6 +188,8 @@ export default async function RecordsPage({
     if (domainFilter) qs.set('domain', domainFilter)
     if (tierFilter) qs.set('tier', tierFilter)
     if (recordFilter) qs.set('record', recordFilter)
+    if (from) qs.set('from', from)
+    if (to) qs.set('to', to)
     if (p > 1) qs.set('page', String(p))
     return `/records${qs.toString() ? '?' + qs.toString() : ''}`
   }
@@ -264,7 +278,7 @@ export default async function RecordsPage({
           <BenchmarksView />
         ) : (
           <>
-            <div style={{ display: 'flex', gap: spacing[3], marginBottom: spacing[4] }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing[3], marginBottom: spacing[4] }}>
               <div>
                 <p
                   style={{
@@ -328,6 +342,61 @@ export default async function RecordsPage({
                   ))}
                 </div>
               </div>
+              <form action="/records" method="get">
+                {domainFilter && <input type="hidden" name="domain" value={domainFilter} />}
+                {tierFilter && <input type="hidden" name="tier" value={tierFilter} />}
+                <p
+                  style={{
+                    fontSize: typography.sizes.xs,
+                    fontWeight: typography.weights.medium,
+                    color: colours.textTertiary,
+                    letterSpacing: typography.tracking.wider,
+                    textTransform: 'uppercase',
+                    margin: `0 0 6px`,
+                  }}
+                >
+                  Dates covered
+                </p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
+                  {(
+                    [
+                      ['from', 'From', from],
+                      ['to', 'To', to],
+                    ] as const
+                  ).map(([name, label, value]) => (
+                    <input
+                      key={name}
+                      type="date"
+                      name={name}
+                      aria-label={label}
+                      defaultValue={value ?? ''}
+                      style={{
+                        padding: '5px 8px',
+                        fontSize: typography.sizes.sm,
+                        fontWeight: typography.weights.light,
+                        color: colours.textPrimary,
+                        backgroundColor: colours.surface,
+                        border: `1px solid ${colours.border}`,
+                        borderRadius: '4px',
+                      }}
+                    />
+                  ))}
+                  <button
+                    type="submit"
+                    style={{ ...filterLinkStyle(true), fontFamily: 'inherit', cursor: 'pointer' }}
+                  >
+                    Apply
+                  </button>
+                  {(from || to) && (
+                    <Link
+                      href={buildFilterUrl({ domain: domainFilter, tier: tierFilter, dates: 'none' })}
+                      style={filterLinkStyle(false)}
+                    >
+                      Clear
+                    </Link>
+                  )}
+                </div>
+              </form>
             </div>
 
             {total === 0 ? (
@@ -348,7 +417,9 @@ export default async function RecordsPage({
                     margin: 0,
                   }}
                 >
-                  No records yet.
+                  {domainFilter || tierFilter || from || to
+                    ? 'No records match these filters.'
+                    : 'No records yet.'}
                 </p>
                 <Link
                   href="/upload"

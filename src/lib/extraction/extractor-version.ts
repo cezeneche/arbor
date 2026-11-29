@@ -25,3 +25,9 @@ export function composeExtractorVersion(model: string, promptVersion: string): s
 
 /** The live extractor stamp — what this build actually runs. */
 export const EXTRACTOR_VERSION = composeExtractorVersion(EXTRACTION_MODEL, PROMPT_VERSION)
+
+/** Bump whenever the label vocabulary or the readers change what they read. */
+export const LABEL_RULES_VERSION = 'v1'
+
+/** The stamp for a document read by its labels, with no model involved. */
+export const LABEL_READER_VERSION = composeExtractorVersion('labels', LABEL_RULES_VERSION)

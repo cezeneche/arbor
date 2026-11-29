@@ -1,3 +1,4 @@
+import { aiEnabled } from './ai/switch'
 import { redisCredentials } from './redis-credentials'
 
 // What a production deployment cannot run without. Checked by the build
@@ -20,7 +21,6 @@ export const REQUIRED_PRODUCTION_ENV = [
   'SUPABASE_SERVICE_ROLE_KEY',
   'RESEND_API_KEY', // password reset, requests, notifications
   'CRON_SECRET', // scheduled jobs, including the CBAM handoff sweep
-  'ANTHROPIC_API_KEY', // document extraction
 ] as const
 
 /** Arbor's Vercel identity or the static token; either authenticates to Nucleos. */
@@ -31,6 +31,8 @@ export const REDIS_CREDENTIALS_LABEL = 'UPSTASH_REDIS_REST_URL / KV_REST_API_URL
 
 export function missingProductionEnv(env: Record<string, string | undefined>): string[] {
   const missing: string[] = REQUIRED_PRODUCTION_ENV.filter(k => !env[k])
+  // Only when paid AI has been switched on.
+  if (aiEnabled(env) && !env.ANTHROPIC_API_KEY) missing.push('ANTHROPIC_API_KEY')
   if (!env.NUCLEOS_OIDC_AUDIENCE && !env.NUCLEOS_INTERNAL_TOKEN) missing.push(NUCLEOS_CREDENTIAL_LABEL)
   // Rate limits; login fails closed without them.
   if (!redisCredentials(env)) missing.push(REDIS_CREDENTIALS_LABEL)
