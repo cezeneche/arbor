@@ -453,3 +453,5 @@ The baseline column counts documents in one shared store, the replay each alone;
 Also found and fixed on the way: an empty flag list was replaced by a new one, so everything the line merge reported was lost; on customs documents the generic reader's flags were dropped; "12 bundles" could become 12 kg.
 
 Nucleos's frozen golden set passes **unchanged**. Gates: Arbor 2,895 tests; Nucleos 1,399 with Postgres and no skips; brain 104; boundary 38 of 38; contract, lint, types, format and build clean.
+
+**Decided 29 November 2026 (owner took the recommendation):** nothing enters the records database until a person has confirmed it, as PRD section 13 says. Automatic saving is looked at again after step 14, when confidence is rebuilt and real documents show how often it is right.
