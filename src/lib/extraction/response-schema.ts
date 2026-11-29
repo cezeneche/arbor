@@ -12,6 +12,20 @@ import type { ExtractedFieldResult } from './types'
 
 const nullableString = z.union([z.string(), z.null()]).optional()
 
+// A list or a number is a value like any other. Line items are asked for as an
+// array, and accepting only text threw every one of them away.
+const anyValue = z
+  .unknown()
+  .transform(v =>
+    v === null || v === undefined
+      ? null
+      : typeof v === 'string'
+        ? v
+        : typeof v === 'object'
+          ? JSON.stringify(v)
+          : String(v),
+  )
+
 /** Deliberately permissive about what it accepts and strict about what it emits:
  *  the model is a third party, so a field it half-fills is coerced to the
  *  conservative reading (absent value, zero confidence, flagged) rather than
@@ -19,7 +33,7 @@ const nullableString = z.union([z.string(), z.null()]).optional()
 const fieldSchema = z
   .object({
     fieldName: z.string().min(1),
-    rawValue: nullableString,
+    rawValue: anyValue,
     rawUnit: nullableString,
     sourceText: nullableString,
     confidenceScore: z.union([z.number(), z.string(), z.null()]).optional(),

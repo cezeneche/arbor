@@ -132,22 +132,26 @@ class Found(NamedTuple):
     value: Any
     start: int
     end: int
+    # The page does not settle where the decimal point is.
+    ambiguous: bool = False
 
 
-def _found(value: Any, m: re.Match[str], group: int = 1) -> Found | None:
+def _found(
+    value: Any, m: re.Match[str], group: int | str = 1, ambiguous: bool = False
+) -> Found | None:
     if value in (None, ""):
         return None
     try:
-        return Found(value, m.start(group), m.end(group))
+        return Found(value, m.start(group), m.end(group), ambiguous)
     except IndexError:
-        return Found(value, m.start(0), m.end(0))
+        return Found(value, m.start(0), m.end(0), ambiguous)
 
 
 def _shift(found: Found | None, offset: int) -> Found | None:
     """A block-relative position restated against the whole document."""
     if found is None or offset == 0:
         return found
-    return Found(found.value, found.start + offset, found.end + offset)
+    return found._replace(start=found.start + offset, end=found.end + offset)
 
 
 def _cn_from_match(m: re.Match[str]) -> str | None:
@@ -267,7 +271,7 @@ _TABLE_ROW_RE = re.compile(
 )
 
 
-def _table_items(text: str) -> list[dict[str, Any]]:
+def _table_items(text: str, decimal: str | None) -> list[dict[str, Any]]:
     from ledger_app.services.cbam_extraction._validators import (  # noqa: PLC0415
         parse_quantity,
     )
@@ -277,9 +281,10 @@ def _table_items(text: str) -> list[dict[str, Any]]:
         mass = m.group(3).strip()
         if not _WELL_FORMED_NUMBER.fullmatch(mass):
             continue
+        kilograms, ambiguous = parse_quantity(mass, decimal)
         items.append({
             "cn_code": _found(re.sub(r"\D", "", m.group(1)), m, 1),
-            "net_mass_kg": _found(parse_quantity(mass)[0], m, 3),
+            "net_mass_kg": _found(kilograms, m, 3, ambiguous),
             "description": _found(m.group(2).strip(), m, 2),
         })
     return items
@@ -309,7 +314,7 @@ _WELL_FORMED_NUMBER = re.compile(
 )
 
 
-def _extract_net_mass_kg(text: str) -> Found | None:
+def _extract_net_mass_kg(text: str, decimal: str | None) -> Found | None:
     """Net mass in kilograms, in whichever unit and convention the form uses.
 
     Stripping every comma unconditionally turned the European "24,5" into 245.
@@ -317,6 +322,7 @@ def _extract_net_mass_kg(text: str) -> Found | None:
     """
     from ledger_app.services.cbam_extraction._validators import (  # noqa: PLC0415
         mass_in_kg,
+        stated_unit,
     )
 
     for m in _MASS_RE.finditer(text):
@@ -330,10 +336,12 @@ def _extract_net_mass_kg(text: str) -> Found | None:
             continue
         # The unit stated beside the number, or the one the label carries in
         # brackets. Reading the number alone stored "24.5 t" as 24.5 kg.
-        kilograms, _ = mass_in_kg(m.group("number"), m.group("unit") or m.group("label_unit"))
+        kilograms, ambiguous = mass_in_kg(
+            m.group("number"), stated_unit(m.group("unit"), m.group("label_unit")), decimal
+        )
         if kilograms is None:
             continue
-        return _found(kilograms, m, "number")
+        return _found(kilograms, m, "number", ambiguous)
     return None
 
 
@@ -403,6 +411,7 @@ def _fill_from_labels(
     items: list[dict[str, Any]],
     origin: Found | None,
     eori: Found | None,
+    decimal: str | None,
 ) -> tuple[list[dict[str, Any]], Found | None, Found | None]:
     from ledger_app.services.cbam_extraction._validators import (  # noqa: PLC0415
         parse_quantity,
@@ -424,9 +433,10 @@ def _fill_from_labels(
             if (code := as_cn_code(value))
         ]
         masses = [
-            Found(mass, at, at + len(value))
+            Found(reading[0], at, at + len(value), reading[1])
             for value, at in labelled.get("net_mass", [])
-            if (mass := as_mass_kg(value, _WELL_FORMED_NUMBER, parse_quantity)) is not None
+            if (reading := as_mass_kg(value, _WELL_FORMED_NUMBER, parse_quantity, decimal))[0]
+            is not None
         ]
         items = [
             {
@@ -465,11 +475,20 @@ def parse_customs_declaration(text: str, layout: dict | None = None) -> dict[str
     If no CN code is found, ``lines`` will be empty.  The caller should merge
     shipment-level fields (MRN, origin, consignee) with an existing case.
     """
+    from ledger_app.services.cbam_extraction._validators import (  # noqa: PLC0415
+        AMBIGUOUS_CONFIDENCE,
+        ambiguity_flag,
+        decimal_separator_in,
+    )
+
     text = _without_table_pipes(text)
-    items = _table_items(text) or [
+    # Settled once, from the whole document: one item block may hold nothing but
+    # the number in question.
+    decimal = decimal_separator_in(text)
+    items = _table_items(text, decimal) or [
         {
             "cn_code": _shift(code, offset),
-            "net_mass_kg": _shift(_extract_net_mass_kg(block), offset),
+            "net_mass_kg": _shift(_extract_net_mass_kg(block, decimal), offset),
             "description": _shift(_extract_description(block), offset),
         }
         for block, offset in _goods_blocks(text)
@@ -484,7 +503,7 @@ def parse_customs_declaration(text: str, layout: dict | None = None) -> dict[str
     # merely resembles one we know — another language, or OCR damage. The value
     # still has to prove its shape, so this recovers a reading, never invents one.
     if not items or origin is None or not eori:
-        items, origin, eori = _fill_from_labels(text, items, origin, eori)
+        items, origin, eori = _fill_from_labels(text, items, origin, eori, decimal)
     invoice_number = _extract_invoice_number(text)
     customs_procedure = _extract_customs_procedure(text)
 
@@ -507,7 +526,7 @@ def parse_customs_declaration(text: str, layout: dict | None = None) -> dict[str
             text=text,
             start=found.start,
             end=found.end,
-            confidence=conf,
+            confidence=AMBIGUOUS_CONFIDENCE if found.ambiguous else conf,
         )
 
     _ev("importer.eori", eori, 0.88)
@@ -522,11 +541,14 @@ def parse_customs_declaration(text: str, layout: dict | None = None) -> dict[str
         # No CN code, so no goods line — but a declared mass is still shipment
         # evidence the caller merges into an existing case, and dropping it
         # would lose the one figure the document did carry.
-        _ev("lines[0].net_mass_kg", _extract_net_mass_kg(text), 0.88)
+        _ev("lines[0].net_mass_kg", _extract_net_mass_kg(text, decimal), 0.88)
 
+    flags: list[str] = []
     lines = []
-    for item in items:
+    for index, item in enumerate(items):
         mass = item["net_mass_kg"]
+        if mass and mass.ambiguous:
+            flags.append(ambiguity_flag(f"lines[{index}].net_mass_kg", mass.value))
         mass_kg = mass.value if mass else None
         lines.append({
             "cn_code": item["cn_code"].value,
@@ -562,4 +584,5 @@ def parse_customs_declaration(text: str, layout: dict | None = None) -> dict[str
         "reporting_year": None,
         "reporting_quarter": None,
         "evidence": evidence,
+        **({"flags": flags} if flags else {}),
     }

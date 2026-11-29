@@ -8,6 +8,11 @@
 // document with no records behind it, and the user was told it had been saved.
 import { parseNumericValue } from '@/lib/parse-numeric'
 import { isStorableUnit } from './canonical-measurement'
+import { NON_NEGATIVE_FIELDS } from '@/lib/review/review-policy'
+import { isCbamNumericFieldName } from '@/lib/nucleos/cbam-fields'
+
+const isQuantity = (fieldName: string) =>
+  NON_NEGATIVE_FIELDS.includes(fieldName) || isCbamNumericFieldName(fieldName)
 
 export interface ConfirmField {
   fieldName: string
@@ -24,6 +29,7 @@ export type ConfirmFieldProblem =
   | 'unsupported_unit'
   | 'duplicate_field_period'
   | 'missing_document_date'
+  | 'negative_quantity'
 
 export interface ConfirmFieldError {
   fieldName: string
@@ -36,6 +42,7 @@ const MESSAGES: Record<ConfirmFieldProblem, string> = {
   period_end_not_after_start: 'The end of the period must come after the start.',
   unknown_field: 'This is not a field Arbor reads from this kind of document.',
   unsupported_unit: 'Arbor does not recognise this unit, so it could not convert the figure later.',
+  negative_quantity: 'A quantity cannot be below zero.',
   duplicate_field_period: 'The same field is given twice for the same period.',
   missing_document_date:
     'Add the date the goods were imported. The import case is filed for the quarter that date falls in.',
@@ -72,6 +79,9 @@ export function validateConfirmFields(
     if (parsed === null || Number.isNaN(parsed) || !Number.isFinite(parsed)) {
       fail(field.fieldName, 'not_a_number')
     }
+
+    if (parsed !== null && parsed < 0 && isQuantity(field.fieldName))
+      fail(field.fieldName, 'negative_quantity')
 
     // A unit that cannot be normalised cannot be converted on output either, and
     // Layer 3's promise is that any recipient can ask for their own units. An

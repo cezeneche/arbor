@@ -12,7 +12,7 @@ const rows = [
   {
     figure: 'Net mass',
     value: '24,500 kg',
-    source: '“Net mass (kg): 24500.000”',
+    source: '“Net mass (kg): 24500”',
     from: 'Customs declaration',
   },
   {

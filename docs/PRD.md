@@ -430,7 +430,7 @@ Example: a supplier's gas consumption is stored as MJ. A buyer's system expects 
 
 | Dimension | Stored unit | Convertible to |
 |---|---|---|
-| Energy | MJ | kWh, GJ, BTU, therms, toe, kcal |
+| Energy | MJ | kWh, MWh, GWh, GJ, BTU, therms, toe, kcal |
 | Mass | kg | tonnes (metric), g, lbs, short tons, long tons, oz |
 | Volume | m³ | litres, ml, gallons (UK), gallons (US), barrels, ft³ |
 | Area | m² | hectares, acres, km², ft², yd² |

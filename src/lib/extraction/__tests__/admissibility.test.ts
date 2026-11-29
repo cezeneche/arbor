@@ -311,12 +311,12 @@ describe('evaluateAdmissibility  -  customs declaration (3.3)', () => {
     expect(result.flags.find(f => f.fieldName === 'currency')).toBeUndefined()
   })
 
-  it('importer_name mismatch → WARNING entity mismatch flag', () => {
+  it('importer_name mismatch → CRITICAL entity mismatch flag', () => {
     // Universal quality check: entity name must match registered entity
     const fields = fullCustomsDeclarationFields({ importer_name: 'Different Importer GmbH' })
     const result = evaluateAdmissibility('CUSTOMS_DECLARATION', fields, 'Acme Ltd')
     const flag = result.flags.find(f => f.fieldName === 'importer_name' && f.flagType === 'ENTITY_MISMATCH')
-    expect(flag?.severity).toBe('WARNING')
+    expect(flag?.severity).toBe('CRITICAL')
   })
 })
 
@@ -500,14 +500,14 @@ describe('evaluateAdmissibility  -  material intake record (2.2)', () => {
     expect(flag).toBeDefined()
   })
 
-  it('receiving_entity mismatch → WARNING entity mismatch flag', () => {
+  it('receiving_entity mismatch → CRITICAL entity mismatch flag', () => {
     // Universal quality check: entity name must match registered entity
     const fields = fullMaterialIntakeFields({ receiving_entity: 'Different Company Ltd' })
     const result = evaluateAdmissibility('MATERIAL_INTAKE', fields, 'Acme Ltd')
     const flag = result.flags.find(
       f => f.fieldName === 'receiving_entity' && f.flagType === 'ENTITY_MISMATCH',
     )
-    expect(flag?.severity).toBe('WARNING')
+    expect(flag?.severity).toBe('CRITICAL')
   })
 })
 
@@ -633,12 +633,12 @@ describe('evaluateAdmissibility  -  fuel purchase receipt (1.3)', () => {
     expect(flag?.severity).toBe('WARNING')
   })
 
-  it('purchaser_name mismatch → WARNING entity mismatch flag', () => {
+  it('purchaser_name mismatch → CRITICAL entity mismatch flag', () => {
     // Universal quality check: entity name must match registered entity
     const fields = fullFuelReceiptFields({ purchaser_name: 'Different Company Ltd' })
     const result = evaluateAdmissibility('FUEL_RECEIPT', fields, 'Acme Ltd')
     const flag = result.flags.find(f => f.fieldName === 'purchaser_name' && f.flagType === 'ENTITY_MISMATCH')
-    expect(flag?.severity).toBe('WARNING')
+    expect(flag?.severity).toBe('CRITICAL')
   })
 })
 
@@ -751,12 +751,12 @@ describe('evaluateAdmissibility  -  supplier invoice (4.1)', () => {
     expect(flag).toBeDefined()
   })
 
-  it('buyer_name mismatch → WARNING entity mismatch flag', () => {
+  it('buyer_name mismatch → CRITICAL entity mismatch flag', () => {
     // Universal quality check: entity name must match registered entity
     const fields = fullSupplierInvoiceFields({ buyer_name: 'Different Company Ltd' })
     const result = evaluateAdmissibility('SUPPLIER_INVOICE', fields, 'Acme Ltd')
     const flag = result.flags.find(f => f.fieldName === 'buyer_name' && f.flagType === 'ENTITY_MISMATCH')
-    expect(flag?.severity).toBe('WARNING')
+    expect(flag?.severity).toBe('CRITICAL')
   })
 })
 
@@ -876,12 +876,12 @@ describe('evaluateAdmissibility  -  carbon footprint report', () => {
     ).toBeUndefined()
   })
 
-  it('entity_name mismatch → WARNING ENTITY_MISMATCH flag', () => {
+  it('entity_name mismatch → CRITICAL ENTITY_MISMATCH flag', () => {
     const fields = fullCarbonFootprintFields({ entity_name: 'Wrong Company PLC' })
     const result = evaluateAdmissibility('CARBON_FOOTPRINT_REPORT', fields, 'Acme Ltd')
     const flag = result.flags.find(f => f.fieldName === 'entity_name' && f.flagType === 'ENTITY_MISMATCH')
     expect(flag).toBeDefined()
-    expect(flag?.severity).toBe('WARNING')
+    expect(flag?.severity).toBe('CRITICAL')
   })
 })
 

@@ -1,0 +1,123 @@
+## numbers: input -> parsed (want)
+ok   "48,250" -> 48250 (48250)
+BAD  "24.500,00" -> 24.5 (24500)
+BAD  "24500,5" -> 24500 (24500.5)
+BAD  "1 234,5" -> 1 (1234.5)
+BAD  "12 480" -> 12 (12480)
+BAD  "£1,200.50" -> null (1200.5)
+BAD  "(500)" -> null (-500)
+ok   "-48250" -> -48250 (-48250)
+BAD  "1,5" -> 1 (1.5)
+ok   "12480 kWh" -> 12480 (12480)
+BAD  "1.234" -> 1.234 (1234)
+BAD  "12'480" -> 12 (12480)
+ok   "3.2e3" -> 3200 (3200)
+BAD  "approx 500" -> null (500)
+BAD  "½" -> null (0.5)
+## units: resolvable?
+ok   "kWh" -> kwh
+BAD  "MWh" -> unsupported
+BAD  "GWh" -> unsupported
+ok   "MJ" -> mj
+ok   "kg" -> kg
+BAD  "KGM" -> unsupported
+ok   "Kgs" -> kg
+ok   "t" -> tonnes
+ok   "tonne" -> tonnes
+ok   "tonnes" -> tonnes
+ok   "Tonnes" -> tonnes
+BAD  "TNE" -> unsupported
+ok   "MT" -> tonnes
+BAD  "metric tons" -> unsupported
+BAD  "tons" -> unsupported
+BAD  "ton" -> unsupported
+ok   "lbs" -> lbs
+ok   "lb" -> lbs
+ok   "LBS" -> lbs
+BAD  "pounds" -> unsupported
+ok   "Litres" -> litres
+ok   "L" -> litres
+BAD  "ltr" -> unsupported
+BAD  "Ltrs" -> unsupported
+ok   "m3" -> m3
+ok   "m³" -> m3
+ok   "M3" -> m3
+BAD  "cbm" -> unsupported
+ok   "tCO2e" -> tonnes_co2e
+BAD  "tCO2" -> unsupported
+ok   "kgCO2e" -> kg_co2e
+BAD  "kg CO2e" -> unsupported
+BAD  "tCO2e/t" -> unsupported
+BAD  "pcs" -> unsupported
+BAD  "EA" -> unsupported
+BAD  "bundles" -> unsupported
+BAD  "coils" -> unsupported
+BAD  "ha" -> unsupported
+ok   "hectares" -> hectares
+BAD  "GBP" -> unsupported
+BAD  "£" -> unsupported
+BAD  "gallons" -> unsupported
+ok   "km" -> km
+BAD  "MTK" -> unsupported
+BAD  "" -> unsupported
+## periods (now = 2026-11-29)
+ok   ELECTRICITY_BILL {"period_start":"2026-03-01","period_end":"2026-03-31"} -> 2026-03-01..2026-03-31 (2026-03-01..2026-03-31)
+BAD  ELECTRICITY_BILL {"period_start":"01/03/2026","period_end":"31/03/2026"} -> 2026-01-03..2026-11-29 (2026-03-01..2026-03-31)
+BAD  ELECTRICITY_BILL {"period_start":"01/03/2026","period_end":"12/03/2026"} -> 2026-01-03..2026-12-03 (2026-03-01..2026-03-12)
+ok   ELECTRICITY_BILL {"period_start":"1 March 2026","period_end":"31 March 2026"} -> 2026-03-01..2026-03-31 (2026-03-01..2026-03-31)
+BAD  ELECTRICITY_BILL {"period_start":"1st March 2026","period_end":"31st March 2026"} -> 2025-11-29..2026-11-29 (2026-03-01..2026-03-31)
+BAD  FUEL_RECEIPT {"purchase_date":"05/04/2026"} -> 2026-05-04..2026-05-04 (2026-04-05..2026-04-05)
+BAD  FUEL_RECEIPT {"purchase_date":"25/04/2026"} -> 2025-11-29..2026-11-29 (2026-04-25..2026-04-25)
+BAD  SUPPLIER_INVOICE {"invoice_date":"14.02.2026"} -> 2025-11-29..2026-11-29 (2026-02-14..2026-02-14)
+ok   SUPPLIER_INVOICE {"invoice_date":"14-Feb-26"} -> 2026-02-14..2026-02-14 (2026-02-14..2026-02-14)
+BAD  ELECTRICITY_BILL {} -> 2025-11-29..2026-11-29 (refuse (no date))
+(process TZ offset minutes: 0)
+## does a low-confidence, flagged or wrong-company figure still auto-accept?
+clean: tier A, critical 0, flags [], AUTO-ACCEPTED=true
+consumption at confidence 0.30, flagged: tier A, critical 0, flags [LOW_CONFIDENCE:WARNING], AUTO-ACCEPTED=true
+another company's bill: tier A, critical 0, flags [ENTITY_MISMATCH:WARNING], AUTO-ACCEPTED=true
+estimated read: tier B, critical 1, flags [COMPLETENESS_GAP:CRITICAL], AUTO-ACCEPTED=false
+estimated read, as printed on bills ("E" / "Estimated"): tier A, critical 0, flags [], AUTO-ACCEPTED=true
+negative consumption: tier A, critical 0, flags [], AUTO-ACCEPTED=true
+consumption missing: tier B, critical 1, flags [COMPLETENESS_GAP:CRITICAL], AUTO-ACCEPTED=false
+OTHER with one field at 0.20: critical 0, AUTO-ACCEPTED=true
+## types whose definition has no storable field
+BILL_OF_MATERIALS
+DELIVERY_NOTE
+PURCHASE_ORDER
+SUPPLIER_QUESTIONNAIRE
+ENVIRONMENTAL_CERTIFICATE
+PRODUCT_CERTIFICATE
+CHAIN_OF_CUSTODY
+ESG_REPORT
+AUDIT_REPORT
+## cross-validation rules that can never fire (a side names a field nothing stores)
+DEAD FREIGHT_INVOICE.shipment_weight vs DELIVERY_NOTE.total_quantity  missing: DELIVERY_NOTE.total_quantity
+live FREIGHT_INVOICE.shipment_weight vs CUSTOMS_DECLARATION.declared_weight
+DEAD SUPPLIER_INVOICE.total_quantity vs DELIVERY_NOTE.total_quantity  missing: SUPPLIER_INVOICE.total_quantity, DELIVERY_NOTE.total_quantity
+DEAD SUPPLIER_INVOICE.total_quantity vs PURCHASE_ORDER.total_quantity  missing: SUPPLIER_INVOICE.total_quantity, PURCHASE_ORDER.total_quantity
+live ELECTRICITY_BILL.total_consumption_kwh vs RENEWABLE_CERTIFICATE.quantity_mwh
+DEAD DELIVERY_NOTE.total_quantity vs MATERIAL_INTAKE.quantity  missing: DELIVERY_NOTE.total_quantity
+DEAD CUSTOMS_DECLARATION.declared_weight vs SUPPLIER_INVOICE.total_quantity  missing: SUPPLIER_INVOICE.total_quantity
+live PROCESS_DATA_SHEET.energy_consumption vs ELECTRICITY_BILL.total_consumption_kwh
+DEAD PROCESS_DATA_SHEET.total_input_quantity vs MATERIAL_INTAKE.quantity  missing: PROCESS_DATA_SHEET.total_input_quantity
+DEAD MATERIAL_INTAKE.quantity vs SUPPLIER_INVOICE.total_quantity  missing: SUPPLIER_INVOICE.total_quantity
+DEAD MATERIAL_INTAKE.quantity vs PRODUCTION_LOG.total_input_quantity  missing: PRODUCTION_LOG.total_input_quantity
+## ingestion gate
+pdf: application/pdf
+xlsx: REJECTED
+csv: REJECTED
+eml: REJECTED
+docx: REJECTED
+tiff: REJECTED
+heic (iPhone photo): REJECTED
+webp: REJECTED
+xml: REJECTED
+emailed usage.xlsx + bill.pdf -> kept: bill.pdf (no error or notice returned for the other)
+## two sites, same month: are the bills told apart?
+South Works bill vs North Works bill, same month -> reported as duplicate: true
+## confirm-time range checks
+-48250 kWh -> problems: []
+0 kWh -> problems: []
+99999999999999 kWh -> problems: []
+1e30 kWh -> problems: []

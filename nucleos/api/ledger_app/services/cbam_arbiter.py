@@ -281,6 +281,20 @@ def _merge_candidate_evidence(candidates: list[dict[str, Any]]) -> list[dict[str
     return merged
 
 
+def _merge_flags(candidates: list[dict[str, Any]]) -> list[Any]:
+    """Every candidate's flags, once each.
+
+    Arbitration builds on the first candidate, so on any document a specialist
+    recognised, what the generic extractor had reported was dropped with it.
+    """
+    merged: list[Any] = []
+    for candidate in candidates:
+        for flag in candidate.get("flags") or []:
+            if flag not in merged:
+                merged.append(flag)
+    return merged
+
+
 def arbitrate_parsed_invoice(candidates: list[dict]) -> tuple[dict, list[str]]:
     """
     Arbitrate conflicting parsed candidates into a single best invoice draft.
@@ -310,6 +324,7 @@ def arbitrate_parsed_invoice(candidates: list[dict]) -> tuple[dict, list[str]]:
 
     merged["lines"] = _pick_lines(normalized_candidates, warnings)
     merged["evidence"] = _merge_candidate_evidence(normalized_candidates)
+    merged["flags"] = _merge_flags(normalized_candidates)
 
     return merged, warnings
 

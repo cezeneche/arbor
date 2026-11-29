@@ -19,7 +19,10 @@ from pathlib import Path
 from typing import Any
 
 
+import pytest
+
 import ledger_app.services.cbam_extractor as cbam_extractor
+from ledger_app.services.cbam_extraction._extractor import MAX_TEXT_CHARACTERS, ReplyCutOff
 from ledger_app.services.cbam_extractor import ClaudeCBAMExtractor
 
 
@@ -273,7 +276,7 @@ class TestClaudeAPIPath:
         # values (no word boundary before the digit run), keeping det lines empty.
         sample = tmp_path / "invoice.txt"
         sample.write_text(
-            "No line patterns here.\nHS72081000 M1000kg\nHS72193100 M500kg\n",
+            "No line patterns here.\nHS72081000 M 1000kg\nHS72193100 M 500kg\n",
             encoding="utf-8",
         )
         monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
@@ -315,9 +318,11 @@ class TestCallClaude:
         captured_kwargs: dict[str, Any] = {}
 
         class _FakeContent:
+            type = "text"
             text = '{"lines": []}'
 
         class _FakeMessage:
+            stop_reason = "end_turn"
             content = [_FakeContent()]
 
         class _FakeMessages:
@@ -341,13 +346,15 @@ class TestCallClaude:
         assert "test document text" in user_content
 
     def test_call_claude_truncates_long_documents(self, monkeypatch):
-        """_call_claude sends at most 8000 chars of document text."""
+        """_call_claude sends a bounded amount of text; extract() reports what was cut."""
         captured_content: list[str] = []
 
         class _FakeContent:
+            type = "text"
             text = '{"lines": []}'
 
         class _FakeMessage:
+            stop_reason = "end_turn"
             content = [_FakeContent()]
 
         class _FakeMessages:
@@ -362,12 +369,25 @@ class TestCallClaude:
         monkeypatch.setattr(_real_anthropic, "Anthropic", lambda **_: _FakeClient())
 
         extractor = ClaudeCBAMExtractor()
-        long_text = "x" * 20_000
+        long_text = "x" * (MAX_TEXT_CHARACTERS + 20_000)
         extractor._call_claude(long_text)
 
         sent = captured_content[0]
-        # The prompt wraps the document; the document portion is capped at 8000 chars
-        assert len(sent) <= len(ClaudeCBAMExtractor._PROMPT) + 8100
+        assert len(sent) <= len(ClaudeCBAMExtractor._PROMPT) + MAX_TEXT_CHARACTERS
+
+    def test_a_reply_that_was_cut_off_is_not_a_reply(self, monkeypatch):
+        class _Cut:
+            stop_reason = "max_tokens"
+            content: list[Any] = []
+
+        class _FakeClient:
+            class messages:
+                create = staticmethod(lambda **_: _Cut())
+
+        import anthropic as _real_anthropic
+        monkeypatch.setattr(_real_anthropic, "Anthropic", lambda **_: _FakeClient())
+        with pytest.raises(ReplyCutOff):
+            ClaudeCBAMExtractor()._call_claude("text")
 
 
 # Model configuration

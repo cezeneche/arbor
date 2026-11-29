@@ -37,7 +37,7 @@ export function isNucleosConfigured(): boolean {
 }
 
 const EXTRACT_ENDPOINT = '/api/internal/cbam/extract'
-const DEFAULT_TIMEOUT_MS = 60_000
+const DEFAULT_TIMEOUT_MS = 120_000
 
 export interface ExtractCbamOptions {
   timeoutMs?: number

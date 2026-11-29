@@ -26,7 +26,7 @@ const steps = [
   {
     number: '3',
     title: 'Keep a labelled record',
-    body: 'A clear document can be saved straight away as Declared. Anything else waits for your review before it is saved. The label each figure gets follows fixed rules; nobody picks it.',
+    body: 'Nothing is saved until you have checked it. The label each figure gets follows fixed rules; nobody picks it.',
     detail:
       'When a figure is corrected, a new record supersedes the earlier one. The change history remains available within the account’s retention rules.',
   },

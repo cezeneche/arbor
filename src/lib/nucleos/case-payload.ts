@@ -24,6 +24,7 @@
 import { parseGoodsLineFieldName } from './cbam-fields'
 import type { ReadField } from './case-evidence'
 import type { CbamJurisdiction } from './jurisdiction'
+import { parseDocumentDate } from '@/lib/normalise/date'
 import { parseNumericValue } from '@/lib/parse-numeric'
 
 /** The three methods Nucleos's emissions endpoint accepts, in its own spelling. */
@@ -134,8 +135,7 @@ function quarterOf(d: Date): number {
  */
 function isoDate(raw: string | null): string | null {
   if (!raw) return null
-  const ms = Date.parse(raw)
-  return Number.isNaN(ms) ? null : new Date(ms).toISOString().slice(0, 10)
+  return parseDocumentDate(raw)?.toISOString().slice(0, 10) ?? null
 }
 
 export function buildCasePayload(input: BuildCasePayloadInput): BuildCasePayloadResult {

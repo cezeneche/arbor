@@ -53,6 +53,22 @@ _SCALAR_FIELDS: dict[str, str] = {
 }
 
 
+def _flag_text(flag: object) -> str:
+    """A flag as the string the contract carries: what, which field, what value.
+
+    The extractor records some as dicts, and str() of one put Python's own
+    notation on the reviewer's screen, with nothing a program could route to the
+    field it was about.
+    """
+    if not isinstance(flag, dict):
+        return str(flag)
+    where = flag.get("field")
+    if not where and flag.get("line_index") is not None:
+        where = f"goods line {int(flag['line_index']) + 1}"
+    value = flag.get("value", flag.get("claude_value"))
+    return ":".join(str(part) for part in (flag.get("issue") or "flag", where, value) if part not in (None, ""))
+
+
 def _evidence_for(evidence: list[dict], field: str) -> list[EvidenceAtom]:
     atoms: list[EvidenceAtom] = []
     for raw in evidence or []:
@@ -121,7 +137,7 @@ def extract_cbam_from_text(payload: CbamExtractionRequest) -> CbamExtractionResu
     flags: list[str] = []
     # Verbatim, in the order the stages ran. These strings are the
     # anti-hallucination signal a reviewer acts on; never summarised in transit.
-    flags.extend(str(f) for f in (candidate.get("flags") or []))
+    flags.extend(_flag_text(f) for f in (candidate.get("flags") or []))
     flags.extend(f"arbiter_conflict:{w}" if not str(w).startswith("arbiter") else str(w)
                  for w in ingested["arbiter_warnings"])
     flags.extend(f"repair_failed:{w}" if not str(w).startswith("repair") else str(w)

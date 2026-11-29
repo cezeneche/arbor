@@ -7,9 +7,7 @@ import { sendNotification } from '@/lib/notifications'
 import { DOCUMENT_FIELD_DEFINITIONS } from '@/lib/extraction/field-definitions'
 import { MIN_EXTRACTABLE_QUALITY } from '@/lib/extraction/types'
 import type { ExtractedFieldResult } from '@/lib/extraction/types'
-import { shouldAutoAccept } from '@/lib/review/review-policy'
-import { autoAcceptDocument } from '@/lib/layer2/auto-accept'
-import { gateAutoAcceptOnConstraints } from '@/lib/constraints/auto-accept-gate'
+import { flagAmbiguousNumbers } from '@/lib/extraction/ambiguous-numbers'
 import { EXTRACTOR_VERSION } from '@/lib/extraction/extractor-version'
 import { fetchCorrectionExemplars, exemplarsEnabled } from '@/lib/extraction/fetch-exemplars'
 import { extractDocumentText } from '@/lib/extraction/document-text'
@@ -17,6 +15,7 @@ import { isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
 import { extractCbamFields } from '@/lib/nucleos/extraction-client'
 import { toExtractedFieldRows } from '@/lib/nucleos/field-mapper'
 import { extractionJurisdiction, resolveJurisdiction } from '@/lib/nucleos/jurisdiction'
+import { logError } from '@/lib/log'
 import type { Prisma } from '@prisma/client'
 
 export const extractDocumentFunction = inngest.createFunction(
@@ -31,7 +30,11 @@ export const extractDocumentFunction = inngest.createFunction(
     onFailure: async ({ event, error }) => {
       const { documentId } = (event.data?.event?.data ?? {}) as { documentId?: string }
       if (!documentId) return
-      const message = `Reading this document did not finish. ${error?.message ?? ''}`.trim()
+      // The cause goes to the ops alerts (report-failures). What the person needs
+      // is that their document is not at fault.
+      const message =
+        'Arbor could not read this document. Nothing is wrong with the file; please upload it again later.'
+      logError('extract-document: gave up', error, { documentId })
       await prisma.extractionJob.updateMany({
         where: { documentId, status: 'RUNNING' },
         data: { status: 'FAILED', completedAt: new Date(), errorMessage: message },
@@ -207,9 +210,10 @@ export const extractDocumentFunction = inngest.createFunction(
       return { success: false }
     }
 
+    const fields = flagAmbiguousNumbers(extractionResult.fields, detectedLanguage)
     const admissibility = evaluateAdmissibility(
       documentType,
-      extractionResult.fields,
+      fields,
       entityName,
       reportingPeriodEnd ? new Date(reportingPeriodEnd) : undefined,
       { detectedLanguage, imageQualityScore: quality.quality },
@@ -229,7 +233,7 @@ export const extractDocumentFunction = inngest.createFunction(
           extractorVersion: EXTRACTOR_VERSION,
           rawOutput: extractionResult as unknown as Prisma.InputJsonValue,
           extractedFields: {
-            create: extractionResult.fields.map((f: ExtractedFieldResult) => {
+            create: fields.map((f: ExtractedFieldResult) => {
               const def = defs.find(d => d.name === f.fieldName)
               return {
                 fieldName: f.fieldName,
@@ -256,29 +260,8 @@ export const extractDocumentFunction = inngest.createFunction(
       })
     })
 
-    // low-stakes documents with no critical flags are auto-accepted as
-    // Tier B (Declared) so a record exists immediately. High-stakes types and any
-    // document with a critical flag stay in REVIEW_REQUIRED for per-document review.
-    let autoAcceptedCount = 0
-    let routedToReviewByConstraints = false
-    if (shouldAutoAccept(documentType, admissibility.criticalCount)) {
-      autoAcceptedCount = await step.run('auto-accept-low-stakes', async () => {
-        const ids = await autoAcceptDocument(documentId)
-        return ids.length
-      })
-
-      // physics gate on the auto-accept path. Auto-accepted docs get
-      // no human review, so re-check the just-written records against the algebraic
-      // constraints; if any physical-impossibility violation is found, route the
-      // document back to REVIEW_REQUIRED. Records and tier are unchanged — only the
-      // workflow status flips. Post-write and fail-soft (brain down → stays accepted).
-      if (autoAcceptedCount > 0) {
-        routedToReviewByConstraints = await step.run('constraint-gate-auto-accept', async () => {
-          const { routedToReview } = await gateAutoAcceptOnConstraints(documentId)
-          return routedToReview
-        })
-      }
-    }
+    // Nothing is saved as a record here. A person checks every document first
+    // (PRD section 13: no record is written until it has been reviewed).
 
     await step.run('send-notification', async () => {
       await sendNotification({
@@ -287,8 +270,7 @@ export const extractDocumentFunction = inngest.createFunction(
         payload: {
           documentId,
           documentType,
-          // Auto-accepted records are written as Tier B (Declared).
-          tier: autoAcceptedCount > 0 ? 'B' : admissibility.tier,
+          tier: admissibility.tier,
           flagCount: admissibility.flags.length,
           criticalCount: admissibility.criticalCount,
         },
@@ -299,8 +281,6 @@ export const extractDocumentFunction = inngest.createFunction(
       success: true,
       jobId: job.id,
       tier: admissibility.tier,
-      autoAcceptedCount,
-      routedToReviewByConstraints,
     }
   },
 )

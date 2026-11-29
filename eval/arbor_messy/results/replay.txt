@@ -1,0 +1,16 @@
+03 03_delivery_note.pdf: refused No numeric fields with values to confirm. At least one numeric field is required. 
+06 06_electricity_uk_dates.pdf: saved (VERIFIED)  total_consumption_kwh=173700 mj [2026-03-01..2026-03-31]
+07 07_electricity_south_works.pdf: saved (VERIFIED)  total_consumption_kwh=64458 mj [2026-03-01..2026-03-31]
+08 08_gas_bill.pdf: saved (VERIFIED)  total_consumption_kwh=250300.80000000002 mj [2026-03-01..2026-03-31]; total_consumption_m3=6212 m3 [2026-03-01..2026-03-31]; calorific_value=39.4 mj/m3 [2026-03-01..2026-03-31]
+09 09_freight_lbs.pdf: saved (VERIFIED)  shipment_weight=12480.130288 kg [2026-03-12..2026-03-12]
+10 10_purchase_order.pdf: refused No numeric fields with values to confirm. At least one numeric field is required. 
+11 11_rego_certificate.pdf: saved (VERIFIED)  quantity_mwh=162000 mj [2026-01-01..2026-12-31]
+12 12_waste_note.pdf: saved (VERIFIED)  quantity=3200 kg [2026-03-01..2026-03-31]
+13 13_fuel_receipt_photo.jpg: saved (Declared)  quantity=0.06142 m3 [2026-04-05..2026-04-05]
+14 14_delivery_note_scan.pdf: refused No numeric fields with values to confirm. At least one numeric field is required. 
+17 17_electricity_estimated_scan.pdf: saved (Declared)  total_consumption_kwh=170280 mj [2026-04-01..2026-04-30]
+18 18_production_log_handwritten.jpg: saved (VERIFIED)  quantity_produced=14320 count [2026-03-16..2026-03-20]; energy_consumption_total=12276 mj [2026-03-16..2026-03-20]
+25 25_intake_borusan_typo.pdf: saved (VERIFIED)  quantity=6750 kg [2026-03-18..2026-03-18]
+27 27_bad_impossible_kwh.pdf: refused total_consumption_kwh: A quantity cannot be below zero. 
+29 29_bad_other_company.pdf: saved (Declared)  total_consumption_kwh=22032 mj [2026-03-01..2026-03-31]
+line items and bare numbers kept: 2 of 2

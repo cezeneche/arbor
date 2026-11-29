@@ -26,7 +26,6 @@ export const weeklyReviewDigestFunction = inngest.createFunction(
         },
         select: {
           entityId: true,
-          autoAcceptedAt: true,
           extractionJobs: {
             orderBy: { completedAt: 'desc' },
             take: 1,
@@ -43,7 +42,6 @@ export const weeklyReviewDigestFunction = inngest.createFunction(
       const byEntity = new Map<string, Tally>()
       for (const doc of docs) {
         const flagged = digestFieldCount({
-          autoAccepted: doc.autoAcceptedAt !== null,
           fields: doc.extractionJobs[0]?.extractedFields ?? [],
         })
         if (flagged === 0) continue

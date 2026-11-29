@@ -75,6 +75,8 @@ export function selectTextAdapter(): TextAdapter {
 
 export interface TranscriptionResult {
   pages: string[]
+  /** The transcriber stopped before the end of the document. */
+  cutOff?: boolean
   meanConfidence?: number | null
 }
 
@@ -116,7 +118,7 @@ async function transcribeWithModel(
 ): Promise<TranscriptionResult> {
   const response = await getClient().messages.create({
     model: EXTRACTION_MODEL,
-    max_tokens: 8192,
+    max_tokens: 16_000,
     messages: [
       {
         role: 'user',
@@ -130,7 +132,10 @@ async function transcribeWithModel(
     .map(block => block.text)
     .join('')
 
-  return { pages: text.split(/^---\s*PAGE BREAK\s*---$/m).map(p => p.trim()) }
+  return {
+    pages: text.split(/^---\s*PAGE BREAK\s*---$/m).map(p => p.trim()),
+    cutOff: response.stop_reason === 'max_tokens',
+  }
 }
 
 export async function extractDocumentText(
@@ -164,16 +169,19 @@ export async function extractDocumentText(
     throw new EmptyTranscriptionError()
   }
 
-  const truncated = nonEmpty.length > MAX_TRANSCRIBED_PAGES
-  const kept = truncated ? nonEmpty.slice(0, MAX_TRANSCRIBED_PAGES) : nonEmpty
+  const tooLong = nonEmpty.length > MAX_TRANSCRIBED_PAGES
+  const truncated = tooLong || Boolean(result.cutOff)
+  const kept = tooLong ? nonEmpty.slice(0, MAX_TRANSCRIBED_PAGES) : nonEmpty
 
   return {
     text: kept.join('\n\n'),
     pages: kept.map((text, i) => ({ page_number: i + 1, text })),
     truncated,
-    truncationReason: truncated
+    truncationReason: tooLong
       ? `Only the first ${MAX_TRANSCRIBED_PAGES} of ${nonEmpty.length} pages were read`
-      : null,
+      : result.cutOff
+        ? 'The document was too long to read to the end'
+        : null,
     engine: adapter,
     meanConfidence: result.meanConfidence ?? null,
   }

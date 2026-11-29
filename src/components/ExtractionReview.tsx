@@ -12,8 +12,10 @@ import { colours, typography, spacing, textStyles } from '@/lib/design-system'
 import { TierBadge } from './TierBadge'
 import { layoutReviewFields } from '@/lib/review/review-layout'
 import { DOMAIN_BY_DOCUMENT_TYPE } from '@/lib/constants'
-import { derivePeriod, documentPeriod, missingCbamDocumentDate } from '@/lib/review/review-policy'
+import { documentPeriod, missingCbamDocumentDate } from '@/lib/review/review-policy'
 import { clearedFieldEntries, isRecordProducingField } from '@/lib/review/confirm-split'
+import { recordUnit } from '@/lib/review/record-unit'
+import { isStorableUnit } from '@/lib/layer2/canonical-measurement'
 
 // The requirement level used to be a section heading. Three headings meant three
 // grids and three ragged last rows, so it travels on the card instead — in the
@@ -77,6 +79,8 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.map(f => [f.fieldName, f.rawValue ?? ''])),
   )
+  // A unit the reviewer gave for a figure whose own was not one Arbor knows.
+  const [units, setUnits] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [confirmed, setConfirmed] = useState(false)
@@ -106,7 +110,21 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
     documentPeriod(Object.fromEntries(fields.map(f => [f.fieldName, f.rawValue])), {
       documentType: document.documentType,
     }) === null
+  const readUnit = (f: ExtractedField) => recordUnit(f.fieldName, f.rawUnit, values)
+  const unitOf = (f: ExtractedField) => units[f.fieldName]?.trim() || readUnit(f)
+  const unitUnknown = (f: ExtractedField) => {
+    const unit = readUnit(f)
+    return isRecordProducingField(f.fieldName) && unit !== null && !isStorableUnit(unit)
+  }
+
   const missingDate = missingCbamDocumentDate(document.documentType, values)
+  // Any other document that states no readable period. Decided from what was
+  // read, so the inputs stay while they are being filled in.
+  const askForPeriod =
+    !isCbamRelevant(document.documentType) &&
+    documentPeriod(Object.fromEntries(fields.map(f => [f.fieldName, f.rawValue])), {
+      documentType: document.documentType,
+    }) === null
   // Saved, then removed. Its records are out of the active set and the chain
   // holds a WITHDRAWN entry for each; there is nothing left to do to it.
   const isWithdrawn = document.status === 'WITHDRAWN'
@@ -118,13 +136,13 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
   // the same inputs — the source text, the organisation name, and the period
   // ends of the records handleConfirm sends — so the badge is the saved tier.
   //
-  // The period is shared with the auto-accept path so both derive identically.
-  // An inline copy once anchored it to upload time, which meant the same
-  // document confirmed twice wrote two records instead of superseding.
-  const derived = derivePeriod(values, { documentType: document.documentType })
+  // The period comes from the document. When it states none the reviewer is
+  // asked; nothing is assumed, because an assumed period files a figure under
+  // months it does not cover.
+  const derived = documentPeriod(values, { documentType: document.documentType })
   const recordPeriodEnds = fields
     .filter(f => values[f.fieldName] && isRecordProducingField(f.fieldName))
-    .map(() => derived.periodEnd.toISOString())
+    .map(() => derived?.periodEnd.toISOString() ?? '')
   const trustTier = reviewTier({
     documentType: document.documentType,
     cbam: isCbamRelevant(document.documentType),
@@ -154,15 +172,18 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
     setError(null)
     setDuplicates(null)
 
-    const periodStart = derived.periodStart.toISOString()
-    const periodEnd = derived.periodEnd.toISOString()
-
     if (missingDate) {
       setError(
         'Add the import date before saving. The import case is filed for the quarter that date falls in.',
       )
       return
     }
+    if (!derived) {
+      setError('Add the dates these figures cover before saving.')
+      return
+    }
+    const periodStart = derived.periodStart.toISOString()
+    const periodEnd = derived.periodEnd.toISOString()
 
     const withValues = fields.filter(f => values[f.fieldName])
 
@@ -171,7 +192,7 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
       .map(f => ({
         fieldName: f.fieldName,
         confirmedValue: values[f.fieldName],
-        confirmedUnit: f.rawUnit ?? undefined,
+        confirmedUnit: unitOf(f) ?? undefined,
         domain,
         periodStart,
         periodEnd,
@@ -416,7 +437,21 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
           style={inputStyle()}
         />
 
-        {field.rawUnit && (
+        {unitUnknown(field) && (
+          <label style={{ display: 'block', marginTop: spacing[1] }}>
+            <span style={{ ...textStyles.caption, display: 'block', marginBottom: '4px' }}>
+              We do not recognise “{readUnit(field)}”. Unit for {fieldLabel(field.fieldName).toLowerCase()}
+            </span>
+            <input
+              type="text"
+              value={units[field.fieldName] ?? ''}
+              onChange={e => setUnits(prev => ({ ...prev, [field.fieldName]: e.target.value }))}
+              placeholder="kg, tonnes, litres, kWh…"
+              style={inputStyle()}
+            />
+          </label>
+        )}
+        {field.rawUnit && !unitUnknown(field) && (
           <span
             style={{
               fontSize: typography.sizes.xs,
@@ -428,6 +463,9 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
           >
             Unit: {field.rawUnit}
           </span>
+        )}
+        {field.sourceText && !isMissing && (
+          <p style={{ ...textStyles.caption, margin: '6px 0 0' }}>Read from “{field.sourceText}”</p>
         )}
         {/* Pushes the optional notes to the bottom so every card in a row ends
             level, whatever it happens to carry. */}
@@ -641,6 +679,48 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
               }}
             />
           </label>
+        </div>
+      )}
+
+      {askForPeriod && !isSaved && !isWithdrawn && (
+        <div
+          style={{
+            border: `1px solid ${colours.border}`,
+            borderLeft: `3px solid ${colours.amber}`,
+            borderRadius: '6px',
+            padding: spacing[3],
+            marginBottom: spacing[3],
+            backgroundColor: colours.amberBg,
+          }}
+        >
+          <p style={textStyles.rowTitle}>Which dates do these figures cover?</p>
+          <p
+            style={{
+              ...textStyles.caption,
+              color: colours.textSecondary,
+              margin: `${spacing[1]} 0 ${spacing[2]}`,
+            }}
+          >
+            We could not read them on this document. For a single day, give the same date twice.
+          </p>
+          <div style={{ display: 'flex', gap: spacing[2], flexWrap: 'wrap' }}>
+            {(
+              [
+                ['period_start', 'From'],
+                ['period_end', 'To'],
+              ] as const
+            ).map(([name, label]) => (
+              <label key={name} style={{ display: 'block' }}>
+                <span style={{ ...textStyles.caption, display: 'block', marginBottom: '4px' }}>{label}</span>
+                <input
+                  type="date"
+                  value={values[name] ?? ''}
+                  onChange={e => setValues(v => ({ ...v, [name]: e.target.value }))}
+                  style={inputStyle()}
+                />
+              </label>
+            ))}
+          </div>
         </div>
       )}
 

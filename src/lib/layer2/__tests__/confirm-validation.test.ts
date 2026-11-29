@@ -107,3 +107,22 @@ describe('validateConfirmFields — units', () => {
     expect(validateConfirmFields([field({ confirmedUnit: 'cu.m' })])).toEqual([])
   })
 })
+
+describe('a quantity below zero', () => {
+  const at = { periodStart: '2026-03-01', periodEnd: '2026-03-31' }
+  it('is refused, for a measurement and for a goods line', () => {
+    for (const fieldName of ['total_consumption_kwh', 'lines[0].net_mass_kg'])
+      expect(
+        validateConfirmFields([{ fieldName, confirmedValue: '-48,250', confirmedUnit: 'kg', ...at }]).map(
+          e => e.problem,
+        ),
+      ).toContain('negative_quantity')
+  })
+  it('is allowed for money, which a credit note makes negative', () => {
+    expect(
+      validateConfirmFields([
+        { fieldName: 'total_value', confirmedValue: '-50', confirmedUnit: 'GBP', ...at },
+      ]),
+    ).toEqual([])
+  })
+})

@@ -1,0 +1,40 @@
+## each recorded extraction alone in an empty store
+03 03_delivery_note.pdf: REVIEW_REQUIRED  flags:
+     unedited Save would label it: Declared
+06 06_electricity_uk_dates.pdf: ACCEPTED (saved with nobody looking) total_consumption_kwh=48250 kWh [2026-01-03..2026-11-29] tier B conf 0.8 flags:
+     unedited Save would label it: VERIFIED
+07 07_electricity_south_works.pdf: ACCEPTED (saved with nobody looking) total_consumption_kwh=17905 kWh [2026-01-03..2026-11-29] tier B conf 0.8 flags:
+     unedited Save would label it: VERIFIED
+08 08_gas_bill.pdf: REVIEW_REQUIRED  flags:
+     unedited Save would label it: VERIFIED
+09 09_freight_lbs.pdf: ACCEPTED (saved with nobody looking) shipment_weight=27514 lbs [2026-12-03..2026-12-03] tier B conf 0.8 flags:
+     unedited Save would label it: VERIFIED
+10 10_purchase_order.pdf: REVIEW_REQUIRED  flags:
+     unedited Save would label it: Declared
+11 11_rego_certificate.pdf: REVIEW_REQUIRED  flags:
+     unedited Save would label it: VERIFIED
+12 12_waste_note.pdf: ACCEPTED (saved with nobody looking) quantity=3.2 tonnes [2026-01-03..2026-11-29] tier B conf 0.8 flags:
+     unedited Save would label it: VERIFIED
+13 13_fuel_receipt_photo.jpg: REVIEW_REQUIRED  flags:
+     unedited Save would label it: Declared
+14 14_delivery_note_scan.pdf: REVIEW_REQUIRED  flags:
+     unedited Save would label it: Declared
+17 17_electricity_estimated_scan.pdf: ACCEPTED (saved with nobody looking) total_consumption_kwh=47300 kWh [2026-04-01..2026-04-30] tier B conf 0.8 flags:
+     unedited Save would label it: VERIFIED
+18 18_production_log_handwritten.jpg: REVIEW_REQUIRED  flags:
+     unedited Save would label it: VERIFIED
+25 25_intake_borusan_typo.pdf: ACCEPTED (saved with nobody looking) quantity=6.75 tonnes [2025-11-29..2026-11-29] tier B conf 0.8 flags:
+     unedited Save would label it: VERIFIED
+27 27_bad_impossible_kwh.pdf: REVIEW_REQUIRED (saved with nobody looking) total_consumption_kwh=-48250 kWh [2026-05-01..2026-05-31] tier B conf 0.8 flags:total_consumption_kwh cannot be negative
+     unedited Save would label it: VERIFIED
+29 29_bad_other_company.pdf: ACCEPTED (saved with nobody looking) total_consumption_kwh=6120 kWh [2026-03-01..2026-03-31] tier B conf 0.8 flags:
+     unedited Save would label it: VERIFIED
+## 33: the same file again after 06 -> REVIEW_REQUIRED  flags:
+## 06 with one change: consumption the model was unsure of (0.30, flagged)
+ACCEPTED (saved with nobody looking) total_consumption_kwh=43250 kWh [2026-01-03..2026-11-29] tier B conf 0.3 flags:
+## 31: a bill whose period runs backwards (recorded 06 fields, ISO dates reversed)
+THREW InvalidRecordPeriodError: The end of the period must not come before its start. (Inngest retries, then the document is marked for review)
+## an emailed attachment is typed OTHER; a field named quantity at 0.20
+ACCEPTED (saved with nobody looking) quantity=5 kg [2025-11-29..2026-11-29] tier B conf 0.2 flags:
+## does the response check keep line items the prompt asks for as an array?
+kept: []; discarded: 2 (an array, and a bare number)

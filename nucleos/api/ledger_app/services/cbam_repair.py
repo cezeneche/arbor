@@ -6,6 +6,7 @@ from typing import Any
 
 from ledger_app.schemas.evidence import EvidenceAtom
 from ledger_app.schemas.evidence import EvidenceSpan
+from ledger_app.services.cbam_extraction._validators import mass_in_kg
 
 # Confidence assigned to values recovered by the regex repair layer.
 # Lower than a human-reviewed extraction (1.0) but above the default fallback
@@ -105,6 +106,13 @@ def _parse_number(text: str | None) -> float | None:
         return None
 
 
+def _as_mass(quantity: float | None, unit: str | None) -> float | None:
+    """A quantity as kilograms, only when it is a quantity of mass."""
+    if quantity is None or not unit:
+        return None
+    return mass_in_kg(f"{quantity:.6f}".rstrip("0").rstrip("."), unit, ".")[0]
+
+
 def _extract_lines_from_text(text: str) -> list[dict[str, Any]]:
     if not text:
         return []
@@ -142,7 +150,7 @@ def _extract_lines_from_text(text: str) -> list[dict[str, Any]]:
                     "description": description,
                     "quantity": quantity,
                     "quantity_unit": quantity_unit,
-                    "net_mass_kg": net_mass_kg if net_mass_kg is not None else quantity,
+                    "net_mass_kg": net_mass_kg if net_mass_kg is not None else _as_mass(quantity, quantity_unit),
                 }
             )
 
@@ -291,7 +299,7 @@ def repair_parsed_invoice(parsed: dict) -> tuple[dict, list[str]]:
             if fallback_line.get("net_mass_kg") is not None:
                 line["net_mass_kg"] = fallback_line.get("net_mass_kg")
             elif line.get("quantity") is not None:
-                line["net_mass_kg"] = line.get("quantity")
+                line["net_mass_kg"] = _as_mass(line.get("quantity"), line.get("quantity_unit"))
 
         if not line.get("cn_code"):
             warnings.append(f"repair_failed:lines[{idx}].cn_code")
