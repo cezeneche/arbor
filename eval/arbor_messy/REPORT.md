@@ -455,3 +455,53 @@ Also found and fixed on the way: an empty flag list was replaced by a new one, s
 Nucleos's frozen golden set passes **unchanged**. Gates: Arbor 2,895 tests; Nucleos 1,399 with Postgres and no skips; brain 104; boundary 38 of 38; contract, lint, types, format and build clean.
 
 **Decided 29 November 2026 (owner took the recommendation):** nothing enters the records database until a person has confirmed it, as PRD section 13 says. Automatic saving is looked at again after step 14, when confidence is rebuilt and real documents show how often it is right.
+
+## Reading without AI (29 November 2026)
+
+Owner's decision: no paid AI for now, and every Claude path kept for when AI goes
+live. `AI_CALLS` is the one switch, off unless it is exactly `on`, in Arbor
+(`src/lib/ai/switch.ts`) and Nucleos (`AppConfig`). Off, no key is needed and no
+client can be made. On, the pipeline is the one measured above.
+
+With it off: digital PDFs are read from their own text (`unpdf`, MIT) by the
+labels they print; customs text goes to Nucleos's parser, and invoices to a
+reader that runs only while AI is off (`cbam_invoice_parser.py`: tables, English,
+German, French, Turkish). A photo or a scan has no text: its fields come back
+empty (a customs or invoice one is refused in plain words). A value no label
+gives is left empty.
+
+Whole pipeline, real Nucleos, no model call, $0, `run.sh --no-ai`, on the 29
+cases the model read:
+
+| | With the model | No AI, first run | Labels tuned | Invoices added |
+|---|---|---|---|---|
+| Expected values read right, of 210 | 98 (46%) | 73 (35%) | 87 (41%) | 117 (56%) |
+| Returned values that were right | 99% | 100% | 100% | 100% |
+| Quantities read, of 41 | 13 | 17 | 18 | 23 |
+| Right after one unedited Save, of 23 | 10 | 6 | 8 | 11 |
+| Cost per document | about $0.05 | $0 | $0 | $0 |
+
+The model column is the recorded run replayed through steps 1 to 8. Customs and
+invoice readings in it were made by the older Nucleos and not read again, so it
+understates the model on those: this does not show that rules read invoices
+better than the model does. The last two columns were tuned on these files.
+
+With the 40-item declaration the model never read: 40 of 40 weights and codes
+right, 12 of 24 after one Save.
+
+Documents not tuned to (`holdout/`, six, scored before any change): **51 of 60
+fields right, 1 wrong.** The wrong one and some vocabulary were then fixed, so 56
+of 60 is not a fresh score. Five fresh invoices: every code and mass right, three
+header fields missed, one packing row taken as goods; then fixed, and kept as
+tests. One author wrote the rules and these; real documents will do worse.
+
+Still worse without the model: photos and scans, documents written as sentences,
+layouts with unusual labels. Supplier names come from the letterhead and are
+always asked about.
+
+Trust: a figure the document gave nothing for, typed in by a person, is now
+Declared. Before, typing in a whole scan saved it Verified.
+
+The query box reads a question by the words it knows, lists the words it did not
+use, reports a supplier it does not know, and refuses what it mostly does not
+follow. Nothing replaces reading request emails or writing the narrative yet.

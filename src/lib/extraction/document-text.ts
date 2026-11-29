@@ -17,7 +17,7 @@ import type { ContentBlockParam } from '@anthropic-ai/sdk/resources/messages'
 import type { ExtractionInput } from './types'
 import { EXTRACTION_MODEL } from './extractor-version'
 
-export type TextAdapter = 'transcribe' | 'textract' | 'document-ai'
+export type TextAdapter = 'pdf-text' | 'transcribe' | 'textract' | 'document-ai'
 
 const ADAPTERS: readonly TextAdapter[] = ['transcribe', 'textract', 'document-ai'] as const
 

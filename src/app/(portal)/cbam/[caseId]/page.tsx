@@ -18,6 +18,7 @@ import { CbamAuditNarrative } from '@/components/CbamAuditNarrative'
 import { CbamApplyDefault } from '@/components/CbamApplyDefault'
 import { presentNarrative } from '@/lib/nucleos/narrative-presenter'
 import { prisma } from '@/lib/prisma'
+import { aiEnabled } from '@/lib/ai/switch'
 import { latestStatements, presentVerification } from '@/lib/nucleos/verification-presenter'
 
 // One case, end to end.
@@ -509,7 +510,7 @@ export default async function CbamCasePage({ params }: { params: Promise<{ caseI
                 A written account of how this case&apos;s figures were reached, checked against the figures
                 themselves. Kept each time it is written.
               </p>
-              <CbamAuditNarrative caseId={caseId} narrative={narrative} />
+              <CbamAuditNarrative caseId={caseId} narrative={narrative} canWrite={aiEnabled()} />
             </div>
 
             {/* What has happened to it. */}

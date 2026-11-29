@@ -22,6 +22,7 @@ from uuid import UUID
 
 from fastapi import BackgroundTasks, HTTPException, Request
 
+from ledger_app.core.config import AppConfig
 log = logging.getLogger("nucleos.narrative")
 
 # Arbor's narrative route gives up at 120 s, so every attempt together must end
@@ -217,10 +218,10 @@ def _call_claude(packet: dict) -> dict:
     Returns the parsed narrative dict. Raises on any failure — the caller
     wraps this in try/except and returns an error response (no circuit breaker).
     """
-    api_key = os.getenv("ANTHROPIC_API_KEY")
+    api_key = AppConfig.anthropic_api_key()
     if not api_key:
         raise RuntimeError(
-            "ANTHROPIC_API_KEY is not set — narrative pipeline cannot run"
+            "AI is switched off or ANTHROPIC_API_KEY is not set — narrative pipeline cannot run"
         )
 
     try:

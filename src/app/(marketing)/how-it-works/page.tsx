@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { readingCopy } from '@/lib/marketing/reading'
 import Link from 'next/link'
 import { CorrectionExample } from '@/components/marketing/CorrectionExample'
 import { pilotRequestHref } from '@/lib/marketing/pilot'
@@ -13,15 +14,14 @@ const steps = [
   {
     number: '1',
     title: 'Upload a supported document',
-    body: 'Choose what kind of document it is and upload a PDF, JPEG or PNG of up to 50 MB. Add the reporting period if the document does not make it clear.',
+    body: readingCopy().upload,
     detail: 'Electricity bills, freight invoices and production logs are typical examples.',
   },
   {
     number: '2',
     title: 'Review what was extracted',
-    body: 'Arbor finds the figures, keeps the words each was read from, and marks anything it is unsure of, or any page that was hard to read, for you to check.',
-    detail:
-      'Each field shows the text it was read from and how clearly it was read. Anything uncertain is flagged for you to check.',
+    body: readingCopy().review,
+    detail: readingCopy().reviewDetail,
   },
   {
     number: '3',

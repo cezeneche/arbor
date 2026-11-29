@@ -384,8 +384,10 @@ def _parse_structured_response(
     # CBAM-specific field extraction
     if not structured.get("operator_name"):
         match = re.search(
-            r"(?:operator|supplier|exporter|seller)\s*(?:name)?\s*[:\-]\s*(.+)",
-            full_text, flags=re.IGNORECASE,
+            # Up to the next label: forms print several on one line.
+            r"(?:operator|supplier|exporter|seller)\s*(?:name)?\s*[:\-]\s*"
+            r"(.+?)(?=[ \t]+(?:installation|reference|country|eori|vat)\b[^\n:]{0,20}:|[ \t]*\||[ \t]*$)",
+            full_text, flags=re.IGNORECASE | re.MULTILINE,
         )
         if match:
             structured["operator_name"] = match.group(1).strip()

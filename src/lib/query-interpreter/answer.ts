@@ -16,6 +16,7 @@
 
 import Anthropic from '@anthropic-ai/sdk'
 import { anthropicClient } from '@/lib/ai/anthropic-client'
+import { DOMAIN_LABELS } from '@/lib/domain-labels'
 
 // Chosen by measurement, not by reflex.
 //
@@ -144,6 +145,15 @@ export function answerWithoutModel(params: { recordCount: number; interpretation
   return `${recordCount} stored record${recordCount === 1 ? '' : 's'} match ${interpretation}. They are listed below with the certification of each.`
 }
 
+/** The same gaps, in the words the screens use for each area. */
+function gapWithoutModel(gap: AnswerGapResult): string {
+  const named = (domains: readonly string[]) => domains.map(d => DOMAIN_LABELS[d] ?? d)
+  return buildGapBlock({
+    ownMissingDomains: named(gap.ownMissingDomains),
+    supplierGaps: gap.supplierGaps.map(g => ({ ...g, missingDomains: named(g.missingDomains) })),
+  })
+}
+
 // A number, with thousands separators and decimals. Digits joined to a letter
 // are part of a name, not a figure — CO2e, Q1, m3.
 const NUMBER = /(?<![A-Za-z])\d[\d,]*(?:\.\d+)?(?![A-Za-z\d])/g
@@ -203,7 +213,7 @@ export async function composeAnswer(params: ComposeAnswerParams): Promise<string
 
   // Prepared up front so both the empty-response and the failure path use it.
   const fallback = gapResult
-    ? buildGapBlock(gapResult)
+    ? gapWithoutModel(gapResult)
     : answerWithoutModel({ recordCount: records.length, interpretation })
 
   const userContent = `Question: ${question}

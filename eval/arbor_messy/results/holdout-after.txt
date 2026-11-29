@@ -1,0 +1,5 @@
+56 of 60 fields right, 0 wrong (0 unflagged), 0 values beyond the list
+b_gas_letter.pdf account_holder_name: not found (Tarrant Forgings Ltd)
+b_gas_letter.pdf total_consumption_kwh: not found (32,667.4)
+b_gas_letter.pdf total_consumption_m3: not found (2,924)
+b_gas_letter.pdf calorific_value: not found (39.6)

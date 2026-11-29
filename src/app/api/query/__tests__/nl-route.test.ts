@@ -13,6 +13,9 @@ jest.mock('@/lib/auth-helpers', () => ({
 }))
 jest.mock('@/lib/rate-limit-guard', () => ({ enforceBuyerApiLimit: jest.fn(async () => null) }))
 
+beforeEach(() => void (process.env.AI_CALLS = 'on'))
+afterAll(() => void delete process.env.AI_CALLS)
+
 const recordFindMany = jest.fn()
 jest.mock('@/lib/prisma', () => ({
   prisma: {
@@ -139,5 +142,52 @@ describe('POST /api/query/nl', () => {
     const res = await ask('acme energy')
     const body = await res.json()
     expect(body.data?.scope ?? body.scope).toBe('Acme Steel Ltd · Energy · any period · any status')
+  })
+})
+
+describe('with AI switched off', () => {
+  beforeEach(() => void delete process.env.AI_CALLS)
+  afterEach(() => expect(parse).not.toHaveBeenCalled())
+
+  it('reads the question by its words and searches with them', async () => {
+    const res = await ask('How much electricity did we use in March 2026?')
+    const [args] = retrieval()
+    expect(args.where).toMatchObject({
+      entityId: 'buyer-1',
+      domain: 'ENERGY',
+      document: { is: { documentType: { in: ['ELECTRICITY_BILL'] } } },
+      periodEnd: { gte: new Date('2026-03-01') },
+      periodStart: { lte: new Date('2026-03-31') },
+    })
+    expect((await res.json()).scope).toMatch(
+      /Energy · electricity bill documents only · 1 Mar 2026 to 31 Mar 2026/,
+    )
+  })
+
+  it('keeps a supplier question inside the grants', async () => {
+    await ask('verified gas from Acme Steel')
+    const [args] = retrieval()
+    expect(args.where.AND[0]).toEqual(granted)
+    expect(args.where.AND[1]).toMatchObject({
+      trustTier: 'A',
+      document: { is: { documentType: { in: ['GAS_BILL'] } } },
+    })
+  })
+
+  it('does not answer about everyone when it does not know the supplier', async () => {
+    const body = await (await ask('energy from Brighton Metals')).json()
+    expect(body.answer).toMatch(/no shared data from a supplier called “Brighton Metals”/)
+    expect(retrieval()).toHaveLength(0)
+  })
+
+  it('says which words it did not use', async () => {
+    const body = await (await ask('our purple electricity in 2026')).json()
+    expect(body.answer).toMatch(/Words not used: purple\.$/)
+  })
+
+  it('says it did not follow, and gives an example', async () => {
+    const res = await ask('tell me a joke about kittens')
+    expect(res.status).toBe(422)
+    expect((await res.json()).error).toMatch(/for example: electricity in March 2026/)
   })
 })

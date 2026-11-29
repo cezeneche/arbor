@@ -3,9 +3,15 @@
 # ANTHROPIC_API_KEY from .env, never the database URL.
 #   eval/arbor_messy/run.sh            all cases
 #   ONLY=06,24 OUT=repeat.json eval/arbor_messy/run.sh
+#   eval/arbor_messy/run.sh --no-ai    nothing paid: no key, AI switched off
 set -u
 cd "$(dirname "$0")/../.."
-export ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-$(grep -hE '^ANTHROPIC_API_KEY=' .env .env.local 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"'"'"'')}"
+if [ "${1:-}" = "--no-ai" ]; then
+  export ANTHROPIC_API_KEY="" AI_CALLS=off OUT="${OUT:-no-ai.json}"
+else
+  export AI_CALLS=on
+fi
+[ "$AI_CALLS" = "on" ] && export ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-$(grep -hE '^ANTHROPIC_API_KEY=' .env .env.local 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"'"'"'')}"
 export OUT="${OUT:-run.json}"
 export USAGE_FILE="$PWD/eval/arbor_messy/results/${OUT%.json}.usage.jsonl"
 export PROXY_PORT=8787 ANTHROPIC_BASE_URL=http://127.0.0.1:8787
@@ -18,5 +24,5 @@ trap 'kill $P1 $P2 $P3 2>/dev/null' EXIT
 for i in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:8931/health && curl -sf -o /dev/null http://127.0.0.1:8933/health && break; sleep 1; done
 export NUCLEOS_URL=http://127.0.0.1:8931 BRAIN_URL=http://127.0.0.1:8933 BRAIN_INTERNAL_TOKEN=messy-audit
 export NUCLEOS_INTERNAL_TOKEN="$(curl -s -X POST $NUCLEOS_URL/api/auth/token -H 'content-type: application/json' -d '{"sub":"messy","tenant_id":"messy","scopes":["cbam:read","cbam:write"]}' | node -pe 'const j=JSON.parse(require("fs").readFileSync(0));j.access_token??j.token')"
-npx jest --config eval/arbor_messy/jest.config.ts pipeline 2>&1 | tail -60
+NODE_OPTIONS=--experimental-vm-modules npx jest --config eval/arbor_messy/jest.config.ts pipeline 2>&1 | tail -60
 echo "logs: $LOGS"; tail -3 "$LOGS/nucleos.log" "$LOGS/brain.log"

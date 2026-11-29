@@ -35,6 +35,10 @@ jest.mock('@/lib/prisma', () => ({
 import { extractDocumentFunction } from '../extract-document'
 import { DOCUMENT_FIELD_DEFINITIONS } from '@/lib/extraction/field-definitions'
 
+// The reading path that uses the model. Reading without it has its own test.
+beforeEach(() => void (process.env.AI_CALLS = 'on'))
+afterAll(() => void delete process.env.AI_CALLS)
+
 const fn = extractDocumentFunction as unknown as {
   config: { onFailure: (a: unknown) => Promise<void> }
   handler: (a: unknown) => Promise<{ success: boolean }>

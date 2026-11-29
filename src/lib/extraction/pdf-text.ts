@@ -1,0 +1,82 @@
+// Layer 1. Reads the text a digital PDF already contains. No AI, no network.
+//
+// No path aliases or value imports from the app: the tests run this file under
+// plain Node, because the PDF library is ESM only.
+
+export interface TextItem {
+  text: string
+  x: number
+  /** Distance from the top of the page, so reading order is ascending. */
+  y: number
+  width: number
+  height: number
+}
+
+export interface PdfItems {
+  pages: TextItem[][]
+  /** Pages in the file, which may be more than were read. */
+  pageCount: number
+}
+
+export class UnreadablePdfError extends Error {
+  readonly locked: boolean
+  constructor(locked: boolean) {
+    super(locked ? 'The PDF is password protected.' : 'The PDF could not be opened.')
+    this.name = 'UnreadablePdfError'
+    this.locked = locked
+  }
+}
+
+/** A page with more pieces of text than this is not a business document. */
+const MAX_ITEMS_PER_PAGE = 50_000
+
+type Matrix = number[]
+const multiply = (a: Matrix, b: Matrix): Matrix => [
+  a[0] * b[0] + a[2] * b[1],
+  a[1] * b[0] + a[3] * b[1],
+  a[0] * b[2] + a[2] * b[3],
+  a[1] * b[2] + a[3] * b[3],
+  a[0] * b[4] + a[2] * b[5] + a[4],
+  a[1] * b[4] + a[3] * b[5] + a[5],
+]
+
+export async function readPdfItems(bytes: Uint8Array, maxPages: number): Promise<PdfItems> {
+  const { getDocumentProxy } = await import('unpdf')
+  let pdf: Awaited<ReturnType<typeof getDocumentProxy>>
+  try {
+    // A copy: the library takes ownership of the buffer it is given.
+    pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 })
+  } catch (err) {
+    throw new UnreadablePdfError((err as Error)?.name === 'PasswordException')
+  }
+  try {
+    const pages: TextItem[][] = []
+    for (let n = 1; n <= Math.min(pdf.numPages, maxPages); n++) {
+      const page = await pdf.getPage(n)
+      // The viewport turns PDF space, which starts bottom left and may be
+      // rotated, into the page as it is seen.
+      const view = page.getViewport({ scale: 1 }).transform as Matrix
+      const content = await page.getTextContent()
+      const items: TextItem[] = []
+      for (const raw of content.items.slice(0, MAX_ITEMS_PER_PAGE)) {
+        if (!('str' in raw) || raw.str === '') continue
+        const at = multiply(view, raw.transform as Matrix)
+        // Text not running left to right across the page: a watermark or a
+        // margin note, which would be spliced into the lines it crosses.
+        if (Math.abs(at[1]) > Math.abs(at[0])) continue
+        items.push({
+          text: raw.str,
+          x: at[4],
+          y: at[5],
+          width: raw.width,
+          height: raw.height || Math.hypot(at[2], at[3]),
+        })
+      }
+      pages.push(items)
+      page.cleanup()
+    }
+    return { pages, pageCount: pdf.numPages }
+  } finally {
+    await pdf.loadingTask?.destroy()
+  }
+}

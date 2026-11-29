@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { getSessionUser } from '@/lib/session'
 import { requirePageSession } from '@/lib/page-auth'
 import { prisma } from '@/lib/prisma'
+import { aiEnabled } from '@/lib/ai/switch'
 import { colours, typography, spacing, textStyles } from '@/lib/design-system'
 import { UploadZone } from '@/components/UploadZone'
 import { DocumentHistory } from '@/components/DocumentHistory'
@@ -42,6 +43,7 @@ export default async function UploadPage({
         <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 0` }}>
           Upload a bill, invoice or record. Arbor reads the figures in it and asks you to check anything it is
           not sure about before saving.
+          {!aiEnabled() && ' A photo or a scan cannot be read yet: you type in its figures.'}
         </p>
 
         {/* Provenance guard - an ingested document becomes the uploader's OWN

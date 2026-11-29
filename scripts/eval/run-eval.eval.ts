@@ -6,7 +6,7 @@
 //   npm run eval:baseline      # snapshot the current run as the new committed baseline
 //
 // Run it before bumping EXTRACTION_MODEL or PROMPT_VERSION. Requires
-// ANTHROPIC_API_KEY. With an empty golden set it is a no-op that passes — add
+// ANTHROPIC_API_KEY and AI_CALLS=on. With an empty golden set it is a no-op that passes — add
 // fixtures + expected values to eval/golden-set.json to arm the gate.
 
 import fs from 'fs'

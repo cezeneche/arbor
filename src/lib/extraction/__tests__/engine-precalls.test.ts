@@ -91,3 +91,7 @@ describe('extractDocument — languageNote', () => {
     expect(result.languageNote).toBeNull()
   })
 })
+
+// These cover the model path, which runs only when AI is switched on.
+beforeAll(() => void (process.env.AI_CALLS = 'on'))
+afterAll(() => void delete process.env.AI_CALLS)

@@ -42,9 +42,12 @@ const body: React.CSSProperties = {
 export function CbamAuditNarrative({
   caseId,
   narrative,
+  canWrite = true,
 }: {
   caseId: string
   narrative: PresentedNarrative | null
+  /** False when no new one can be written; those already kept still show. */
+  canWrite?: boolean
 }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
@@ -160,13 +163,20 @@ export function CbamAuditNarrative({
         </div>
       )}
 
-      <button onClick={write} disabled={busy} style={button(busy)}>
-        {busy
-          ? 'Writing… this can take a minute'
-          : narrative
-            ? 'Write it again'
-            : 'Write the audit narrative'}
-      </button>
+      {!canWrite && (
+        <p style={{ ...textStyles.caption, color: colours.textTertiary, margin: 0 }}>
+          Writing narratives is switched off.
+        </p>
+      )}
+      {canWrite && (
+        <button onClick={write} disabled={busy} style={button(busy)}>
+          {busy
+            ? 'Writing… this can take a minute'
+            : narrative
+              ? 'Write it again'
+              : 'Write the audit narrative'}
+        </button>
+      )}
       {message && (
         <p
           style={{

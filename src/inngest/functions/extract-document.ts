@@ -6,17 +6,45 @@ import { fetchDocumentAsBase64 } from '@/lib/storage-retrieval'
 import { sendNotification } from '@/lib/notifications'
 import { DOCUMENT_FIELD_DEFINITIONS } from '@/lib/extraction/field-definitions'
 import { MIN_EXTRACTABLE_QUALITY } from '@/lib/extraction/types'
-import type { ExtractedFieldResult } from '@/lib/extraction/types'
+import type { ExtractedFieldResult, ExtractionResult, QualityAssessmentResult } from '@/lib/extraction/types'
 import { flagAmbiguousNumbers } from '@/lib/extraction/ambiguous-numbers'
-import { EXTRACTOR_VERSION } from '@/lib/extraction/extractor-version'
+import { EXTRACTOR_VERSION, LABEL_READER_VERSION } from '@/lib/extraction/extractor-version'
 import { fetchCorrectionExemplars, exemplarsEnabled } from '@/lib/extraction/fetch-exemplars'
 import { extractDocumentText } from '@/lib/extraction/document-text'
+import {
+  readDocument,
+  toDocumentText,
+  UNREADABLE_MESSAGE,
+  type DocumentReading,
+} from '@/lib/extraction/read-text'
+import { readAnyLabels, readByLabels } from '@/lib/extraction/label-reader'
+import { detectTextLanguage } from '@/lib/extraction/detect-language'
+import { isGenericExtraction } from '@/lib/extraction/generic'
+import { aiEnabled } from '@/lib/ai/switch'
 import { isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
 import { extractCbamFields } from '@/lib/nucleos/extraction-client'
 import { toExtractedFieldRows } from '@/lib/nucleos/field-mapper'
 import { extractionJurisdiction, resolveJurisdiction } from '@/lib/nucleos/jurisdiction'
 import { logError } from '@/lib/log'
 import type { Prisma } from '@prisma/client'
+
+// A document read by its labels. One with no readable text is not a failure: its
+// fields come back empty, and the person fills in what they can.
+function readingResult(documentType: string, reading: DocumentReading, language: string): ExtractionResult {
+  const generic = isGenericExtraction(documentType)
+  return {
+    success: true,
+    fields: generic ? readAnyLabels(reading.pages) : readByLabels(documentType, reading.pages),
+    documentTypeConfirmed: documentType,
+    extractionNotes: reading.unreadable ? UNREADABLE_MESSAGE[reading.unreadable] : '',
+    rawResponse: '',
+    languageNote:
+      language !== 'en' && language !== 'unknown'
+        ? `This document appears to be in ${language}. Values have been read as written — check numeric fields and units carefully.`
+        : null,
+    documentClass: null,
+  }
+}
 
 export const extractDocumentFunction = inngest.createFunction(
   {
@@ -69,18 +97,23 @@ export const extractDocumentFunction = inngest.createFunction(
       return fetchDocumentAsBase64(doc.blobUrl)
     })
 
-    // cheap pre-calls before committing to full extraction.
+    // With AI off, everything below works from the text the file already carries.
+    const reading = aiEnabled()
+      ? null
+      : await step.run('read-text', async () => readDocument(base64, mediaType))
+
     const detectedLanguage = await step.run('detect-language', async () => {
-      const { language } = await detectLanguage(base64, mediaType)
-      return language
+      if (reading) return detectTextLanguage(toDocumentText(reading).text)
+      return (await detectLanguage(base64, mediaType)).language
     })
 
-    const quality = await step.run('assess-image-quality', async () => {
-      return assessImageQuality(base64, mediaType)
-    })
+    // Judging a picture takes a model, so without one its quality is not known.
+    const quality: { quality: number | null; issues: QualityAssessmentResult['issues'] } = reading
+      ? { quality: null, issues: [] }
+      : await step.run('assess-image-quality', async () => assessImageQuality(base64, mediaType))
 
     // Below the floor, do not attempt extraction — ask the user to re-upload.
-    if (quality.quality < MIN_EXTRACTABLE_QUALITY) {
+    if (quality.quality !== null && quality.quality < MIN_EXTRACTABLE_QUALITY) {
       await step.run('reject-low-quality', async () => {
         await prisma.extractionJob.update({
           where: { id: job.id },
@@ -107,8 +140,27 @@ export const extractDocumentFunction = inngest.createFunction(
     // would land the document in Review looking like a clean read of a document
     // with no CBAM data in it, and the reviewer would confirm that emptiness.
     if (isCbamRelevant(documentType)) {
+      // Nucleos takes text. With none there is nothing to structure, and an empty
+      // extraction would look like a document with nothing in it.
+      if (reading?.unreadable) {
+        const { unreadable } = reading
+        await step.run('mark-unreadable', async () => {
+          await prisma.extractionJob.update({
+            where: { id: job.id },
+            data: {
+              status: 'FAILED',
+              completedAt: new Date(),
+              extractorVersion: LABEL_READER_VERSION,
+              errorMessage: UNREADABLE_MESSAGE[unreadable],
+            },
+          })
+          await prisma.document.update({ where: { id: documentId }, data: { status: 'REVIEW_REQUIRED' } })
+        })
+        return { success: false, reason: 'unreadable' }
+      }
+
       const documentText = await step.run('transcribe-document', async () => {
-        return extractDocumentText(base64, mediaType)
+        return reading ? toDocumentText(reading) : extractDocumentText(base64, mediaType)
       })
 
       // The regime the entity actually files under, not a constant. UK and EU
@@ -152,7 +204,7 @@ export const extractDocumentFunction = inngest.createFunction(
             imageQualityScore: quality.quality,
             imageQualityIssues: quality.issues as unknown as Prisma.InputJsonValue,
             documentClass: cbam.document_class ?? null,
-            extractorVersion: `${EXTRACTOR_VERSION}+nucleos:${cbam.engine.engine_version}`,
+            extractorVersion: `${reading ? LABEL_READER_VERSION : EXTRACTOR_VERSION}+nucleos:${cbam.engine.engine_version}`,
             truncated: documentText.truncated,
             truncationReason: documentText.truncationReason,
             rawOutput: cbam as unknown as Prisma.InputJsonValue,
@@ -172,13 +224,15 @@ export const extractDocumentFunction = inngest.createFunction(
     // review-correction hints for this document type into the extraction prompt so
     // error-prone fields are read with extra care. Off by default → no step, no
     // prompt change. Within-tenant only and fail-soft — never blocks extraction.
-    const correctionHints = exemplarsEnabled()
-      ? await step.run('fetch-correction-exemplars', async () =>
-          fetchCorrectionExemplars(entityId, documentType),
-        )
-      : []
+    const correctionHints =
+      !reading && exemplarsEnabled()
+        ? await step.run('fetch-correction-exemplars', async () =>
+            fetchCorrectionExemplars(entityId, documentType),
+          )
+        : []
 
-    const extractionResult = await step.run('run-extraction', async () => {
+    const extractionResult = await step.run('run-extraction', async (): Promise<ExtractionResult> => {
+      if (reading) return readingResult(documentType, reading, detectedLanguage)
       return extractDocumentWithConsistency({
         documentBase64: base64,
         mediaType,
@@ -230,7 +284,9 @@ export const extractDocumentFunction = inngest.createFunction(
           imageQualityScore: quality.quality,
           imageQualityIssues: quality.issues as unknown as Prisma.InputJsonValue,
           documentClass: extractionResult.documentClass ?? null,
-          extractorVersion: EXTRACTOR_VERSION,
+          extractorVersion: reading ? LABEL_READER_VERSION : EXTRACTOR_VERSION,
+          truncated: Boolean(reading?.partlyRead),
+          truncationReason: reading?.partlyRead ?? null,
           rawOutput: extractionResult as unknown as Prisma.InputJsonValue,
           extractedFields: {
             create: fields.map((f: ExtractedFieldResult) => {

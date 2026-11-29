@@ -107,7 +107,15 @@ class AppConfig:
     # LLM / AI
 
     @staticmethod
+    def ai_enabled() -> bool:
+        """Paid AI is off unless AI_CALLS is exactly "on", whatever key is present."""
+        return os.getenv("AI_CALLS") == "on"
+
+    @staticmethod
     def anthropic_api_key() -> str:
+        """The key to call Claude with, or "" when AI is off. Every caller asks here."""
+        if not AppConfig.ai_enabled():
+            return ""
         return (os.getenv("ANTHROPIC_API_KEY") or "").strip()
 
     @staticmethod
@@ -116,7 +124,7 @@ class AppConfig:
 
     @staticmethod
     def narrative_enabled() -> bool:
-        return bool((os.getenv("ANTHROPIC_API_KEY") or "").strip())
+        return bool(AppConfig.anthropic_api_key())
 
     # Notifications
 
@@ -203,14 +211,12 @@ def validate_startup_config() -> None:
             "python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\""
         )
 
-    # The narrative pipeline and Claude gap-fill extraction both require an
-    # Anthropic key. Outside production a missing key is a warning (regex-only
-    # fallback); in production it is a hard failure — a silently degraded
-    # pipeline must not reach a customer's return.
-    if AppConfig.is_production() and not AppConfig.anthropic_api_key():
+    # With AI switched on, a missing key in production is a hard failure: a
+    # pipeline degraded by accident must not reach a customer's return. Switched
+    # off is a choice, and extraction is then deterministic by design.
+    if AppConfig.ai_enabled() and AppConfig.is_production() and not AppConfig.anthropic_api_key():
         raise RuntimeError(
-            "ANTHROPIC_API_KEY is required in production "
-            "(ENVIRONMENT=production). The narrative pipeline cannot run without it."
+            "ANTHROPIC_API_KEY is required in production when AI_CALLS=on."
         )
 
 
@@ -229,7 +235,7 @@ def optional_startup_warnings() -> list[str]:
             "(GET /api/cases/{id}/audit-log?export=true) are not uploaded. Nothing else uses it."
         )
 
-    if not AppConfig.anthropic_api_key():
+    if AppConfig.ai_enabled() and not AppConfig.anthropic_api_key():
         warnings.append(
             "ANTHROPIC_API_KEY not set; narrative pipeline will fail and "
             "Claude gap-fill extraction will be skipped (regex-only fallback)."

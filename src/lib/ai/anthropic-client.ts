@@ -4,6 +4,7 @@
 // platform instead of failing as an error its caller handles. Each kind of call
 // gets a limit that fits where it runs.
 import Anthropic from '@anthropic-ai/sdk'
+import { aiEnabled, AiSwitchedOffError } from './switch'
 
 export const AI_CALL_LIMITS = {
   // A person is waiting: /api/query/nl parses the question, then answers it.
@@ -27,6 +28,7 @@ const clients = new Map<AiCallKind, Anthropic>()
 
 /** apiKey is for tests; the app reads ANTHROPIC_API_KEY as the SDK does. */
 export function anthropicClient(kind: AiCallKind, apiKey?: string): Anthropic {
+  if (!aiEnabled()) throw new AiSwitchedOffError()
   if (apiKey) return new Anthropic({ apiKey, ...AI_CALL_LIMITS[kind] })
   let client = clients.get(kind)
   if (!client) {

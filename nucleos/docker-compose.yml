@@ -67,6 +67,7 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
       # LLM (narrative pipeline — single Claude call)
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_CALLS: ${AI_CALLS:-off}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-4-6}
       # Observability
       OTLP_ENDPOINT: ${OTLP_ENDPOINT:-}

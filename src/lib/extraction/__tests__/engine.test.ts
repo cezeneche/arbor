@@ -114,3 +114,7 @@ describe('extractDocument', () => {
     expect(systemBlock.cache_control).toEqual({ type: 'ephemeral' })
   })
 })
+
+// These cover the model path, which runs only when AI is switched on.
+beforeAll(() => void (process.env.AI_CALLS = 'on'))
+afterAll(() => void delete process.env.AI_CALLS)
