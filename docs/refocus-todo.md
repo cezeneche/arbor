@@ -101,7 +101,15 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
 - [x] **0.4 Record the decisions** D1–D9.
   - Done when: they are written above, with the date.
 
-**Gate 0** (to be signed): items 0.1–0.4, and the Phase 0 pull request merged.
+**Gate 0. Passed 7 December 2026** (reviewed by Claude):
+
+1. Items 0.1–0.4 are ticked, each with evidence.
+2. PR #246 is merged (`0a3fd47`). It is live in production deployment `fd24083`, status Ready.
+3. Every CI job on `main` at `fd24083` passed: arbor, migrations, nucleos, brain and messy-data. `/api/health/ready` returns 200.
+4. The free test set is at its floor: 12 of 24 documents right after one Save, 240 of 240 returned values right, 0 saved without a person.
+5. The purpose rule holds. #246 changes documents only (the scope). The only other merges were #247 and #248, both (f).
+6. Phase 2 has no owner item blocking its start. O9 comes after 2.3.
+7. Owner sign-off: given by merging the pull request that records this gate.
 
 ---
 
@@ -156,7 +164,19 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
   - no invented value from an illegible source.
   - Done when: the owner has accepted or changed each number, with the real baseline beside it.
 
-**Gate 1:** 1.1–1.4 done. Items 1.5–1.7 are standing: they must be done before Gate 5, and no accuracy is claimed until 1.6 has run.
+- [x] **1.8 Clear new dependency advisories** (S; not planned in advance, purpose rule (f)). On 7 December, the dependency audit began failing every branch: `cross-spawn` 7.0.6 (one critical, two high) and `minimatch` 11.0.5 (one high). They were updated within their allowed ranges, so only the lockfile changed and nothing went on the allowlist.
+  - Done when: the audit passes on `main`.
+  - Evidence (7 Dec 2026, PR #247, `5364f7c`): the arbor job's dependency audit passes on `main` at `fd24083`.
+
+**Gate 1. Passed 7 December 2026** (reviewed by Claude), with 1.5–1.7 standing:
+
+1. Items 1.1–1.4 and 1.8 are ticked, each with evidence. Items 1.5–1.7 are standing: they need O2 and O3, they must be done before Gate 5, and no accuracy is claimed until 1.6 has run.
+2. PRs #246, #247 and #248 are merged, in that order (`0a3fd47`, `5364f7c`, `fd24083`). Production runs `fd24083`.
+3. Every CI job on `main` passed, including the new `messy-data` floor. `/api/health/ready` returns 200.
+4. The free test set on `main`: 12 of 24 right after one Save, 240 of 240 returned values right, 0 saved without a person, 174 of 333 expected values stored. At the floor, so the floor stays where it is.
+5. The purpose rule holds. #247 is a safety fix (f). #248 is test tooling (f). Nothing was merged outside this file except #247, which is now recorded as 1.8.
+6. Open owner items: O2 and O3 (real documents and a second labeller) for 1.5. Nothing blocks Phase 2.
+7. Owner sign-off: given by merging the pull request that records this gate.
 
 ---
 
