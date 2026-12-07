@@ -1,0 +1,94 @@
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+// Refocus to-do 1.4: the free messy-data test set runs on every pull request
+// and fails it when Arbor reads or saves worse than the floor. The floor only
+// rises; each phase gate raises it to what that gate measured.
+
+type Summary = {
+  goodCases: number
+  oneSaveRight: number
+  returned: number
+  readRight: number
+  savedWithoutPerson: number
+}
+
+function check(summary: Summary, floor: unknown): string[] {
+  const code = `import(${JSON.stringify(`${process.cwd()}/scripts/ci/messy-floor.mjs`)}).then(m =>
+    process.stdout.write(JSON.stringify(m.floorFailures(...JSON.parse(process.argv[1])))))`
+  return JSON.parse(
+    execFileSync('node', ['--input-type=module', '-e', code, JSON.stringify([summary, floor])], {
+      encoding: 'utf8',
+    }),
+  ) as string[]
+}
+
+const floor = { goodCases: 24, oneSaveRight: 12, readPrecision: 1, savedWithoutPerson: 0 }
+const atFloor: Summary = {
+  goodCases: 24,
+  oneSaveRight: 12,
+  returned: 240,
+  readRight: 240,
+  savedWithoutPerson: 0,
+}
+
+it('passes a run at the floor', () => {
+  expect(check(atFloor, floor)).toEqual([])
+})
+
+it('passes a run above the floor', () => {
+  expect(check({ ...atFloor, oneSaveRight: 15 }, floor)).toEqual([])
+})
+
+it('fails when fewer documents are right after one Save', () => {
+  expect(check({ ...atFloor, oneSaveRight: 11 }, floor)).toEqual([
+    'Right after one unedited Save: 11 of 24, below the floor of 12.',
+  ])
+})
+
+it('fails when any returned value is wrong', () => {
+  expect(check({ ...atFloor, readRight: 239 }, floor)).toEqual([
+    'Returned values right: 239 of 240 (99.6%), below the floor of 100%.',
+  ])
+})
+
+it('fails when anything was saved with no person involved', () => {
+  expect(check({ ...atFloor, savedWithoutPerson: 1 }, floor)).toEqual([
+    'Saved with no person involved: 1 document(s); the floor allows 0.',
+  ])
+})
+
+it('fails when cases are missing from the run, rather than scoring fewer cases', () => {
+  expect(check({ ...atFloor, goodCases: 20, oneSaveRight: 12 }, floor)).toEqual([
+    'Only 20 of 24 good cases were scored; a case that did not run is a failure.',
+  ])
+})
+
+it('reports every failure at once', () => {
+  expect(check({ ...atFloor, oneSaveRight: 3, savedWithoutPerson: 2 }, floor)).toHaveLength(2)
+})
+
+it('scores the committed 7 December baseline as exactly the floor', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'messy-floor-'))
+  const summaryPath = join(dir, 'summary.json')
+  execFileSync('python3', ['eval/arbor_messy/score.py', 'baseline-2026-12-07.json'], {
+    env: { ...process.env, SCORES_OUT: join(dir, 'scores.md'), SUMMARY_OUT: summaryPath },
+    encoding: 'utf8',
+  })
+  const summary = JSON.parse(readFileSync(summaryPath, 'utf8')) as Summary
+  expect(summary).toMatchObject(atFloor)
+  const committedFloor = JSON.parse(readFileSync('eval/arbor_messy/floor.json', 'utf8'))
+  expect(check(summary, committedFloor)).toEqual([])
+})
+
+it('leaves the paid-run scores file alone when given an output name', () => {
+  const before = readFileSync('eval/arbor_messy/results/scores.md', 'utf8')
+  const dir = mkdtempSync(join(tmpdir(), 'messy-floor-'))
+  execFileSync('python3', ['eval/arbor_messy/score.py', 'baseline-2026-12-07.json'], {
+    env: { ...process.env, SCORES_OUT: join(dir, 'scores.md'), SUMMARY_OUT: join(dir, 's.json') },
+    encoding: 'utf8',
+  })
+  expect(readFileSync('eval/arbor_messy/results/scores.md', 'utf8')).toBe(before)
+})

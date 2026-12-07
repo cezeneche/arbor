@@ -1,0 +1,7 @@
+{
+  "why": "Refocus to-do 1.4. The free test set (run.sh --no-ai) must not fall below these on any pull request. The floor only rises: each phase gate raises it to what that gate measured. Set 7 December 2026 from results/scores-baseline-2026-12-07.md.",
+  "goodCases": 24,
+  "oneSaveRight": 12,
+  "readPrecision": 1,
+  "savedWithoutPerson": 0
+}

@@ -25,4 +25,7 @@ for i in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:8931/health && c
 export NUCLEOS_URL=http://127.0.0.1:8931 BRAIN_URL=http://127.0.0.1:8933 BRAIN_INTERNAL_TOKEN=messy-audit
 export NUCLEOS_INTERNAL_TOKEN="$(curl -s -X POST $NUCLEOS_URL/api/auth/token -H 'content-type: application/json' -d '{"sub":"messy","tenant_id":"messy","scopes":["cbam:read","cbam:write"]}' | node -pe 'const j=JSON.parse(require("fs").readFileSync(0));j.access_token??j.token')"
 NODE_OPTIONS=--experimental-vm-modules npx jest --config eval/arbor_messy/jest.config.ts pipeline 2>&1 | tail -60
+STATUS=${PIPESTATUS[0]}
 echo "logs: $LOGS"; tail -3 "$LOGS/nucleos.log" "$LOGS/brain.log"
+# CI (refocus to-do 1.4) relies on a failed run failing the script.
+exit "$STATUS"
