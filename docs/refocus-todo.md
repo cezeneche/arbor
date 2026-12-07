@@ -1,0 +1,754 @@
+# Arbor refocus: the master to-do
+
+Rewritten 7 December 2026, from the merged review of the same day and the owner's decisions. Replaces the 30 November version; every item in that version is mapped at the end, either to a new item or to "left out" with the reason. Code read at `e36c2b0`.
+
+## Purpose
+
+**Arbor turns difficult source data (messy documents, faded scans and photos, spreadsheets, unstructured text and legacy exports) into structured records, each traceable to the original.**
+
+> Bring any file → Arbor reads what it can and says plainly what it cannot → a person checks → structured data comes out, linked to its source.
+
+## The purpose rule
+
+Every item, pull request and new idea must do at least one of these:
+
+- **(a)** get a new kind of source in;
+- **(b)** recover more of what a source contains, correctly;
+- **(c)** store it structured, with its link to the original;
+- **(d)** let a person check and correct it;
+- **(e)** get it out to where it is used;
+- **(f)** keep (a)–(e) safe, correct and running: security, backups, the audit chain, tests.
+
+Anything that does none of these is **left out**. It is not built and not extended. If it already exists, it is parked (switched off, code kept) or archived (code removed, restorable from the tag). A new idea that fails the rule goes into "Left out" at the end, with its reason, and not into a phase.
+
+## How the work runs
+
+- **Sprints** last two weeks. A sprint never crosses a gate.
+- **Phases.** The work runs in phases 0 to 5. Phase 4 is split into sub-phases 4A to 4H, and each sub-phase has its own gate.
+- **Gates.** A phase is finished only when its gate review passes and the owner signs it. The next phase starts after that. The only exception is an item marked "may run alongside".
+- **Gate review**, done by Claude and signed by the owner:
+  1. Every item in the phase is ticked and has an evidence line: date, PR number and what was shown. This must return nothing: `grep -nE '^- \[ \] \*\*<phase>\.' docs/refocus-todo.md`
+  2. Every ticked item's pull request is merged, and the change is live where it should be.
+  3. Rule 10 checks pass on `main`. After a production release, `/api/health/ready` returns 200.
+  4. The free test set is at or above its floor (1.4), and the scores are written into the gate entry.
+  5. **The purpose rule holds.** Nothing merged in the phase does none of (a)–(f), and nothing was added outside this file.
+  6. Open owner items that the next phase needs are listed.
+  7. The gate entry is written under the phase, with the date and the owner's sign-off.
+
+Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
+
+---
+
+## Rules for every item
+
+1. One branch and one pull request per item, or per closely linked set named in the item. Never commit to `main`. Merge only on the owner's word.
+2. State the layer first (CLAUDE.md). Layer 1 writes no records. Layer 2 uses no AI. Layer 3 is read-only and does no calculation.
+3. Write the failing test first, then the code.
+4. **No paid AI or paid OCR.** `AI_CALLS` stays off. Never delete the Claude key or the Claude code paths. Never run `npm run eval`: it calls the paid model. The free test set is `eval/arbor_messy/run.sh --no-ai`.
+5. Nothing becomes a record until a person confirms it. Automatic saving stays removed.
+6. Records are never overwritten, and every audit hash written before this work must still verify after it.
+7. Every new table gets row-level security in the same migration. Migrations are additive and are applied before the deploy (`docs/DEPLOYMENT.md`). No table is dropped.
+8. **CBAM is switched off** (decision D3). While it is off, nothing in `nucleos/` changes except a security fix the owner approves, and the golden set stays unchanged. Arbor keeps its Nucleos code paths behind the switch and does not delete them.
+9. Signed-in screens: design-system values only, weights 300 and 500, no modals, no tabs, one primary action, plain English for suppliers.
+10. Done means: `npx tsc --noEmit`, `npx eslint --max-warnings=0 src`, `npm run format:check`, `npx jest --ci`, `npx next build`, `npm run contract:check` and, where touched, `npm run test:python` and `npm run verify:boundary` all pass, with no failures and no skips.
+11. Tick an item only when its "Done when" line has been shown, and write the evidence under it.
+12. **A value that cannot be recovered is marked unreadable, never guessed.** No reader, cleaner or check may fill in a value the source does not show.
+13. A file format is "supported" only when it passes tests on real samples. The public promise grows with the tested list (5.1) and never runs ahead of it.
+
+---
+
+## Owner decisions
+
+### Decided 7 December 2026
+
+- [x] **D1. Direction and Phase 0.** The purpose above; Phase 0 approved.
+- [x] **D2. Usage check.** Read-only counts in production approved (done in 1.1).
+- [x] **D3. CBAM.** Switch it off entirely for now (2.2–2.4).
+- [x] **D4. Record type.** Add a new record type alongside the existing one for text, dates, identifiers, tables and links. `DataRecord` stays as it is for measurements (4C).
+- [x] **D5. Menu.** One workspace for every role (4H).
+- [x] **D6. Formats.** `.xls`, XML and Word are in scope. This reverses the old O11, and the legacy formats in 4B follow from it.
+- [x] **D7. Where the two reviews disagreed.** Claude's choices: archive the graph code and keep its tables; set the scope first but limit the time spent on it; one workspace.
+- [x] **D8. Way of working.** Sprints and gates, and the purpose rule.
+- [x] **D9. Park and archive.** Phases 2 and 3 were approved with the plan. Archiving removes code only, and the database tables stay. The usage check (1.1) found none of these features in real customer use.
+
+### Still open
+
+- [ ] **O1. Confirm none of the six production organisations is a real customer** (from 1.1). If one is, stop before Phase 2 and decide what it keeps.
+- [ ] **O2. Real documents.** Supply 20–30 real documents from two or three SMEs, with written consent. Include messy ones: photos, faded scans, spreadsheets, forwarded emails and **legacy exports** (old `.xls`, fixed-width text, EDI, DBF, Access exports). Needed by 1.5 and by every format claim (rule 13).
+- [ ] **O3. A second labeller** for those documents.
+- [ ] **O4. Trust label for spreadsheets and exports a company made itself.** *Recommended: always Declared, until the admissibility spec defines the type.* Needed by 4B.8.
+- [ ] **O5. Review the record design** (4C.1) before any table is created. The approach is decided (D4). The detailed design is the hardest thing to undo.
+- [ ] **O6. Email domain.** Choose and own it, and set up inbound email. Needed by 4E.12. (Also `docs/marketing/todo.md` D2 and O-F1.)
+- [ ] **O7. Menu preview.** Approve a clickable preview (4H) before it ships.
+- [ ] **O8. One real run:** upload a PDF over 4.5 MB on a preview. Open since O-F7. Needed by 4B.2.
+- [ ] **O9. Pause the Nucleos production deployment** on Vercel, after 2.3 is live. Keep its database and its backup.
+- [ ] **O10. Gate sign-offs.** One per gate.
+
+---
+
+## Phase 0. Set the scope (sprint 1)
+
+- [x] **0.1 Write the purpose and the rule where every session reads them.** `CLAUDE.md` ("What this project is", plus this file in the start-up reading), a scope note at the top of `docs/PRD.md`, and the README introduction. Layer: none (documents).
+  - Done when: a new session reading CLAUDE.md and the PRD reaches this file and the purpose rule.
+  - Evidence (7 Dec 2026, branch `refocus/phase-0-scope`): CLAUDE.md, PRD and README updated in the Phase 0 pull request.
+- [x] **0.2 Demote the master plan.** `docs/MASTER_PLAN.md` gets a banner: research record, not the roadmap. Its "source of truth" line is marked historical.
+  - Done when: no document calls it the source of truth without that banner.
+  - Evidence (7 Dec 2026): banner added in the Phase 0 pull request.
+- [x] **0.3 Rewrite this to-do into phases and gates,** mapping every old item. Link it from `docs/engineering-todo.md` and pause that file's CBAM items.
+  - Done when: every item in the 30 November version appears in the mapping table, as kept (with its new number) or left out (with a reason).
+  - Evidence (7 Dec 2026): this file; mapping table at the end; engineering-todo updated.
+- [x] **0.4 Record the decisions** D1–D9.
+  - Done when: they are written above, with the date.
+
+**Gate 0** (to be signed): items 0.1–0.4, and the Phase 0 pull request merged.
+
+---
+
+## Phase 1. Measure before changing anything (sprint 1)
+
+- [x] **1.1 Check who uses what in production.** Read-only transaction, counts and dates only, no customer content.
+  - Done when: the counts and date are written here. Any feature in real use moves from "park" to "keep".
+  - Evidence (7 Dec 2026). Production, read through a transaction Postgres confirmed as read-only:
+    - **Organisations and users:** 6 organisations (5 supplier, 1 buyer). 6 users, all admins. The newest organisation and user date from 18 September.
+    - **Documents:** 11 documents in 2 organisations: 5 customs declarations, 2 electricity bills, 2 water records, 1 production log, 1 fertiliser record. The last upload was 14 November.
+    - **Records:** 12 records, 6 of them active: 5 Verified, 1 Declared. None was entered by hand.
+    - **Zero rows:** API keys, webhook subscriptions, connector credentials, share links, access grants, data requests, inbound requests, auditor access, verification assignments, definition agreements, stewards, sector benchmarks, privacy-benchmark releases, organisation matches, record reads, validation flags, cross-validation results, institutional enquiries, CBAM verification statements and CBAM narratives.
+    - **One each:** an organisation linked to single sign-on (it has no documents), a benchmark consent, a CBAM case link (status CREATED, 20 September) and a pilot enquiry (30 September).
+    - **Other rows:** 36 audit-package logs and 16 Merkle roots in 2 organisations; 20 graph nodes and 19 graph edges.
+    - **Jobs that still run:** 157 calibration runs and 140 accuracy runs, still produced every day with no data to work on.
+    - **Result:** nothing on the park list is in real customer use. O1 asks the owner to confirm that all six organisations are their own test or demo accounts.
+- [x] **1.2 Restore point.** Annotated tag `pre-refocus-2026-12` on `e36c2b0`.
+  - Done when: `git ls-remote --tags origin pre-refocus-2026-12` shows it.
+  - Evidence (7 Dec 2026): tag created and pushed with the Phase 0 pull request.
+- [x] **1.3 Baseline on the free test set.** `eval/arbor_messy/run.sh --no-ai`, then `score.py`.
+  - Done when: the scores are written here and committed.
+  - Evidence (7 Dec 2026): `eval/arbor_messy/results/scores-baseline-2026-12-07.md`. Identical to the 30 November run:
+    - **One Save:** 12 of 24 documents are right after one unedited Save. None is right end to end with no person.
+    - **Reading:** 100% precision, 72% recall.
+    - **Saving:** 52% of expected values are stored. Suppliers and products: 0%. Document references: 10%.
+    - **Refused at upload:** the spreadsheets, CSV files, the email and the text file.
+    - **Paid model calls:** none.
+    - Customs declarations and invoices were read through Nucleos, so 2.2 must match or beat these numbers without it.
+- [ ] **1.4 Put the free test set in CI** (M). Run it on every pull request, with a floor:
+  - 12 of 24 documents right after one Save;
+  - returned values 100% right;
+  - none saved without a person.
+
+  The floor only rises: each gate raises it to what that gate measured. Layer: none (CI).
+  - **Trap:** `eval/arbor_messy/score.py` always overwrites `results/scores.md`, which holds the paid run's scores. Give it an output name before CI uses it.
+  - Done when: deliberately breaking UK date reading fails a pull request.
+- [ ] **1.5 Build the real-document set** (M, needs O2, O3; may run alongside later phases). Keep it **outside the repository**, because `eval/fixtures/` is committed. Record consent, retention and who may open it. Two people label each document separately. Hold back half; nobody tunes on that half.
+  - Done when: the two labellers agree on at least 98% of fields, with every difference settled.
+- [ ] **1.6 Measure the starting point on real documents** (S, after 1.5). Report:
+  - values that reach a usable record;
+  - corrections per document;
+  - minutes per document;
+  - documents refused;
+  - values marked unreadable.
+  - Done when: the baseline is written here. Every later gate re-runs it.
+- [ ] **1.7 Agree the targets** (S, after 1.6). Proposed:
+  - no value wrong by 10 times or more without a flag;
+  - stored values at least 99% right for quantity, unit and date;
+  - at least 90% of quantities reach a record;
+  - no repeated file stored twice;
+  - no invented value from an illegible source.
+  - Done when: the owner has accepted or changed each number, with the real baseline beside it.
+
+**Gate 1:** 1.1–1.4 done. Items 1.5–1.7 are standing: they must be done before Gate 5, and no accuracy is claimed until 1.6 has run.
+
+---
+
+## Phase 2. Separate the downstream products (sprints 2–3)
+
+Park means switched off, with the code kept. Off means the page is unavailable, the route refuses, scheduled work stops and the data stays. Each parked thing is recorded in `docs/archive/README.md`, with how to turn it back on.
+
+- [ ] **2.1 One list of switches** (M). One module, off by default, enforced **on the server** as well as hidden in menus. Layer: 3 for reads; the guard applies to every route. A test walks every switch.
+  - Done when: a test proves that for each switch the page, the route and the job are all off, and that turning the switch on restores them unchanged.
+- [ ] **2.2 Arbor reads customs declarations and supplier invoices itself** (L, before 2.3). Layer 1.
+  - **Trap:** today `CUSTOMS_DECLARATION`, `SUPPLIER_INVOICE` and `CBAM_DECLARATION` **always** go to Nucleos, whatever the organisation's CBAM setting. See `src/inngest/functions/extract-document.ts` (the `isCbamRelevant` branch), and nine call sites of `isCbamRelevant`: reading, review screen, review policy, confirm, tier, handoff and reuse. If Nucleos is off, these documents cannot be read at all, because the branch fails closed.
+  - Arbor's free label reader has no labels for commodity code, declared, net or gross weight, procedure code or MRN.
+  - Add them to `src/lib/extraction/label-vocabulary.ts`, taking the **general reading logic only** from `nucleos/api/ledger_app/services/`:
+    - `cbam_customs_labels.py`
+    - `cbam_customs_parser.py`
+    - `cbam_mrn.py`
+    - `cbam_invoice_parser.py`
+
+    No CBAM rules come across: no scope, method, emissions or relief.
+  - Ordinary invoices save their total and lines, and never mention EORI.
+  - Keep the CLAUDE.md admissibility rule: a 6-digit commodity code is a critical flag.
+  - Done when:
+    - the customs and invoice cases in the free test set read **with Nucleos stopped**, at or above their 1.3 scores;
+    - case 28 (6-digit code) is still flagged;
+    - the admissibility tests pass.
+- [ ] **2.3 Switch CBAM off** (M, after 2.1 and 2.2). Layers 1–3.
+  - Steps:
+    1. While CBAM is off, `isCbamRelevant` answers no, so all three document types go to Arbor's readers.
+    2. `CBAM_DECLARATION` is removed from the upload choices. Existing documents of that type still open.
+    3. The `/cbam` pages and CBAM routes refuse, and the CBAM section in Settings is hidden.
+    4. The `cbam-handoffs` cron comes out of `vercel.json`, and CBAM notifications stop.
+    5. `/api/health/ready` stops requiring Nucleos (`src/lib/nucleos/readiness-probe.ts`).
+  - **Trap:** documents read by Nucleos but not yet confirmed (`+nucleos:` in `ExtractionJob.extractorVersion`) are read again by Arbor before review. Every step after reading uses **how the document was actually read**, never the current setting.
+  - Confirmed records and the one case link stay untouched.
+  - Done when:
+    - with Nucleos stopped, every rule 10 check passes and readiness returns 200;
+    - a customs declaration produces an Arbor reading;
+    - no screen, email or link mentions CBAM;
+    - every audit chain verifies;
+    - the golden set and `verify:boundary` are unchanged;
+    - turning the switch on in a test restores today's behaviour.
+- [ ] **2.4 Stop what surrounds CBAM** (S, after 2.3).
+  - Disable `.github/workflows/hmrc-rates.yml` with `gh workflow disable`, which can be undone.
+  - Close PR #244 with a note.
+  - Add a status line to `nucleos/CLAUDE.md`: switched off, no changes while off. This is a document, not code; owner-approved under D3.
+  - Keep the Nucleos database backup running.
+  - The owner pauses the Nucleos deployment (O9).
+  - Done when: no CBAM job, workflow or pull request runs or opens, and the Nucleos backup is still green.
+- [ ] **2.5 Park the buyer network** (M, after 2.1). Parks:
+  - supplier data requests and inbound requests;
+  - questionnaires and questionnaire prefill;
+  - the supply-chain page;
+  - the readiness score (`src/lib/readiness-score.ts`, used only by `/supply-chain`);
+  - the request form a supplier fills in.
+
+  **Keep** share links, access grants and revoke. Layer 3.
+  - Done when:
+    - the parked pages are hidden and their routes refuse;
+    - share links and grants still work, with grant tests unchanged;
+    - old shares show exactly what they froze.
+- [ ] **2.6 Park benchmarks, the institutional page and the privacy-benchmark code** (S, after 2.1). Also parks the schema-inference admin route and its client: the capability is rebuilt in 4B.5.
+  - **Trap:** `BenchmarkConsentToggle` sits on the API-keys settings page. Move it off that page and keep the stored consent.
+  - Update the sitemap and links.
+  - Done when:
+    - no screen, link or public claim mentions a benchmark that cannot be seen;
+    - the one stored consent is unchanged;
+    - the API-keys page works.
+- [ ] **2.7 Park the auditor and verifier portals** (S, after 2.1). **Keep** the audit package and the public verification page.
+  - Done when: the portals refuse politely, and audit packages and `/verify-merkle` still pass.
+- [ ] **2.8 Park the definition-agreement and steward screens** (S, after 2.1).
+  - **Trap:** keep the definitions themselves: labels, exports and units use them. Keep flag routing, due dates and the escalation job.
+  - With no steward named, flags still reach an administrator.
+  - Done when: exports are unchanged and no flag is left with nobody.
+- [ ] **2.9 Park user provisioning (SCIM). Keep single sign-on, API keys and webhooks** (S, after 2.1).
+  - **Trap:** inbound email, Sentry and WorkOS signatures share webhook code. Touch only SCIM.
+  - Done when:
+    - the SCIM routes refuse;
+    - the SSO-linked organisation can still sign in (test);
+    - API keys and webhooks are unchanged.
+- [ ] **2.10 Park natural-language query** (S, after 2.1). Parks `src/app/api/query/nl` and anything that only it uses. Keep `src/lib/query-interpreter/keyword-parser.ts` and anything else still imported.
+  - Done when: the route refuses and no screen links to it.
+- [ ] **2.11 Stop the empty nightly jobs** (S). The calibrate job (157 runs on no data) and the accuracy job, while AI is off and there are no labels. Keep recording corrections: they are the future training data.
+  - Done when: no empty job runs, and corrections are still stored.
+- [ ] **2.12 Switch off the stand-alone manual-entry endpoint** (S, after 2.1). `src/app/api/records/manual/route.ts` writes a record with no source, beside existing records and without asking. That breaks the traceable link in the purpose. 1.1 found no manual records and no API keys, so nothing depends on it. Typing values in **from a document** returns in 4A.5.
+  - Done when: the route refuses, with a test.
+- [ ] **2.13 Keep sector documents readable** (S). Agricultural and environmental types stay uploadable and readable; the old plan's "hide agricultural types" is reversed. The sector must not decide whether Arbor can read a document. Park any sector campaign pages on the public site.
+  - Done when: the fertiliser document in production still opens, exports and verifies, and no public page sells a parked sector campaign.
+- [ ] **2.14 Make public claims match** (M, after 2.3–2.13). Covers:
+  - the home page and How it works;
+  - the CBAM page (parked) and pricing;
+  - the security page;
+  - the institutional page;
+  - the API docs;
+  - Terms and DPA.
+
+  No change in legal meaning without counsel.
+  - Done when: every public claim is true of what a customer can use, and nothing sells CBAM.
+- [ ] **2.15 Register what is parked** (S, alongside 2.2–2.14). `docs/archive/README.md` gets a "Parked" section: each switch, what it covers, and how to turn it back on.
+  - Done when: every switch in 2.1 has an entry.
+
+**Gate 2.**
+
+---
+
+## Phase 3. Archive the isolated experiments (sprint 3)
+
+Each item is its own pull request. First search for every import, route caller, scheduled job, script and document link, and paste the result into the pull request. The tag `pre-refocus-2026-12` restores any of it.
+
+- [ ] **3.1 Zero-knowledge code** (S). `src/lib/zk` and `src/app/api/admin/zk`. **Keep Merkle:** audit packages and `/verify-merkle` use it.
+  - Done when: audit packages and the public verifier still pass.
+- [ ] **3.2 Graph** (S). `src/lib/graph`, `src/app/api/admin/graph`, and `src/app/api/cron/project-graph`, which no schedule calls. **Keep** organisation matching (`entity-resolution`, the Matches screen) and the `GraphNode` and `GraphEdge` tables.
+  - Done when: matching still works.
+- [ ] **3.3 Flow** (S). `src/lib/flow`, `src/lib/brain/flow-client.ts`, `src/app/api/admin/flow`, and the brain's `/flow/check` endpoint and its tests. Release Arbor first, then the brain.
+  - Done when: nothing imports them, all gates pass, and the brain is live and healthy.
+- [ ] **3.4 Constraint scan route only** (S). `src/app/api/admin/constraints/scan`. It is the only reader of the brain's missing-value completions. **Keep `run-constraint-validation`** and everything it uses.
+  - Done when: confirming a document still raises physical flags, and no customer path reads `completions`.
+- [ ] **3.5 Unused dashboard parts** (S):
+  - `AttentionBlock`, `ProvenanceBar`, `SetupChecklist`, `overview-attention`, `overview-totals`;
+  - `src/lib/layer3/coverage-matrix.ts` and `src/components/overview/CoverageMatrix.tsx`.
+
+  Check `unit-integrity` first: it finds records in the wrong unit and is reached only through `overview-attention`. Either move it into 4F.1 or record why not.
+  - Done when: nothing imports them and no check was lost by accident.
+- [ ] **3.6 Leave the tables.** `GraphNode`, `GraphEdge`, `DpBenchmarkRelease` and every table of a parked feature stay in the database and the schema.
+  - Done when: the schema and migration check still agrees.
+- [ ] **3.7 Stale words and documents** (S).
+  - The README says Nucleos has "legacy front ends"; they were removed on 27 September 2026.
+  - Move superseded plans into `docs/archive/`: `MASTER_PLAN.md` after its banner, and others found on the way.
+  - Done when: a search for each archived name finds only history.
+- [ ] **3.8 Register what is archived** (S). `docs/archive/README.md`: each group, its pull request, and the restore command (`git checkout pre-refocus-2026-12 -- <paths>`).
+  - Done when: every item 3.1–3.7 has an entry.
+
+**Gate 3.**
+
+---
+
+## Phase 4. Build the conversion core
+
+### 4A. Fix today's path (sprint 4)
+
+- [ ] **4A.1 Make the CSV export safe and complete** (S). Layer 3. Two faults in `src/lib/export/csv-formatter.ts`:
+  - text beginning `=`, `+`, `-`, `@`, tab or return is written as it is, so a spreadsheet could run it;
+  - a lone carriage return is not quoted.
+
+  It also leaves out provenance that PRD §20.2 requires: source text, submitted time, audit reference, original value and unit.
+
+  Neutralise **text** cells only: negative numbers must stay numbers. Add the new columns **at the end**, so existing imports keep working. Check XML for the same missing provenance.
+  - Done when: hostile cells open as plain text, numbers open as numbers, the old columns keep their order, and every PRD §20.2 item is present.
+- [ ] **4A.2 Let an organisation download its own records** (M, after 4A.1). Layer 3.
+  - A new read-only route for the signed-in organisation's own records. Do not loosen `/api/query/export`.
+  - Formats: CSV and JSON, with the same filters as the screen.
+  - Verified, Declared and Estimated always appear, in plain words.
+  - Large sets are never silently cut off.
+  - Done when:
+    - each organisation can export only its own records;
+    - another organisation's ID in the request changes nothing;
+    - 10,000 records export in full.
+- [ ] **4A.3 Another company's bill** (S). Layer 2. Today it saves as Declared on one Save.
+  - Ask "This is addressed to X. Is it yours?" and require an answer.
+  - Record the answer as its own audit entry, as sign-up does with the terms. Do not add fields to the existing record entry, which would change how hashes are built.
+  - Done when: case 29 cannot be saved without that answer, and a trading name or a group company can be.
+- [ ] **4A.4 Net weight above gross weight** (S). Flag it, and require a person to correct or explain it.
+  - Done when: case 28 no longer saves silently.
+- [ ] **4A.5 Type it in from the document** (M). Layers 1–2. When a document, or part of one, cannot be read, a person types the values **beside the document**. They are Declared and linked to that document and page, so the link to the original holds. This replaces the old stand-alone "Add a figure".
+  - Done when: no document a person can read is a dead end, and every typed value names its document.
+
+**Gate 4A.**
+
+### 4B. Files: spreadsheets, text, structured and legacy formats (sprints 5–7)
+
+- [ ] **4B.1 Choose the parsers** (M). Free, maintained, and passing `scripts/ci/audit-gate.mjs`. Check advisories on the day: the `xlsx` package on npm has known high-severity ones. Consider our own code for CSV, fixed-width and DBF. Candidates are needed for:
+  - CSV, XLSX and `.xls`;
+  - XML and JSON;
+  - `.docx`, and `.doc` only if a free, safe reader exists;
+  - fixed-width text;
+  - EDI (X12, EDIFACT);
+  - DBF.
+
+  Measure on files 19, 20 and 21 and on real samples (O2).
+  - Done when: each choice and its reasons are written here, including any format with no safe free reader, which then stays refused with plain words.
+- [ ] **4B.2 Let the files in safely** (M, after 4B.1, needs O8). Change every place that assumes PDF, JPEG or PNG:
+  - `src/lib/upload/sniff.ts`;
+  - `ALLOWED_MIME_TYPES` in `src/lib/constants.ts`;
+  - the path rule in `src/app/api/documents/upload/finish/route.ts`;
+  - `src/lib/storage.ts`;
+  - the picker and its messages;
+  - email attachments;
+  - any file-type limit on the storage bucket.
+
+  Traps:
+  - **Trap:** `src/lib/storage-retrieval.ts` treats every unknown type as a JPEG. Fix that first.
+  - **Trap:** CSV and fixed-width text have no signature. Decide by content, never by name alone.
+  - **Trap:** stored files must download, never display as a web page.
+
+  Refuse in plain words only what cannot be read safely:
+  - password-protected files;
+  - formats 4B.1 found no safe reader for.
+
+  Macro-enabled workbooks are read for values only. Macros are never run.
+  - Done when: each type and each refusal has a test, including a renamed program and an HTML file named `.csv`.
+- [ ] **4B.3 Read cells exactly** (L, after 4B.2).
+  - Limits on unpacked size, sheets, rows and columns.
+  - Never run a formula: use the stored result and mark it.
+  - Ignore links to other files.
+  - Handle both Excel date systems, merged cells, hidden sheets and rows, separators, text encodings (including old code pages) and European decimals.
+  - Reuse the existing number, unit and date readers, so there is one set of rules. Ambiguous dates and numbers are asked about.
+  - Done when: an over-limit or zip-bomb file is refused quickly and cleanly, and nothing is cut off without saying so.
+- [ ] **4B.4 Keep where each value came from** (M, after 4B.3). Stored with the value, shown in review, and written into the source text so it is inside the audit entry:
+  - sheet and cell;
+  - XML or JSON path;
+  - line and columns for fixed-width text;
+  - segment and element for EDI;
+  - record and field for DBF.
+  - Done when: every stored value from these formats names its place.
+- [ ] **4B.5 Reusable mappings for unfamiliar layouts** (L, after 4B.3). This rebuilds the schema-discovery capability. Code suggests a mapping from columns or elements to fields, and a person confirms it.
+  - The mapping is saved per organisation and source layout.
+  - If unsure, ask one plain question. Never ask for a domain.
+  - **Fields that match nothing are kept**, shown as "not organised yet", and stored as typed facts once 4C exists. Never dropped.
+  - Done when: the second file with the same layout needs no matching, a changed layout is never matched silently, and no column is lost silently.
+- [ ] **4B.6 Preview and check** (L, after 4B.5).
+  - Show what will be saved, what will be skipped and why.
+  - Detect total rows and repeated rows.
+  - One problem row must not block the rest.
+  - Done when: files 19, 20 and 21 show all 9 rows, no totals, and the repeated row once.
+- [ ] **4B.7 Save large files safely** (M, after 4B.6). `MAX_BATCH_ENTRIES` is 200, and a document is confirmed in one transaction. Design batches that can resume:
+  - no partly saved file looks complete;
+  - no row is saved twice after a retry;
+  - plan limits hold;
+  - the audit chain stays in order.
+  - Done when: a 5,000-row file interrupted half-way finishes with exactly 5,000 records.
+- [ ] **4B.8 Label self-made spreadsheets and exports correctly** (S, needs O4).
+  - Done when: a home-made spreadsheet cannot produce Verified by any route, including review.
+- [ ] **4B.9 XML and JSON** (M, after 4B.5). Safe parsing:
+  - no external entities;
+  - no entity expansion;
+  - depth and size limits.
+
+  Then the same mapping, preview and source path as spreadsheets.
+  - Done when: an XXE file and a billion-laughs file are refused cleanly, and a real XML export maps and saves with its paths.
+- [ ] **4B.10 Word documents** (M, after 4B.2). Text and tables from `.docx`, sent to the existing readers, with tables treated as tables. `.doc` only if 4B.1 found a safe free reader.
+  - Done when: a Word invoice and a Word table read with their source places.
+- [ ] **4B.11 Plain text and saved emails** (S, after 4B.2). `.txt` and `.eml`; attachments become their own documents.
+  - Done when: cases 22 and 23 are read or refused with a reason.
+- [ ] **4B.12 Legacy exports** (L, after 4B.5, needs O2's legacy samples). Fixed-width text, EDI and DBF, plus whatever the real samples show, such as Access exports saved as text. Each one goes through the mapping, preview and source place.
+  - Done when: each format with a real sample saves correctly, and each format without one is listed as "not yet tested" and is not claimed.
+- [ ] **4B.13 Say so** (S, after 4B.8–4B.12). Upload page, `src/lib/marketing/reading.ts`, How it works, PRD.
+  - Done when: the site claims exactly the formats the tests show (rule 13).
+
+**Gate 4B.** The free-set floor rises to the new score.
+
+### 4C. Records that hold more than numbers (sprints 8–10)
+
+- [ ] **4C.1 Write the design** (M, needs O5). Approach decided (D4):
+  - `DataRecord` stays unchanged for measurements.
+  - New typed records sit beside it:
+    - text, date, identifier, money and code facts;
+    - line and table rows;
+    - links between them;
+    - Event, Party, Product, Site and Alias.
+  - `DataRecord` gains an optional link to its event.
+
+  Start from section 7 of `eval/arbor_messy/REPORT.md`. The design must answer:
+  - how typed facts are certified, given a trust tier, superseded and withdrawn, with the same rules as figures;
+  - how the audit payload gains new fields **without changing any existing hash**: a version number in new entries only;
+  - what existing grants and shares may see. *Required: nothing new. A buyer sees no new kind of data until the supplier grants it.*
+  - how a document is withdrawn with all its parts;
+  - how an organisation's suppliers and customers stay private to it;
+  - what the Nucleos contract reads. *Required: unchanged.*
+  - Done when: the owner has approved it.
+- [ ] **4C.2 Create the tables** (M, after 4C.1). Additive migration, row-level security, indexes, no public grants. The backup login can read the new tables, and the restore check covers them.
+  - Done when: the migration and security CI jobs pass, and a backup and test restore include the new tables.
+- [ ] **4C.3 Write them in one transaction** (L, after 4C.2). The event, its typed facts and its figures are certified together or not at all, with HMAC and tier at write time.
+  - Done when: a forced failure at each step leaves nothing behind, and chains written before and after verify.
+- [ ] **4C.4 Stop separate things replacing each other** (M, after 4C.3). Today, two sites' bills for one month collide, and so do two fuel receipts on one day. Match on meter, site, invoice number or line, not on field and dates alone.
+  - Done when: cases 06 and 07 and two same-day receipts coexist, and a true correction still supersedes.
+- [ ] **4C.5 Save documents that hold no figure** (M, after 4C.3). Today `ExtractionReview.tsx` and `src/lib/layer2/confirm/request.ts` both require a number. Cover:
+  - delivery note and purchase order;
+  - bill of materials;
+  - product and environmental certificates;
+  - chain of custody.
+  - Done when: each saves with its compulsory fields, and the duplicate-certificate and expiry rules still work.
+- [ ] **4C.6 Keep every useful field** (L, after 4C.3). Check all named upload types against the admissibility spec's compulsory, conditional and optional fields, including text fields. Fields 4B.5 left "not organised yet" are stored here. "Other" stays unstructured until its type is known (4E.6).
+  - Done when: a table test lists each type and field as stored, or deliberately not stored with the reason. No silent loss.
+- [ ] **4C.7 Bring existing documents forward** (M, after 4C.6). Never rewrite certified records. Offer "Finish organising this document"; a person confirms.
+  - Done when: an old document gains its typed facts and lines, with its earlier records and hashes unchanged.
+- [ ] **4C.8 Name the new facts** (S, after 4C.6). Plain-English definitions in `src/lib/definitions/catalogue.ts`. Add new versions; never edit old ones.
+  - Done when: no raw field name appears on any screen or export.
+
+**Gate 4C.**
+
+### 4D. Recover faded scans and photos, free (sprints 11–12)
+
+- [ ] **4D.1 Compare free OCR engines** (M; may run alongside 4C as a comparison only).
+  - Self-run only: nothing is sent to another company.
+  - Score on cases 13, 14, 15 and 18, the unreadable case 16, and real faded photos from O2.
+  - Measure digits right, time, memory and deploy size.
+  - Include running it as its own small service.
+  - Done when: an engine and where it runs are chosen on numbers. Or the result is "none is good enough", and the owner is told.
+- [ ] **4D.2 Turn scanned PDF pages into images** (M, after 4D.1). Only pages with no text; keep the true text of the rest.
+  - Done when: a mixed PDF reads both kinds of page and marks which is which.
+- [ ] **4D.3 Clean up the picture** (M, after 4D.1).
+  - Rotate, straighten and crop.
+  - Contrast, denoise and sharpen, for **faded** and low-light images.
+  - Accept iPhone HEIC and TIFF, under the same file rules as 4B.2.
+  - Keep the original. Clean-up only produces what is read; it is never stored as the source.
+  - Done when: each format has a test, a faded sample reads better than without clean-up (scored), and a damaged image is refused politely.
+- [ ] **4D.4 Judge quality without a model** (S, after 4D.1).
+  - Done when: case 16 is refused and case 13 is not.
+- [ ] **4D.5 Send the words to the existing readers** (M, after 4D.2–4D.4).
+  - Keep each word's position and confidence. Anything below 0.85 is flagged.
+  - Show these for checking beside the image: digits that look alike, and every quantity, unit, date and code read from a picture.
+  - Done when: no value from a picture is saved without a person seeing it next to its source.
+- [ ] **4D.6 Unreadable means unreadable** (M, after 4D.5). Rule 12.
+  - A field the engine cannot recover is shown as "could not be read", with its place on the page. It is never filled or guessed.
+  - The person can type it in (4A.5), and it is then Declared.
+  - Done when: on case 16 and on the faded real samples, no stored value lacks either a readable source or a person who typed it.
+- [ ] **4D.7 Scanned customs declarations and invoices** (M, after 4D.5 and 2.2). Read by Arbor's own readers, with the real OCR quality carried through, so nothing arrives looking certain.
+  - Done when: an OCR thousand-fold slip is flagged, never silent.
+- [ ] **4D.8 Keep it reliable** (M, after 4D.5).
+  - Time limits, a stated page limit, and retries.
+  - The stalled-document sweep.
+  - "Could not be read yet" never becomes "rejected".
+  - Done when: a killed job recovers, and a 30-page scan finishes or says what it did not read.
+- [ ] **4D.9 Correct the words** (S, after 4D.8). `UNREADABLE_MESSAGE`, the upload page, marketing and the privacy text.
+  - Done when: nothing says scans cannot be read, and nothing claims more than 4D.5 and 4D.6 measured.
+
+**Gate 4D.**
+
+### 4E. Organise and sort (sprints 13–15)
+
+- [ ] **4E.1 Line items** (L, after 4C.5, 4C.6). Read them, show them as a table in review, correct them row by row, and store each with its source.
+  - Done when:
+    - cases 03 and 10 store every line;
+    - case 14 does too, once scans are read (4D);
+    - delivery spreadsheets store every row.
+- [ ] **4E.2 Supplier emissions statements** (S, after 4C.6). This is reading a document type, not calculating.
+  - Done when: case 05 stores its emissions as declared figures, never as calculated ones.
+- [ ] **4E.3 Match supplier names inside documents** (M, after 4C.6). Use the existing entity resolution, in this order:
+  1. exact identifier;
+  2. a confirmed alias;
+  3. a name score;
+  4. a person.
+
+  Never merge on its own. Private to the organisation.
+  - Done when:
+    - the four Borusan spellings propose one supplier;
+    - a wrong match refused once stays refused;
+    - any merge can be undone.
+- [ ] **4E.4 Products and sites the same way** (M, after 4E.3). Meter references identify sites.
+  - Done when: two meters give two sites, and a person can join one product with two names.
+- [ ] **4E.5 Make it findable** (M, after 4E.1, 4E.3). Filter and search by supplier, product, site, reference and date. A trust label on every result.
+  - Done when: "everything from this supplier in March" returns all of that and only that.
+- [ ] **4E.6 Recognise the document type** (M). Rules first, no AI. Compare with the user's choice, if one was given. If unsure, ask one plain question, never a menu of 26.
+  - Done when: at least 95% right on the held-out real set, and case 30 is caught.
+- [ ] **4E.7 Let a person change the type** (M, after 4E.6). A new route that reads the document again as the new type. Before saving only; after saving, withdraw and redo.
+  - Done when: an emailed "Other" document can become a bill and be saved.
+- [ ] **4E.8 Upload without choosing a type** (M, after 4E.7). Many files at once, up to a stated limit (20 today), and whole folders.
+  - Done when: the 34 test files go in at once with no typing, and each one ends as read, asked about, or refused with a reason.
+- [ ] **4E.9 Recognise a repeated file** (M). SHA-256 on every document, per organisation, from every route: upload, direct upload, email and API. Fill it in for existing files from storage. Ask; do not block, because a company may have a reason.
+  - Done when:
+    - case 33 says "already uploaded" before reading;
+    - two different bills for one month do not;
+    - two simultaneous uploads cannot both slip through;
+    - one organisation never learns another holds the same file.
+- [ ] **4E.10 Read a document again** (M). With a newer reader, keeping the earlier reading and who decided.
+  - Done when: a photo uploaded before 4D can be read without a second upload, and confirmed records do not change.
+- [ ] **4E.11 Several documents in one PDF** (M, after 4E.6). At least detect it and ask.
+  - Done when: two bills in one file never become one.
+- [ ] **4E.12 Email intake** (L, after 4E.7, 4B.3, needs O6).
+  - Accept the same files as upload, and read useful text from the body.
+  - Apply the upload allowance: today email skips it.
+  - Run the repeated-file check.
+  - **Trap:** the sender's address can be faked. Report what was not accepted **inside Arbor and to the organisation's own users**. Never send figures to the sender.
+  - Done when: cases 22 and 23 are handled by email, and nothing is dropped silently.
+- [ ] **4E.13 Connectors only when a real source needs one** (standing). The existing SAP, Oracle, NetSuite and HMRC connectors stay as they are. A connector is built or extended only when real source data from O2, or a customer, requires it, and that need is written here first.
+  - Done when: (standing) every connector change names the real source that required it.
+
+**Gate 4E.**
+
+### 4F. Checks and provenance (sprints 16–17)
+
+- [ ] **4F.1 Checks inside one document** (M, after 4E.1). Validation only: results are flags, never new figures.
+  - Lines add up to the total.
+  - Quantity times price matches the amount.
+  - Present reading minus previous reading equals consumption.
+  - Plausible ranges by kind.
+  - Valid periods.
+  - Done when: each check has a passing and a failing example, and an impossible 10^30 kWh cannot pass quietly.
+- [ ] **4F.2 Checks between documents** (M, after 4E.5). Rebuild `src/lib/validation/cross-validation.ts` on events and products. Several rules compare names nothing stores, such as `total_quantity`, and some compare a weight with a quantity that may be a count.
+  - Done when: every rule has a test that fires, rules that cannot fire are gone, and each user sees plain words.
+- [ ] **4F.3 Keep the physical checks working without the brain** (M). `src/lib/constraints/run-constraint-validation.ts` runs on every confirmation and is silent when `brain/` is down. Move these simple rules into TypeScript with identical results first; then saving no longer needs the brain.
+  - Done when: both give the same answers on the same inputs, and the checks run with the brain off.
+- [ ] **4F.4 Highlight the source** (L, after 4B.4, 4D.5). Page and box, sheet and cell, path, or line, shown in review.
+  - Done when: every stored value from 4B onwards can be shown in place, and older records say that only their text was kept.
+- [ ] **4F.5 Make flags worth reading** (S, after 4F.2). On the real set, count the flags that were real problems.
+  - Done when: at least half are, and no value wrong by 10 times or more is unflagged.
+
+**Gate 4F.**
+
+### 4G. Get it out (sprints 17–18)
+
+- [ ] **4G.1 Carry typed records out of Arbor** (L, after 4E.5). Organisation and buyer exports, share links, the audit package and the access log. Version the audit-package format so old packages still verify.
+  - Done when: grant tests prove no path shows more than was granted, and old shares still show exactly what they froze.
+- [ ] **4G.2 The API** (M, after 4G.1). Typed records, figures, sources and trust labels through API keys. Document it.
+  - Done when: everything the export gives is available through the API, with a test per scope.
+- [ ] **4G.3 Webhooks for jobs** (M). They have no tests today. Add tests first, then events for: document read, needs review, saved and failed. Signed, retried, and never carrying more than the receiving key may see.
+  - Done when: each event has a test, and a failed delivery retries and then reports.
+
+**Gate 4G.**
+
+### 4H. One workspace for every role (sprints 19–20; needs O7)
+
+- [ ] **4H.1 Inbox** (L). What arrived, what failed, what is being read. Add files is the one main action.
+  - Done when: a file can be followed from arrival to saved in one place.
+- [ ] **4H.2 Review** (M, after 4H.1). Everything waiting for a person: fields to check, values marked unreadable, mappings to confirm, repeated files. Assigning to a colleague and deadlines stay.
+  - Done when: nothing waiting for a person is anywhere else.
+- [ ] **4H.3 Data** (M, after 4A.2, 4E.5). Records and typed facts, search, and data shared with you, for every role.
+  - Done when: an SME finds a figure, a supplier and a line item without help.
+- [ ] **4H.4 Export** (M, after 4G.1–4G.3). Downloads, share links, who has access, revoke, API keys and webhooks.
+  - Done when: every current sharing and download action is reachable in two steps, and the old Export page is gone.
+- [ ] **4H.5 One operational home** (M, after 4H.1). Imports, failures, review needed, completed datasets and exports. Retire the organisation and personal dashboards and their readiness measures. **Keep** tasks, deadlines and notifications.
+  - Done when: nobody loses a task, deadline or notification.
+- [ ] **4H.6 Menu and old addresses** (M, after 4H.1–4H.5).
+  - **Menu, the same for every role:** Inbox, Review, Data, Export, Settings. Operators keep Enquiries and Matches.
+  - **Redirect every old page and keep its filters:** `/dashboard`, `/upload`, `/upload/[id]/review`, `/documents`, `/review`, `/records`, `/requests`, `/inbound-requests`, `/questionnaires`, `/shares`, `/access`, `/export`, `/supply-chain`, `/cbam`.
+  - **Parked pages** say plainly that they are switched off.
+  - **Also update:** emails, notifications, back links, the sign-in landing page and tests.
+  - Done when: every link in every past email still arrives somewhere right.
+- [ ] **4H.7 Plain words first** (S, after 4H.1). "Check this date", "You typed this in", "Could not be read". Confidence and audit detail on request for suppliers; full detail stays for buyers.
+  - Done when: `plain-copy.test.ts` covers the new screens, and trust labels are still visible everywhere.
+- [ ] **4H.8 Put "bring files, check, use" first** (S, after 4H.6). Onboarding, empty states and first-use screens.
+  - Done when: a new organisation reaches its first saved record within 10 minutes of signing up (PRD §24).
+- [ ] **4H.9 Watch three people use it** (M, after 4H.8). Real office managers, their own files, no help.
+  - Done when: each one finds and downloads their data unaided, or the blocker is fixed and retested.
+
+**Gate 4H.**
+
+---
+
+## Phase 5. Prove it, and promise only what is tested (sprints 21–22)
+
+- [ ] **5.1 Supported-formats list from the tests** (S). Generated from the test results, not written by hand. Used by the upload page, the public site and the PRD.
+  - Done when: removing a format's passing test removes it from the list.
+- [ ] **5.2 Score per format** (S, needs 1.6). The free set and the real set, per format, against the 1.3 and 1.6 baselines.
+  - Done when: the table is written here.
+- [ ] **5.3 PRD v1.5** (M). Covers:
+  - the purpose;
+  - the formats;
+  - typed records;
+  - the workspace;
+  - what is parked and archived, with a change-log reason for each.
+  - Done when: no PRD statement is false of the product, and any "later" says later.
+- [ ] **5.4 Admissibility spec** (M, owner approves). Covers:
+  - spreadsheets and exports (O4);
+  - pictures and unreadable values;
+  - typed facts;
+  - legacy formats;
+  - the "is it yours?" answer.
+  - Done when: code, spec and tests agree rule by rule.
+- [ ] **5.5 CLAUDE.md, README, API docs and memory** (S).
+  - Done when: a fresh session works from them without being corrected.
+- [ ] **5.6 Security and privacy** (M). The risk register, WISP, retention, deletion of a person's data, and the sub-processor list, all covering the new file types, real documents and supplier names. Review each new intake route and parser as an attacker would: XML entities, zip bombs, oversized DBF and EDI, encodings.
+  - Done when: no high finding is open.
+- [ ] **5.7 Backups** (S). New tables and file types are in the nightly backup and a test restore.
+  - Done when: a spreadsheet, a faded photo, an XML file and a typed record come back intact.
+- [ ] **5.8 Public site** (M). Home, How it works and pricing. No CBAM page while it is off.
+  - Done when: each claim has a passing test behind it.
+- [ ] **5.9 Final acceptance** (M). The held-out real set, then a new SME with its own mixed folder in production.
+  - Done when every line is true:
+    - the 1.7 targets are met;
+    - every format on the supported list passes on real samples;
+    - all 34 invented cases end as stored, asked about, or refused with a reason;
+    - no unreadable value was invented;
+    - a supplier, product, site, reference and line item can be searched and downloaded;
+    - the organisation leaves with data it understands, unaided;
+    - every audit chain, old and new, verifies;
+    - no paid AI call was made.
+
+**Gate 5.**
+
+---
+
+## Sprint plan
+
+| Sprint | Work | Ends with |
+|---|---|---|
+| 1 | Phase 0, Phase 1 | Gates 0 and 1 |
+| 2–3 | Phase 2 (2.2 is the long item), then Phase 3 | Gates 2 and 3 |
+| 4 | 4A | Gate 4A |
+| 5–7 | 4B | Gate 4B |
+| 8–10 | 4C (4D.1 alongside) | Gate 4C |
+| 11–12 | 4D | Gate 4D |
+| 13–15 | 4E | Gate 4E |
+| 16–17 | 4F, then 4G starts | Gate 4F |
+| 18 | 4G | Gate 4G |
+| 19–20 | 4H | Gate 4H |
+| 21–22 | Phase 5 | Gate 5 |
+
+Standing throughout: 1.5–1.7 once documents arrive, 3.6, 4E.13, rules 8, 12 and 13, and the owner's quarterly backup-restore drill (`docs/engineering-todo.md` section E; next due 15 January 2027).
+
+**Stop and ask the owner if:**
+
+- an old audit chain fails;
+- a golden case moves;
+- a grant test shows more than before;
+- a paid call would be needed;
+- a real customer turns out to use something on the park list (O1);
+- a format cannot be read safely with free tools.
+
+---
+
+## Left out (purpose rule)
+
+These fail the purpose rule. They are not built and not extended. If they exist, they are parked (P) or archived (A).
+
+| Left out | Why | State |
+|---|---|---|
+| CBAM cases, returns, rates, narrative, "Use this in CBAM", Nucleos reading Arbor's organised rows | Downstream compliance product; switched off (D3) | P |
+| Supplier requests, questionnaires, supply-chain map, readiness score, request emails | Collecting data from a network is a different workflow | P |
+| Benchmarks, privacy-benchmark maths, institutional page | Selling insights is a different business | P |
+| Auditor and verifier portals | Specialist assurance workflow; the audit package stays | P |
+| Definition agreements and steward screens | Cross-company governance; definitions stay | P |
+| Natural-language query | Search on top of data, not conversion; findability is 4E.5 | P |
+| SCIM user provisioning | Enterprise administration; SSO stays | P |
+| Schema-inference admin experiment | Only groups field names; rebuilt properly as 4B.5 | P |
+| Missing-value estimation (brain `complete_missing`) | Estimating absent values is not recovering what a source contains; rule 12 | P (brain), A (its only route, 3.4) |
+| Zero-knowledge proofs, graph projection, flow checks | Research; no customer path | A |
+| Property graph as the main database; mapping between regulatory frameworks | Not needed to prove conversion; the second exists only on paper | Not built |
+| Gaps view ("what am I missing?") | Completeness of a company's records, not conversion | A (3.5) |
+| Stand-alone manual entry with no document | No link to an original; 4A.5 replaces it | P (2.12) |
+| Removing dead Nucleos modules (old 8.9) | CBAM is off; touching Nucleos earns nothing now (rule 8) | Not done |
+| Sector campaigns | Marketing, not conversion; sector documents stay readable (2.13) | P |
+| Engineering to-do B1–B4 (CBAM narrative, real case, registry format, HMRC layout), C1 (passkeys), C2 (master-plan maths) | CBAM off; no conversion value | Paused / not built |
+| Automatic saving; the old Nucleos front ends; a separate Query page; paid AI for customers (C4); new trust, maths or governance features; passkeys; a mobile portal; dropping any table | Already decided against, or no conversion value | Not built |
+
+---
+
+## Mapping from the 30 November to-do
+
+Every old item, and where it went. "Out" means it is in "Left out" above.
+
+| Old | New | Old | New | Old | New |
+|---|---|---|---|---|---|
+| O1 | D1 | 2.1 | 4B.1 | 5.1 | 4E.6 |
+| O2 | D9 | 2.2 | 4B.2 (refusals reversed, D6) | 5.2 | 4E.7 |
+| O3 | D9 | 2.3 | 4B.3 | 5.3 | 4E.8 |
+| O4 | D3; Nucleos rows Out | 2.4 | 4B.4 | 5.4 | 4E.9 |
+| O5 | O2 | 2.5 | 4B.5 | 5.5 | 4E.10 |
+| O6 | O3 | 2.6 | 4B.6 | 5.6 | 4E.11 |
+| O7 | Free OCR, in 4D.1 (rule 4) | 2.7 | 4B.7 | 5.7 | 4E.12 |
+| O8 | O4 | 2.8 | 4B.8 | 5.8 | 4B.11 |
+| O9 | D4, O5 | 2.9 | 4B.13 | 5.9 | Out (request emails) |
+| O10 | O6 | 3.1 | 4C.1 | 5.10 | Out (CBAM) |
+| O11 | D6 (reversed) | 3.2 | 4C.2 | 5.11 | 4B.9, 4B.10 |
+| O12 | D5, O7 | 3.3 | 4C.3 | 6.1 | 4F.1 |
+| O13 | O8 | 3.4 | 4C.4 | 6.2 | 4F.2 |
+| 0.1 | 0.1, 0.2 | 3.5 | 4C.5 | 6.3 | 4F.3 |
+| 0.2 | 1.1 | 3.6 | 4C.6 | 6.4 | 4F.4 |
+| 0.3 | 1.4 | 3.7 | 4E.1 | 6.5 | 4F.5 |
+| 0.4 | 1.5 | 3.8 | 4E.2 | 7.1 | 2.1 |
+| 0.5 | 1.6 | 3.9 | 4E.3 | 7.2 | 4E.13 (connectors kept) |
+| 0.6 | 1.7 | 3.10 | 4E.4 | 7.3 | 2.9 (SSO and webhooks kept) |
+| 1.1 | 4A.1 | 3.11 | 4E.5 | 7.4 | 2.7 |
+| 1.2 | 4A.2 | 3.12 | 4G.1 (questionnaires Out) | 7.5 | 2.6 |
+| 1.3 | 2.12 (switched off) | 3.13 | 4C.7 | 7.6 | 2.8 |
+| 1.4 | 4A.5 (from the document) | 3.14 | Out (CBAM) | 7.7 | 2.11 |
+| 1.5 | Out (gaps view) | 3.15 | 4C.8 | 7.8 | 2.13 (reversed) |
+| 1.6 | 2.2 | 4.1 | 4D.1 | 7.9 | 2.14 |
+| 1.7 | 2.2, 2.3 | 4.2 | 4D.2 | 7.10 | 4H.1, 4H.2 |
+| 1.8 | Out (CBAM) | 4.3 | 4D.3 | 7.11 | 4H.3 |
+| 1.9 | 4A.3 | 4.4 | 4D.4 | 7.12 | 4H.4 (requests Out) |
+| 1.10 | 4A.4 | 4.5 | 4D.5 | 7.13 | 4H.5 |
+| 8.1 | 3.1 | 4.6 | 4D.7 (no Nucleos) | 7.14 | 4H.6 |
+| 8.2 | 3.2 | 4.7 | 4A.5 | 7.15 | 4H.7 |
+| 8.3 | 3.3 | 4.8 | 4D.8 | 7.16 | 4H.8 |
+| 8.4 | 3.4 | 4.9 | 4D.9 | 7.17 | 4H.9 |
+| 8.5 | 2.6 (parked, not deleted) | 8.9 | Out (Nucleos untouched) | 9.1–9.6 | Out (CBAM off; 2.3, 2.4) |
+| 8.6 | 2.6 (parked, not deleted) | 8.10 | 3.6 | 10.1–10.7 | 5.3–5.9 |
+| 8.7 | 3.3 (flow only; others stay with their parked clients) | 8.11 | 3.7 | | |
+| 8.8 | 3.5 | | | | |
+
+## Second review (7 December): where each point is handled
+
+| Point | Item |
+|---|---|
+| Records need a number, a unit and a period | 4C |
+| Uploads accept PDF, JPEG and PNG only | 4B.2 |
+| The free reader cannot read photos or scans | 4D |
+| Menu built around supplier and buyer roles | 4H (D5) |
+| Fixed document categories; fields that do not fit are lost | 4B.5, 4C.6, 4E.6 |
+| Keep APIs, keys, webhooks, connectors, SSO, entity matching, confidence and correction history | 2.9, 2.11, 4E.3, 4E.13, 4G.2, 4G.3 |
+| Schema discovery: assess the capability apart from the experiment | 2.6, 4B.5 |
+| Faded images: explicit uncertainty, not invented values | Rule 12, 4D.6 |
+| Keep within-document validation | 3.4, 4F.1, 4F.3 |
+| Missing-value estimation, graph strategy, regulatory mapping | Left out |
+| Master plan as the governing roadmap | 0.2, 3.7 |
+| Check production usage before disabling | 1.1 |
+| Promise grows with tested support | Rule 13, 4B.13, 5.1 |

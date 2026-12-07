@@ -13,3 +13,12 @@ system — for that, see the [README](../../README.md), [CLAUDE.md](../../CLAUDE
 | MARKETING_UPDATE_PLAN.md | Marketing site reconciliation |
 | PROD_FIX.md | July 2026 production hardening |
 | SECURITY_FIX_PLAN.md | Security review remediation (complete) |
+| refocus-todo-2026-11-30.md | First refocus to-do (30 Nov 2026), replaced on 7 Dec 2026 by [refocus-todo.md](../refocus-todo.md); every item is mapped there |
+
+## Parked features
+
+Switched off, code kept, data kept. Filled in by refocus to-do item 2.15: each switch, what it covers, and how to turn it back on.
+
+## Archived code
+
+Removed from the code, restorable from the tag `pre-refocus-2026-12` with `git checkout pre-refocus-2026-12 -- <paths>`. Filled in by refocus to-do item 3.8.

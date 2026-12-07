@@ -1,5 +1,7 @@
 # Engineering to-do
 
+> **7 December 2026: [`refocus-todo.md`](refocus-todo.md) now sets the order of all work.** Open items here are done only where that file places them. CBAM is being switched off, so the CBAM items in B (B1, B2, B3a, B4) are paused and appear there under "Left out". C1 (passkeys) and C2 (master-plan maths) are left out by the purpose rule. C4 (paid AI per customer) stays parked. The owner's quarterly restore drill in E stays: it keeps the data safe.
+
 Created 30 September 2026. Code and review work only. The owner's own items (domain, Resend, legal and company details, Supabase Pro, real inboxes) are tracked in `docs/marketing/todo.md` and memory, not here.
 
 Suggested order: A1 and A3 first (small; A1 corrects wrong information shown to importers), then A2, then A4.

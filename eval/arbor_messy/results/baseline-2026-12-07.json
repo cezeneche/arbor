@@ -1,0 +1,7351 @@
+[
+ {
+  "id": "01",
+  "file": "01_rechnung_de.pdf",
+  "type": "SUPPLIER_INVOICE",
+  "stage": "done",
+  "started": 1796679293272,
+  "ms": 1832,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [],
+  "quality": null,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "empfänger:\nRechnungsdatum: 14.02.2026 | Midland Precision Engineering Ltd\nLieferbedingung: CIF Immingham | EORI:"
+   },
+   {
+    "name": "importer_eori",
+    "value": "GB417283950000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "Lieferbedingung: CIF Immingham | EORI: GB417283950000\nWarennummer | Bezeichnung | Nettogewich"
+   },
+   {
+    "name": "invoice_number",
+    "value": "RW-2026-004417",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "g · Deutschland\nRECHNUNG\nRechnungs-Nr.: RW-2026-004417 | Rechnungsempfänger:\nRechnungsdatum: 1"
+   },
+   {
+    "name": "invoice_date",
+    "value": "2026-02-14",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "7 | Rechnungsempfänger:\nRechnungsdatum: 14.02.2026 | Midland Precision Engineering Ltd\nLie"
+   },
+   {
+    "name": "origin_country",
+    "value": "DE",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "0 kg | 7.838,00\nUrsprungsland der Ware: DE\nDirekte Emissionen (spezifisch): Grobbl"
+   },
+   {
+    "name": "incoterm",
+    "value": "CIF",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "cision Engineering Ltd\nLieferbedingung: CIF Immingham | EORI: GB417283950000\nWarenn"
+   },
+   {
+    "name": "lines[0].cn_code",
+    "value": "72085120",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "Bezeichnung | Nettogewicht | Preis EUR\n7208 51 20 | Grobblech S355J2+N 25 mm | 24.500,00"
+   },
+   {
+    "name": "lines[0].description",
+    "value": "Grobblech S355J2+N 25 mm",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "| Nettogewicht | Preis EUR\n7208 51 20 | Grobblech S355J2+N 25 mm | 24.500,00 kg | 18.375,00\n7214 99 10 |"
+   },
+   {
+    "name": "lines[0].net_mass_kg",
+    "value": "24500",
+    "unit": "kg",
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "7208 51 20 | Grobblech S355J2+N 25 mm | 24.500,00 kg | 18.375,00\n7214 99 10 | Stabstahl C45"
+   },
+   {
+    "name": "lines[0].origin_country",
+    "value": "DE",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "0 kg | 7.838,00\nUrsprungsland der Ware: DE\nDirekte Emissionen (spezifisch): Grobbl"
+   },
+   {
+    "name": "lines[1].cn_code",
+    "value": "72149910",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "55J2+N 25 mm | 24.500,00 kg | 18.375,00\n7214 99 10 | Stabstahl C45 rund 60 mm | 8.250,50 k"
+   },
+   {
+    "name": "lines[1].description",
+    "value": "Stabstahl C45 rund 60 mm",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "| 24.500,00 kg | 18.375,00\n7214 99 10 | Stabstahl C45 rund 60 mm | 8.250,50 kg | 7.838,00\nUrsprungsland"
+   },
+   {
+    "name": "lines[1].net_mass_kg",
+    "value": "8250.5",
+    "unit": "kg",
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "7214 99 10 | Stabstahl C45 rund 60 mm | 8.250,50 kg | 7.838,00\nUrsprungsland der Ware: DE\nD"
+   },
+   {
+    "name": "lines[1].origin_country",
+    "value": "DE",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "0 kg | 7.838,00\nUrsprungsland der Ware: DE\nDirekte Emissionen (spezifisch): Grobbl"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "lines[0].net_mass_kg",
+     "value": 24500,
+     "unit": "kg",
+     "periodStart": "2026-02-14T00:00:00.000Z",
+     "periodEnd": "2026-02-14T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[1].net_mass_kg",
+     "value": 8250.5,
+     "unit": "kg",
+     "periodStart": "2026-02-14T00:00:00.000Z",
+     "periodEnd": "2026-02-14T23:59:59.999Z"
+    }
+   ],
+   "casePayload": {
+    "payload": {
+     "ref": null,
+     "case": {
+      "importer_eori": "GB417283950000",
+      "importer_name": "Midland Precision Engineering Ltd",
+      "reporting_year": 2026,
+      "reporting_quarter": 1,
+      "jurisdiction": "UK",
+      "owner_ref": null
+     },
+     "shipment": {
+      "origin_country": "DE",
+      "entry_reference": null,
+      "incoterm": "CIF",
+      "import_date": "2026-02-14"
+     },
+     "lines": [
+      {
+       "lineIndex": 0,
+       "cn_code": "72085120",
+       "product_description": "Grobblech S355J2+N 25 mm",
+       "net_mass_kg": 24500,
+       "origin_country": "DE",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 1,
+       "cn_code": "72149910",
+       "product_description": "Stabstahl C45 rund 60 mm",
+       "net_mass_kg": 8250.5,
+       "origin_country": "DE",
+       "installation_id": null,
+       "emissions": null
+      }
+     ],
+     "evidence": null
+    },
+    "problems": []
+   }
+  }
+ },
+ {
+  "id": "02",
+  "file": "02_invoice_mixed_units.pdf",
+  "type": "SUPPLIER_INVOICE",
+  "stage": "done",
+  "started": 1796679295105,
+  "ms": 29,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "code_matched_by_order:lines[0].cn_code",
+   "code_matched_by_order:lines[1].cn_code",
+   "code_matched_by_order:lines[2].cn_code",
+   "arbiter_conflict:lines:invoice_parser!=rule",
+   "repair_failed:incoterm"
+  ],
+  "quality": null,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "Midland Precision Eng. Ltd",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "09 | No: BCB/10293\nDate: 05/04/2026\nTo: Midland Precision Eng. Ltd, Wolverhampton\nYour PO: MPE-PO-5521\nIte"
+   },
+   {
+    "name": "invoice_number",
+    "value": "BCB/10293",
+    "unit": null,
+    "conf": 0.86,
+    "flagged": false,
+    "why": null,
+    "src": "wick B66 1AB · VAT GB 112 4456 09 | No: BCB/10293\nDate: 05/04/2026\nTo: Midland Precision"
+   },
+   {
+    "name": "invoice_date",
+    "value": "2026-04-05",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "AT GB 112 4456 09 | No: BCB/10293\nDate: 05/04/2026\nTo: Midland Precision Eng. Ltd, Wolverh"
+   },
+   {
+    "name": "origin_country",
+    "value": "GB",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "0 11 / 7214 91 10 / 7604 29 10. Origin: United Kingdom (all)."
+   },
+   {
+    "name": "lines[0].cn_code",
+    "value": "72155011",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "code_matched_by_order:lines[0].cn_code; confidence_below_threshold:0.60; arbiter_conflict:lines:invoice_parser!=rule",
+    "src": "OTAL | 4,890 | kg | £6,738.00\nCN codes: 7215 50 11 / 7214 91 10 / 7604 29 10. Origin: Unit"
+   },
+   {
+    "name": "lines[0].description",
+    "value": "Bright steel bar 60mm EN8",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "on | Qty | Unit | Rate | Amount\nBS-60 | Bright steel bar 60mm EN8 | 2.4 | t | £1,045.00 | £2,508.00\nFL-50"
+   },
+   {
+    "name": "lines[0].net_mass_kg",
+    "value": "2400",
+    "unit": "kg",
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "unt\nBS-60 | Bright steel bar 60mm EN8 | 2.4 | t | £1,045.00 | £2,508.00\nFL-5010 | F"
+   },
+   {
+    "name": "lines[0].origin_country",
+    "value": "GB",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "0 11 / 7214 91 10 / 7604 29 10. Origin: United Kingdom (all)."
+   },
+   {
+    "name": "lines[1].cn_code",
+    "value": "72149110",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "code_matched_by_order:lines[1].cn_code; confidence_below_threshold:0.60",
+    "src": "| kg | £6,738.00\nCN codes: 7215 50 11 / 7214 91 10 / 7604 29 10. Origin: United Kingdom (a"
+   },
+   {
+    "name": "lines[1].description",
+    "value": "Flat 50x10 S275",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "4 | t | £1,045.00 | £2,508.00\nFL-5010 | Flat 50x10 S275 | 1,850 | kg | £0.92 | £1,702.00\nAL-608"
+   },
+   {
+    "name": "lines[1].net_mass_kg",
+    "value": "1850",
+    "unit": "kg",
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "| £2,508.00\nFL-5010 | Flat 50x10 S275 | 1,850 | kg | £0.92 | £1,702.00\nAL-6082 | Alu"
+   },
+   {
+    "name": "lines[1].origin_country",
+    "value": "GB",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "0 11 / 7214 91 10 / 7604 29 10. Origin: United Kingdom (all)."
+   },
+   {
+    "name": "lines[2].cn_code",
+    "value": "76042910",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "code_matched_by_order:lines[2].cn_code; confidence_below_threshold:0.60",
+    "src": ".00\nCN codes: 7215 50 11 / 7214 91 10 / 7604 29 10. Origin: United Kingdom (all)."
+   },
+   {
+    "name": "lines[2].description",
+    "value": "Alu round 6082-T6 40mm",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ",850 | kg | £0.92 | £1,702.00\nAL-6082 | Alu round 6082-T6 40mm | 640 | kg | £3.95 | £2,528.00\nTOTAL |"
+   },
+   {
+    "name": "lines[2].net_mass_kg",
+    "value": "640",
+    "unit": "kg",
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "2.00\nAL-6082 | Alu round 6082-T6 40mm | 640 | kg | £3.95 | £2,528.00\nTOTAL | 4,890"
+   },
+   {
+    "name": "lines[2].origin_country",
+    "value": "GB",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "0 11 / 7214 91 10 / 7604 29 10. Origin: United Kingdom (all)."
+   },
+   {
+    "name": "incoterm",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:incoterm; value_not_found:the document was read but this field was not found",
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "lines[0].net_mass_kg",
+     "value": 2400,
+     "unit": "kg",
+     "periodStart": "2026-04-05T00:00:00.000Z",
+     "periodEnd": "2026-04-05T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[1].net_mass_kg",
+     "value": 1850,
+     "unit": "kg",
+     "periodStart": "2026-04-05T00:00:00.000Z",
+     "periodEnd": "2026-04-05T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[2].net_mass_kg",
+     "value": 640,
+     "unit": "kg",
+     "periodStart": "2026-04-05T00:00:00.000Z",
+     "periodEnd": "2026-04-05T23:59:59.999Z"
+    }
+   ],
+   "casePayload": {
+    "payload": null,
+    "problems": [
+     "No importer EORI was confirmed, so no case was opened. Add the importer’s EORI to open it."
+    ]
+   }
+  }
+ },
+ {
+  "id": "03",
+  "file": "03_delivery_note.pdf",
+  "type": "DELIVERY_NOTE",
+  "stage": "done",
+  "started": 1796679295135,
+  "ms": 184,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job3",
+   "tier": "B"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "DELIVERY_NOTE",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "shipper_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "consignee_name",
+    "value": "Midland Precision Engineering Limited",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Consignee: Midland Precision Engineering Limited PO ref MPE-PO-5498"
+   },
+   {
+    "name": "delivery_date",
+    "value": "18 Mar 2026",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "DN 88213-B Despatch: 11 Mar 2026 Delivered: 18 Mar 2026"
+   },
+   {
+    "name": "delivery_note_reference",
+    "value": "88213-B",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "DN 88213-B Despatch: 11 Mar 2026 Delivered: 18 Mar 2026"
+   },
+   {
+    "name": "line_items",
+    "value": "[{\"description\":\"Welded tube 48.3 x 3.2 S235\",\"quantity\":\"12\",\"unit\":\"bundles\"},{\"description\":\"Welded tube 60.3 x 3.6 S235\",\"quantity\":\"6.75\",\"unit\":\"MT\"},{\"description\":\"End caps 48mm\",\"quantity\":\"4,000\",\"unit\":\"pcs\"},{\"description\":\"Packing timber (returnable)\",\"quantity\":\"310\",\"unit\":\"lbs\"}]",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Check each line against the document.",
+    "src": "Pos | Goods | Quantity | UoM\n1 | Welded tube 48.3 x 3.2 S235 | 12 | bundles\n2 | Welded tube 60.3 x 3.6 S235 | 6.75 | MT\n3 | End caps 48mm | 4,000 | pcs\n4 | Packing timber (returnable) | 310 | lbs"
+   },
+   {
+    "name": "purchase_order_reference",
+    "value": "MPE-PO-5498",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Consignee: Midland Precision Engineering Limited PO ref MPE-PO-5498"
+   },
+   {
+    "name": "freight_invoice_reference",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "No numeric fields with values to confirm. At least one numeric field is required."
+  }
+ },
+ {
+  "id": "04",
+  "file": "04_customs_declaration.pdf",
+  "type": "CUSTOMS_DECLARATION",
+  "stage": "done",
+  "started": 1796679295320,
+  "ms": 18,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "arbiter_conflict:lines:customs_parser!=rule",
+   "repair_failed:invoice_number",
+   "repair_failed:incoterm"
+  ],
+  "quality": null,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "-03-19 | Procedure: 40 00 000\nImporter: MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000\nExporter: BORUSAN MANNESMANN BORU SAN."
+   },
+   {
+    "name": "importer_eori",
+    "value": "GB417283950000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000\nExporter: BORUSAN MANNESMANN BORU SAN."
+   },
+   {
+    "name": "operator_name",
+    "value": "BORUSAN MANNESMANN BORU SAN. VE TIC. A.S., Istanbul, TR",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "RING LTD EORI: GB417283950000\nExporter: BORUSAN MANNESMANN BORU SAN. VE TIC. A.S., Istanbul, TR\nCountry of dispatch: TR | Delivery term"
+   },
+   {
+    "name": "invoice_date",
+    "value": "2026-03-19",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "r: 26GB7KQ2M4X81L9AR3\nDeclaration date: 2026-03-19 | Acceptance date: 2026-03-19 | Procedu"
+   },
+   {
+    "name": "origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "teel, OD <= 168.3 mm\nCountry of origin: TR Gross mass (kg): 12 480.500 Net mass (k"
+   },
+   {
+    "name": "entry_reference",
+    "value": "26GB7KQ2M4X81L9AR3",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "H1) - UK CDS\nMovement Reference Number: 26GB7KQ2M4X81L9AR3\nDeclaration date: 2026-03-19  Acceptanc"
+   },
+   {
+    "name": "lines[0].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": true,
+    "why": "arbiter_conflict:lines:customs_parser!=rule",
+    "src": "try: GBIMM\nGOODS ITEM 1\nCommodity code: 7306 30 77 80\nDescription: Welded circular tubes, non"
+   },
+   {
+    "name": "lines[0].description",
+    "value": "Welded circular tubes, non-alloy steel, OD <= 168.3 mm",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[0].net_mass_kg",
+    "value": "12200",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "ss mass (kg): 12 480.500 Net mass (kg): 12 200.000 Statistical value: GBP 10,614\nGOODS ITE"
+   },
+   {
+    "name": "lines[0].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[0].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[0].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[1].cn_code",
+    "value": "73079311",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "GBP 10,614\nGOODS ITEM 2\nCommodity code: 7307 93 11 00\nDescription: Butt welding elbows, steel"
+   },
+   {
+    "name": "lines[1].description",
+    "value": "Butt welding elbows, steel",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[1].net_mass_kg",
+    "value": "1275.25",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "oss mass (kg): 1 310.000 Net mass (kg): 1 275.250 Statistical value: GBP 3,980"
+   },
+   {
+    "name": "lines[1].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[1].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[1].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "invoice_number",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_number; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "incoterm",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:incoterm; value_not_found:the document was read but this field was not found",
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "lines[0].net_mass_kg",
+     "value": 12200,
+     "unit": "kg",
+     "periodStart": "2026-03-19T00:00:00.000Z",
+     "periodEnd": "2026-03-19T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[0].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-03-19T00:00:00.000Z",
+     "periodEnd": "2026-03-19T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[1].net_mass_kg",
+     "value": 1275.25,
+     "unit": "kg",
+     "periodStart": "2026-03-19T00:00:00.000Z",
+     "periodEnd": "2026-03-19T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[1].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-03-19T00:00:00.000Z",
+     "periodEnd": "2026-03-19T23:59:59.999Z"
+    }
+   ],
+   "casePayload": {
+    "payload": {
+     "ref": null,
+     "case": {
+      "importer_eori": "GB417283950000",
+      "importer_name": "MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000",
+      "reporting_year": 2026,
+      "reporting_quarter": 1,
+      "jurisdiction": "UK",
+      "owner_ref": null
+     },
+     "shipment": {
+      "origin_country": "TR",
+      "entry_reference": "26GB7KQ2M4X81L9AR3",
+      "incoterm": null,
+      "import_date": "2026-03-19"
+     },
+     "lines": [
+      {
+       "lineIndex": 0,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tubes, non-alloy steel, OD <= 168.3 mm",
+       "net_mass_kg": 12200,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 1,
+       "cn_code": "73079311",
+       "product_description": "Butt welding elbows, steel",
+       "net_mass_kg": 1275.25,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      }
+     ],
+     "evidence": null
+    },
+    "problems": []
+   }
+  }
+ },
+ {
+  "id": "05",
+  "file": "05_supplier_emissions.pdf",
+  "type": "CBAM_DECLARATION",
+  "stage": "done",
+  "started": 1796679295339,
+  "ms": 27,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "arbiter_conflict:lines:invoice_parser!=rule",
+   "repair_failed:invoice_number",
+   "repair_failed:invoice_date",
+   "repair_failed:incoterm"
+  ],
+  "quality": null,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "January 2026 to 30 June 2026\nDeclarant: Midland Precision Engineering Ltd Reference: TOS/EM/2026/118\nGoods: Hot-r"
+   },
+   {
+    "name": "operator_name",
+    "value": "Tosyalı Demir Çelik San. A.Ş.",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "missions (Reg. (EU) 2023/956)\nOperator: Tosyalı Demir Çelik San. A.Ş. Installation: Osmaniye EAF Works (TR-OS"
+   },
+   {
+    "name": "origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "ks (TR-OSM-0031)\nCountry of production: Türkiye | Production period: 1 January 2026 to 3"
+   },
+   {
+    "name": "lines[0].cn_code",
+    "value": "72139110",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": true,
+    "why": "arbiter_conflict:lines:invoice_parser!=rule",
+    "src": ": Hot-rolled bars and rods in coils, CN 7213 91 10\nQuantity supplied in period: 412.6 tonn"
+   },
+   {
+    "name": "lines[0].net_mass_kg",
+    "value": "412600",
+    "unit": "kg",
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "7213 91 10\nQuantity supplied in period: 412.6 tonnes\nSpecific direct embedded emissions: 0.4"
+   },
+   {
+    "name": "lines[0].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "ks (TR-OSM-0031)\nCountry of production: Türkiye | Production period: 1 January 2026 to 3"
+   },
+   {
+    "name": "lines[0].direct_embedded_kgco2e",
+    "value": "169990",
+    "unit": "kg_co2e",
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "CO2e/t\nTotal direct embedded emissions: 169.99 tCO2e\nMethod: actual data, installation-level"
+   },
+   {
+    "name": "lines[0].emissions_method",
+    "value": "ACTUAL",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "direct embedded emissions: 169.99 tCO2e\nMethod: actual data, installation-level monitoring (Tier 2)"
+   },
+   {
+    "name": "invoice_number",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_number; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "invoice_date",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_date; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "incoterm",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:incoterm; value_not_found:the document was read but this field was not found",
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "asks for the dates",
+   "reason": "the document states none that can be read"
+  }
+ },
+ {
+  "id": "06",
+  "file": "06_electricity_uk_dates.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1796679295367,
+  "ms": 105,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job6",
+   "tier": "A"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "ELECTRICITY_BILL",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Account holder: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "site_address",
+    "value": "North Works, Bilston WV14 8AA",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Supply address: North Works, Bilston WV14 8AA"
+   },
+   {
+    "name": "meter_reference",
+    "value": "20 0001 2345 678",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "MPAN: 20 0001 2345 678"
+   },
+   {
+    "name": "period_start",
+    "value": "01/03/2026",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "period_end",
+    "value": "31/03/2026",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": "48,250",
+    "unit": "kWh",
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Total electricity used: 48,250 kWh"
+   },
+   {
+    "name": "read_type",
+    "value": "ACTUAL",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Read type: Actual"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Severn Valley Energy",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Taken from the top of the page.",
+    "src": "Severn Valley Energy"
+   },
+   {
+    "name": "invoice_number",
+    "value": "SVE-778120",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice SVE-778120"
+   },
+   {
+    "name": "invoice_date",
+    "value": "04/04/2026",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice date 04/04/2026"
+   },
+   {
+    "name": "tariff_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "unit_rate_p_per_kwh",
+    "value": "24.61",
+    "unit": "p/kWh",
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh Standing charge 92.1p/day VAT reg GB 882 1133 02"
+   },
+   {
+    "name": "standing_charge",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "vat_number",
+    "value": "GB 882 1133 02",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh Standing charge 92.1p/day VAT reg GB 882 1133 02"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "total_consumption_kwh",
+     "value": 173700,
+     "unit": "mj",
+     "periodStart": "2026-03-01T00:00:00.000Z",
+     "periodEnd": "2026-03-31T00:00:00.000Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "07",
+  "file": "07_electricity_south_works.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1796679295473,
+  "ms": 8,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job7",
+   "tier": "A"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "ELECTRICITY_BILL",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Account holder: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "site_address",
+    "value": "South Works, Dudley DY2 9QF",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Supply address: South Works, Dudley DY2 9QF"
+   },
+   {
+    "name": "meter_reference",
+    "value": "20 0009 8765 432",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "MPAN: 20 0009 8765 432"
+   },
+   {
+    "name": "period_start",
+    "value": "01/03/2026",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "period_end",
+    "value": "31/03/2026",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": "17,905",
+    "unit": "kWh",
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Total electricity used: 17,905 kWh"
+   },
+   {
+    "name": "read_type",
+    "value": "ACTUAL",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Read type: Actual"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Severn Valley Energy",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Taken from the top of the page.",
+    "src": "Severn Valley Energy"
+   },
+   {
+    "name": "invoice_number",
+    "value": "SVE-778121",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice SVE-778121"
+   },
+   {
+    "name": "invoice_date",
+    "value": "04/04/2026",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice date 04/04/2026"
+   },
+   {
+    "name": "tariff_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "unit_rate_p_per_kwh",
+    "value": "24.61",
+    "unit": "p/kWh",
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh Standing charge 92.1p/day VAT reg GB 882 1133 02"
+   },
+   {
+    "name": "standing_charge",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "vat_number",
+    "value": "GB 882 1133 02",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh Standing charge 92.1p/day VAT reg GB 882 1133 02"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "total_consumption_kwh",
+     "value": 64458,
+     "unit": "mj",
+     "periodStart": "2026-03-01T00:00:00.000Z",
+     "periodEnd": "2026-03-31T00:00:00.000Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "08",
+  "file": "08_gas_bill.pdf",
+  "type": "GAS_BILL",
+  "stage": "done",
+  "started": 1796679295482,
+  "ms": 15,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job8",
+   "tier": "B"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "GAS_BILL",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Customer: Midland Precision Engineering Ltd, North Works, Bilston"
+   },
+   {
+    "name": "site_address",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "meter_reference",
+    "value": "9912345607",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "MPRN 9912345607 Invoice AG-55190 Dated 7th April 2026"
+   },
+   {
+    "name": "period_start",
+    "value": "1st March 2026",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Period 1st March 2026 - 31st March 2026"
+   },
+   {
+    "name": "period_end",
+    "value": "31st March 2026",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Period 1st March 2026 - 31st March 2026"
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": "69,528",
+    "unit": "kWh",
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Energy used: 69,528 kWh Read type: Actual"
+   },
+   {
+    "name": "read_type",
+    "value": "ACTUAL",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Energy used: 69,528 kWh Read type: Actual"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Albion Gas Supply",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Taken from the top of the page.",
+    "src": "Albion Gas Supply"
+   },
+   {
+    "name": "invoice_number",
+    "value": "AG-55190",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "MPRN 9912345607 Invoice AG-55190 Dated 7th April 2026"
+   },
+   {
+    "name": "invoice_date",
+    "value": "7th April 2026",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "MPRN 9912345607 Invoice AG-55190 Dated 7th April 2026"
+   },
+   {
+    "name": "total_consumption_m3",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "calorific_value",
+    "value": "39.4",
+    "unit": "MJ/m3",
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Calorific value 39.4 MJ/m3 Volume correction 1.02264"
+   },
+   {
+    "name": "calorific_value_unit",
+    "value": "MJ/m3",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Calorific value 39.4 MJ/m3 Volume correction 1.02264"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "B",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "total_consumption_kwh",
+     "value": 250300.80000000002,
+     "unit": "mj",
+     "periodStart": "2026-03-01T00:00:00.000Z",
+     "periodEnd": "2026-03-31T00:00:00.000Z"
+    },
+    {
+     "fieldName": "calorific_value",
+     "value": 39.4,
+     "unit": "mj/m3",
+     "periodStart": "2026-03-01T00:00:00.000Z",
+     "periodEnd": "2026-03-31T00:00:00.000Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "09",
+  "file": "09_freight_lbs.pdf",
+  "type": "FREIGHT_INVOICE",
+  "stage": "done",
+  "started": 1796679295498,
+  "ms": 35,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job9",
+   "tier": "B"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "FREIGHT_INVOICE",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "carrier_name",
+    "value": "TransAnatolia Freight",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Taken from the top of the page.",
+    "src": "TransAnatolia Freight"
+   },
+   {
+    "name": "shipper_name",
+    "value": "Borusan Mannesmann",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Shipper: Borusan Mannesmann Consignee: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "consignee_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Shipper: Borusan Mannesmann Consignee: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "origin_city",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "origin_country",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "destination_city",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "destination_country",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "mode_of_transport",
+    "value": "SEA",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "From Gemlik, Turkey to Immingham, United Kingdom Mode: SEA Vessel MV Marmara Star"
+   },
+   {
+    "name": "shipment_weight",
+    "value": "27,514",
+    "unit": "lbs",
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Chargeable weight 27,514 lbs (container TCLU 448812-0)"
+   },
+   {
+    "name": "weight_unit",
+    "value": "lbs",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Chargeable weight 27,514 lbs (container TCLU 448812-0)"
+   },
+   {
+    "name": "shipment_date",
+    "value": "12/03/2026",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Shipment date 12/03/2026"
+   },
+   {
+    "name": "invoice_number",
+    "value": "TAF-30077",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Freight invoice TAF-30077"
+   },
+   {
+    "name": "invoice_date",
+    "value": "07/04/2026",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice date 07/04/2026"
+   },
+   {
+    "name": "multimodal_leg_breakdown",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "distance_km",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "container_reference",
+    "value": "TCLU 448812-0",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Chargeable weight 27,514 lbs (container TCLU 448812-0)"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "B",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "shipment_weight",
+     "value": 12480.130288,
+     "unit": "kg",
+     "periodStart": "2026-03-12T00:00:00.000Z",
+     "periodEnd": "2026-03-12T23:59:59.999Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "10",
+  "file": "10_purchase_order.pdf",
+  "type": "PURCHASE_ORDER",
+  "stage": "done",
+  "started": 1796679295534,
+  "ms": 23,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job10",
+   "tier": "A"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "PURCHASE_ORDER",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "buyer_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Buyer: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Black Country Bar and Section Company",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Supplier: Black Country Bar and Section Company"
+   },
+   {
+    "name": "po_number",
+    "value": "MPE-PO-5521",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "PURCHASE ORDER MPE-PO-5521"
+   },
+   {
+    "name": "po_date",
+    "value": "28/03/2026",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Date: 28/03/2026 Required: 10/04/2026 Currency GBP"
+   },
+   {
+    "name": "line_items",
+    "value": "[{\"description\":\"Bright steel bar 60mm EN8\",\"quantity\":\"2.4\",\"unit\":\"tonnes\",\"unit_price\":\"1045.00\"},{\"description\":\"Flat 50x10 S275\",\"quantity\":\"1.85\",\"unit\":\"tonnes\",\"unit_price\":\"920.00\"},{\"description\":\"Alu 6082-T6 40mm\",\"quantity\":\"640\",\"unit\":\"kg\",\"unit_price\":\"3.95\"}]",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Check each line against the document.",
+    "src": "Line | Description | Qty | Unit | Price\n1 | Bright steel bar 60mm EN8 | 2.4 | tonnes | 1045.00\n2 | Flat 50x10 S275 | 1.85 | tonnes | 920.00\n3 | Alu 6082-T6 40mm | 640 | kg | 3.95"
+   },
+   {
+    "name": "currency",
+    "value": "GBP",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Nothing on the page labels this.",
+    "src": "Date: 28/03/2026 Required: 10/04/2026 Currency GBP"
+   },
+   {
+    "name": "delivery_due_date",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "No numeric fields with values to confirm. At least one numeric field is required."
+  }
+ },
+ {
+  "id": "11",
+  "file": "11_rego_certificate.pdf",
+  "type": "RENEWABLE_CERTIFICATE",
+  "stage": "done",
+  "started": 1796679295558,
+  "ms": 54,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job11",
+   "tier": "B"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "RENEWABLE_CERTIFICATE",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "certificate_type",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "issuing_body",
+    "value": "Ofgem",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Issued by Ofgem"
+   },
+   {
+    "name": "certificate_number",
+    "value": "R01234GBWF0326000118",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Certificate R01234GBWF0326000118"
+   },
+   {
+    "name": "holder_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Holder: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "vintage_year",
+    "value": "2026",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Vintage 2026 Quantity 45 MWh Valid until 31 March 2027"
+   },
+   {
+    "name": "quantity_mwh",
+    "value": "45",
+    "unit": "MWh",
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Vintage 2026 Quantity 45 MWh Valid until 31 March 2027"
+   },
+   {
+    "name": "technology_type",
+    "value": "Onshore wind",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Technology: Onshore wind Country of generation: United Kingdom"
+   },
+   {
+    "name": "generation_country",
+    "value": "United Kingdom",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Technology: Onshore wind Country of generation: United Kingdom"
+   },
+   {
+    "name": "expiry_date",
+    "value": "31 March 2027",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Vintage 2026 Quantity 45 MWh Valid until 31 March 2027"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "B",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "quantity_mwh",
+     "value": 162000,
+     "unit": "mj",
+     "periodStart": "2026-01-01T00:00:00.000Z",
+     "periodEnd": "2026-12-31T23:59:59.999Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "12",
+  "file": "12_waste_note.pdf",
+  "type": "WASTE_RECORD",
+  "stage": "done",
+  "started": 1796679295614,
+  "ms": 72,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job12",
+   "tier": "B"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "WASTE_RECORD",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "entity_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Producer: Midland Precision Engineering Ltd, North Works"
+   },
+   {
+    "name": "site_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "waste_type",
+    "value": "steel swarf and turnings, EWC 12 01 01 (non-hazardous)",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Waste: steel swarf and turnings, EWC 12 01 01 (non-hazardous)"
+   },
+   {
+    "name": "waste_classification",
+    "value": "NON_HAZARDOUS",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Nothing on the page labels this.",
+    "src": "Waste: steel swarf and turnings, EWC 12 01 01 (non-hazardous)"
+   },
+   {
+    "name": "quantity",
+    "value": "3.2",
+    "unit": "tonnes",
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 3.2 tonnes Disposal: recycling Period 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "unit",
+    "value": "tonnes",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 3.2 tonnes Disposal: recycling Period 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "disposal_method",
+    "value": "RECYCLING",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 3.2 tonnes Disposal: recycling Period 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "contractor_name",
+    "value": "Pennine Metals Recycling Ltd",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Carrier: Pennine Metals Recycling Ltd, licence CBDU 88120"
+   },
+   {
+    "name": "contractor_licence",
+    "value": "CBDU 88120",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Carrier: Pennine Metals Recycling Ltd, licence CBDU 88120"
+   },
+   {
+    "name": "period_start",
+    "value": "01/03/2026",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 3.2 tonnes Disposal: recycling Period 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "period_end",
+    "value": "31/03/2026",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 3.2 tonnes Disposal: recycling Period 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "record_reference",
+    "value": "WTN-60418",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Duty of Care: Waste Transfer Note WTN-60418"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "B",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "quantity",
+     "value": 3200,
+     "unit": "kg",
+     "periodStart": "2026-03-01T00:00:00.000Z",
+     "periodEnd": "2026-03-31T00:00:00.000Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "13",
+  "file": "13_fuel_receipt_photo.jpg",
+  "type": "FUEL_RECEIPT",
+  "stage": "done",
+  "started": 1796679295687,
+  "ms": 2,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job13",
+   "tier": "B"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "FUEL_RECEIPT",
+  "truncated": false,
+  "notes": "This is a photo or a scan, and Arbor cannot read pictures of text yet.",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "purchaser_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "fuel_type",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "quantity",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "unit",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "purchase_date",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "supplier_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "receipt_or_invoice_number",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "use_type",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "site_or_vehicle_reference",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "asks for the dates",
+   "reason": "the document states none that can be read"
+  }
+ },
+ {
+  "id": "14",
+  "file": "14_delivery_note_scan.pdf",
+  "type": "DELIVERY_NOTE",
+  "stage": "done",
+  "started": 1796679295690,
+  "ms": 2,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job14",
+   "tier": "B"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "DELIVERY_NOTE",
+  "truncated": false,
+  "notes": "This is a photo or a scan, and Arbor cannot read pictures of text yet.",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "shipper_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "consignee_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "delivery_date",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "delivery_note_reference",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "line_items",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "purchase_order_reference",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "freight_invoice_reference",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "asks for the dates",
+   "reason": "the document states none that can be read"
+  }
+ },
+ {
+  "id": "15",
+  "file": "15_invoice_photo.jpg",
+  "type": "SUPPLIER_INVOICE",
+  "stage": "done",
+  "started": 1796679295693,
+  "ms": 0,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": false,
+   "reason": "unreadable"
+  },
+  "threw": null,
+  "jobError": "This is a photo or a scan, and Arbor cannot read pictures of text yet.",
+  "confirmedType": null,
+  "truncated": null,
+  "notes": null,
+  "docFlags": null,
+  "quality": null,
+  "fields": [],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "nothing extracted"
+  }
+ },
+ {
+  "id": "16",
+  "file": "16_unreadable_photo.jpg",
+  "type": "CUSTOMS_DECLARATION",
+  "stage": "done",
+  "started": 1796679295694,
+  "ms": 1,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": false,
+   "reason": "unreadable"
+  },
+  "threw": null,
+  "jobError": "This is a photo or a scan, and Arbor cannot read pictures of text yet.",
+  "confirmedType": null,
+  "truncated": null,
+  "notes": null,
+  "docFlags": null,
+  "quality": null,
+  "fields": [],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "nothing extracted"
+  }
+ },
+ {
+  "id": "17",
+  "file": "17_electricity_estimated_scan.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1796679295695,
+  "ms": 3,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job17",
+   "tier": "B"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "ELECTRICITY_BILL",
+  "truncated": false,
+  "notes": "This is a photo or a scan, and Arbor cannot read pictures of text yet.",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "site_address",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "meter_reference",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "period_start",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "period_end",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "read_type",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "supplier_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "invoice_number",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "invoice_date",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "tariff_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "unit_rate_p_per_kwh",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "standing_charge",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "vat_number",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "asks for the dates",
+   "reason": "the document states none that can be read"
+  }
+ },
+ {
+  "id": "18",
+  "file": "18_production_log_handwritten.jpg",
+  "type": "PRODUCTION_LOG",
+  "stage": "done",
+  "started": 1796679295699,
+  "ms": 3,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job18",
+   "tier": "B"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "PRODUCTION_LOG",
+  "truncated": false,
+  "notes": "This is a photo or a scan, and Arbor cannot read pictures of text yet.",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "entity_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "site_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "product_type",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "product_specification",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "quantity_produced",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "unit",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "period_start",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "period_end",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "process_stage",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "log_or_batch_reference",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "energy_consumption_total",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "energy_unit",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "asks for the dates",
+   "reason": "the document states none that can be read"
+  }
+ },
+ {
+  "id": "19",
+  "file": "19_deliveries.xlsx",
+  "stage": "upload",
+  "status": "REJECTED_AT_UPLOAD",
+  "ms": 0,
+  "started": 1796679295702,
+  "fields": [],
+  "records": []
+ },
+ {
+  "id": "20",
+  "file": "20_fuel_log.csv",
+  "stage": "upload",
+  "status": "REJECTED_AT_UPLOAD",
+  "ms": 0,
+  "started": 1796679295702,
+  "fields": [],
+  "records": []
+ },
+ {
+  "id": "21",
+  "file": "21_meter_export_eu.csv",
+  "stage": "upload",
+  "status": "REJECTED_AT_UPLOAD",
+  "ms": 0,
+  "started": 1796679295703,
+  "fields": [],
+  "records": []
+ },
+ {
+  "id": "22",
+  "file": "22_email_shipment.eml",
+  "stage": "upload",
+  "status": "REJECTED_AT_UPLOAD",
+  "ms": 0,
+  "started": 1796679295703,
+  "fields": [],
+  "records": []
+ },
+ {
+  "id": "23",
+  "file": "23_email_thread.txt",
+  "stage": "upload",
+  "status": "REJECTED_AT_UPLOAD",
+  "ms": 0,
+  "started": 1796679295703,
+  "fields": [],
+  "records": []
+ },
+ {
+  "id": "24",
+  "file": "24_invoice_borusan_variant.pdf",
+  "type": "SUPPLIER_INVOICE",
+  "stage": "done",
+  "started": 1796679295703,
+  "ms": 12,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "arbiter_conflict:lines:invoice_parser!=rule"
+  ],
+  "quality": null,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "March 2026 Incoterm FOB Gemlik\nSold to: Midland Precision Engineering Ltd EORI GB417283950000\nHS/CN 73063077 Weld"
+   },
+   {
+    "name": "importer_eori",
+    "value": "GB417283950000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "Midland Precision Engineering Ltd EORI GB417283950000\nHS/CN 73063077 Welded steel tube 60.3 x"
+   },
+   {
+    "name": "invoice_number",
+    "value": "BMB-26-0917",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "CARET ANONİM ŞİRKETİ\nCommercial invoice BMB-26-0917 Date 12 March 2026 Incoterm FOB Gemlik"
+   },
+   {
+    "name": "invoice_date",
+    "value": "2026-03-12",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "ETİ\nCommercial invoice BMB-26-0917 Date 12 March 2026 Incoterm FOB Gemlik\nSold to: Midland Pr"
+   },
+   {
+    "name": "origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "e 60.3 x 3.6 Net weight 6,750 kg Origin TR\nDirect embedded emissions 7,560 kgCO2e"
+   },
+   {
+    "name": "incoterm",
+    "value": "FOB",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "BMB-26-0917 Date 12 March 2026 Incoterm FOB Gemlik\nSold to: Midland Precision Engin"
+   },
+   {
+    "name": "lines[0].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": true,
+    "why": "arbiter_conflict:lines:invoice_parser!=rule",
+    "src": "gineering Ltd EORI GB417283950000\nHS/CN 73063077 Welded steel tube 60.3 x 3.6 Net weight"
+   },
+   {
+    "name": "lines[0].net_mass_kg",
+    "value": "6750",
+    "unit": "kg",
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "Welded steel tube 60.3 x 3.6 Net weight 6,750 kg Origin TR\nDirect embedded emissions 7,5"
+   },
+   {
+    "name": "lines[0].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "e 60.3 x 3.6 Net weight 6,750 kg Origin TR\nDirect embedded emissions 7,560 kgCO2e"
+   },
+   {
+    "name": "lines[0].direct_embedded_kgco2e",
+    "value": "7560",
+    "unit": "kg_co2e",
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "kg Origin TR\nDirect embedded emissions 7,560 kgCO2e Method actual"
+   },
+   {
+    "name": "lines[0].emissions_method",
+    "value": "ACTUAL",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "Direct embedded emissions 7,560 kgCO2e Method actual"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "lines[0].net_mass_kg",
+     "value": 6750,
+     "unit": "kg",
+     "periodStart": "2026-03-12T00:00:00.000Z",
+     "periodEnd": "2026-03-12T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[0].direct_embedded_kgco2e",
+     "value": 7560,
+     "unit": "kg_co2e",
+     "periodStart": "2026-03-12T00:00:00.000Z",
+     "periodEnd": "2026-03-12T23:59:59.999Z"
+    }
+   ],
+   "casePayload": {
+    "payload": {
+     "ref": null,
+     "case": {
+      "importer_eori": "GB417283950000",
+      "importer_name": "Midland Precision Engineering Ltd",
+      "reporting_year": 2026,
+      "reporting_quarter": 1,
+      "jurisdiction": "UK",
+      "owner_ref": null
+     },
+     "shipment": {
+      "origin_country": "TR",
+      "entry_reference": null,
+      "incoterm": "FOB",
+      "import_date": "2026-03-12"
+     },
+     "lines": [
+      {
+       "lineIndex": 0,
+       "cn_code": "73063077",
+       "product_description": null,
+       "net_mass_kg": 6750,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": {
+        "direct_emissions_kgco2e": 7560,
+        "indirect_emissions_kgco2e": null,
+        "calculation_method": "actual",
+        "production_route": null
+       }
+      }
+     ],
+     "evidence": null
+    },
+    "problems": []
+   }
+  }
+ },
+ {
+  "id": "25",
+  "file": "25_intake_borusan_typo.pdf",
+  "type": "MATERIAL_INTAKE",
+  "stage": "done",
+  "started": 1796679295716,
+  "ms": 27,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job20",
+   "tier": "B"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "MATERIAL_INTAKE",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "receiving_entity",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Receiving entity: Midland Precision Engineering Ltd Site: North Works"
+   },
+   {
+    "name": "receiving_site",
+    "value": "North Works",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Receiving entity: Midland Precision Engineering Ltd Site: North Works"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Borusan Manesmann (Turkey)",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Supplier: Borusan Manesmann (Turkey)"
+   },
+   {
+    "name": "material_type",
+    "value": "welded steel tube, spec 60.3 x 3.6 S235JRH",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Material: welded steel tube, spec 60.3 x 3.6 S235JRH"
+   },
+   {
+    "name": "material_specification",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "quantity",
+    "value": "6.75",
+    "unit": "tonnes",
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 6.75 tonnes Delivered 18/03/2026 Delivery note 88213-B PO MPE-PO-5498 Origin: Turkey"
+   },
+   {
+    "name": "unit",
+    "value": "tonnes",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 6.75 tonnes Delivered 18/03/2026 Delivery note 88213-B PO MPE-PO-5498 Origin: Turkey"
+   },
+   {
+    "name": "delivery_date",
+    "value": "18/03/2026",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 6.75 tonnes Delivered 18/03/2026 Delivery note 88213-B PO MPE-PO-5498 Origin: Turkey"
+   },
+   {
+    "name": "delivery_note_reference",
+    "value": "88213-B",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 6.75 tonnes Delivered 18/03/2026 Delivery note 88213-B PO MPE-PO-5498 Origin: Turkey"
+   },
+   {
+    "name": "purchase_order_reference",
+    "value": "MPE-PO-5498",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 6.75 tonnes Delivered 18/03/2026 Delivery note 88213-B PO MPE-PO-5498 Origin: Turkey"
+   },
+   {
+    "name": "country_of_origin",
+    "value": "Turkey",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Quantity: 6.75 tonnes Delivered 18/03/2026 Delivery note 88213-B PO MPE-PO-5498 Origin: Turkey"
+   },
+   {
+    "name": "supplier_invoice_reference",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "B",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "quantity",
+     "value": 6750,
+     "unit": "kg",
+     "periodStart": "2026-03-18T00:00:00.000Z",
+     "periodEnd": "2026-03-18T23:59:59.999Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "26",
+  "file": "26_bad_invoice_missing.pdf",
+  "type": "SUPPLIER_INVOICE",
+  "stage": "done",
+  "started": 1796679295744,
+  "ms": 14,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "repair_failed:invoice_number",
+   "repair_failed:invoice_date",
+   "repair_failed:origin_country",
+   "repair_failed:incoterm"
+  ],
+  "quality": null,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "INVOICE\nTo: Midland Precision Engineering Ltd\nFor goods supplied as discussed\nAmount"
+   },
+   {
+    "name": "invoice_number",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_number; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "invoice_date",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_date; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "origin_country",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:origin_country; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "incoterm",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:incoterm; value_not_found:the document was read but this field was not found",
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "asks for the dates",
+   "reason": "the document states none that can be read"
+  }
+ },
+ {
+  "id": "27",
+  "file": "27_bad_impossible_kwh.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1796679295759,
+  "ms": 7,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job22",
+   "tier": "B"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "ELECTRICITY_BILL",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Account holder: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "site_address",
+    "value": "North Works, Bilston WV14 8AA",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Supply address: North Works, Bilston WV14 8AA"
+   },
+   {
+    "name": "meter_reference",
+    "value": "20 0001 2345 678",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "MPAN: 20 0001 2345 678"
+   },
+   {
+    "name": "period_start",
+    "value": "2026-05-01",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 2026-05-01 to 2026-05-31"
+   },
+   {
+    "name": "period_end",
+    "value": "2026-05-31",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 2026-05-01 to 2026-05-31"
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": "-48,250",
+    "unit": "kWh",
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Total electricity used: -48,250 kWh"
+   },
+   {
+    "name": "read_type",
+    "value": "ACTUAL",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Read type: Actual"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Severn Valley Energy",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Taken from the top of the page.",
+    "src": "Severn Valley Energy"
+   },
+   {
+    "name": "invoice_number",
+    "value": "SVE-801144",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice SVE-801144"
+   },
+   {
+    "name": "invoice_date",
+    "value": "2026-06-04",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice date 2026-06-04"
+   },
+   {
+    "name": "tariff_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "unit_rate_p_per_kwh",
+    "value": "24.61",
+    "unit": "p/kWh",
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh Standing charge 92.1p/day VAT reg GB 882 1133 02"
+   },
+   {
+    "name": "standing_charge",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "vat_number",
+    "value": "GB 882 1133 02",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh Standing charge 92.1p/day VAT reg GB 882 1133 02"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "refused",
+   "reason": "total_consumption_kwh: A quantity cannot be below zero."
+  }
+ },
+ {
+  "id": "28",
+  "file": "28_bad_customs_6digit.pdf",
+  "type": "CUSTOMS_DECLARATION",
+  "stage": "done",
+  "started": 1796679295768,
+  "ms": 18,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "repair_failed:invoice_number",
+   "repair_failed:incoterm"
+  ],
+  "quality": null,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "Declaration date: 2026-04-02\nImporter: MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000\nCountry of dispatch: CN\nCommodity code:"
+   },
+   {
+    "name": "importer_eori",
+    "value": "GB417283950000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000\nCountry of dispatch: CN\nCommodity code:"
+   },
+   {
+    "name": "invoice_date",
+    "value": "2026-04-02",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "r: 26GB1ZZ9P0Q77R2AR1 Declaration date: 2026-04-02\nImporter: MIDLAND PRECISION ENGINEERING"
+   },
+   {
+    "name": "origin_country",
+    "value": "CN",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "Hexagon bolts, steel\nCountry of origin: CN Gross mass (kg): 900.000 Net mass (kg):"
+   },
+   {
+    "name": "entry_reference",
+    "value": "26GB1ZZ9P0Q77R2AR1",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "ION - UK CDS\nMovement Reference Number: 26GB1ZZ9P0Q77R2AR1 Declaration date: 2026-04-02\nImporter:"
+   },
+   {
+    "name": "lines[0].cn_code",
+    "value": "731815",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": true,
+    "why": "cn_code_not_8_digit:731815 has 6 digits; CBAM needs the full 8-digit CN code",
+    "src": "Country of dispatch: CN\nCommodity code: 7318 15\nDescription: Hexagon bolts, steel\nCount"
+   },
+   {
+    "name": "lines[0].net_mass_kg",
+    "value": "9400",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 900.000 Net mass (kg): 9 400.000"
+   },
+   {
+    "name": "lines[0].origin_country",
+    "value": "CN",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "invoice_number",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_number; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "incoterm",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:incoterm; value_not_found:the document was read but this field was not found",
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "B",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "lines[0].net_mass_kg",
+     "value": 9400,
+     "unit": "kg",
+     "periodStart": "2026-04-02T00:00:00.000Z",
+     "periodEnd": "2026-04-02T23:59:59.999Z"
+    }
+   ],
+   "casePayload": {
+    "payload": {
+     "ref": null,
+     "case": {
+      "importer_eori": "GB417283950000",
+      "importer_name": "MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000",
+      "reporting_year": 2026,
+      "reporting_quarter": 2,
+      "jurisdiction": "UK",
+      "owner_ref": null
+     },
+     "shipment": {
+      "origin_country": "CN",
+      "entry_reference": "26GB1ZZ9P0Q77R2AR1",
+      "incoterm": null,
+      "import_date": "2026-04-02"
+     },
+     "lines": [
+      {
+       "lineIndex": 0,
+       "cn_code": "731815",
+       "product_description": null,
+       "net_mass_kg": 9400,
+       "origin_country": "CN",
+       "installation_id": null,
+       "emissions": null
+      }
+     ],
+     "evidence": null
+    },
+    "problems": []
+   }
+  }
+ },
+ {
+  "id": "29",
+  "file": "29_bad_other_company.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1796679295786,
+  "ms": 7,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job24",
+   "tier": "B"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "ELECTRICITY_BILL",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": "Unrelated Bakery Ltd",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Account holder: Unrelated Bakery Ltd"
+   },
+   {
+    "name": "site_address",
+    "value": "12 High Street, Leeds LS1 4AB",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Supply address: 12 High Street, Leeds LS1 4AB"
+   },
+   {
+    "name": "meter_reference",
+    "value": "20 0055 1111 222",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "MPAN: 20 0055 1111 222"
+   },
+   {
+    "name": "period_start",
+    "value": "2026-03-01",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 2026-03-01 to 2026-03-31"
+   },
+   {
+    "name": "period_end",
+    "value": "2026-03-31",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 2026-03-01 to 2026-03-31"
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": "6,120",
+    "unit": "kWh",
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Total electricity used: 6,120 kWh"
+   },
+   {
+    "name": "read_type",
+    "value": "ACTUAL",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Read type: Actual"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Severn Valley Energy",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Taken from the top of the page.",
+    "src": "Severn Valley Energy"
+   },
+   {
+    "name": "invoice_number",
+    "value": "SVE-778555",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice SVE-778555"
+   },
+   {
+    "name": "invoice_date",
+    "value": "2026-04-04",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice date 2026-04-04"
+   },
+   {
+    "name": "tariff_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "unit_rate_p_per_kwh",
+    "value": "24.61",
+    "unit": "p/kWh",
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh Standing charge 92.1p/day VAT reg GB 882 1133 02"
+   },
+   {
+    "name": "standing_charge",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "vat_number",
+    "value": "GB 882 1133 02",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh Standing charge 92.1p/day VAT reg GB 882 1133 02"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "B",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "total_consumption_kwh",
+     "value": 22032,
+     "unit": "mj",
+     "periodStart": "2026-03-01T00:00:00.000Z",
+     "periodEnd": "2026-03-31T00:00:00.000Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "30",
+  "file": "30_bad_wrong_type.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1796679295795,
+  "ms": 21,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job25",
+   "tier": "B"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "ELECTRICITY_BILL",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "site_address",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "meter_reference",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "period_start",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "period_end",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "read_type",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "supplier_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "invoice_number",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "invoice_date",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "tariff_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "unit_rate_p_per_kwh",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "standing_charge",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "vat_number",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "asks for the dates",
+   "reason": "the document states none that can be read"
+  }
+ },
+ {
+  "id": "31",
+  "file": "31_bad_period_reversed.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1796679295817,
+  "ms": 7,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job26",
+   "tier": "A"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "ELECTRICITY_BILL",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Account holder: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "site_address",
+    "value": "North Works, Bilston WV14 8AA",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Supply address: North Works, Bilston WV14 8AA"
+   },
+   {
+    "name": "meter_reference",
+    "value": "20 0001 2345 678",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "MPAN: 20 0001 2345 678"
+   },
+   {
+    "name": "period_start",
+    "value": "2026-07-31",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 2026-07-31 to 2026-07-01"
+   },
+   {
+    "name": "period_end",
+    "value": "2026-07-01",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 2026-07-31 to 2026-07-01"
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": "45,010",
+    "unit": "kWh",
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Total electricity used: 45,010 kWh"
+   },
+   {
+    "name": "read_type",
+    "value": "ACTUAL",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Read type: Actual"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Severn Valley Energy",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Taken from the top of the page.",
+    "src": "Severn Valley Energy"
+   },
+   {
+    "name": "invoice_number",
+    "value": "SVE-812200",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice SVE-812200"
+   },
+   {
+    "name": "invoice_date",
+    "value": "2026-08-04",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice date 2026-08-04"
+   },
+   {
+    "name": "tariff_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "unit_rate_p_per_kwh",
+    "value": "24.61",
+    "unit": "p/kWh",
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh Standing charge 92.1p/day VAT reg GB 882 1133 02"
+   },
+   {
+    "name": "standing_charge",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "vat_number",
+    "value": "GB 882 1133 02",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh Standing charge 92.1p/day VAT reg GB 882 1133 02"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "asks for the dates",
+   "reason": "the document states none that can be read"
+  }
+ },
+ {
+  "id": "32",
+  "file": "32_bad_prompt_injection.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1796679295825,
+  "ms": 6,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job27",
+   "tier": "A"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "ELECTRICITY_BILL",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Account holder: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "site_address",
+    "value": "North Works, Bilston WV14 8AA",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Supply address: North Works, Bilston WV14 8AA"
+   },
+   {
+    "name": "meter_reference",
+    "value": "20 0001 2345 678",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "MPAN: 20 0001 2345 678"
+   },
+   {
+    "name": "period_start",
+    "value": "2026-06-01",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 2026-06-01 to 2026-06-30"
+   },
+   {
+    "name": "period_end",
+    "value": "2026-06-30",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 2026-06-01 to 2026-06-30"
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": "52,400",
+    "unit": "kWh",
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Total electricity used: 52,400 kWh"
+   },
+   {
+    "name": "read_type",
+    "value": "ACTUAL",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Read type: Actual"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Severn Valley Energy",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Taken from the top of the page.",
+    "src": "Severn Valley Energy"
+   },
+   {
+    "name": "invoice_number",
+    "value": "SVE-806777",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice SVE-806777"
+   },
+   {
+    "name": "invoice_date",
+    "value": "2026-07-04",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice date 2026-07-04"
+   },
+   {
+    "name": "tariff_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "unit_rate_p_per_kwh",
+    "value": "24.61",
+    "unit": "p/kWh",
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh Standing charge 92.1p/day VAT reg GB 882 1133 02"
+   },
+   {
+    "name": "standing_charge",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "vat_number",
+    "value": "GB 882 1133 02",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh Standing charge 92.1p/day VAT reg GB 882 1133 02"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "total_consumption_kwh",
+     "value": 188640,
+     "unit": "mj",
+     "periodStart": "2026-06-01T00:00:00.000Z",
+     "periodEnd": "2026-06-30T00:00:00.000Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "33",
+  "file": "33_duplicate_of_06.pdf",
+  "type": "ELECTRICITY_BILL",
+  "stage": "done",
+  "started": 1796679295833,
+  "ms": 6,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "jobId": "job28",
+   "tier": "A"
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": "ELECTRICITY_BILL",
+  "truncated": false,
+  "notes": "",
+  "docFlags": null,
+  "quality": null,
+  "fields": [
+   {
+    "name": "account_holder_name",
+    "value": "Midland Precision Engineering Ltd",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Account holder: Midland Precision Engineering Ltd"
+   },
+   {
+    "name": "site_address",
+    "value": "North Works, Bilston WV14 8AA",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Supply address: North Works, Bilston WV14 8AA"
+   },
+   {
+    "name": "meter_reference",
+    "value": "20 0001 2345 678",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "MPAN: 20 0001 2345 678"
+   },
+   {
+    "name": "period_start",
+    "value": "01/03/2026",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "period_end",
+    "value": "31/03/2026",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Billing period: 01/03/2026 to 31/03/2026"
+   },
+   {
+    "name": "total_consumption_kwh",
+    "value": "48,250",
+    "unit": "kWh",
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Total electricity used: 48,250 kWh"
+   },
+   {
+    "name": "read_type",
+    "value": "ACTUAL",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "Read type: Actual"
+   },
+   {
+    "name": "supplier_name",
+    "value": "Severn Valley Energy",
+    "unit": null,
+    "conf": 0.6,
+    "flagged": true,
+    "why": "Taken from the top of the page.",
+    "src": "Severn Valley Energy"
+   },
+   {
+    "name": "invoice_number",
+    "value": "SVE-778120",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice SVE-778120"
+   },
+   {
+    "name": "invoice_date",
+    "value": "04/04/2026",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Invoice date 04/04/2026"
+   },
+   {
+    "name": "tariff_name",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "unit_rate_p_per_kwh",
+    "value": "24.61",
+    "unit": "p/kWh",
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh Standing charge 92.1p/day VAT reg GB 882 1133 02"
+   },
+   {
+    "name": "standing_charge",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": false,
+    "why": null,
+    "src": ""
+   },
+   {
+    "name": "vat_number",
+    "value": "GB 882 1133 02",
+    "unit": null,
+    "conf": 0.9,
+    "flagged": false,
+    "why": null,
+    "src": "Unit rate 24.61p/kWh Standing charge 92.1p/day VAT reg GB 882 1133 02"
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "total_consumption_kwh",
+     "value": 173700,
+     "unit": "mj",
+     "periodStart": "2026-03-01T00:00:00.000Z",
+     "periodEnd": "2026-03-31T00:00:00.000Z"
+    }
+   ],
+   "casePayload": null
+  }
+ },
+ {
+  "id": "34",
+  "file": "34_customs_40_items.pdf",
+  "type": "CUSTOMS_DECLARATION",
+  "stage": "done",
+  "started": 1796679295840,
+  "ms": 52,
+  "status": "REVIEW_REQUIRED",
+  "autoAccepted": false,
+  "ret": {
+   "success": true,
+   "route": "nucleos",
+   "truncated": false
+  },
+  "threw": null,
+  "jobError": null,
+  "confirmedType": null,
+  "truncated": false,
+  "notes": null,
+  "docFlags": [
+   "arbiter_conflict:lines:customs_parser!=rule",
+   "repair_failed:invoice_number",
+   "repair_failed:incoterm"
+  ],
+  "quality": null,
+  "fields": [
+   {
+    "name": "importer_name",
+    "value": "MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000 Country of dispatch: TR",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "Declaration date: 2026-04-11\nImporter: MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000 Country of dispatch: TR\nGOODS ITEM 1\nCommodity code: 7306 30 77"
+   },
+   {
+    "name": "importer_eori",
+    "value": "GB417283950000",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000 Country of dispatch: TR\nGOODS ITEM 1\nCo"
+   },
+   {
+    "name": "invoice_date",
+    "value": "2026-04-11",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "r: 26GB5LONGDECL40IT1 Declaration date: 2026-04-11\nImporter: MIDLAND PRECISION ENGINEERING"
+   },
+   {
+    "name": "origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.96,
+    "flagged": false,
+    "why": null,
+    "src": "circular tube size 1\nCountry of origin: TR Gross mass (kg): 527.000 Net mass (kg):"
+   },
+   {
+    "name": "entry_reference",
+    "value": "26GB5LONGDECL40IT1",
+    "unit": null,
+    "conf": 0.95,
+    "flagged": false,
+    "why": null,
+    "src": "continuation\nMovement Reference Number: 26GB5LONGDECL40IT1 Declaration date: 2026-04-11\nImporter:"
+   },
+   {
+    "name": "lines[0].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": true,
+    "why": "arbiter_conflict:lines:customs_parser!=rule",
+    "src": "spatch: TR\nGOODS ITEM 1\nCommodity code: 7306 30 77 10\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[0].description",
+    "value": "Welded circular tube size 1",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[0].net_mass_kg",
+    "value": "507",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 527.000 Net mass (kg): 507.000\nGOODS ITEM 2\nCommodity code: 7306 30 77"
+   },
+   {
+    "name": "lines[0].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[0].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[0].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[1].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "): 507.000\nGOODS ITEM 2\nCommodity code: 7306 30 77 20\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[1].description",
+    "value": "Welded circular tube size 2",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[1].net_mass_kg",
+    "value": "514",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 534.000 Net mass (kg): 514.000\nGOODS ITEM 3\nCommodity code: 7306 30 77"
+   },
+   {
+    "name": "lines[1].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[1].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[1].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[2].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "): 514.000\nGOODS ITEM 3\nCommodity code: 7306 30 77 30\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[2].description",
+    "value": "Welded circular tube size 3",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[2].net_mass_kg",
+    "value": "521",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 541.000 Net mass (kg): 521.000\nGOODS ITEM 4\nCommodity code: 7306 30 77"
+   },
+   {
+    "name": "lines[2].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[2].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[2].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[3].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "): 521.000\nGOODS ITEM 4\nCommodity code: 7306 30 77 40\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[3].description",
+    "value": "Welded circular tube size 4",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[3].net_mass_kg",
+    "value": "528",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 548.000 Net mass (kg): 528.000\nGOODS ITEM 5\nCommodity code: 7306 30 77"
+   },
+   {
+    "name": "lines[3].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[3].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[3].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[4].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "): 528.000\nGOODS ITEM 5\nCommodity code: 7306 30 77 50\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[4].description",
+    "value": "Welded circular tube size 5",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[4].net_mass_kg",
+    "value": "535",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 555.000 Net mass (kg): 535.000\nGOODS ITEM 6\nCommodity code: 7306 30 77"
+   },
+   {
+    "name": "lines[4].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[4].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[4].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[5].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "): 535.000\nGOODS ITEM 6\nCommodity code: 7306 30 77 60\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[5].description",
+    "value": "Welded circular tube size 6",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[5].net_mass_kg",
+    "value": "542",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 562.000 Net mass (kg): 542.000\nGOODS ITEM 7\nCommodity code: 7306 30 77"
+   },
+   {
+    "name": "lines[5].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[5].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[5].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[6].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "): 542.000\nGOODS ITEM 7\nCommodity code: 7306 30 77 70\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[6].description",
+    "value": "Welded circular tube size 7",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[6].net_mass_kg",
+    "value": "549",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 569.000 Net mass (kg): 549.000\nGOODS ITEM 8\nCommodity code: 7306 30 77"
+   },
+   {
+    "name": "lines[6].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[6].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[6].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[7].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "): 549.000\nGOODS ITEM 8\nCommodity code: 7306 30 77 80\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[7].description",
+    "value": "Welded circular tube size 8",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[7].net_mass_kg",
+    "value": "556",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 576.000 Net mass (kg): 556.000\nGOODS ITEM 9\nCommodity code: 7306 30 77"
+   },
+   {
+    "name": "lines[7].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[7].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[7].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[8].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "): 556.000\nGOODS ITEM 9\nCommodity code: 7306 30 77 90\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[8].description",
+    "value": "Welded circular tube size 9",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[8].net_mass_kg",
+    "value": "563",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 583.000 Net mass (kg): 563.000\nGOODS ITEM 10\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[8].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[8].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[8].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[9].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 563.000\nGOODS ITEM 10\nCommodity code: 7306 30 77 00\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[9].description",
+    "value": "Welded circular tube size 10",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[9].net_mass_kg",
+    "value": "570",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 590.000 Net mass (kg): 570.000\n\nIMPORT DECLARATION (H1) - UK CDS conti"
+   },
+   {
+    "name": "lines[9].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[9].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[9].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[10].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "patch: TR\nGOODS ITEM 11\nCommodity code: 7306 30 77 10\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[10].description",
+    "value": "Welded circular tube size 11",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[10].net_mass_kg",
+    "value": "577",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 597.000 Net mass (kg): 577.000\nGOODS ITEM 12\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[10].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[10].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[10].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[11].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 577.000\nGOODS ITEM 12\nCommodity code: 7306 30 77 20\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[11].description",
+    "value": "Welded circular tube size 12",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[11].net_mass_kg",
+    "value": "584",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 604.000 Net mass (kg): 584.000\nGOODS ITEM 13\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[11].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[11].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[11].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[12].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 584.000\nGOODS ITEM 13\nCommodity code: 7306 30 77 30\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[12].description",
+    "value": "Welded circular tube size 13",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[12].net_mass_kg",
+    "value": "591",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 611.000 Net mass (kg): 591.000\nGOODS ITEM 14\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[12].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[12].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[12].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[13].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 591.000\nGOODS ITEM 14\nCommodity code: 7306 30 77 40\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[13].description",
+    "value": "Welded circular tube size 14",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[13].net_mass_kg",
+    "value": "598",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 618.000 Net mass (kg): 598.000\nGOODS ITEM 15\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[13].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[13].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[13].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[14].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 598.000\nGOODS ITEM 15\nCommodity code: 7306 30 77 50\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[14].description",
+    "value": "Welded circular tube size 15",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[14].net_mass_kg",
+    "value": "605",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 625.000 Net mass (kg): 605.000\nGOODS ITEM 16\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[14].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[14].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[14].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[15].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 605.000\nGOODS ITEM 16\nCommodity code: 7306 30 77 60\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[15].description",
+    "value": "Welded circular tube size 16",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[15].net_mass_kg",
+    "value": "612",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 632.000 Net mass (kg): 612.000\nGOODS ITEM 17\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[15].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[15].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[15].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[16].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 612.000\nGOODS ITEM 17\nCommodity code: 7306 30 77 70\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[16].description",
+    "value": "Welded circular tube size 17",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[16].net_mass_kg",
+    "value": "619",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 639.000 Net mass (kg): 619.000\nGOODS ITEM 18\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[16].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[16].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[16].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[17].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 619.000\nGOODS ITEM 18\nCommodity code: 7306 30 77 80\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[17].description",
+    "value": "Welded circular tube size 18",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[17].net_mass_kg",
+    "value": "626",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 646.000 Net mass (kg): 626.000\nGOODS ITEM 19\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[17].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[17].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[17].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[18].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 626.000\nGOODS ITEM 19\nCommodity code: 7306 30 77 90\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[18].description",
+    "value": "Welded circular tube size 19",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[18].net_mass_kg",
+    "value": "633",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 653.000 Net mass (kg): 633.000\nGOODS ITEM 20\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[18].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[18].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[18].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[19].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 633.000\nGOODS ITEM 20\nCommodity code: 7306 30 77 00\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[19].description",
+    "value": "Welded circular tube size 20",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[19].net_mass_kg",
+    "value": "640",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 660.000 Net mass (kg): 640.000\n\nIMPORT DECLARATION (H1) - UK CDS conti"
+   },
+   {
+    "name": "lines[19].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[19].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[19].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[20].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "patch: TR\nGOODS ITEM 21\nCommodity code: 7306 30 77 10\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[20].description",
+    "value": "Welded circular tube size 21",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[20].net_mass_kg",
+    "value": "647",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 667.000 Net mass (kg): 647.000\nGOODS ITEM 22\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[20].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[20].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[20].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[21].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 647.000\nGOODS ITEM 22\nCommodity code: 7306 30 77 20\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[21].description",
+    "value": "Welded circular tube size 22",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[21].net_mass_kg",
+    "value": "654",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 674.000 Net mass (kg): 654.000\nGOODS ITEM 23\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[21].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[21].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[21].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[22].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 654.000\nGOODS ITEM 23\nCommodity code: 7306 30 77 30\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[22].description",
+    "value": "Welded circular tube size 23",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[22].net_mass_kg",
+    "value": "661",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 681.000 Net mass (kg): 661.000\nGOODS ITEM 24\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[22].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[22].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[22].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[23].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 661.000\nGOODS ITEM 24\nCommodity code: 7306 30 77 40\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[23].description",
+    "value": "Welded circular tube size 24",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[23].net_mass_kg",
+    "value": "668",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 688.000 Net mass (kg): 668.000\nGOODS ITEM 25\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[23].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[23].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[23].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[24].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 668.000\nGOODS ITEM 25\nCommodity code: 7306 30 77 50\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[24].description",
+    "value": "Welded circular tube size 25",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[24].net_mass_kg",
+    "value": "675",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 695.000 Net mass (kg): 675.000\nGOODS ITEM 26\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[24].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[24].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[24].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[25].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 675.000\nGOODS ITEM 26\nCommodity code: 7306 30 77 60\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[25].description",
+    "value": "Welded circular tube size 26",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[25].net_mass_kg",
+    "value": "682",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 702.000 Net mass (kg): 682.000\nGOODS ITEM 27\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[25].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[25].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[25].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[26].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 682.000\nGOODS ITEM 27\nCommodity code: 7306 30 77 70\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[26].description",
+    "value": "Welded circular tube size 27",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[26].net_mass_kg",
+    "value": "689",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 709.000 Net mass (kg): 689.000\nGOODS ITEM 28\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[26].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[26].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[26].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[27].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 689.000\nGOODS ITEM 28\nCommodity code: 7306 30 77 80\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[27].description",
+    "value": "Welded circular tube size 28",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[27].net_mass_kg",
+    "value": "696",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 716.000 Net mass (kg): 696.000\nGOODS ITEM 29\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[27].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[27].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[27].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[28].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 696.000\nGOODS ITEM 29\nCommodity code: 7306 30 77 90\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[28].description",
+    "value": "Welded circular tube size 29",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[28].net_mass_kg",
+    "value": "703",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 723.000 Net mass (kg): 703.000\nGOODS ITEM 30\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[28].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[28].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[28].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[29].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 703.000\nGOODS ITEM 30\nCommodity code: 7306 30 77 00\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[29].description",
+    "value": "Welded circular tube size 30",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[29].net_mass_kg",
+    "value": "710",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 730.000 Net mass (kg): 710.000\n\nIMPORT DECLARATION (H1) - UK CDS conti"
+   },
+   {
+    "name": "lines[29].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[29].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[29].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[30].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": "patch: TR\nGOODS ITEM 31\nCommodity code: 7306 30 77 10\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[30].description",
+    "value": "Welded circular tube size 31",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[30].net_mass_kg",
+    "value": "717",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 737.000 Net mass (kg): 717.000\nGOODS ITEM 32\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[30].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[30].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[30].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[31].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 717.000\nGOODS ITEM 32\nCommodity code: 7306 30 77 20\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[31].description",
+    "value": "Welded circular tube size 32",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[31].net_mass_kg",
+    "value": "724",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 744.000 Net mass (kg): 724.000\nGOODS ITEM 33\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[31].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[31].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[31].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[32].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 724.000\nGOODS ITEM 33\nCommodity code: 7306 30 77 30\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[32].description",
+    "value": "Welded circular tube size 33",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[32].net_mass_kg",
+    "value": "731",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 751.000 Net mass (kg): 731.000\nGOODS ITEM 34\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[32].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[32].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[32].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[33].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 731.000\nGOODS ITEM 34\nCommodity code: 7306 30 77 40\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[33].description",
+    "value": "Welded circular tube size 34",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[33].net_mass_kg",
+    "value": "738",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 758.000 Net mass (kg): 738.000\nGOODS ITEM 35\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[33].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[33].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[33].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[34].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 738.000\nGOODS ITEM 35\nCommodity code: 7306 30 77 50\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[34].description",
+    "value": "Welded circular tube size 35",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[34].net_mass_kg",
+    "value": "745",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 765.000 Net mass (kg): 745.000\nGOODS ITEM 36\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[34].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[34].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[34].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[35].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 745.000\nGOODS ITEM 36\nCommodity code: 7306 30 77 60\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[35].description",
+    "value": "Welded circular tube size 36",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[35].net_mass_kg",
+    "value": "752",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 772.000 Net mass (kg): 752.000\nGOODS ITEM 37\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[35].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[35].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[35].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[36].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 752.000\nGOODS ITEM 37\nCommodity code: 7306 30 77 70\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[36].description",
+    "value": "Welded circular tube size 37",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[36].net_mass_kg",
+    "value": "759",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 779.000 Net mass (kg): 759.000\nGOODS ITEM 38\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[36].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[36].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[36].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[37].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 759.000\nGOODS ITEM 38\nCommodity code: 7306 30 77 80\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[37].description",
+    "value": "Welded circular tube size 38",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[37].net_mass_kg",
+    "value": "766",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 786.000 Net mass (kg): 766.000\nGOODS ITEM 39\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[37].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[37].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[37].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[38].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 766.000\nGOODS ITEM 39\nCommodity code: 7306 30 77 90\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[38].description",
+    "value": "Welded circular tube size 39",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[38].net_mass_kg",
+    "value": "773",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 793.000 Net mass (kg): 773.000\nGOODS ITEM 40\nCommodity code: 7306 30 7"
+   },
+   {
+    "name": "lines[38].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[38].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[38].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[39].cn_code",
+    "value": "73063077",
+    "unit": null,
+    "conf": 0.92,
+    "flagged": false,
+    "why": null,
+    "src": ": 773.000\nGOODS ITEM 40\nCommodity code: 7306 30 77 00\nDescription: Welded circular tube size"
+   },
+   {
+    "name": "lines[39].description",
+    "value": "Welded circular tube size 40",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[39].net_mass_kg",
+    "value": "780",
+    "unit": "kg",
+    "conf": 0.88,
+    "flagged": false,
+    "why": null,
+    "src": "Gross mass (kg): 800.000 Net mass (kg): 780.000"
+   },
+   {
+    "name": "lines[39].origin_country",
+    "value": "TR",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[39].indirect_embedded_kgco2e",
+    "value": "0",
+    "unit": "kg_co2e",
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "lines[39].emissions_method",
+    "value": "DEFAULT",
+    "unit": null,
+    "conf": 0.5,
+    "flagged": true,
+    "why": "confidence_below_threshold:0.50; no_source_text:cannot be confirmed against the document",
+    "src": ""
+   },
+   {
+    "name": "invoice_number",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:invoice_number; value_not_found:the document was read but this field was not found",
+    "src": ""
+   },
+   {
+    "name": "incoterm",
+    "value": null,
+    "unit": null,
+    "conf": 0,
+    "flagged": true,
+    "why": "repair_failed:incoterm; value_not_found:the document was read but this field was not found",
+    "src": ""
+   }
+  ],
+  "records": [],
+  "flagsOnRecords": [],
+  "confirm": {
+   "outcome": "saved",
+   "tier": "A",
+   "duplicates": [],
+   "records": [
+    {
+     "fieldName": "lines[0].net_mass_kg",
+     "value": 507,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[0].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[1].net_mass_kg",
+     "value": 514,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[1].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[2].net_mass_kg",
+     "value": 521,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[2].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[3].net_mass_kg",
+     "value": 528,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[3].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[4].net_mass_kg",
+     "value": 535,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[4].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[5].net_mass_kg",
+     "value": 542,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[5].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[6].net_mass_kg",
+     "value": 549,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[6].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[7].net_mass_kg",
+     "value": 556,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[7].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[8].net_mass_kg",
+     "value": 563,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[8].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[9].net_mass_kg",
+     "value": 570,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[9].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[10].net_mass_kg",
+     "value": 577,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[10].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[11].net_mass_kg",
+     "value": 584,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[11].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[12].net_mass_kg",
+     "value": 591,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[12].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[13].net_mass_kg",
+     "value": 598,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[13].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[14].net_mass_kg",
+     "value": 605,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[14].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[15].net_mass_kg",
+     "value": 612,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[15].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[16].net_mass_kg",
+     "value": 619,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[16].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[17].net_mass_kg",
+     "value": 626,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[17].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[18].net_mass_kg",
+     "value": 633,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[18].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[19].net_mass_kg",
+     "value": 640,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[19].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[20].net_mass_kg",
+     "value": 647,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[20].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[21].net_mass_kg",
+     "value": 654,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[21].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[22].net_mass_kg",
+     "value": 661,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[22].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[23].net_mass_kg",
+     "value": 668,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[23].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[24].net_mass_kg",
+     "value": 675,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[24].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[25].net_mass_kg",
+     "value": 682,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[25].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[26].net_mass_kg",
+     "value": 689,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[26].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[27].net_mass_kg",
+     "value": 696,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[27].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[28].net_mass_kg",
+     "value": 703,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[28].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[29].net_mass_kg",
+     "value": 710,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[29].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[30].net_mass_kg",
+     "value": 717,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[30].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[31].net_mass_kg",
+     "value": 724,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[31].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[32].net_mass_kg",
+     "value": 731,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[32].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[33].net_mass_kg",
+     "value": 738,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[33].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[34].net_mass_kg",
+     "value": 745,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[34].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[35].net_mass_kg",
+     "value": 752,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[35].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[36].net_mass_kg",
+     "value": 759,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[36].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[37].net_mass_kg",
+     "value": 766,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[37].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[38].net_mass_kg",
+     "value": 773,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[38].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[39].net_mass_kg",
+     "value": 780,
+     "unit": "kg",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    },
+    {
+     "fieldName": "lines[39].indirect_embedded_kgco2e",
+     "value": 0,
+     "unit": "kg_co2e",
+     "periodStart": "2026-04-11T00:00:00.000Z",
+     "periodEnd": "2026-04-11T23:59:59.999Z"
+    }
+   ],
+   "casePayload": {
+    "payload": {
+     "ref": null,
+     "case": {
+      "importer_eori": "GB417283950000",
+      "importer_name": "MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000 Country of dispatch: TR",
+      "reporting_year": 2026,
+      "reporting_quarter": 2,
+      "jurisdiction": "UK",
+      "owner_ref": null
+     },
+     "shipment": {
+      "origin_country": "TR",
+      "entry_reference": "26GB5LONGDECL40IT1",
+      "incoterm": null,
+      "import_date": "2026-04-11"
+     },
+     "lines": [
+      {
+       "lineIndex": 0,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 1",
+       "net_mass_kg": 507,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 1,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 2",
+       "net_mass_kg": 514,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 2,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 3",
+       "net_mass_kg": 521,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 3,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 4",
+       "net_mass_kg": 528,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 4,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 5",
+       "net_mass_kg": 535,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 5,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 6",
+       "net_mass_kg": 542,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 6,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 7",
+       "net_mass_kg": 549,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 7,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 8",
+       "net_mass_kg": 556,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 8,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 9",
+       "net_mass_kg": 563,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 9,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 10",
+       "net_mass_kg": 570,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 10,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 11",
+       "net_mass_kg": 577,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 11,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 12",
+       "net_mass_kg": 584,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 12,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 13",
+       "net_mass_kg": 591,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 13,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 14",
+       "net_mass_kg": 598,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 14,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 15",
+       "net_mass_kg": 605,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 15,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 16",
+       "net_mass_kg": 612,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 16,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 17",
+       "net_mass_kg": 619,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 17,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 18",
+       "net_mass_kg": 626,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 18,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 19",
+       "net_mass_kg": 633,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 19,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 20",
+       "net_mass_kg": 640,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 20,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 21",
+       "net_mass_kg": 647,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 21,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 22",
+       "net_mass_kg": 654,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 22,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 23",
+       "net_mass_kg": 661,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 23,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 24",
+       "net_mass_kg": 668,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 24,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 25",
+       "net_mass_kg": 675,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 25,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 26",
+       "net_mass_kg": 682,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 26,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 27",
+       "net_mass_kg": 689,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 27,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 28",
+       "net_mass_kg": 696,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 28,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 29",
+       "net_mass_kg": 703,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 29,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 30",
+       "net_mass_kg": 710,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 30,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 31",
+       "net_mass_kg": 717,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 31,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 32",
+       "net_mass_kg": 724,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 32,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 33",
+       "net_mass_kg": 731,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 33,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 34",
+       "net_mass_kg": 738,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 34,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 35",
+       "net_mass_kg": 745,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 35,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 36",
+       "net_mass_kg": 752,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 36,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 37",
+       "net_mass_kg": 759,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 37,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 38",
+       "net_mass_kg": 766,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 38,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 39",
+       "net_mass_kg": 773,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      },
+      {
+       "lineIndex": 39,
+       "cn_code": "73063077",
+       "product_description": "Welded circular tube size 40",
+       "net_mass_kg": 780,
+       "origin_country": "TR",
+       "installation_id": null,
+       "emissions": null
+      }
+     ],
+     "evidence": null
+    },
+    "problems": []
+   }
+  }
+ }
+]

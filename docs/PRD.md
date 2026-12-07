@@ -4,6 +4,16 @@
 **Status:** Foundation Draft
 **Principle:** Every requirement traces to a first principle. No feature exists without a reason rooted in the core problem.
 
+> **Scope note, 7 December 2026. Where this note and the rest of the document disagree, this note wins.**
+>
+> Arbor's purpose is: **turn difficult source data (messy documents, faded scans and photos, spreadsheets, unstructured text and legacy exports) into structured records, each traceable to the original.** Work that does not serve this purpose is left out (the purpose rule in `CLAUDE.md`).
+>
+> - **Switched off or archived** (code kept or restorable; data kept): CBAM cases (§26); buyer data requests, questionnaires and the supply-chain view (parts of §17–§18); benchmarks and the statistical modelling in §16; auditor and verifier portals; definition agreements and steward screens; natural-language query.
+> - **Kept:** reading, review, certification, the audit chain, trust tiers, unit conversion, exports, share links, the API and webhooks.
+> - **Now in scope:** spreadsheets, `.xls`, XML, JSON, Word, plain text, saved emails, legacy exports (fixed-width, EDI, DBF), and scanned or faded pictures read with free OCR. Records that hold text, dates, identifiers and tables, not only numbers. A format counts as supported only when it passes tests on real samples.
+>
+> The order of work, and what is parked or archived, is in `docs/refocus-todo.md`. PRD v1.5 (to-do item 5.3) will rewrite this document to match.
+
 ---
 
 ## Table of Contents

@@ -1,11 +1,15 @@
 # Arbor
 
-A certified operational data repository. Manufacturers, suppliers and producers
-upload operational documents; Arbor extracts the figures, has a person confirm
-them, and stores each one with its source, a trust tier (Verified, Declared or
-Estimated) and an HMAC-chained audit entry. Buyers request, query and share that
-data. CBAM cases are opened from confirmed customs documents and handled by the
-Nucleos engine in `nucleos/`.
+Arbor turns difficult source data (messy documents, faded scans and photos,
+spreadsheets, unstructured text and legacy exports) into structured records,
+each traceable to the original. Arbor reads what it can and says plainly what it
+cannot; a person confirms; each value is stored with its source, a trust tier
+(Verified, Declared or Estimated) and an HMAC-chained audit entry, and can be
+exported, shared or read through the API.
+
+The work is run from [`docs/refocus-todo.md`](docs/refocus-todo.md): phases,
+gates, and what is parked or archived. CBAM, handled by the Nucleos engine in
+`nucleos/`, is being switched off; its code stays in the repository unchanged.
 
 ## Layout
 
