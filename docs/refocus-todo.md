@@ -73,7 +73,8 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
 
 ### Still open
 
-- [ ] **O1. Confirm none of the six production organisations is a real customer** (from 1.1). If one is, stop before Phase 2 and decide what it keeps.
+- [x] **O1. Confirm none of the six production organisations is a real customer** (from 1.1). If one is, stop before Phase 2 and decide what it keeps.
+  - Answered 7 Dec 2026 by the owner: no real customers among the six. Nothing on the park list needs an exception.
 - [ ] **O2. Real documents.** Supply 20–30 real documents from two or three SMEs, with written consent. Include messy ones: photos, faded scans, spreadsheets, forwarded emails and **legacy exports** (old `.xls`, fixed-width text, EDI, DBF, Access exports). Needed by 1.5 and by every format claim (rule 13).
 - [ ] **O3. A second labeller** for those documents.
 - [ ] **O4. Trust label for spreadsheets and exports a company made itself.** *Recommended: always Declared, until the admissibility spec defines the type.* Needed by 4B.8.
@@ -116,7 +117,7 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
     - **One each:** an organisation linked to single sign-on (it has no documents), a benchmark consent, a CBAM case link (status CREATED, 20 September) and a pilot enquiry (30 September).
     - **Other rows:** 36 audit-package logs and 16 Merkle roots in 2 organisations; 20 graph nodes and 19 graph edges.
     - **Jobs that still run:** 157 calibration runs and 140 accuracy runs, still produced every day with no data to work on.
-    - **Result:** nothing on the park list is in real customer use. O1 asks the owner to confirm that all six organisations are their own test or demo accounts.
+    - **Result:** nothing on the park list is in real customer use. The owner confirmed on 7 December that none of the six is a real customer (O1).
 - [x] **1.2 Restore point.** Annotated tag `pre-refocus-2026-12` on `e36c2b0`.
   - Done when: `git ls-remote --tags origin pre-refocus-2026-12` shows it.
   - Evidence (7 Dec 2026): tag pushed; `git ls-remote` shows it (d8ad85b, pointing at e36c2b0).
