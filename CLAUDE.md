@@ -1,24 +1,31 @@
 # Arbor — Claude Code Instructions
 
 ## On every initialisation, read this file first:
-`docs/PRD.md` (v1.4 — Section 26 covers CBAM and Nucleos)
+`docs/PRD.md` (v1.4 — its scope note at the top wins where the rest disagrees; Section 26 covers CBAM and Nucleos)
+
+Then read the master to-do, which sets the order of all work:
+`docs/refocus-todo.md`
 
 Then read the admissibility spec:
 `/Users/chisom/.claude/projects/-Users-chisom-Documents-Chisom-AI---Technology-arbor-arbor/memory/project_arbor_admissibility.md`
 
-Do not begin any task until you have read both files. If the admissibility spec is unavailable, ask the user to re-paste it before proceeding.
+Do not begin any task until you have read all three. If the admissibility spec is unavailable, ask the user to re-paste it before proceeding.
 
 ---
 
 ## What this project is
 
-A certified operational data repository. Manufacturers, suppliers, and producers upload operational documents. The platform extracts, certifies, and stores the data. **The database is the product.**
+**Arbor turns difficult source data (messy documents, faded scans and photos, spreadsheets, unstructured text and legacy exports) into structured records, each traceable to the original.** The platform reads, a person confirms, and Arbor certifies and stores. **The database is the product.**
 
-Arbor's own layers do not perform sustainability calculations, and it does not produce Scope 3 inventories or ESG disclosures. It holds the verified operational data those calculations require; they happen in the customer's tools. Arbor is the data source, not the processing engine.
+Arbor's own layers do not perform sustainability calculations, and it does not produce Scope 3 inventories or ESG disclosures. It holds the verified data those calculations require; they happen in the customer's tools. Arbor is the data source, not the processing engine.
 
-The one exception is CBAM. A confirmed customs declaration opens a case in Nucleos (`nucleos/`), a separate, versioned calculation engine that produces the UK HMRC return and the EU CBAM declaration. Nucleos reads what Arbor certified and never writes to Arbor's database; Arbor stores no calculation logic. The three-layer rules below apply to Arbor unchanged, and Nucleos has its own rules in `nucleos/CLAUDE.md`.
+**CBAM is being switched off** (owner's decision, 7 December 2026; `docs/refocus-todo.md` items 2.2–2.4). Nucleos (`nucleos/`) stays in the repository unchanged and is not developed while CBAM is off; Arbor keeps its Nucleos code paths behind the switch. When CBAM is on, a confirmed customs declaration opens a case in Nucleos, a separate, versioned calculation engine that reads what Arbor certified and never writes to Arbor's database. Arbor stores no calculation logic. Nucleos has its own rules in `nucleos/CLAUDE.md`.
 
-Every feature must either fill the database, improve the quality of existing records, or make the database more accessible to legitimate users. Features that do none of these are not built.
+### The purpose rule
+
+Every piece of work must do at least one of these: (a) get a new kind of source in; (b) recover more of what a source contains, correctly; (c) store it structured, with its link to the original; (d) let a person check and correct it; (e) get it out to where it is used; (f) keep (a)–(e) safe, correct and running. Anything that does none of these is left out: not built and not extended. Work runs in phases with gates, in the order set by `docs/refocus-todo.md`; nothing is added outside that file.
+
+A value that cannot be recovered from a source is marked unreadable, never guessed.
 
 ---
 
@@ -93,4 +100,5 @@ When determining trust tier from an extraction result, apply these rules (from a
 - PRD Section 10 — mandatory attributes for every DataRecord written to the database
 - PRD Section 14 — unit conversion supported dimensions and constraints
 - PRD Section 12 — trust tier determination and upgrade pathway rules
-- PRD Section 26 — CBAM cases: the Arbor/Nucleos split, the case flow, and the two axes (trust tier vs emissions method)
+- PRD Section 26 — CBAM cases: the Arbor/Nucleos split, the case flow, and the two axes (trust tier vs emissions method). CBAM is being switched off; see the note under "What this project is"
+- `docs/refocus-todo.md` — the master to-do: phases, gates, the purpose rule, and what is parked or archived
