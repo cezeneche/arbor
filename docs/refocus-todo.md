@@ -130,7 +130,7 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
     - **Refused at upload:** the spreadsheets, CSV files, the email and the text file.
     - **Paid model calls:** none.
     - Customs declarations and invoices were read through Nucleos, so 2.2 must match or beat these numbers without it.
-- [ ] **1.4 Put the free test set in CI** (M). Run it on every pull request, with a floor:
+- [x] **1.4 Put the free test set in CI** (M). Run it on every pull request, with a floor:
   - 12 of 24 documents right after one Save;
   - returned values 100% right;
   - none saved without a person.
@@ -138,6 +138,7 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
   The floor only rises: each gate raises it to what that gate measured. Layer: none (CI).
   - **Trap:** `eval/arbor_messy/score.py` always overwrites `results/scores.md`, which holds the paid run's scores. Give it an output name before CI uses it.
   - Done when: deliberately breaking UK date reading fails a pull request.
+  - Evidence (7 Dec 2026, PR #248): new CI job `messy-data`, floor in `eval/arbor_messy/floor.json`, check in `scripts/ci/messy-floor.mjs` with tests. The clean branch passes the job (12 of 24). Throwaway PR #249 read UK dates month-first, and the job failed it: "Right after one unedited Save: 8 of 24, below the floor of 12", exit 1. #249 was closed unmerged. The trap is fixed: `score.py` takes `SCORES_OUT`, and `run.sh` now exits with the pipeline's status.
 - [ ] **1.5 Build the real-document set** (M, needs O2, O3; may run alongside later phases). Keep it **outside the repository**, because `eval/fixtures/` is committed. Record consent, retention and who may open it. Two people label each document separately. Hold back half; nobody tunes on that half.
   - Done when: the two labellers agree on at least 98% of fields, with every difference settled.
 - [ ] **1.6 Measure the starting point on real documents** (S, after 1.5). Report:
