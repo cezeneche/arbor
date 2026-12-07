@@ -150,6 +150,50 @@ jobs:
       - name: Arbor–Nucleos boundary
         run: npm run verify:boundary
 
+  # The free messy-data test set (refocus to-do 1.4). Reads 34 invented
+  # documents through the real pipeline with AI switched off and no key, so it
+  # calls no model and costs nothing, then fails the pull request if Arbor reads
+  # or saves worse than eval/arbor_messy/floor.json. The floor only rises.
+  messy-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            nucleos/api/requirements.txt
+            brain/requirements.txt
+
+      - name: Install Arbor
+        run: npm ci
+
+      # run.sh starts both services from their own virtual environments.
+      - name: Install Nucleos and the brain
+        run: |
+          python -m venv nucleos/.venv
+          nucleos/.venv/bin/python -m pip install -r nucleos/api/requirements.txt
+          python -m venv brain/.venv
+          brain/.venv/bin/python -m pip install -r brain/requirements.txt uvicorn
+
+      - name: Read the free test set (no AI, no key)
+        run: OUT=ci.json eval/arbor_messy/run.sh --no-ai
+
+      - name: Score it
+        run: |
+          SCORES_OUT=ci-scores.md SUMMARY_OUT=ci-summary.json python eval/arbor_messy/score.py ci.json
+          cat ci-scores.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: At or above the floor
+        run: node scripts/ci/messy-floor.mjs ci-summary.json
+
   brain:
     runs-on: ubuntu-latest
     steps:

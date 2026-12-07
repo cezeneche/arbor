@@ -2,6 +2,12 @@
 
     python3 eval/arbor_messy/score.py [run.json]
 
+    SCORES_OUT=path   where to write the scores (default results/scores.md,
+                      which holds the paid run's scores: CI and the free
+                      baseline always name their own file)
+    SUMMARY_OUT=path  also write the numbers the CI floor checks, as JSON
+                      (scripts/ci/messy-floor.mjs, eval/arbor_messy/floor.json)
+
 Three levels, because they differ a great deal:
   read    Arbor's extraction holds the right value somewhere, read generously
           (any sensible number format, date format or unit spelling, and inside
@@ -186,4 +192,10 @@ for r in docs:
 cs = sorted(docs, key=lambda r: -r["cost"]); L.append("Dearest: " + ", ".join(f"{r['id']} ${r['cost']:.3f}" for r in cs[:4]))
 for name, sel in (("generic route", lambda r: r.get("type") not in ("CUSTOMS_DECLARATION","SUPPLIER_INVOICE","CBAM_DECLARATION")), ("CBAM route", lambda r: r.get("type") in ("CUSTOMS_DECLARATION","SUPPLIER_INVOICE","CBAM_DECLARATION"))):
     g = [r for r in docs if sel(r) and r["cost"] > 0 and r["id"] not in ("16", "29")]; g and L.append(f"{name}: {len(g)} documents, ${sum(r['cost'] for r in g)/len(g):.4f} each, mean {sum(r['ms'] for r in g)/len(g)/1000:.1f}s")
-txt = "\n".join(L); (H / "results/scores.md").write_text(txt + "\n"); print(txt)
+txt = "\n".join(L); Path(os.environ.get("SCORES_OUT") or H / "results/scores.md").write_text(txt + "\n"); print(txt)
+if os.environ.get("SUMMARY_OUT"):
+    # Saved with no person: any case whose pipeline run itself wrote records.
+    Path(os.environ["SUMMARY_OUT"]).write_text(json.dumps(dict(
+        goodCases=n_good, oneSaveRight=one_ok, returned=A["got"], readRight=A["read"],
+        savedWithoutPerson=sum(1 for r in run.values() if r.get("records")),
+        expected=A["exp"], stored=A["stored"], unread=unread), indent=2) + "\n")
