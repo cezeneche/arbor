@@ -90,13 +90,13 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
 
 - [x] **0.1 Write the purpose and the rule where every session reads them.** `CLAUDE.md` ("What this project is", plus this file in the start-up reading), a scope note at the top of `docs/PRD.md`, and the README introduction. Layer: none (documents).
   - Done when: a new session reading CLAUDE.md and the PRD reaches this file and the purpose rule.
-  - Evidence (7 Dec 2026, branch `refocus/phase-0-scope`): CLAUDE.md, PRD and README updated in the Phase 0 pull request.
+  - Evidence (7 Dec 2026, branch `refocus/phase-0-scope`): CLAUDE.md, PRD and README updated in PR #246.
 - [x] **0.2 Demote the master plan.** `docs/MASTER_PLAN.md` gets a banner: research record, not the roadmap. Its "source of truth" line is marked historical.
   - Done when: no document calls it the source of truth without that banner.
-  - Evidence (7 Dec 2026): banner added in the Phase 0 pull request.
+  - Evidence (7 Dec 2026): banner added in PR #246.
 - [x] **0.3 Rewrite this to-do into phases and gates,** mapping every old item. Link it from `docs/engineering-todo.md` and pause that file's CBAM items.
   - Done when: every item in the 30 November version appears in the mapping table, as kept (with its new number) or left out (with a reason).
-  - Evidence (7 Dec 2026): this file; mapping table at the end; engineering-todo updated.
+  - Evidence (7 Dec 2026, PR #246): this file; mapping table at the end; engineering-todo updated; script check: all 119 old items mapped, 127 new items with unique numbers, each with "Done when".
 - [x] **0.4 Record the decisions** D1–D9.
   - Done when: they are written above, with the date.
 
@@ -119,7 +119,7 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
     - **Result:** nothing on the park list is in real customer use. O1 asks the owner to confirm that all six organisations are their own test or demo accounts.
 - [x] **1.2 Restore point.** Annotated tag `pre-refocus-2026-12` on `e36c2b0`.
   - Done when: `git ls-remote --tags origin pre-refocus-2026-12` shows it.
-  - Evidence (7 Dec 2026): tag created and pushed with the Phase 0 pull request.
+  - Evidence (7 Dec 2026): tag pushed; `git ls-remote` shows it (d8ad85b, pointing at e36c2b0).
 - [x] **1.3 Baseline on the free test set.** `eval/arbor_messy/run.sh --no-ai`, then `score.py`.
   - Done when: the scores are written here and committed.
   - Evidence (7 Dec 2026): `eval/arbor_messy/results/scores-baseline-2026-12-07.md`. Identical to the 30 November run:
