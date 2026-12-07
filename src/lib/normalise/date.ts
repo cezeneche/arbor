@@ -51,7 +51,7 @@ export function parseDocumentDate(raw: string | null | undefined): Date | null {
   m = /^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4}|\d{2})$/.exec(text)
   if (m) {
     const year = fullYear(m[3])
-    return day(year, Number(m[2]), Number(m[1])) ?? day(year, Number(m[1]), Number(m[2]))
+    return day(year, Number(m[1]), Number(m[2])) ?? day(year, Number(m[2]), Number(m[1]))
   }
 
   m = /^(\d{1,2})(?:st|nd|rd|th|\.)?[-\s]+(\p{L}{3,10})\.?,?[-\s]+(\d{4}|\d{2})$/u.exec(text)
