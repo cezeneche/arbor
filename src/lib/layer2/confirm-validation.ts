@@ -30,6 +30,7 @@ export type ConfirmFieldProblem =
   | 'duplicate_field_period'
   | 'missing_document_date'
   | 'negative_quantity'
+  | 'net_above_gross'
 
 export interface ConfirmFieldError {
   fieldName: string
@@ -43,6 +44,8 @@ const MESSAGES: Record<ConfirmFieldProblem, string> = {
   unknown_field: 'This is not a field Arbor reads from this kind of document.',
   unsupported_unit: 'Arbor does not recognise this unit, so it could not convert the figure later.',
   negative_quantity: 'A quantity cannot be below zero.',
+  net_above_gross:
+    'The net weight is more than the gross weight, which cannot be. Correct whichever was misread.',
   duplicate_field_period: 'The same field is given twice for the same period.',
   missing_document_date:
     'Add the date the goods were imported. The import case is filed for the quarter that date falls in.',

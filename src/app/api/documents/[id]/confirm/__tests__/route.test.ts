@@ -487,3 +487,28 @@ describe('after the commit', () => {
     expect(calls.superseded).toEqual([])
   })
 })
+
+// Refocus 4A.4: a net weight above the gross weight is refused, never saved silently.
+it('refuses a goods line whose net mass is above its gross mass, naming the field', async () => {
+  state.document = electricityBill({ documentType: 'CUSTOMS_DECLARATION' })
+  const { status, body } = await confirm({
+    fields: [
+      {
+        fieldName: 'lines[0].net_mass_kg',
+        confirmedValue: '9400',
+        confirmedUnit: 'kg',
+        domain: 'LOGISTICS',
+        ...JAN,
+      },
+    ],
+    context: [
+      { fieldName: 'import_date', confirmedValue: '2026-01-15' },
+      { fieldName: 'lines[0].gross_mass_kg', confirmedValue: '900' },
+    ],
+  })
+  expect(status).toBe(400)
+  expect(body.fields).toEqual([
+    expect.objectContaining({ fieldName: 'lines[0].net_mass_kg', problem: 'net_above_gross' }),
+  ])
+  expect(calls.written).toEqual([])
+})

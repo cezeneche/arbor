@@ -16,7 +16,12 @@ import { cbamSwitchedOn, isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
 import { resolveJurisdiction } from '@/lib/nucleos/jurisdiction'
 import { REQUEST_ID_HEADER } from '@/lib/request-id'
 import { confirmRequestSchema } from '@/lib/layer2/confirm/request'
-import { confirmFieldErrors, confirmedValuesOf, missingDocumentDateError } from '@/lib/layer2/confirm/check'
+import {
+  confirmFieldErrors,
+  confirmedValuesOf,
+  missingDocumentDateError,
+  netAboveGrossErrors,
+} from '@/lib/layer2/confirm/check'
 import { duplicateCandidates, prepareFields } from '@/lib/layer2/confirm/prepare'
 import { AlreadyConfirmed, OverCapacity, writeConfirmation } from '@/lib/layer2/confirm/write'
 import { afterConfirm } from '@/lib/layer2/confirm/after-commit'
@@ -70,6 +75,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
 
   const confirmedValues = confirmedValuesOf(request)
+
+  // Net above gross cannot be: one of the two was misread (refocus 4A.4).
+  const massErrors = netAboveGrossErrors(confirmedValues)
+  if (massErrors.length > 0) {
+    return NextResponse.json(
+      {
+        error: 'Some of these figures could not be saved. Check the ones highlighted.',
+        code: 'FIELD_VALIDATION_ERROR',
+        fields: massErrors,
+      },
+      { status: 400 },
+    )
+  }
 
   const missingDate = missingDocumentDateError(document.documentType, cbamDocument, confirmedValues)
   if (missingDate) {
