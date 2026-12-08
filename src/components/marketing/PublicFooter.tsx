@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { pilotRequestHref } from '@/lib/marketing/pilot'
+import { parkedFor } from '@/lib/switches'
 
 export function PublicFooter() {
   const year = new Date().getFullYear()
@@ -21,7 +22,8 @@ export function PublicFooter() {
             <Link href="/cbam-compliance">CBAM for importers</Link>
             <Link href="/pricing">Pricing</Link>
             <Link href="/about">About</Link>
-            <Link href="/institutional">Institutional enquiries</Link>
+            {/* Parked with benchmarks (refocus 2.6). */}
+            {!parkedFor('/institutional') && <Link href="/institutional">Institutional enquiries</Link>}
             <Link href="/docs/api">API guide</Link>
             <a href={pilotRequestHref()}>Request pilot access</a>
             <Link href="/signup">Create your invited account</Link>

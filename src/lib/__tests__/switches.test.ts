@@ -73,6 +73,16 @@ describe('the switch rules', () => {
     expect(parkedFor('/dashboard', {}, sample)).toBeNull()
   })
 
+  it('lets * stand for one path segment, such as an id', () => {
+    const withId: ParkedFeature[] = [
+      { name: 'consent', what: 'A route with an id in it', paths: ['/api/entities/*/consent'], jobs: [] },
+    ]
+    expect(parkedFor('/api/entities/e1/consent', {}, withId)?.name).toBe('consent')
+    expect(parkedFor('/api/entities/e1/consent/x', {}, withId)?.name).toBe('consent')
+    expect(parkedFor('/api/entities/consent', {}, withId)).toBeNull()
+    expect(parkedFor('/api/entities/e1/other', {}, withId)).toBeNull()
+  })
+
   it('turns back on when named in ARBOR_FEATURES_ON', () => {
     expect(parkedFor('/sample', { ARBOR_FEATURES_ON: 'other, sample' }, sample)).toBeNull()
     expect(parkedFor('/sample', { ARBOR_FEATURES_ON: 'other' }, sample)?.name).toBe('sample')
@@ -190,6 +200,21 @@ const PARKED_BY_ITEM: [item: string, name: string, paths: string[]][] = [
   ['2.10', 'nl-query', ['/api/query/nl']],
   ['2.9', 'scim', ['/api/workos/scim']],
   [
+    '2.6',
+    'benchmarks',
+    [
+      '/benchmarks',
+      '/api/benchmarks',
+      '/api/admin/benchmarks/compute',
+      '/api/admin/benchmarks/dp',
+      '/api/settings/benchmark-consent',
+      '/api/entities/e1/benchmark-consent',
+      '/institutional',
+      '/api/institutional/enquiry',
+    ],
+  ],
+  ['2.6', 'schema-inference', ['/api/admin/schema-inference']],
+  [
     '2.8',
     'definition-agreements',
     [
@@ -247,4 +272,16 @@ it.each([
   ],
 ])('keeps %s on', (_, paths) => {
   for (const path of paths) expect(parkedFor(path, {})).toBeNull()
+})
+
+// Refocus 2.6: no screen offers a benchmark that cannot be seen.
+it('pages that offered benchmarks follow the switch', () => {
+  const records = readFileSync('src/app/(portal)/records/page.tsx', 'utf8')
+  expect(records).toMatch(/const benchmarksOn = parkedFor\('\/benchmarks'\) === null/)
+  const settings = readFileSync('src/app/(portal)/settings/page.tsx', 'utf8')
+  expect(settings).toMatch(/benchmarksOn && <BenchmarkConsentToggle/)
+  // Moved off the API-keys page altogether; Settings holds it.
+  expect(readFileSync('src/app/(portal)/settings/api-keys/page.tsx', 'utf8')).not.toMatch(
+    /BenchmarkConsentToggle/,
+  )
 })

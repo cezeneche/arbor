@@ -61,7 +61,7 @@ export default async function MatchesPage() {
         <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 0` }}>
           {links.length === 0
             ? 'No proposed matches to check. The matching job runs every Monday.'
-            : `${links.length} pair${links.length === 1 ? '' : 's'} of companies that may be the same. Confirming one counts them as one company in benchmarks; nothing is merged.`}
+            : `${links.length} pair${links.length === 1 ? '' : 's'} of companies that may be the same. Confirming one counts them as one company; nothing is merged.`}
         </p>
       </div>
       <div style={{ display: 'grid', gap: spacing[2] }}>
