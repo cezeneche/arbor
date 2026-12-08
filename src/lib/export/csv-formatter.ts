@@ -10,6 +10,14 @@
 // a fabricated meaning.
 
 import type { AttachedDefinition, AttachedAgreement } from '@/lib/layer3/attach-definitions'
+import { tierLabel, type Tier } from '@/lib/tier-label'
+
+/** The trust label in plain words: Verified, Declared or Estimated. */
+export function trustLabelOf(trustTier: string): string {
+  return trustTier === 'A' || trustTier === 'B' || trustTier === 'C'
+    ? tierLabel(trustTier as Tier, { plain: true })
+    : ''
+}
 
 export interface ExportRecord {
   id: string
@@ -62,6 +70,8 @@ const HEADERS = [
   'auditReference',
   'originalValue',
   'originalUnit',
+  // Refocus 4A.2: the trust label in plain words, for whoever opens the file.
+  'trustLabel',
 ] as const
 
 // A spreadsheet treats a cell beginning with one of these as a formula, so text
@@ -115,6 +125,7 @@ export function formatRecordsAsCSV(records: ExportRecord[]): string {
       r.auditHash ?? '',
       r.originalValue ?? '',
       r.originalUnit ?? '',
+      trustLabelOf(r.trustTier),
     ]
       .map(escapeCsv)
       .join(',')

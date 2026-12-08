@@ -13,6 +13,7 @@ import type { ConfidencePosterior } from '@/lib/confidence/types'
 import { Pagination, PAGE_SIZE } from '@/components/Pagination'
 import { RecordsQueryPanel } from '@/components/RecordsQueryPanel'
 import { parkedFor } from '@/lib/switches'
+import { isoDay, ownRecordsWhere } from '@/lib/layer3/own-records'
 import { RecordQualitySummary } from '@/components/RecordQualitySummary'
 import { RecordTrends } from '@/components/RecordTrends'
 import { BenchmarksView } from '@/components/BenchmarksView'
@@ -39,10 +40,6 @@ const DOMAINS = [
   'COMPLIANCE',
 ]
 const TIERS = ['A', 'B', 'C']
-
-/** A day from the address bar, or null when it is not one. */
-const isoDay = (raw: string | undefined) =>
-  raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) && !Number.isNaN(Date.parse(raw)) ? raw : null
 
 export default async function RecordsPage({
   searchParams,
@@ -71,14 +68,21 @@ export default async function RecordsPage({
   const domain = domainSchema.safeParse(domainFilter)
   const tier = z.nativeEnum(TrustTier).safeParse(tierFilter)
 
-  const where = {
-    entityId,
-    isActive: true,
-    ...(recordFilter ? { id: recordFilter } : {}),
-    ...(domain.success ? { domain: domain.data } : {}),
-    ...(tier.success ? { trustTier: tier.data } : {}),
-    ...period,
-  }
+  // The same filters the download uses (refocus 4A.2).
+  const where = ownRecordsWhere(entityId, {
+    domain: domainFilter,
+    tier: tierFilter,
+    from,
+    to,
+    record: recordFilter,
+  })
+  const downloadQuery = new URLSearchParams({
+    format: 'csv',
+    ...(domainFilter ? { domain: domainFilter } : {}),
+    ...(tierFilter ? { tier: tierFilter } : {}),
+    ...(from ? { from } : {}),
+    ...(to ? { to } : {}),
+  }).toString()
 
   const [records, total, summaryRecords, entity, suggestionRows] = await Promise.all([
     prisma.dataRecord.findMany({
@@ -248,6 +252,25 @@ export default async function RecordsPage({
             >
               What these mean
             </Link>
+            {/* The records on this page, with these filters, as a file (refocus 4A.2). */}
+            <a
+              href={`/api/records/export?${downloadQuery}`}
+              download
+              style={{
+                padding: '10px 20px',
+                fontSize: typography.sizes.sm,
+                fontWeight: typography.weights.medium,
+                color: colours.textPrimary,
+                backgroundColor: colours.surface,
+                border: `1px solid ${colours.border}`,
+                borderRadius: '4px',
+                textDecoration: 'none',
+                display: 'inline-block',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Download these records
+            </a>
             <AuditPackageDownload
               plain={isSupplier}
               allowed={packageEntitlement.allowed}

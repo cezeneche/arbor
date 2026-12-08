@@ -25,7 +25,9 @@ describe('formatRecordsAsCSV', () => {
       'id,domain,fieldName,value,unit,trustTier,confidenceScore,periodStart,periodEnd,extractionMethod,sourceDocumentId,' +
         'definitionVersion,definitionLabel,definitionText,definitionBoundary,definitionSource,definitionAgreement,definitionAgreedVersion,' +
         // Refocus 4A.1: provenance PRD §20.2 requires, added at the end so existing imports keep working.
-        'sourceText,submittedAt,auditReference,originalValue,originalUnit',
+        'sourceText,submittedAt,auditReference,originalValue,originalUnit,' +
+        // Refocus 4A.2: the trust label in plain words, on every row.
+        'trustLabel',
     )
   })
 
@@ -61,8 +63,8 @@ describe('formatRecordsAsCSV', () => {
   it('writes empty string for null documentId', () => {
     const r: ExportRecord = { ...record, documentId: null }
     const csv = formatRecordsAsCSV([r])
-    const lines = csv.split('\r\n')
-    expect(lines[1]).toMatch(/,$/)
+    const [header, row] = csv.split('\r\n')
+    expect(row.split(',')[header.split(',').indexOf('sourceDocumentId')]).toBe('')
   })
 
   it('serialises Date objects to ISO strings', () => {
@@ -116,7 +118,7 @@ describe('every record carries its provenance (PRD §20.2)', () => {
     expect(at('trustTier')).toBe('A')
     expect(row).toContain('2026-04-02T09:30:00.000Z')
     expect(row).toContain('ab12cd34')
-    expect(row.endsWith(',12500.5,kWh')).toBe(true)
+    expect(row.endsWith(',12500.5,kWh,Verified')).toBe(true)
   })
 
   it('leaves the cells empty, not missing, for a record without them', () => {
