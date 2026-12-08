@@ -1,0 +1,175 @@
+IMPORT DECLARATION (H1) - UK CDS continuation
+Movement Reference Number: 26GB5LONGDECL40IT1 Declaration date: 2026-04-11
+Importer: MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000 Country of dispatch: TR
+GOODS ITEM 1
+Commodity code: 7306 30 77 10
+Description: Welded circular tube size 1
+Country of origin: TR Gross mass (kg): 527.000 Net mass (kg): 507.000
+GOODS ITEM 2
+Commodity code: 7306 30 77 20
+Description: Welded circular tube size 2
+Country of origin: TR Gross mass (kg): 534.000 Net mass (kg): 514.000
+GOODS ITEM 3
+Commodity code: 7306 30 77 30
+Description: Welded circular tube size 3
+Country of origin: TR Gross mass (kg): 541.000 Net mass (kg): 521.000
+GOODS ITEM 4
+Commodity code: 7306 30 77 40
+Description: Welded circular tube size 4
+Country of origin: TR Gross mass (kg): 548.000 Net mass (kg): 528.000
+GOODS ITEM 5
+Commodity code: 7306 30 77 50
+Description: Welded circular tube size 5
+Country of origin: TR Gross mass (kg): 555.000 Net mass (kg): 535.000
+GOODS ITEM 6
+Commodity code: 7306 30 77 60
+Description: Welded circular tube size 6
+Country of origin: TR Gross mass (kg): 562.000 Net mass (kg): 542.000
+GOODS ITEM 7
+Commodity code: 7306 30 77 70
+Description: Welded circular tube size 7
+Country of origin: TR Gross mass (kg): 569.000 Net mass (kg): 549.000
+GOODS ITEM 8
+Commodity code: 7306 30 77 80
+Description: Welded circular tube size 8
+Country of origin: TR Gross mass (kg): 576.000 Net mass (kg): 556.000
+GOODS ITEM 9
+Commodity code: 7306 30 77 90
+Description: Welded circular tube size 9
+Country of origin: TR Gross mass (kg): 583.000 Net mass (kg): 563.000
+GOODS ITEM 10
+Commodity code: 7306 30 77 00
+Description: Welded circular tube size 10
+Country of origin: TR Gross mass (kg): 590.000 Net mass (kg): 570.000
+---page---
+IMPORT DECLARATION (H1) - UK CDS continuation
+Movement Reference Number: 26GB5LONGDECL40IT1 Declaration date: 2026-04-11
+Importer: MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000 Country of dispatch: TR
+GOODS ITEM 11
+Commodity code: 7306 30 77 10
+Description: Welded circular tube size 11
+Country of origin: TR Gross mass (kg): 597.000 Net mass (kg): 577.000
+GOODS ITEM 12
+Commodity code: 7306 30 77 20
+Description: Welded circular tube size 12
+Country of origin: TR Gross mass (kg): 604.000 Net mass (kg): 584.000
+GOODS ITEM 13
+Commodity code: 7306 30 77 30
+Description: Welded circular tube size 13
+Country of origin: TR Gross mass (kg): 611.000 Net mass (kg): 591.000
+GOODS ITEM 14
+Commodity code: 7306 30 77 40
+Description: Welded circular tube size 14
+Country of origin: TR Gross mass (kg): 618.000 Net mass (kg): 598.000
+GOODS ITEM 15
+Commodity code: 7306 30 77 50
+Description: Welded circular tube size 15
+Country of origin: TR Gross mass (kg): 625.000 Net mass (kg): 605.000
+GOODS ITEM 16
+Commodity code: 7306 30 77 60
+Description: Welded circular tube size 16
+Country of origin: TR Gross mass (kg): 632.000 Net mass (kg): 612.000
+GOODS ITEM 17
+Commodity code: 7306 30 77 70
+Description: Welded circular tube size 17
+Country of origin: TR Gross mass (kg): 639.000 Net mass (kg): 619.000
+GOODS ITEM 18
+Commodity code: 7306 30 77 80
+Description: Welded circular tube size 18
+Country of origin: TR Gross mass (kg): 646.000 Net mass (kg): 626.000
+GOODS ITEM 19
+Commodity code: 7306 30 77 90
+Description: Welded circular tube size 19
+Country of origin: TR Gross mass (kg): 653.000 Net mass (kg): 633.000
+GOODS ITEM 20
+Commodity code: 7306 30 77 00
+Description: Welded circular tube size 20
+Country of origin: TR Gross mass (kg): 660.000 Net mass (kg): 640.000
+---page---
+IMPORT DECLARATION (H1) - UK CDS continuation
+Movement Reference Number: 26GB5LONGDECL40IT1 Declaration date: 2026-04-11
+Importer: MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000 Country of dispatch: TR
+GOODS ITEM 21
+Commodity code: 7306 30 77 10
+Description: Welded circular tube size 21
+Country of origin: TR Gross mass (kg): 667.000 Net mass (kg): 647.000
+GOODS ITEM 22
+Commodity code: 7306 30 77 20
+Description: Welded circular tube size 22
+Country of origin: TR Gross mass (kg): 674.000 Net mass (kg): 654.000
+GOODS ITEM 23
+Commodity code: 7306 30 77 30
+Description: Welded circular tube size 23
+Country of origin: TR Gross mass (kg): 681.000 Net mass (kg): 661.000
+GOODS ITEM 24
+Commodity code: 7306 30 77 40
+Description: Welded circular tube size 24
+Country of origin: TR Gross mass (kg): 688.000 Net mass (kg): 668.000
+GOODS ITEM 25
+Commodity code: 7306 30 77 50
+Description: Welded circular tube size 25
+Country of origin: TR Gross mass (kg): 695.000 Net mass (kg): 675.000
+GOODS ITEM 26
+Commodity code: 7306 30 77 60
+Description: Welded circular tube size 26
+Country of origin: TR Gross mass (kg): 702.000 Net mass (kg): 682.000
+GOODS ITEM 27
+Commodity code: 7306 30 77 70
+Description: Welded circular tube size 27
+Country of origin: TR Gross mass (kg): 709.000 Net mass (kg): 689.000
+GOODS ITEM 28
+Commodity code: 7306 30 77 80
+Description: Welded circular tube size 28
+Country of origin: TR Gross mass (kg): 716.000 Net mass (kg): 696.000
+GOODS ITEM 29
+Commodity code: 7306 30 77 90
+Description: Welded circular tube size 29
+Country of origin: TR Gross mass (kg): 723.000 Net mass (kg): 703.000
+GOODS ITEM 30
+Commodity code: 7306 30 77 00
+Description: Welded circular tube size 30
+Country of origin: TR Gross mass (kg): 730.000 Net mass (kg): 710.000
+---page---
+IMPORT DECLARATION (H1) - UK CDS continuation
+Movement Reference Number: 26GB5LONGDECL40IT1 Declaration date: 2026-04-11
+Importer: MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000 Country of dispatch: TR
+GOODS ITEM 31
+Commodity code: 7306 30 77 10
+Description: Welded circular tube size 31
+Country of origin: TR Gross mass (kg): 737.000 Net mass (kg): 717.000
+GOODS ITEM 32
+Commodity code: 7306 30 77 20
+Description: Welded circular tube size 32
+Country of origin: TR Gross mass (kg): 744.000 Net mass (kg): 724.000
+GOODS ITEM 33
+Commodity code: 7306 30 77 30
+Description: Welded circular tube size 33
+Country of origin: TR Gross mass (kg): 751.000 Net mass (kg): 731.000
+GOODS ITEM 34
+Commodity code: 7306 30 77 40
+Description: Welded circular tube size 34
+Country of origin: TR Gross mass (kg): 758.000 Net mass (kg): 738.000
+GOODS ITEM 35
+Commodity code: 7306 30 77 50
+Description: Welded circular tube size 35
+Country of origin: TR Gross mass (kg): 765.000 Net mass (kg): 745.000
+GOODS ITEM 36
+Commodity code: 7306 30 77 60
+Description: Welded circular tube size 36
+Country of origin: TR Gross mass (kg): 772.000 Net mass (kg): 752.000
+GOODS ITEM 37
+Commodity code: 7306 30 77 70
+Description: Welded circular tube size 37
+Country of origin: TR Gross mass (kg): 779.000 Net mass (kg): 759.000
+GOODS ITEM 38
+Commodity code: 7306 30 77 80
+Description: Welded circular tube size 38
+Country of origin: TR Gross mass (kg): 786.000 Net mass (kg): 766.000
+GOODS ITEM 39
+Commodity code: 7306 30 77 90
+Description: Welded circular tube size 39
+Country of origin: TR Gross mass (kg): 793.000 Net mass (kg): 773.000
+GOODS ITEM 40
+Commodity code: 7306 30 77 00
+Description: Welded circular tube size 40
+Country of origin: TR Gross mass (kg): 800.000 Net mass (kg): 780.000

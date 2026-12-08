@@ -36,6 +36,15 @@ jest.mock('@/lib/prisma', () => ({
   },
 }))
 
+const cbamOn = { value: true }
+jest.mock('@/lib/switches', () => {
+  const actual = jest.requireActual('@/lib/switches')
+  return {
+    ...actual,
+    parkedFor: (path: string) => (path === '/cbam' && !cbamOn.value ? { name: 'cbam' } : null),
+  }
+})
+
 import { extractDocumentFunction } from '../extract-document'
 import { LABEL_READER_VERSION } from '@/lib/extraction/extractor-version'
 import { UnreadablePdfError } from '@/lib/extraction/pdf-text'
@@ -63,6 +72,7 @@ beforeEach(() => {
   ;[model, items, nucleos, create, documentUpdate, jobUpdate].forEach(m => m.mockReset())
   file.mediaType = 'application/pdf'
   delete process.env.AI_CALLS
+  cbamOn.value = true
 })
 afterEach(() => expect(model).not.toHaveBeenCalled())
 
@@ -156,4 +166,41 @@ it('records that only part of a long document was read', async () => {
 it('leaves a reading that failed for another reason to be retried', async () => {
   items.mockRejectedValue(new Error('out of memory'))
   await expect(run('ELECTRICITY_BILL')).rejects.toThrow('out of memory')
+})
+
+// Refocus 2.2: with CBAM switched off, Arbor reads customs declarations and
+// supplier invoices itself, in the goods-line names review already uses.
+describe('a customs declaration with CBAM switched off', () => {
+  const declaration = [
+    'Movement Reference Number: 26GB7KQ2M4X81L9AR3',
+    'Declaration date: 2026-03-19',
+    'Importer: MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000',
+    'Commodity code: 7306 30 77 80',
+    'Description: Welded circular tubes',
+    'Country of origin: TR Gross mass (kg): 12 480.500 Net mass (kg): 12 200.000',
+  ]
+
+  it('is read by Arbor, never sent to Nucleos, and marked as read by Arbor', async () => {
+    cbamOn.value = false
+    pdf(declaration)
+    expect((await run('CUSTOMS_DECLARATION')).success).toBe(true)
+    expect(nucleos).not.toHaveBeenCalled()
+    expect(field('lines[0].net_mass_kg')).toMatchObject({ rawValue: '12200', rawUnit: 'kg' })
+    expect(field('entry_reference').rawValue).toBe('26GB7KQ2M4X81L9AR3')
+    expect(saved().extractorVersion).toBe(`${LABEL_READER_VERSION}+arbor-goods-lines:v1`)
+    expect(saved().extractorVersion).not.toMatch(/nucleos/)
+  })
+
+  it('still goes to Nucleos while CBAM is on', async () => {
+    nucleos.mockResolvedValue({
+      document_id: 'd',
+      fields: [],
+      lines: [],
+      flags: [],
+      engine: { engine_version: '1' },
+    })
+    pdf(declaration)
+    await run('CUSTOMS_DECLARATION')
+    expect(nucleos).toHaveBeenCalled()
+  })
 })

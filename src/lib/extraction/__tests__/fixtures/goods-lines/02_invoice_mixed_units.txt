@@ -1,0 +1,11 @@
+Black Country Bar & Section Co. | INVOICE
+Unit 4, Smethwick B66 1AB · VAT GB 112 4456 09 | No: BCB/10293
+Date: 05/04/2026
+To: Midland Precision Eng. Ltd, Wolverhampton
+Your PO: MPE-PO-5521
+Item | Description | Qty | Unit | Rate | Amount
+BS-60 | Bright steel bar 60mm EN8 | 2.4 | t | £1,045.00 | £2,508.00
+FL-5010 | Flat 50x10 S275 | 1,850 | kg | £0.92 | £1,702.00
+AL-6082 | Alu round 6082-T6 40mm | 640 | kg | £3.95 | £2,528.00
+TOTAL | 4,890 | kg | £6,738.00
+CN codes: 7215 50 11 / 7214 91 10 / 7604 29 10. Origin: United Kingdom (all).
