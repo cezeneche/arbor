@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+> **Status, 7 December 2026: CBAM is switched off.** The owner switched CBAM off in Arbor (refocus to-do `docs/refocus-todo.md`, decision D3, items 2.2–2.4). Arbor reads customs declarations and supplier invoices itself and calls nothing here; the monthly HMRC rates workflow is disabled. **Make no change to Nucleos while CBAM is off**, except a security fix the owner approves, and keep the golden set unchanged. The Nucleos database and its nightly backup stay. To switch CBAM back on, follow the `cbam` row in `docs/archive/README.md`.
+
 @CBAM-reg.md
 
 @.claude/nucleos-skills/ceo.md
