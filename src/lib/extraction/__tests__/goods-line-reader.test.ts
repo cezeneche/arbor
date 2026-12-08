@@ -70,6 +70,23 @@ describe('a customs declaration', () => {
   })
 })
 
+// Refocus 4A.4: a net mass above its gross mass is impossible, so it is a
+// misreading, flagged for a person to correct.
+describe('net and gross mass', () => {
+  it("reads each item's gross mass beside its net mass", () => {
+    const d = read('04_customs_declaration', 'CUSTOMS_DECLARATION')
+    expect(d.value('lines[0].gross_mass_kg')).toBe('12480.5')
+    expect(d.row('lines[0].net_mass_kg')?.flagReason ?? '').not.toMatch(/net_above_gross/)
+  })
+
+  it('flags a net mass above the gross mass', () => {
+    const d = read('28_bad_customs_6digit', 'CUSTOMS_DECLARATION')
+    expect(d.value('lines[0].gross_mass_kg')).toBe('900')
+    expect(d.row('lines[0].net_mass_kg')?.flagged).toBe(true)
+    expect(d.row('lines[0].net_mass_kg')?.flagReason).toMatch(/net_above_gross/)
+  })
+})
+
 describe('a supplier invoice', () => {
   it('reads a German table with its decimal commas', () => {
     const d = read('01_rechnung_de', 'SUPPLIER_INVOICE')

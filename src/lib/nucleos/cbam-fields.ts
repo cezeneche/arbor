@@ -48,6 +48,9 @@ export const CBAM_GOODS_LINE_FIELDS: readonly string[] = [
   'direct_embedded_kgco2e',
   'indirect_embedded_kgco2e',
   'emissions_method',
+  // Read by Arbor's own goods-line reader (refocus 4A.4) so a net mass above it
+  // can be caught. Not a measured record of its own.
+  'gross_mass_kg',
 ] as const
 
 /**

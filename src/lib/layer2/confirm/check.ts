@@ -1,9 +1,10 @@
 // Whether a confirmation is admissible, before anything is written. Pure.
 import { confirmFieldMessage, validateConfirmFields, type ConfirmFieldError } from '../confirm-validation'
 import { DOCUMENT_FIELD_DEFINITIONS } from '@/lib/extraction/field-definitions'
-import { isCbamFieldName } from '@/lib/nucleos/cbam-fields'
+import { isCbamFieldName, parseGoodsLineFieldName } from '@/lib/nucleos/cbam-fields'
 import { missingCbamDocumentDate } from '@/lib/review/review-policy'
 import type { ConfirmRequest } from './request'
+import { PARTY_NAME_FIELDS, sameOrganisation } from '@/lib/extraction/admissibility'
 
 /**
  * Every field that cannot be saved, and why. Empty when all can.
@@ -81,4 +82,44 @@ export function missingDocumentDateError(
     problem: 'missing_document_date',
     message: confirmFieldMessage('missing_document_date'),
   }
+}
+
+/**
+ * Goods lines whose net mass is above their gross mass (refocus 4A.4). That
+ * cannot be, so one of the two was misread: refused until a person corrects it.
+ */
+export function netAboveGrossErrors(values: ReadonlyMap<string, string>): ConfirmFieldError[] {
+  const errors: ConfirmFieldError[] = []
+  for (const [name, raw] of values) {
+    const ref = parseGoodsLineFieldName(name)
+    if (!ref || ref.field !== 'net_mass_kg') continue
+    const net = Number(raw)
+    const gross = Number(values.get(`lines[${ref.lineIndex}].gross_mass_kg`))
+    if (Number.isFinite(net) && Number.isFinite(gross) && gross > 0 && net > gross) {
+      errors.push({
+        fieldName: name,
+        problem: 'net_above_gross',
+        message: confirmFieldMessage('net_above_gross'),
+      })
+    }
+  }
+  return errors
+}
+
+/**
+ * Whether a document names another organisation as its holder, buyer or
+ * importer (refocus 4A.3). Saving it as the organisation's own needs the person
+ * to say it is theirs (a trading name, a group company) — the extraction's flag
+ * alone let it through on one Save.
+ */
+export function ownershipQuestion(
+  values: ReadonlyMap<string, string>,
+  entityName: string,
+): { fieldName: string; addressedTo: string } | null {
+  if (!entityName) return null
+  for (const fieldName of PARTY_NAME_FIELDS) {
+    const name = values.get(fieldName)?.trim()
+    if (name && !sameOrganisation(name, entityName)) return { fieldName, addressedTo: name }
+  }
+  return null
 }

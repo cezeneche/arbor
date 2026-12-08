@@ -2,7 +2,7 @@
 // confirm route, using their own functions, without the write.
 import { recordUnit } from '@/lib/review/record-unit'
 import { isRecordProducingField } from '@/lib/review/confirm-split'
-import { confirmFieldErrors, missingDocumentDateError } from '@/lib/layer2/confirm/check'
+import { confirmFieldErrors, missingDocumentDateError, netAboveGrossErrors, ownershipQuestion } from '@/lib/layer2/confirm/check'
 import { duplicateCandidates, prepareFields } from '@/lib/layer2/confirm/prepare'
 import { findDuplicates } from '@/lib/layer2/duplicate-check'
 import { canonicaliseMeasurement } from '@/lib/layer2/canonical-measurement'
@@ -32,6 +32,12 @@ export function confirmAsShown(documentType: string, extracted: Any[], priors: A
   const confirmed = new Map(Object.entries(values))
   const missing = missingDocumentDateError(documentType, cbam, confirmed)
   if (missing) return { outcome: 'refused', reason: missing.message }
+  // As the confirm route does (refocus 4A.4).
+  const massErrors = netAboveGrossErrors(confirmed)
+  if (massErrors.length) return { outcome: 'refused', reason: massErrors.map((e: Any) => `${e.fieldName}: ${e.message}`).join(' | ') }
+  // As the confirm route does (refocus 4A.3): addressed to someone else, it asks.
+  const ownership = ownershipQuestion(confirmed, entityName)
+  if (ownership) return { outcome: 'asks whose it is', reason: `This is addressed to ${ownership.addressedTo}. Is it yours?` }
   const prepared = prepareFields(fields)
   const duplicates = findDuplicates(duplicateCandidates(prepared, cbam), priors)
   const tier = reviewTier({ documentType: documentType, cbam, hasExtraction: true, extracted: new Map(extracted.map((f: Any) => [f.fieldName, f.rawValue])), confirmed, sourceText: new Map(extracted.map((f: Any) => [f.fieldName, f.sourceText])), entityName: entityName, recordPeriodEnds: fields.map(f => f.periodEnd) })

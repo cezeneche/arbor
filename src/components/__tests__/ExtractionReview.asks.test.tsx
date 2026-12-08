@@ -114,3 +114,42 @@ test('tells the person to type the figures in when Arbor could not read the docu
   expect(screen.getByText(note)).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Confirm and save records' })).toBeInTheDocument()
 })
+
+// Refocus 4A.3: a document addressed to someone else is asked about, inline.
+describe('a document addressed to another organisation', () => {
+  const bill = () =>
+    show('ELECTRICITY_BILL', [
+      field('total_consumption_kwh', '1200', 'kWh'),
+      field('period_start', '01/03/2026'),
+      field('period_end', '31/03/2026'),
+      field('account_holder_name', 'Northern Foundry Ltd'),
+    ])
+  const asked = {
+    error: 'This is addressed to Northern Foundry Ltd. Is it yours?',
+    code: 'ASK_OWNERSHIP',
+    addressedTo: 'Northern Foundry Ltd',
+  }
+
+  test('asks whose it is, and saves with the answer when it is theirs', async () => {
+    ;(global.fetch as jest.Mock)
+      .mockResolvedValueOnce({ ok: false, status: 409, json: async () => asked })
+      .mockResolvedValue({ ok: true, json: async () => ({}) })
+    bill()
+    save()
+    expect(
+      await screen.findByText('This is addressed to Northern Foundry Ltd. Is it yours?'),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Yes, it.s ours/ }))
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(2))
+    expect(JSON.parse((global.fetch as jest.Mock).mock.calls[1][1].body).ownership).toBe('ours')
+  })
+
+  test('does not save when it is not theirs, and says what to do instead', async () => {
+    ;(global.fetch as jest.Mock).mockResolvedValueOnce({ ok: false, status: 409, json: async () => asked })
+    bill()
+    save()
+    fireEvent.click(await screen.findByRole('button', { name: /No, it isn.t/ }))
+    expect(await screen.findByText(/should not be saved as your organisation.s/)).toBeInTheDocument()
+    expect(global.fetch).toHaveBeenCalledTimes(1)
+  })
+})

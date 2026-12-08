@@ -176,7 +176,12 @@ interface Item {
   description: Found | null
   mass: Found | null
   origin: Found | null
+  /** Read beside the net mass where a form prints it (refocus 4A.4). */
+  gross?: Found | null
 }
+
+const GROSS_MASS =
+  /gross\s+(?:mass|weight)\s*(?:\(([a-z]{1,6})\))?\s*:?\s*([0-9][0-9.,  ]*[0-9]|[0-9])\s*([a-z]{1,9})?\b/i
 
 // Whole words: "CN codes: a / b / c" lists an invoice's codes and is not an item's label.
 const COMMODITY_LABEL =
@@ -207,6 +212,11 @@ function declarationItems(lines: readonly string[], decimal: '.' | ','): Item[] 
     if (mass && !current.mass) {
       const kg = kilograms(mass[2], mass[1] ?? mass[3] ?? 'kg', decimal)
       if (kg !== null) current.mass = found(String(kg), line)
+    }
+    const gross = GROSS_MASS.exec(line)
+    if (gross && !current.gross) {
+      const kg = kilograms(gross[2], gross[1] ?? gross[3] ?? 'kg', decimal)
+      if (kg !== null) current.gross = found(String(kg), line)
     }
   }
   return items
@@ -413,6 +423,26 @@ export function readGoodsLines(
     flagged: row.flagged,
     flagReason: row.flagReason,
   }))
+  // Gross mass, and the flag when the net mass is above it: impossible, so one of
+  // the two was misread and a person must correct it (refocus 4A.4).
+  items.forEach((item, index) => {
+    if (!item.gross) return
+    rowsOut.push({
+      fieldName: `lines[${index}].gross_mass_kg`,
+      rawValue: item.gross.value,
+      rawUnit: 'kg',
+      sourceText: item.gross.source,
+      confidenceScore: item.gross.confidence,
+      flagged: false,
+      flagReason: null,
+    })
+    const net = rowsOut.find(r => r.fieldName === `lines[${index}].net_mass_kg`)
+    if (net && Number(net.rawValue) > Number(item.gross.value)) {
+      const reason = `net_above_gross:net ${net.rawValue} kg is more than gross ${item.gross.value} kg; one was misread`
+      net.flagged = true
+      net.flagReason = net.flagReason ? `${net.flagReason}; ${reason}` : reason
+    }
+  })
   return supplier ? [...rowsOut, supplier] : rowsOut
 }
 

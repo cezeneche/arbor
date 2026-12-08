@@ -10,6 +10,14 @@
 // a fabricated meaning.
 
 import type { AttachedDefinition, AttachedAgreement } from '@/lib/layer3/attach-definitions'
+import { tierLabel, type Tier } from '@/lib/tier-label'
+
+/** The trust label in plain words: Verified, Declared or Estimated. */
+export function trustLabelOf(trustTier: string): string {
+  return trustTier === 'A' || trustTier === 'B' || trustTier === 'C'
+    ? tierLabel(trustTier as Tier, { plain: true })
+    : ''
+}
 
 export interface ExportRecord {
   id: string
@@ -27,6 +35,13 @@ export interface ExportRecord {
   definition?: AttachedDefinition | null
   /** Absent when the caller has not resolved agreement; exported as NONE. */
   agreement?: AttachedAgreement
+  /** PRD §20.2 provenance. Optional so a caller that has not loaded them still exports. */
+  sourceText?: string | null
+  submittedAt?: Date | string | null
+  /** The record's audit-chain hash: the reference a verifier checks the chain against. */
+  auditHash?: string | null
+  originalValue?: number | null
+  originalUnit?: string | null
 }
 
 const HEADERS = [
@@ -48,12 +63,28 @@ const HEADERS = [
   'definitionSource',
   'definitionAgreement',
   'definitionAgreedVersion',
+  // Added at the end (refocus 4A.1) so files importing the columns above by
+  // position keep working.
+  'sourceText',
+  'submittedAt',
+  'auditReference',
+  'originalValue',
+  'originalUnit',
+  // Refocus 4A.2: the trust label in plain words, for whoever opens the file.
+  'trustLabel',
 ] as const
+
+// A spreadsheet treats a cell beginning with one of these as a formula, so text
+// from a document could run in whoever opens the file. Text cells get a leading
+// apostrophe, which spreadsheets show as plain text; numbers are left alone, so
+// a negative quantity stays a number.
+const FORMULA_START = /^[=+\-@\t\r]/
 
 function escapeCsv(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return ''
-  const str = String(value)
-  if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+  let str = String(value)
+  if (typeof value === 'string' && FORMULA_START.test(str)) str = `'${str}`
+  if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`
   }
   return str
@@ -89,6 +120,12 @@ export function formatRecordsAsCSV(records: ExportRecord[]): string {
       def?.sourceStandard ?? '',
       r.agreement?.status ?? 'NONE',
       r.agreement?.agreedVersion ?? '',
+      r.sourceText ?? '',
+      r.submittedAt ? toIso(r.submittedAt) : '',
+      r.auditHash ?? '',
+      r.originalValue ?? '',
+      r.originalUnit ?? '',
+      trustLabelOf(r.trustTier),
     ]
       .map(escapeCsv)
       .join(',')
