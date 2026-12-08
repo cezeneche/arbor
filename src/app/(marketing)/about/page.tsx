@@ -81,14 +81,6 @@ export default function AboutPage() {
                 itself. <Link href="/how-it-works#limits">What labels don’t claim</Link>.
               </p>
             </div>
-            <div>
-              <strong>CBAM returns</strong>
-              <p>
-                For importers, Arbor prepares UK and EU CBAM figures and returns from customs declarations and
-                supplier data. Arbor prepares; the importer submits.{' '}
-                <Link href="/cbam-compliance">CBAM for importers</Link>.
-              </p>
-            </div>
           </div>
         </div>
       </section>

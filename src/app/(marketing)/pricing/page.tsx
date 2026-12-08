@@ -69,31 +69,13 @@ export default function PricingPage() {
             <h2>Start with the suppliers you need to work with.</h2>
             <p>
               Buyer capacity is counted by distinct connected supplier organisations, not by the number of
-              data requests sent to an existing connection.
+              records they share with you.
             </p>
           </div>
           <div className="mk-plan-grid mk-plan-grid-buyer">
             {MARKETING_PLANS.buyer.map(plan => (
               <PlanCard key={plan.name} plan={plan} audience="buyer" />
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="mk-section">
-        <div className="mk-container mk-editorial-grid">
-          <div>
-            <span className="mk-eyebrow">For importers</span>
-            <h2>CBAM terms are agreed in the pilot.</h2>
-          </div>
-          <div className="mk-editorial-copy">
-            <p>
-              Preparing UK and EU CBAM returns is priced separately from the supplier and buyer plans, and
-              agreed directly with each importer during the pilot. Tell us what you import and where you file.
-            </p>
-            <a className="mk-text-link" href={pilotRequestHref('importer')}>
-              Request importer pilot access <span aria-hidden="true">→</span>
-            </a>
           </div>
         </div>
       </section>

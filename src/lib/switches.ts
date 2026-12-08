@@ -43,6 +43,8 @@ export const PARKED: readonly ParkedFeature[] = [
       '/api/cron/cbam-handoffs',
       '/api/settings/cbam-section',
       '/api/settings/cbam-jurisdiction',
+      // The public page that sells it (2.14).
+      '/cbam-compliance',
     ],
     jobs: [],
   },

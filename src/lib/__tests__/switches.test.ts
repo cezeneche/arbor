@@ -210,6 +210,7 @@ const PARKED_BY_ITEM: [item: string, name: string, paths: string[]][] = [
       '/api/settings/cbam-jurisdiction',
     ],
   ],
+  ['2.14', 'cbam', ['/cbam-compliance']],
   ['2.11', 'confidence-learning', ['/api/cron/calibrate', '/api/cron/accuracy']],
   ['2.12', 'manual-entry', ['/api/records/manual']],
   ['2.10', 'nl-query', ['/api/query/nl']],
