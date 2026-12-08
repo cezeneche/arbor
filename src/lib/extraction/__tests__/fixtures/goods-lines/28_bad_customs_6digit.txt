@@ -1,0 +1,7 @@
+IMPORT DECLARATION - UK CDS
+Movement Reference Number: 26GB1ZZ9P0Q77R2AR1 Declaration date: 2026-04-02
+Importer: MIDLAND PRECISION ENGINEERING LTD EORI: GB417283950000
+Country of dispatch: CN
+Commodity code: 7318 15
+Description: Hexagon bolts, steel
+Country of origin: CN Gross mass (kg): 900.000 Net mass (kg): 9 400.000

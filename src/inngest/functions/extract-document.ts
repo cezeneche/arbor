@@ -22,6 +22,8 @@ import { detectTextLanguage } from '@/lib/extraction/detect-language'
 import { isGenericExtraction } from '@/lib/extraction/generic'
 import { aiEnabled } from '@/lib/ai/switch'
 import { isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
+import { parkedFor } from '@/lib/switches'
+import { readGoodsLines, GOODS_LINE_READER_VERSION } from '@/lib/extraction/goods-line-reader'
 import { extractCbamFields } from '@/lib/nucleos/extraction-client'
 import { toExtractedFieldRows } from '@/lib/nucleos/field-mapper'
 import { extractionJurisdiction, resolveJurisdiction } from '@/lib/nucleos/jurisdiction'
@@ -130,6 +132,60 @@ export const extractDocumentFunction = inngest.createFunction(
         await prisma.document.update({ where: { id: documentId }, data: { status: 'REVIEW_REQUIRED' } })
       })
       return { success: false, reason: 'low_quality', quality: quality.quality }
+    }
+
+    // With CBAM switched off (refocus 2.2, 2.3), Arbor reads these documents
+    // itself, from their own text, in the same goods-line names Nucleos uses, so
+    // review, confirm and the tier policy are unchanged. Nothing reaches Nucleos.
+    if (isCbamRelevant(documentType) && parkedFor('/cbam')) {
+      const text =
+        reading ?? (await step.run('read-text-for-goods', async () => readDocument(base64, mediaType)))
+      if (text.unreadable) {
+        const { unreadable } = text
+        await step.run('mark-unreadable', async () => {
+          await prisma.extractionJob.update({
+            where: { id: job.id },
+            data: {
+              status: 'FAILED',
+              completedAt: new Date(),
+              extractorVersion: `${LABEL_READER_VERSION}+${GOODS_LINE_READER_VERSION}`,
+              errorMessage: UNREADABLE_MESSAGE[unreadable],
+            },
+          })
+          await prisma.document.update({ where: { id: documentId }, data: { status: 'REVIEW_REQUIRED' } })
+        })
+        return { success: false, reason: 'unreadable' }
+      }
+      await step.run('store-goods-lines', async () => {
+        const fields = readGoodsLines(documentType, text.pages)
+        await prisma.extractionJob.update({
+          where: { id: job.id },
+          data: {
+            status: 'COMPLETE',
+            completedAt: new Date(),
+            detectedLanguage,
+            documentClass: documentType === 'CUSTOMS_DECLARATION' ? 'customs_declaration' : 'invoice',
+            extractorVersion: `${LABEL_READER_VERSION}+${GOODS_LINE_READER_VERSION}`,
+            truncated: Boolean(text.partlyRead),
+            truncationReason: text.partlyRead ?? null,
+            rawOutput: { reader: GOODS_LINE_READER_VERSION, fields } as unknown as Prisma.InputJsonValue,
+            extractedFields: {
+              create: fields.map(f => ({
+                fieldName: f.fieldName,
+                admissibility: 'OPTIONAL' as const,
+                rawValue: f.rawValue,
+                rawUnit: f.rawUnit,
+                sourceText: f.sourceText,
+                confidenceScore: f.confidenceScore,
+                flagged: f.flagged,
+                flagReason: f.flagReason,
+              })),
+            },
+          },
+        })
+        await prisma.document.update({ where: { id: documentId }, data: { status: 'REVIEW_REQUIRED' } })
+      })
+      return { success: true, route: 'arbor-goods-lines', truncated: Boolean(text.partlyRead) }
     }
 
     // CBAM documents are structured by Nucleos, which owns that domain logic.

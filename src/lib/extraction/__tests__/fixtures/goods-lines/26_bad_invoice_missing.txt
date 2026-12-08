@@ -1,0 +1,4 @@
+INVOICE
+To: Midland Precision Engineering Ltd
+For goods supplied as discussed
+Amount due: GBP 4,200.00

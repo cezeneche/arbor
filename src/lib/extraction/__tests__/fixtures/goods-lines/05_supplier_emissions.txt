@@ -1,0 +1,10 @@
+Declaration of embedded emissions (Reg. (EU) 2023/956)
+Operator: Tosyalı Demir Çelik San. A.Ş. Installation: Osmaniye EAF Works (TR-OSM-0031)
+Country of production: Türkiye | Production period: 1 January 2026 to 30 June 2026
+Declarant: Midland Precision Engineering Ltd Reference: TOS/EM/2026/118
+Goods: Hot-rolled bars and rods in coils, CN 7213 91 10
+Quantity supplied in period: 412.6 tonnes
+Specific direct embedded emissions: 0.412 tCO2e/t
+Specific indirect embedded emissions: 0.291 tCO2e/t
+Total direct embedded emissions: 169.99 tCO2e
+Method: actual data, installation-level monitoring (Tier 2). Not yet verified by an accredited verifier.
