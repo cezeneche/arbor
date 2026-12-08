@@ -56,6 +56,15 @@ export const PARKED: readonly ParkedFeature[] = [
     paths: ['/api/query/nl'],
     jobs: [],
   },
+  {
+    // 2.9. Directory Sync from WorkOS: creates, reactivates and deactivates users
+    // from a customer's directory. Single sign-on itself stays on. While this is
+    // parked, an administrator deactivates leavers by hand.
+    name: 'scim',
+    what: 'User provisioning from a customer directory (WorkOS Directory Sync)',
+    paths: ['/api/workos/scim'],
+    jobs: [],
+  },
 ]
 
 type Env = Record<string, string | undefined>
