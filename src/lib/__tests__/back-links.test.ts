@@ -3,37 +3,58 @@
 // wording or points somewhere the nav does not.
 
 import { parentOf, PORTAL_PARENTS } from '../back-links'
+import { parkedFor } from '@/lib/switches'
 import { getNavLinks } from '../nav'
 
 describe('parentOf', () => {
+  // The buyer network's pages are parked (refocus 2.5). These cases describe
+  // where they go back to when it is switched on.
+  const withNetworkOn = (fn: () => void) => () => {
+    process.env.ARBOR_FEATURES_ON = 'buyer-network'
+    try {
+      fn()
+    } finally {
+      delete process.env.ARBOR_FEATURES_ON
+    }
+  }
+
   it('sends a settings sub-page back to Settings', () => {
     expect(parentOf('/settings/webhooks')).toEqual({ href: '/settings', label: 'Settings' })
     expect(parentOf('/settings/api-keys')).toEqual({ href: '/settings', label: 'Settings' })
   })
 
-  it('sends the request family back to Requests', () => {
-    expect(parentOf('/questionnaires')?.href).toBe('/requests')
-    expect(parentOf('/inbound-requests')?.href).toBe('/requests')
-    expect(parentOf('/shares')?.href).toBe('/requests')
-    expect(parentOf('/requests/data')?.href).toBe('/requests')
-  })
+  it(
+    'sends the request family back to Requests, when the buyer network is on',
+    withNetworkOn(() => {
+      expect(parentOf('/questionnaires')?.href).toBe('/requests')
+      expect(parentOf('/inbound-requests')?.href).toBe('/requests')
+      expect(parentOf('/shares')?.href).toBe('/requests')
+      expect(parentOf('/requests/data')?.href).toBe('/requests')
+    }),
+  )
 
-  it('sends a questionnaire back to the questionnaire list, not straight to Requests', () => {
-    // Deepest match wins, so a two-level page steps back one level at a time.
-    expect(parentOf('/questionnaires/cdp-climate')).toEqual({
-      href: '/questionnaires',
-      label: 'Questionnaires',
-    })
-  })
+  it(
+    'sends a questionnaire back to the questionnaire list, not straight to Requests',
+    withNetworkOn(() => {
+      // Deepest match wins, so a two-level page steps back one level at a time.
+      expect(parentOf('/questionnaires/cdp-climate')).toEqual({
+        href: '/questionnaires',
+        label: 'Questionnaires',
+      })
+    }),
+  )
 
   it('sends the wordings page back to Records', () => {
     expect(parentOf('/definitions')).toEqual({ href: '/records', label: 'Records' })
   })
 
-  it('sends supply-chain sub-pages back to the entity network', () => {
-    expect(parentOf('/supply-chain/request')?.href).toBe('/supply-chain')
-    expect(parentOf('/supply-chain/abc123/records')?.href).toBe('/supply-chain')
-  })
+  it(
+    'sends supply-chain sub-pages back to the entity network',
+    withNetworkOn(() => {
+      expect(parentOf('/supply-chain/request')?.href).toBe('/supply-chain')
+      expect(parentOf('/supply-chain/abc123/records')?.href).toBe('/supply-chain')
+    }),
+  )
 
   it('sends an extraction review back to the documents that produced it', () => {
     expect(parentOf('/upload/doc_123/review')?.href).toBe('/review')
@@ -80,8 +101,19 @@ describe('parentOf', () => {
       // Grouped routes are reachable destinations too, even without a nav slot.
       '/questionnaires',
     ])
-    for (const parent of Object.values(PORTAL_PARENTS)) {
+    // A parked parent is never offered (below), so only live parents must be in a nav.
+    for (const parent of Object.values(PORTAL_PARENTS).filter(p => !parkedFor(p.href, {}))) {
       expect(known.has(parent.href)).toBe(true)
+    }
+  })
+
+  // Refocus 2.5: Requests is parked, so Sharing (now in the menu) has no back
+  // link, and no page offers a way back into a parked feature.
+  it('never offers a back link into a parked feature', () => {
+    expect(parentOf('/shares')).toBeNull()
+    for (const path of [...Object.keys(PORTAL_PARENTS), '/questionnaires/cbam', '/supply-chain/s1/records']) {
+      const parent = parentOf(path)
+      if (parent) expect(parkedFor(parent.href, {})).toBeNull()
     }
   })
 })

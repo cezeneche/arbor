@@ -5,6 +5,7 @@ import { inngest } from '@/inngest/client'
 import { extractRequestToken } from '@/lib/requests/inbound-parse'
 import { verifyTimestampedBodyHmac } from '@/lib/webhooks/verify-signature'
 import { claimOnce } from '@/lib/rate-limit'
+import { parkedFor } from '@/lib/switches'
 
 // Inbound email webhook. The email provider (Postmark / SendGrid) POSTs parsed
 // messages here. We verify a signed, timestamped payload, derive the entity token
@@ -106,6 +107,9 @@ export async function POST(req: NextRequest) {
   // a requests-<token>@ address routes to the data-request handler.
   const requestToken = extractRequestToken(parsed.data.to)
   if (requestToken) {
+    // Data requests are parked with the buyer network (refocus 2.5). Accept the
+    // email so the provider stops retrying, start nothing, and say why.
+    if (parkedFor('/requests')) return NextResponse.json({ ok: true, switchedOff: 'buyer-network' })
     const text = [parsed.data.subject, parsed.data.text].filter(Boolean).join('\n\n')
     if (text.trim().length === 0) return NextResponse.json({ ok: true })
     await inngest.send({

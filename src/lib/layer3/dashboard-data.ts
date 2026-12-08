@@ -1,3 +1,4 @@
+import { parkedFor } from '@/lib/switches'
 import 'server-only'
 import { prisma } from '@/lib/prisma'
 import { DOMAIN_BY_DOCUMENT_TYPE, type DataDomain } from '@/lib/constants'
@@ -6,6 +7,10 @@ import { fieldLabel } from './field-label'
 import { buildDashboard, dashboardDate, recordHref, requestHref } from './dashboard'
 
 export async function loadDashboard(entityId: string, userId: string, now: Date) {
+  // Requests are parked with the buyer network (refocus 2.5): Home reads none,
+  // so no task, commitment or search result can lead to a parked page.
+  const networkOn = parkedFor('/requests') === null
+  const noneWhileParked = networkOn ? undefined : { in: [] as string[] }
   const [
     entity,
     documents,
@@ -44,6 +49,7 @@ export async function loadDashboard(entityId: string, userId: string, now: Date)
     }),
     prisma.dataRequest.findMany({
       where: {
+        id: noneWhileParked,
         status: { in: ['PENDING', 'QUERY_RAISED', 'SUBMITTED'] },
         OR: [{ buyerEntityId: entityId }, { supplierEntityId: entityId }],
       },
@@ -85,7 +91,7 @@ export async function loadDashboard(entityId: string, userId: string, now: Date)
       orderBy: { name: 'asc' },
     }),
     prisma.inboundRequest.findMany({
-      where: { entityId, status: { not: 'ANSWERED' } },
+      where: { entityId, status: { not: 'ANSWERED' }, id: noneWhileParked },
       select: { id: true, fromEmail: true, status: true, parsedFields: true },
       orderBy: { createdAt: 'desc' },
     }),
@@ -231,6 +237,8 @@ export interface DashboardSearchResult {
 }
 
 export async function searchDashboard(entityId: string, raw: string): Promise<DashboardSearchResult[]> {
+  const networkOn = parkedFor('/requests') === null
+  const noneWhileParked = networkOn ? undefined : { in: [] as string[] }
   const query = raw.trim().slice(0, 120)
   if (!query) return []
   const matchingDomains = Object.entries(DOMAIN_LABELS)
@@ -266,6 +274,7 @@ export async function searchDashboard(entityId: string, raw: string): Promise<Da
     }),
     prisma.dataRequest.findMany({
       where: {
+        id: noneWhileParked,
         AND: [
           { OR: [{ buyerEntityId: entityId }, { supplierEntityId: entityId }] },
           {

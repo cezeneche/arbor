@@ -116,6 +116,27 @@ export const PARKED: readonly ParkedFeature[] = [
     paths: ['/api/admin/schema-inference'],
     jobs: [],
   },
+  {
+    // 2.5. Collecting data from a supplier network: data requests, request
+    // emails, questionnaires, the supply-chain page and its readiness score,
+    // and the form a supplier fills in for a request. A different workflow from
+    // converting data. Share links, access grants and revoke stay on, and so
+    // does the API (/api/v1). The menu shows Sharing in place of Requests.
+    name: 'buyer-network',
+    what: 'Data requests, request emails, questionnaires and the supply-chain page',
+    paths: [
+      '/requests',
+      '/inbound-requests',
+      '/questionnaires',
+      '/supply-chain',
+      '/submit',
+      '/api/requests',
+      '/api/inbound-requests',
+      '/api/questionnaires',
+      '/api/submit',
+    ],
+    jobs: ['parse-inbound-request'],
+  },
 ]
 
 type Env = Record<string, string | undefined>

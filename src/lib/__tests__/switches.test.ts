@@ -215,6 +215,23 @@ const PARKED_BY_ITEM: [item: string, name: string, paths: string[]][] = [
   ],
   ['2.6', 'schema-inference', ['/api/admin/schema-inference']],
   [
+    '2.5',
+    'buyer-network',
+    [
+      '/requests',
+      '/requests/data',
+      '/inbound-requests',
+      '/questionnaires/cbam',
+      '/supply-chain',
+      '/supply-chain/request',
+      '/submit/t1',
+      '/api/requests/r1/token',
+      '/api/inbound-requests/i1/send',
+      '/api/questionnaires/cbam/prefill',
+      '/api/submit/t1',
+    ],
+  ],
+  [
     '2.8',
     'definition-agreements',
     [
@@ -256,6 +273,19 @@ it.each([
   ['API keys and webhooks', ['/settings/api-keys', '/api/api-keys', '/settings/webhooks', '/api/webhooks']],
   ['incoming signed webhooks', ['/api/inbound-email', '/api/alerts/sentry']],
   [
+    'sharing, grants and the API',
+    [
+      '/shares',
+      '/access',
+      '/share/t1',
+      '/api/shares/s1',
+      '/api/grants/g1',
+      '/api/grants/revoke-all',
+      '/api/v1/supply-chain',
+      '/api/v1/records',
+    ],
+  ],
+  [
     'the definitions themselves',
     ['/definitions', '/api/definitions', '/api/admin/definitions', '/api/cron/escalate-flags'],
   ],
@@ -284,4 +314,12 @@ it('pages that offered benchmarks follow the switch', () => {
   expect(readFileSync('src/app/(portal)/settings/api-keys/page.tsx', 'utf8')).not.toMatch(
     /BenchmarkConsentToggle/,
   )
+})
+
+// Refocus 2.5: nothing offers the parked buyer network.
+it('the upload page and Home follow the buyer-network switch', () => {
+  const upload = readFileSync('src/app/(portal)/upload/page.tsx', 'utf8')
+  expect(upload).toMatch(/parkedFor\('\/supply-chain'\) === null &&/)
+  const home = readFileSync('src/lib/layer3/dashboard-data.ts', 'utf8')
+  expect(home).toMatch(/const networkOn = parkedFor\('\/requests'\) === null/)
 })
