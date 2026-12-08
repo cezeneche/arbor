@@ -13,6 +13,7 @@ system — for that, see the [README](../../README.md), [CLAUDE.md](../../CLAUDE
 | MARKETING_UPDATE_PLAN.md | Marketing site reconciliation |
 | PROD_FIX.md | July 2026 production hardening |
 | SECURITY_FIX_PLAN.md | Security review remediation (complete) |
+| MASTER_PLAN.md | The "12 upgrades" defensibility plan; research record since 7 Dec 2026, moved here in refocus 3.7 |
 | refocus-todo-2026-11-30.md | First refocus to-do (30 Nov 2026), replaced on 7 Dec 2026 by [refocus-todo.md](../refocus-todo.md); every item is mapped there |
 
 ## Parked features
