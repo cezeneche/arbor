@@ -2,11 +2,11 @@
 
 > **Research record, not the roadmap (7 December 2026).** This plan no longer
 > decides what is built. Arbor's purpose and the order of all work are in
-> [`refocus-todo.md`](refocus-todo.md), and the purpose rule in `CLAUDE.md`
+> [`refocus-todo.md`](../refocus-todo.md), and the purpose rule in `CLAUDE.md`
 > decides what is left out. The upgrades below are kept as research. Several are
 > being parked or archived (refocus to-do Phases 2 and 3); none is extended unless
 > a to-do item needs it. The status paragraph that follows is historical. This
-> file moves to `docs/archive/` in item 3.7.
+> file moved to `docs/archive/` in item 3.7 (8 December 2026).
 
 > **Status of this document (historical).** This was the **master plan** — the source of truth
 > from which the integration / implementation plan and all sequencing derive.

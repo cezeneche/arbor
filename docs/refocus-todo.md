@@ -586,6 +586,7 @@ Each item is its own pull request. First search for every import, route caller, 
   - Present reading minus previous reading equals consumption.
   - Plausible ranges by kind.
   - Valid periods.
+  - Kept for this item (3.5, 8 Dec): `src/lib/layer3/unit-integrity.ts` (`findUnitConflicts`), which finds records stored in a unit their field's other records do not use. Its only caller was archived in 3.5; it and its test stay for this item to use.
   - Done when: each check has a passing and a failing example, and an impossible 10^30 kWh cannot pass quietly.
 - [ ] **4F.2 Checks between documents** (M, after 4E.5). Rebuild `src/lib/validation/cross-validation.ts` on events and products. Several rules compare names nothing stores, such as `total_quantity`, and some compare a weight with a quantity that may be a count.
   - Done when: every rule has a test that fires, rules that cannot fire are gone, and each user sees plain words.
