@@ -1,4 +1,4 @@
-import { visibleLinks } from '@/lib/switches'
+import { parkedFor, visibleLinks } from '@/lib/switches'
 
 // Home is the decision surface. Uploads contains the upload form and document history;
 // Review contains documents awaiting confirmation. Records contains reusable data.
@@ -35,13 +35,21 @@ const RECORDS_GROUP = ['/definitions']
 // record model.
 const CBAM: NavLink = { href: '/cbam', label: 'CBAM' }
 
+// Requests held sharing (REQUESTS_GROUP). While the buyer network is parked
+// (refocus 2.5), Sharing takes its place, so shares stay one click away.
+function requestsOrSharing(): NavLink {
+  return parkedFor('/requests')
+    ? { href: '/shares', label: 'Sharing' }
+    : { href: '/requests', label: 'Requests', match: REQUESTS_GROUP }
+}
+
 function supplierLinks(showCbam: boolean): NavLink[] {
   return [
     { href: '/dashboard', label: 'Home' },
     { href: '/records', label: 'Records', match: RECORDS_GROUP },
     { href: '/upload', label: 'Uploads', match: ['/documents'] },
     { href: '/review', label: 'Review' },
-    { href: '/requests', label: 'Requests', match: REQUESTS_GROUP },
+    requestsOrSharing(),
     ...(showCbam ? [CBAM] : []),
     { href: '/settings', label: 'Settings', match: ['/access'] },
   ]
@@ -53,7 +61,7 @@ function buyerLinks(showCbam: boolean): NavLink[] {
     { href: '/records', label: 'Records', match: RECORDS_GROUP },
     { href: '/upload', label: 'Uploads', match: ['/documents'] },
     { href: '/review', label: 'Review' },
-    { href: '/requests', label: 'Requests', match: REQUESTS_GROUP },
+    requestsOrSharing(),
     { href: '/supply-chain', label: 'Suppliers' },
     ...(showCbam ? [CBAM] : []),
     { href: '/export', label: 'Export' },

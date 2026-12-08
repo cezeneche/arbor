@@ -9,6 +9,8 @@
 // Keys are matched longest-first, so a two-level page steps back one level at a
 // time rather than jumping to the top.
 
+import { parkedFor } from '@/lib/switches'
+
 export interface ParentLink {
   href: string
   label: string
@@ -65,8 +67,13 @@ function normalise(pathname: string): string {
  * destination (or a path we do not recognise — better no button than a wrong one).
  */
 export function parentOf(pathname: string): ParentLink | null {
-  const path = normalise(pathname)
+  const parent = declaredParent(normalise(pathname))
+  // Never a way back into a parked feature (refocus 2.1); a page whose parent is
+  // parked is reached from the menu instead.
+  return parent && !parkedFor(parent.href) ? parent : null
+}
 
+function declaredParent(path: string): ParentLink | null {
   for (const { test, parent } of PATTERN_PARENTS) {
     if (test.test(path)) return parent
   }

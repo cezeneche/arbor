@@ -8,6 +8,7 @@ import { UploadZone } from '@/components/UploadZone'
 import { DocumentHistory } from '@/components/DocumentHistory'
 import { parsePage } from '@/lib/pagination'
 import { uploadAddress } from '@/lib/email/config'
+import { parkedFor } from '@/lib/switches'
 
 export default async function UploadPage({
   searchParams,
@@ -50,7 +51,8 @@ export default async function UploadPage({
             record (confirm/route writes under the session entity). For buyers,
             steer supplier data to the request channel so it keeps the supplier's
             name and trust tier rather than being recorded as the buyer's own. */}
-        {isBuyer && (
+        {/* Data requests are parked with the buyer network (refocus 2.5). */}
+        {isBuyer && parkedFor('/supply-chain') === null && (
           <p
             style={{
               fontSize: typography.sizes.sm,

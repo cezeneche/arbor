@@ -1,23 +1,27 @@
 import { getNavLinks, isLinkActive, showsCbam } from '@/lib/nav'
 
-// Uploads contains the upload form and document history. Requests includes shared data.
+// Uploads contains the upload form and document history. While the buyer
+// network is parked (refocus 2.5), Sharing takes the place of Requests, which
+// held it, and buyers have no Suppliers page.
 
 describe('getNavLinks — supplier spine', () => {
   const links = getNavLinks('SUPPLIER')
   const labels = links.map(l => l.label)
   const hrefs = links.map(l => l.href)
 
-  it('keeps Records and Uploads separate with sharing inside Requests', () => {
-    expect(labels).toEqual(['Home', 'Records', 'Uploads', 'Review', 'Requests', 'Settings'])
+  it('keeps Records and Uploads separate, with Sharing in place of the parked Requests', () => {
+    expect(labels).toEqual(['Home', 'Records', 'Uploads', 'Review', 'Sharing', 'Settings'])
+    expect(hrefs).toContain('/shares')
+    expect(hrefs).not.toContain('/requests')
   })
 
-  it('adds CBAM after Requests when it is relevant to the organisation', () => {
+  it('adds CBAM after Sharing when it is relevant to the organisation', () => {
     expect(getNavLinks('SUPPLIER', { showCbam: true }).map(l => l.label)).toEqual([
       'Home',
       'Records',
       'Uploads',
       'Review',
-      'Requests',
+      'Sharing',
       'CBAM',
       'Settings',
     ])
@@ -29,7 +33,7 @@ describe('getNavLinks — supplier spine', () => {
     expect(hrefs).not.toContain('/analytics')
     expect(hrefs).not.toContain('/query')
     expect(hrefs).not.toContain('/inbound-requests')
-    expect(hrefs).not.toContain('/shares')
+    // /shares is top-level as Sharing while the buyer network is parked (refocus 2.5).
     expect(hrefs).not.toContain('/questionnaires')
   })
 })
@@ -40,16 +44,8 @@ describe('getNavLinks — buyer spine', () => {
   const hrefs = links.map(l => l.href)
 
   it('keeps the buyer-only surfaces alongside Records and Uploads', () => {
-    expect(labels).toEqual([
-      'Home',
-      'Records',
-      'Uploads',
-      'Review',
-      'Requests',
-      'Suppliers',
-      'Export',
-      'Settings',
-    ])
+    expect(labels).toEqual(['Home', 'Records', 'Uploads', 'Review', 'Sharing', 'Export', 'Settings'])
+    expect(hrefs).not.toContain('/supply-chain')
   })
 
   it('adds CBAM after Entity network when it is relevant to the organisation', () => {
@@ -58,8 +54,7 @@ describe('getNavLinks — buyer spine', () => {
       'Records',
       'Uploads',
       'Review',
-      'Requests',
-      'Suppliers',
+      'Sharing',
       'CBAM',
       'Export',
       'Settings',
@@ -77,22 +72,19 @@ describe('getNavLinks — buyer spine', () => {
 
 describe('isLinkActive', () => {
   const supplier = getNavLinks('SUPPLIER')
-  const requests = supplier.find(l => l.href === '/requests')!
+  const sharing = supplier.find(l => l.href === '/shares')!
   const overview = supplier.find(l => l.href === '/dashboard')!
   const records = supplier.find(l => l.href === '/records')!
 
-  it('marks Requests active across its grouped sibling routes', () => {
-    expect(isLinkActive(requests, '/requests')).toBe(true)
-    expect(isLinkActive(requests, '/inbound-requests')).toBe(true)
-    expect(isLinkActive(requests, '/shares')).toBe(true)
+  it('marks Sharing active on its pages, and Settings on access control', () => {
+    expect(isLinkActive(sharing, '/shares')).toBe(true)
+    expect(isLinkActive(sharing, '/shares/s1')).toBe(true)
     expect(
       isLinkActive(
         supplier.find(l => l.href === '/settings')!,
         '/access',
       ),
     ).toBe(true)
-    expect(isLinkActive(requests, '/questionnaires')).toBe(true)
-    expect(isLinkActive(requests, '/questionnaires/cbam')).toBe(true)
   })
 
   it('keeps only Review active for the queue and individual document reviews', () => {
@@ -115,7 +107,7 @@ describe('isLinkActive', () => {
   it('marks a link active on its own sub-routes', () => {
     expect(isLinkActive(records, '/records')).toBe(true)
     expect(isLinkActive(records, '/records/abc')).toBe(true)
-    expect(isLinkActive(records, '/requests')).toBe(false)
+    expect(isLinkActive(records, '/shares')).toBe(false)
   })
 
   it('marks Records active on Definitions — what the records mean folds into Records', () => {
@@ -139,9 +131,9 @@ describe('CBAM section', () => {
     }
   })
 
-  it('sits between Requests and Settings, not at the end', () => {
+  it('sits between Sharing and Settings, not at the end', () => {
     const labels = getNavLinks('SUPPLIER', { showCbam: true }).map(l => l.label)
-    expect(labels.indexOf('CBAM')).toBeGreaterThan(labels.indexOf('Requests'))
+    expect(labels.indexOf('CBAM')).toBeGreaterThan(labels.indexOf('Sharing'))
     expect(labels.indexOf('CBAM')).toBeLessThan(labels.indexOf('Settings'))
   })
 
