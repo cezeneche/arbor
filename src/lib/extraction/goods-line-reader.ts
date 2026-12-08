@@ -415,3 +415,28 @@ export function readGoodsLines(
   }))
   return supplier ? [...rowsOut, supplier] : rowsOut
 }
+
+/**
+ * Empty fields for a declaration or invoice Arbor could not read (refocus 4A.5),
+ * so the person can type its figures in. Nothing is read, so nothing is filled.
+ */
+export function goodsLineSkeleton(documentType: string): ExtractedFieldResult[] {
+  const customs = documentType === 'CUSTOMS_DECLARATION'
+  const names = [
+    'importer_name',
+    ...(customs ? ['entry_reference', 'import_date'] : ['invoice_number', 'invoice_date']),
+    'origin_country',
+    'lines[0].cn_code',
+    'lines[0].description',
+    'lines[0].net_mass_kg',
+  ]
+  return names.map(fieldName => ({
+    fieldName,
+    rawValue: null,
+    rawUnit: fieldName.endsWith('net_mass_kg') ? 'kg' : null,
+    sourceText: '',
+    confidenceScore: 0,
+    flagged: false,
+    flagReason: null,
+  }))
+}

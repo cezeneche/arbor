@@ -515,6 +515,25 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
 
   return (
     <div>
+      {/* A document Arbor could not read (refocus 4A.5): why, and that the
+        figures can be typed in from it. On a completed job this is a note. */}
+      {job.errorMessage && (
+        <p
+          style={{
+            margin: `0 0 ${spacing[3]}`,
+            padding: `${spacing[2]} ${spacing[3]}`,
+            backgroundColor: colours.amberBg,
+            border: `1px solid ${colours.amber}`,
+            borderRadius: '6px',
+            fontSize: typography.sizes.sm,
+            fontWeight: typography.weights.light,
+            color: colours.textPrimary,
+            lineHeight: typography.lineHeight.body,
+          }}
+        >
+          {job.errorMessage}
+        </p>
+      )}
       <div
         style={{
           display: 'flex',

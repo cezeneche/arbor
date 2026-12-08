@@ -15,6 +15,7 @@ import {
   readDocument,
   toDocumentText,
   UNREADABLE_MESSAGE,
+  unreadableNote,
   type DocumentReading,
 } from '@/lib/extraction/read-text'
 import { readAnyLabels, readByLabels } from '@/lib/extraction/label-reader'
@@ -22,7 +23,11 @@ import { detectTextLanguage } from '@/lib/extraction/detect-language'
 import { isGenericExtraction } from '@/lib/extraction/generic'
 import { aiEnabled } from '@/lib/ai/switch'
 import { cbamSwitchedOn, isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
-import { readGoodsLines, GOODS_LINE_READER_VERSION } from '@/lib/extraction/goods-line-reader'
+import {
+  goodsLineSkeleton,
+  readGoodsLines,
+  GOODS_LINE_READER_VERSION,
+} from '@/lib/extraction/goods-line-reader'
 import { extractCbamFields } from '@/lib/nucleos/extraction-client'
 import { toExtractedFieldRows } from '@/lib/nucleos/field-mapper'
 import { extractionJurisdiction, resolveJurisdiction } from '@/lib/nucleos/jurisdiction'
@@ -139,24 +144,11 @@ export const extractDocumentFunction = inngest.createFunction(
     if (isCbamRelevant(documentType) && !cbamSwitchedOn()) {
       const text =
         reading ?? (await step.run('read-text-for-goods', async () => readDocument(base64, mediaType)))
-      if (text.unreadable) {
-        const { unreadable } = text
-        await step.run('mark-unreadable', async () => {
-          await prisma.extractionJob.update({
-            where: { id: job.id },
-            data: {
-              status: 'FAILED',
-              completedAt: new Date(),
-              extractorVersion: `${LABEL_READER_VERSION}+${GOODS_LINE_READER_VERSION}`,
-              errorMessage: UNREADABLE_MESSAGE[unreadable],
-            },
-          })
-          await prisma.document.update({ where: { id: documentId }, data: { status: 'REVIEW_REQUIRED' } })
-        })
-        return { success: false, reason: 'unreadable' }
-      }
       await step.run('store-goods-lines', async () => {
-        const fields = readGoodsLines(documentType, text.pages)
+        // Unreadable is not a dead end (refocus 4A.5): empty fields to type into.
+        const fields = text.unreadable
+          ? goodsLineSkeleton(documentType)
+          : readGoodsLines(documentType, text.pages)
         await prisma.extractionJob.update({
           where: { id: job.id },
           data: {
@@ -165,6 +157,8 @@ export const extractDocumentFunction = inngest.createFunction(
             detectedLanguage,
             documentClass: documentType === 'CUSTOMS_DECLARATION' ? 'customs_declaration' : 'invoice',
             extractorVersion: `${LABEL_READER_VERSION}+${GOODS_LINE_READER_VERSION}`,
+            // On a completed job this is a note for the review screen, not a failure.
+            errorMessage: text.unreadable ? unreadableNote(text.unreadable) : null,
             truncated: Boolean(text.partlyRead),
             truncationReason: text.partlyRead ?? null,
             rawOutput: { reader: GOODS_LINE_READER_VERSION, fields } as unknown as Prisma.InputJsonValue,
@@ -340,6 +334,8 @@ export const extractDocumentFunction = inngest.createFunction(
           imageQualityIssues: quality.issues as unknown as Prisma.InputJsonValue,
           documentClass: extractionResult.documentClass ?? null,
           extractorVersion: reading ? LABEL_READER_VERSION : EXTRACTOR_VERSION,
+          // On a completed job this is a note for the review screen (refocus 4A.5).
+          errorMessage: reading?.unreadable ? unreadableNote(reading.unreadable) : null,
           truncated: Boolean(reading?.partlyRead),
           truncationReason: reading?.partlyRead ?? null,
           rawOutput: extractionResult as unknown as Prisma.InputJsonValue,

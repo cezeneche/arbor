@@ -204,3 +204,31 @@ describe('a customs declaration with CBAM switched off', () => {
     expect(nucleos).toHaveBeenCalled()
   })
 })
+
+// Refocus 4A.5: a document Arbor cannot read is never a dead end. The person
+// types the figures in beside it; they are saved as Declared, against it.
+describe('a document Arbor cannot read', () => {
+  it('gives an unreadable customs declaration empty goods-line fields to type into, and says why', async () => {
+    cbamOn.value = false
+    pdf([])
+    expect(await run('CUSTOMS_DECLARATION')).toMatchObject({ success: true })
+    expect(nucleos).not.toHaveBeenCalled()
+    expect(saved()).toMatchObject({
+      status: 'COMPLETE',
+      errorMessage: expect.stringMatching(/photo or a scan.*Type the figures in from the document/),
+    })
+    expect(field('lines[0].net_mass_kg')).toMatchObject({ rawValue: null, rawUnit: 'kg' })
+    expect(field('lines[0].cn_code')).toMatchObject({ rawValue: null })
+    expect(field('import_date')).toMatchObject({ rawValue: null })
+  })
+
+  it('says why an ordinary document came back empty, so the person knows to type', async () => {
+    pdf([])
+    expect((await run('ELECTRICITY_BILL')).success).toBe(true)
+    expect(saved()).toMatchObject({
+      status: 'COMPLETE',
+      errorMessage: expect.stringMatching(/photo or a scan.*Type the figures in from the document/),
+    })
+    expect(field('total_consumption_kwh')).toMatchObject({ rawValue: null })
+  })
+})
