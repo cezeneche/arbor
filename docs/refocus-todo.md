@@ -308,30 +308,46 @@ Park means switched off, with the code kept. Off means the page is unavailable, 
 
 Each item is its own pull request. First search for every import, route caller, scheduled job, script and document link, and paste the result into the pull request. The tag `pre-refocus-2026-12` restores any of it.
 
-- [ ] **3.1 Zero-knowledge code** (S). `src/lib/zk` and `src/app/api/admin/zk`. **Keep Merkle:** audit packages and `/verify-merkle` use it.
+- [x] **3.1 Zero-knowledge code** (S). `src/lib/zk` and `src/app/api/admin/zk`. **Keep Merkle:** audit packages and `/verify-merkle` use it.
   - Done when: audit packages and the public verifier still pass.
-- [ ] **3.2 Graph** (S). `src/lib/graph`, `src/app/api/admin/graph`, and `src/app/api/cron/project-graph`, which no schedule calls. **Keep** organisation matching (`entity-resolution`, the Matches screen) and the `GraphNode` and `GraphEdge` tables.
+  - Evidence (8 Dec 2026): PR #266. `src/lib/zk` and `src/app/api/admin/zk` removed; nothing else imported them. Merkle (`src/lib/layer2/merkle*.ts`) untouched; audit-package and audit tests pass; production `/verify-merkle` and `/api/audit/verify-public` answer 200.
+- [x] **3.2 Graph** (S). `src/lib/graph`, `src/app/api/admin/graph`, and `src/app/api/cron/project-graph`, which no schedule calls. **Keep** organisation matching (`entity-resolution`, the Matches screen) and the `GraphNode` and `GraphEdge` tables.
   - Done when: matching still works.
-- [ ] **3.3 Flow** (S). `src/lib/flow`, `src/lib/brain/flow-client.ts`, `src/app/api/admin/flow`, and the brain's `/flow/check` endpoint and its tests. Release Arbor first, then the brain.
+  - Evidence (8 Dec 2026): PR #267. `src/lib/graph`, its admin route and the unscheduled `project-graph` cron route removed. Entity resolution and the Matches screen untouched; their tests pass.
+- [x] **3.3 Flow** (S). `src/lib/flow`, `src/lib/brain/flow-client.ts`, `src/app/api/admin/flow`, and the brain's `/flow/check` endpoint and its tests. Release Arbor first, then the brain.
   - Done when: nothing imports them, all gates pass, and the brain is live and healthy.
-- [ ] **3.4 Constraint scan route only** (S). `src/app/api/admin/constraints/scan`. It is the only reader of the brain's missing-value completions. **Keep `run-constraint-validation`** and everything it uses.
+  - Evidence (8 Dec 2026): PRs #268 (Arbor: `src/lib/flow`, the flow client and types, the admin route) and #272 (brain: `/flow/check`, `flow.py`, its tests), merged in that order after #268 was live. A brain test asserts `/flow/check` is gone; the brain suite passes (95).
+- [x] **3.4 Constraint scan route only** (S). `src/app/api/admin/constraints/scan`. It is the only reader of the brain's missing-value completions. **Keep `run-constraint-validation`** and everything it uses.
   - Done when: confirming a document still raises physical flags, and no customer path reads `completions`.
-- [ ] **3.5 Unused dashboard parts** (S):
+  - Evidence (8 Dec 2026): PR #269. Only `src/app/api/admin/constraints/scan`, the one reader of the brain's completions. `run-constraint-validation` and its helpers stay; their tests and the confirm tests pass; production still refuses parked routes and confirms run the physical checks.
+- [x] **3.5 Unused dashboard parts** (S):
   - `AttentionBlock`, `ProvenanceBar`, `SetupChecklist`, `overview-attention`, `overview-totals`;
   - `src/lib/layer3/coverage-matrix.ts` and `src/components/overview/CoverageMatrix.tsx`.
 
   Check `unit-integrity` first: it finds records in the wrong unit and is reached only through `overview-attention`. Either move it into 4F.1 or record why not.
   - Done when: nothing imports them and no check was lost by accident.
-- [ ] **3.6 Leave the tables.** `GraphNode`, `GraphEdge`, `DpBenchmarkRelease` and every table of a parked feature stay in the database and the schema.
+  - Evidence (8 Dec 2026): PR #270. `AttentionBlock`, `ProvenanceBar`, `SetupChecklist`, `CoverageMatrix`, `overview-attention`, `overview-totals`, `coverage-matrix` removed (no caller outside themselves). `unit-integrity` kept with its test for 4F.1, noted there.
+- [x] **3.6 Leave the tables.** `GraphNode`, `GraphEdge`, `DpBenchmarkRelease` and every table of a parked feature stay in the database and the schema.
   - Done when: the schema and migration check still agrees.
-- [ ] **3.7 Stale words and documents** (S).
+  - Evidence (8 Dec 2026): No pull request in Phase 3 touched `prisma/`: `git log pre-refocus-2026-12..main -- prisma` is empty. The migrations CI job (migrate deploy, schema diff, row-level security) passed on `main`.
+- [x] **3.7 Stale words and documents** (S).
   - The README says Nucleos has "legacy front ends"; they were removed on 27 September 2026.
   - Move superseded plans into `docs/archive/`: `MASTER_PLAN.md` after its banner, and others found on the way.
   - Done when: a search for each archived name finds only history.
-- [ ] **3.8 Register what is archived** (S). `docs/archive/README.md`: each group, its pull request, and the restore command (`git checkout pre-refocus-2026-12 -- <paths>`).
+  - Evidence (8 Dec 2026): PR #271. `docs/MASTER_PLAN.md` moved to `docs/archive/` (links fixed); the README no longer says Nucleos has legacy front ends and says CBAM is switched off. Also closed the two older HMRC rate PRs (#235, #237) still open from before CBAM was switched off.
+- [x] **3.8 Register what is archived** (S). `docs/archive/README.md`: each group, its pull request, and the restore command (`git checkout pre-refocus-2026-12 -- <paths>`).
   - Done when: every item 3.1–3.7 has an entry.
 
-**Gate 3.**
+  - Evidence (8 Dec 2026): PR #273. `docs/archive/README.md` "Archived code" lists each group with its item, PR, paths and how to restore it. A test checks the register lists every Phase 3 item and that every listed path is gone; it passed on `main` once #266–#272 were merged.
+**Gate 3. Passed 8 December 2026** (reviewed by Claude):
+
+1. Items 3.1–3.8 are ticked, each with evidence.
+2. PRs #266–#273 are merged and live. #272 (the brain) was merged after #268 (Arbor) was in production. Production runs `main` at `fb26ed7`.
+3. Every CI job on `main` at `fb26ed7` passed, including migrations and the Nucleos golden set. `/api/health/ready` returns 200.
+4. The free test set: 12 of 24 right after one Save, 239 of 239 returned values right, 0 saved without a person. At the floor.
+5. The purpose rule holds. Every merge removed code that served none of (a)–(f), or kept a record of it (the register, the 3.7 document move). Nothing new was built. #265 brought the sub-processor appendix in line with what is switched off, on the owner's instruction.
+6. Open owner items: O9 (pause the Nucleos deployment); the Sentry monitors and the WorkOS webhook (owner's choice: after the phases); the Nucleos dependency PRs (#231–#233) and #245, which wait for a decision under rule 8 and rule (f).
+7. Owner sign-off: given by merging the pull request that records this gate.
 
 ---
 

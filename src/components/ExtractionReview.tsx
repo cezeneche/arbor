@@ -87,6 +87,10 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
   // Set when the server refuses because these figures already exist. The choice
   // is always the user's — the write path never picks for them.
   const [duplicates, setDuplicates] = useState<{ fieldName: string; priorSummary: string }[] | null>(null)
+  // Refocus 4A.3: addressed to another name, the person is asked whose it is.
+  const [ownershipAsk, setOwnershipAsk] = useState<string | null>(null)
+  const [saidOurs, setSaidOurs] = useState(false)
+  const [notOurs, setNotOurs] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   // Set when the figures were saved but the CBAM case they should have produced
@@ -168,9 +172,11 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
   )
   const fieldByName = new Map(fields.map(f => [f.fieldName, f]))
 
-  async function handleConfirm(onDuplicate?: 'replace' | 'keep_both') {
+  async function handleConfirm(onDuplicate?: 'replace' | 'keep_both', ownership?: 'ours') {
     setError(null)
     setDuplicates(null)
+    setOwnershipAsk(null)
+    const ours = ownership === 'ours' || saidOurs
 
     if (missingDate) {
       setError(
@@ -233,12 +239,18 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
           fields: numericFieldEntries,
           ...(contextEntries.length > 0 ? { context: contextEntries } : {}),
           ...(onDuplicate ? { onDuplicate } : {}),
+          ...(ours ? { ownership: 'ours' } : {}),
         }),
       })
 
       const data = await res.json()
 
       if (!res.ok) {
+        if (res.status === 409 && data.code === 'ASK_OWNERSHIP') {
+          setOwnershipAsk(data.addressedTo ?? '')
+          setSubmitting(false)
+          return
+        }
         if (res.status === 409 && data.code === 'DUPLICATE_RECORDS') {
           setDuplicates(data.duplicates ?? [])
           setSubmitting(false)
@@ -832,6 +844,88 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
             </a>
           </div>
         </div>
+      )}
+
+      {ownershipAsk !== null && (
+        <div
+          style={{
+            border: `1px solid ${colours.border}`,
+            borderLeft: `3px solid ${colours.textPrimary}`,
+            borderRadius: '6px',
+            padding: spacing[3],
+            marginBottom: spacing[3],
+          }}
+        >
+          <p style={{ ...textStyles.rowTitle, margin: 0 }}>
+            This is addressed to {ownershipAsk}. Is it yours?
+          </p>
+          <p
+            style={{
+              fontSize: typography.sizes.xs,
+              fontWeight: typography.weights.light,
+              color: colours.textTertiary,
+              margin: `${spacing[1]} 0 ${spacing[2]}`,
+              lineHeight: typography.lineHeight.body,
+            }}
+          >
+            Say yes if it is a name your organisation trades under, or another company in your group. Your
+            answer is kept with the document.
+          </p>
+          <div style={{ display: 'flex', gap: spacing[1], flexWrap: 'wrap' }}>
+            <button
+              onClick={() => {
+                setSaidOurs(true)
+                handleConfirm(undefined, 'ours')
+              }}
+              disabled={submitting}
+              style={{
+                padding: '8px 16px',
+                backgroundColor: colours.navy,
+                color: colours.surface,
+                fontSize: typography.sizes.sm,
+                fontWeight: typography.weights.medium,
+                border: 'none',
+                borderRadius: '4px',
+                cursor: submitting ? 'not-allowed' : 'pointer',
+              }}
+            >
+              Yes, it&apos;s ours
+            </button>
+            <button
+              onClick={() => {
+                setOwnershipAsk(null)
+                setNotOurs(true)
+              }}
+              style={{
+                padding: '8px 16px',
+                backgroundColor: 'transparent',
+                color: colours.textSecondary,
+                fontSize: typography.sizes.sm,
+                fontWeight: typography.weights.medium,
+                border: `1px solid ${colours.border}`,
+                borderRadius: '4px',
+                cursor: 'pointer',
+              }}
+            >
+              No, it isn&apos;t
+            </button>
+          </div>
+        </div>
+      )}
+
+      {notOurs && (
+        <p
+          style={{
+            fontSize: typography.sizes.sm,
+            fontWeight: typography.weights.light,
+            color: colours.textSecondary,
+            marginBottom: spacing[3],
+            lineHeight: typography.lineHeight.body,
+          }}
+        >
+          Then it should not be saved as your organisation&apos;s. Nothing has been saved; you can remove the
+          document from Uploads.
+        </p>
       )}
 
       {duplicates && (

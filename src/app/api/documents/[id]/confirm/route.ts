@@ -21,6 +21,7 @@ import {
   confirmedValuesOf,
   missingDocumentDateError,
   netAboveGrossErrors,
+  ownershipQuestion,
 } from '@/lib/layer2/confirm/check'
 import { duplicateCandidates, prepareFields } from '@/lib/layer2/confirm/prepare'
 import { AlreadyConfirmed, OverCapacity, writeConfirmation } from '@/lib/layer2/confirm/write'
@@ -86,6 +87,21 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         fields: massErrors,
       },
       { status: 400 },
+    )
+  }
+
+  // Addressed to someone else: asked, never assumed (refocus 4A.3).
+  const holder = await prisma.entity.findUnique({ where: { id: entityId }, select: { legalName: true } })
+  const ownershipAnswer = ownershipQuestion(confirmedValues, holder?.legalName ?? '')
+  if (ownershipAnswer && request.ownership !== 'ours') {
+    return NextResponse.json(
+      {
+        error: `This is addressed to ${ownershipAnswer.addressedTo}. Is it yours?`,
+        code: 'ASK_OWNERSHIP',
+        addressedTo: ownershipAnswer.addressedTo,
+        fieldName: ownershipAnswer.fieldName,
+      },
+      { status: 409 },
     )
   }
 
@@ -227,6 +243,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         onDuplicate: request.onDuplicate,
         replacePriorIds,
         cbamHandoff,
+        ownershipAnswer,
       }),
     )
   } catch (e) {

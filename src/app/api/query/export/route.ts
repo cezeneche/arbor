@@ -85,6 +85,10 @@ export async function GET(req: NextRequest) {
       extractionMethod: true,
       documentId: true,
       submittedAt: true,
+      sourceText: true,
+      auditHash: true,
+      originalValue: true,
+      originalUnit: true,
     },
     orderBy: [{ entityId: 'asc' }, { domain: 'asc' }, { periodStart: 'asc' }],
   })

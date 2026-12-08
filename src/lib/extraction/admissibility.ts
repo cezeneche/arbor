@@ -64,8 +64,20 @@ function isActualRead(read: string): boolean {
   return /actual|smart|customer read|meter read|\bA\b/i.test(read)
 }
 
+/** The fields that name whose document this is: the holder, buyer or importer. */
+export const PARTY_NAME_FIELDS = [
+  'entity_name',
+  'account_holder_name',
+  'certificate_holder_name',
+  'declarant_name',
+  'importer_name',
+  'purchaser_name',
+  'receiving_entity',
+  'buyer_name',
+] as const
+
 /** Whether a printed name is the organisation's, allowing for how names are cut short. */
-function sameOrganisation(printed: string, registered: string): boolean {
+export function sameOrganisation(printed: string, registered: string): boolean {
   const a = normaliseIdentityName(printed).split(' ').filter(Boolean)
   const b = normaliseIdentityName(registered).split(' ').filter(Boolean)
   if (a.length === 0 || b.length === 0) return false
@@ -327,16 +339,7 @@ export function evaluateAdmissibility(
   }
 
   // Entity name match
-  const nameFields = [
-    'entity_name',
-    'account_holder_name',
-    'certificate_holder_name',
-    'declarant_name',
-    'importer_name',
-    'purchaser_name',
-    'receiving_entity',
-    'buyer_name',
-  ]
+  const nameFields = PARTY_NAME_FIELDS
   for (const nameField of nameFields) {
     const val = fieldValues[nameField]
     if (val && entityName) {
