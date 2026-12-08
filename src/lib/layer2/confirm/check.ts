@@ -1,7 +1,7 @@
 // Whether a confirmation is admissible, before anything is written. Pure.
 import { confirmFieldMessage, validateConfirmFields, type ConfirmFieldError } from '../confirm-validation'
 import { DOCUMENT_FIELD_DEFINITIONS } from '@/lib/extraction/field-definitions'
-import { isCbamFieldName } from '@/lib/nucleos/cbam-fields'
+import { isCbamFieldName, parseGoodsLineFieldName } from '@/lib/nucleos/cbam-fields'
 import { missingCbamDocumentDate } from '@/lib/review/review-policy'
 import type { ConfirmRequest } from './request'
 import { PARTY_NAME_FIELDS, sameOrganisation } from '@/lib/extraction/admissibility'
@@ -82,6 +82,28 @@ export function missingDocumentDateError(
     problem: 'missing_document_date',
     message: confirmFieldMessage('missing_document_date'),
   }
+}
+
+/**
+ * Goods lines whose net mass is above their gross mass (refocus 4A.4). That
+ * cannot be, so one of the two was misread: refused until a person corrects it.
+ */
+export function netAboveGrossErrors(values: ReadonlyMap<string, string>): ConfirmFieldError[] {
+  const errors: ConfirmFieldError[] = []
+  for (const [name, raw] of values) {
+    const ref = parseGoodsLineFieldName(name)
+    if (!ref || ref.field !== 'net_mass_kg') continue
+    const net = Number(raw)
+    const gross = Number(values.get(`lines[${ref.lineIndex}].gross_mass_kg`))
+    if (Number.isFinite(net) && Number.isFinite(gross) && gross > 0 && net > gross) {
+      errors.push({
+        fieldName: name,
+        problem: 'net_above_gross',
+        message: confirmFieldMessage('net_above_gross'),
+      })
+    }
+  }
+  return errors
 }
 
 /**
