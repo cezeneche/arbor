@@ -189,6 +189,18 @@ const PARKED_BY_ITEM: [item: string, name: string, paths: string[]][] = [
   ['2.12', 'manual-entry', ['/api/records/manual']],
   ['2.10', 'nl-query', ['/api/query/nl']],
   ['2.9', 'scim', ['/api/workos/scim']],
+  [
+    '2.7',
+    'assurance-portals',
+    [
+      '/auditor',
+      '/auditor/e1',
+      '/verifier/assignments',
+      '/api/verifier/assignments/a1',
+      '/api/admin/auditor-access',
+      '/api/admin/verification-assignments',
+    ],
+  ],
 ]
 
 // The Records page hides its query panel while natural-language query is parked.
@@ -208,6 +220,17 @@ it.each([
   ['single sign-on', ['/sso', '/api/workos/authorize', '/api/workos/callback', '/api/workos/organization']],
   ['API keys and webhooks', ['/settings/api-keys', '/api/api-keys', '/settings/webhooks', '/api/webhooks']],
   ['incoming signed webhooks', ['/api/inbound-email', '/api/alerts/sentry']],
+  [
+    'the audit package and public verification',
+    [
+      '/api/audit-package/me',
+      '/api/audit-package/e1',
+      '/api/audit/e1',
+      '/api/audit/e1/verify',
+      '/api/audit/verify-public',
+      '/verify-merkle',
+    ],
+  ],
 ])('keeps %s on', (_, paths) => {
   for (const path of paths) expect(parkedFor(path, {})).toBeNull()
 })

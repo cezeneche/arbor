@@ -65,6 +65,21 @@ export const PARKED: readonly ParkedFeature[] = [
     paths: ['/api/workos/scim'],
     jobs: [],
   },
+  {
+    // 2.7. The separate portals for auditors and verifiers, and the operator
+    // routes that grant them access. The audit package, each organisation's
+    // own audit chain and public verification stay on.
+    name: 'assurance-portals',
+    what: 'The auditor and verifier portals, and granting access to them',
+    paths: [
+      '/auditor',
+      '/verifier',
+      '/api/verifier',
+      '/api/admin/auditor-access',
+      '/api/admin/verification-assignments',
+    ],
+    jobs: [],
+  },
 ]
 
 type Env = Record<string, string | undefined>
