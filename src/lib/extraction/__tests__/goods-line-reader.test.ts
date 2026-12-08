@@ -108,6 +108,38 @@ describe('a supplier invoice', () => {
   })
 })
 
+describe('names and single-item documents', () => {
+  it('reads the buyer whether it follows "To:" or sits under its label', () => {
+    expect(read('02_invoice_mixed_units', 'SUPPLIER_INVOICE').value('importer_name')).toBe(
+      'Midland Precision Eng. Ltd',
+    )
+    expect(read('01_rechnung_de', 'SUPPLIER_INVOICE').value('importer_name')).toBe(
+      'Midland Precision Engineering Ltd',
+    )
+    expect(read('26_bad_invoice_missing', 'SUPPLIER_INVOICE').value('importer_name')).toBe(
+      'Midland Precision Engineering Ltd',
+    )
+  })
+
+  it("reads an invoice's supplier from its letterhead, in the invoice's own field", () => {
+    expect(read('01_rechnung_de', 'SUPPLIER_INVOICE').value('supplier_name')).toBe('Rheinstahl Walzwerk GmbH')
+  })
+
+  it('reads the one item of a document with no table, and marks it for checking', () => {
+    const d = read('05_supplier_emissions', 'CBAM_DECLARATION')
+    expect(d.lineCount).toBe(1)
+    expect(d.value('lines[0].cn_code')).toBe('72139110')
+    expect(d.value('lines[0].net_mass_kg')).toBe('412600')
+    expect(d.row('lines[0].net_mass_kg')?.flagged).toBe(true)
+    expect(d.value('origin_country')).toBe('TR')
+    expect(d.value('importer_name')).toBe('Midland Precision Engineering Ltd')
+  })
+
+  it('invents no item for an invoice with no goods', () => {
+    expect(read('26_bad_invoice_missing', 'SUPPLIER_INVOICE').lineCount).toBe(0)
+  })
+})
+
 describe('what every reading promises', () => {
   const all = [
     ['04_customs_declaration', 'CUSTOMS_DECLARATION'],
@@ -116,6 +148,8 @@ describe('what every reading promises', () => {
     ['01_rechnung_de', 'SUPPLIER_INVOICE'],
     ['02_invoice_mixed_units', 'SUPPLIER_INVOICE'],
     ['24_invoice_borusan_variant', 'SUPPLIER_INVOICE'],
+    ['05_supplier_emissions', 'CBAM_DECLARATION'],
+    ['26_bad_invoice_missing', 'SUPPLIER_INVOICE'],
   ] as const
 
   it.each(all)('%s: every value carries the text it was read from', (name, type) => {

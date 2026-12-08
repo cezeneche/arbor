@@ -15,6 +15,7 @@ import type { ExtractedFieldResult } from './types'
 import { parseNumericValue } from '@/lib/parse-numeric'
 import { parseDocumentDate } from '@/lib/normalise/date'
 import { toExtractedFieldRows } from '@/lib/nucleos/field-mapper'
+import { readByLabels } from './label-reader'
 import type { CbamExtractionResult, ExtractedFieldDraft, GoodsLineDraft } from '@/lib/nucleos/contract'
 
 export const GOODS_LINE_READER = 'arbor-goods-lines'
@@ -113,7 +114,7 @@ function country(raw: string): string | null {
   if (code) return code[1]
   const name = text
     .toLowerCase()
-    .replace(/\s*\(.*$/, '')
+    .replace(/\s*[(|].*$/, '')
     .replace(/[.,;].*$/, '')
     .trim()
   return COUNTRY_NAMES[name] ?? null
@@ -125,7 +126,7 @@ function isoDate(raw: string): string | null {
 }
 
 const ORIGIN_LABEL =
-  /(?:country of origin|origin country|ursprungsland(?: der ware)?|pays d'?origine|paese di origine|pa[ií]s de origen|\borigin)\s*(?:code)?\s*[:\-]?\s*/i
+  /(?:country of origin|country of production|origin country|ursprungsland(?: der ware)?|pays d'?origine|paese di origine|pa[ií]s de origen|\borigin)\s*(?:code)?\s*[:\-]?\s*/i
 
 function originIn(text: string): string | null {
   const m = ORIGIN_LABEL.exec(text)
@@ -137,13 +138,28 @@ const MRN_LABEL = /(?:movement reference number|\bMRN\b|declaration reference|en
 const EORI = /\bEORI(?:\s*(?:no\.?|number|nummer))?\s*[:#]?\s*([A-Z]{2}\s?\d[\d ]{6,16}\d)/i
 const IMPORTER = /^(?:importer|consignee|declarant)\s*(?:\/\s*\w+\s*)?:\s*(.+?)(?:\s+EORI\b.*)?$/i
 const BUYER =
-  /(?:sold to|bill to|invoice to|buyer|rechnungsempf[äa]nger|customer)\s*:\s*(?:\|\s*)?(.+?)(?:\s+EORI\b.*|,.*)?$/i
+  /(?:sold to|bill to|invoice to|buyer|rechnungsempf[äa]nger|customer|declarant|^to)\s*:\s*(?:\|\s*)?(.+?)(?:\s+(?:EORI|Reference)\b.*|,.*)?$/i
+const BUYER_LABEL_ALONE = /^(?:sold to|bill to|invoice to|buyer|rechnungsempf[äa]nger|customer|to)\s*:\s*$/i
 const INVOICE_NUMBER =
   /(?:rechnungs-?nr\.?|invoice\s*(?:no\.?|number|#)|commercial invoice|invoice|\bno\.?)\s*[:#]?\s*([A-Z]{1,6}[A-Z0-9]*[-/][A-Z0-9][A-Z0-9\-/]{2,24})/i
 const DECLARATION_DATE =
   /(?:declaration date|acceptance date|date of acceptance|import date)\s*:?\s*([0-9][0-9./ -]{6,10}[0-9])/i
 const INVOICE_DATE =
   /(?:rechnungsdatum|invoice date|\bdate)\s*:?\s*((?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4})|(?:\d{4}-\d{2}-\d{2})|(?:\d{1,2}\s+[A-Za-zä]+\.?\s+\d{4}))/i
+
+/** A buyer whose label ends its cell, with the name in the same column on the next line. */
+function buyerBelowLabel(rows: readonly Line[]): Found | null {
+  for (let l = 0; l + 1 < rows.length; l++) {
+    const at = rows[l].findIndex(c => BUYER_LABEL_ALONE.test(c.text.trim()))
+    if (at < 0) continue
+    const below = rows[l + 1]
+    const cell = below.find(c => Math.abs(c.x - rows[l][at].x) < 40) ?? below[at]
+    const name = cell?.text.trim()
+    if (name && /[a-z]{2}/i.test(name) && !/\d{2}/.test(name))
+      return found(name, `${lineText(rows[l])}\n${lineText(below)}`)
+  }
+  return null
+}
 
 /** The first match across the document's lines, with the line it came from. */
 function first(lines: readonly string[], re: RegExp, convert: (m: RegExpExecArray) => string | null) {
@@ -270,6 +286,26 @@ function proseItems(lines: readonly string[], decimal: '.' | ','): Item[] {
   return items
 }
 
+const LOOSE_CODE = /(?:\bCN|\bHS|commodity code|tariff code)\s*:?\s*(\d{4}[ .]?\d{2}[ .]?\d{2})\b/i
+const LOOSE_QUANTITY =
+  /(?:quantity|net mass|net weight|weight)[^:\d]{0,30}:?\s*([0-9][0-9.,  ]*[0-9]|[0-9])\s*([a-z]{1,9})\b/i
+
+/**
+ * One item on a document with no table: a labelled code and a labelled mass
+ * anywhere on the page. Pairing them is an inference, so the mass is marked for
+ * a person to check.
+ */
+function looseItem(lines: readonly string[], decimal: '.' | ','): Item[] {
+  const code = first(lines, LOOSE_CODE, m => codeDigits(m[1]))
+  const mass = first(lines, LOOSE_QUANTITY, m => {
+    const kg = kilograms(m[1], m[2], decimal)
+    return kg === null ? null : String(kg)
+  })
+  if (!code || !mass) return []
+  const description = first(lines, /^goods\s*:\s*(.+?)(?:,\s*(?:CN|HS)\b.*)?$/i, m => m[1].trim())
+  return [{ cn: code, description, mass: { ...mass, confidence: BY_ORDER }, origin: null }]
+}
+
 function field(name: string, f: Found | null): ExtractedFieldDraft | null {
   if (!f) return null
   return {
@@ -297,12 +333,13 @@ export function readGoodsLines(
   let items = declarationItems(lines, decimal)
   if (items.length === 0) items = tableItems(rows, decimal)
   if (items.length === 0) items = proseItems(lines, decimal)
+  if (items.length === 0) items = looseItem(lines, decimal)
   codesByOrder(lines, items)
 
   const origin = first(lines, ORIGIN_LABEL, m => country(m.input.slice(m.index + m[0].length)))
   const importer = customs
     ? first(lines, IMPORTER, m => m[1].trim())
-    : first(lines, BUYER, m => m[1].trim() || null)
+    : (first(lines, BUYER, m => m[1].trim() || null) ?? buyerBelowLabel(rows))
 
   const scalars = [
     field('importer_name', importer),
@@ -363,7 +400,11 @@ export function readGoodsLines(
     flags: [],
     engine: { engine_version: GOODS_LINE_READER_VERSION } as CbamExtractionResult['engine'],
   }
-  return toExtractedFieldRows(result).map(row => ({
+  // An invoice's supplier, from its letterhead, in the invoice's own field name.
+  const supplier = customs
+    ? null
+    : readByLabels('SUPPLIER_INVOICE', pages).find(f => f.fieldName === 'supplier_name' && f.rawValue)
+  const rowsOut = toExtractedFieldRows(result).map(row => ({
     fieldName: row.fieldName,
     rawValue: row.rawValue,
     rawUnit: row.rawUnit,
@@ -372,4 +413,5 @@ export function readGoodsLines(
     flagged: row.flagged,
     flagReason: row.flagReason,
   }))
+  return supplier ? [...rowsOut, supplier] : rowsOut
 }
