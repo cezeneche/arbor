@@ -15,6 +15,8 @@ interface Props {
   counterparties: { entityId: string; legalName: string }[]
   /** Buyers get the technical detail (field name, version, domain code); SMEs do not. */
   showTechnicalDetail: boolean
+  /** Definition agreements are parked (refocus 2.8): show the wording, no agreement actions. */
+  agreementsOff?: boolean
 }
 
 const STATUS_COLOUR: Record<string, { fg: string; bg: string }> = {
@@ -48,7 +50,12 @@ function StatusPill({ status, label }: { status: string; label: string }) {
   )
 }
 
-export function DefinitionsList({ definitions, counterparties, showTechnicalDetail }: Props) {
+export function DefinitionsList({
+  definitions,
+  counterparties,
+  showTechnicalDetail,
+  agreementsOff = false,
+}: Props) {
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -264,7 +271,7 @@ export function DefinitionsList({ definitions, counterparties, showTechnicalDeta
                       )}
                     </div>
 
-                    {c.awaitingUs ? (
+                    {c.awaitingUs && !agreementsOff ? (
                       <div style={{ display: 'flex', gap: spacing[1] }}>
                         <button
                           onClick={() => respond(c.agreementId, 'accept')}
@@ -298,7 +305,7 @@ export function DefinitionsList({ definitions, counterparties, showTechnicalDeta
             )}
 
             {/* Ask another company to agree this wording. Inline, never a modal. */}
-            {available.length > 0 && (
+            {available.length > 0 && !agreementsOff && (
               <div
                 style={{
                   marginTop: spacing[2],

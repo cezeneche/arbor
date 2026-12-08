@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { colours, typography, spacing } from '@/lib/design-system'
+import { parkedFor } from '@/lib/switches'
 import { DOMAIN_LABELS } from '@/lib/domain-labels'
 import { dashboardDate, deadlineLabel, type DashboardTask } from '@/lib/layer3/dashboard'
 import type { loadDashboard, DashboardSearchResult } from '@/lib/layer3/dashboard-data'
@@ -403,9 +404,12 @@ export function Dashboard({
               <section>
                 <div className={styles.sectionHead}>
                   <h2>Your intervention</h2>
-                  <Link className={styles.textLink} href="/settings/stewards">
-                    Data owners →
-                  </Link>
+                  {/* The steward screen is parked (refocus 2.8). */}
+                  {!parkedFor('/settings/stewards') && (
+                    <Link className={styles.textLink} href="/settings/stewards">
+                      Data owners →
+                    </Link>
+                  )}
                 </div>
                 {intervention ? (
                   <Hero

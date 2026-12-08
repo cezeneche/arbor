@@ -21,4 +21,10 @@ describe('logsAndAccessLinks', () => {
     expect(logsAndAccessLinks('BUYER').find(l => l.href === '/activity')!.label).toBe('Audit log')
     expect(logsAndAccessLinks('SUPPLIER').find(l => l.href === '/activity')!.label).toBe('Activity')
   })
+
+  // Refocus 2.8: the steward screen is parked, so Settings does not link to it.
+  it('leaves out the parked steward screen', () => {
+    expect(logsAndAccessLinks('SUPPLIER').map(l => l.href)).not.toContain('/settings/stewards')
+    expect(logsAndAccessLinks('BUYER').map(l => l.href)).not.toContain('/settings/stewards')
+  })
 })

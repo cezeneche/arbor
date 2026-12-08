@@ -170,3 +170,9 @@ it('persists ownership through the protected endpoint and refreshes the live das
     global.fetch = originalFetch
   }
 })
+
+// Refocus 2.8: the steward screen is parked, so the organisation view does not link to it.
+it('does not link to the parked steward screen', () => {
+  render(<Dashboard {...props} view="organisation" />)
+  expect(screen.queryByRole('link', { name: 'Data owners →' })).not.toBeInTheDocument()
+})

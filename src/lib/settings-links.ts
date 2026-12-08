@@ -1,3 +1,5 @@
+import { visibleLinks } from '@/lib/switches'
+
 // Settings → Logs & access: the read-only tools kept off the main navigation.
 // Access control is listed for every organisation: it is where a supplier sees
 // which buyers can read which records and revokes that access (PRD §21.1), and a
@@ -10,7 +12,8 @@ export interface SettingsLink {
 }
 
 export function logsAndAccessLinks(entityType: 'SUPPLIER' | 'BUYER'): SettingsLink[] {
-  return [
+  // A parked screen is not linked (refocus 2.1).
+  return visibleLinks([
     {
       href: '/settings/stewards',
       label: 'Who looks after what',
@@ -26,5 +29,5 @@ export function logsAndAccessLinks(entityType: 'SUPPLIER' | 'BUYER'): SettingsLi
       label: 'Access control',
       desc: 'See which buyers can see which of your records, and remove their access.',
     },
-  ]
+  ])
 }

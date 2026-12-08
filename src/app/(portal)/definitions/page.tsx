@@ -6,6 +6,7 @@ import { colours, spacing, textStyles, borders, typography } from '@/lib/design-
 import { loadDefinitionsOverview } from '@/lib/layer3/definitions-overview'
 import { BackLink } from '@/components/BackLink'
 import { DefinitionsList } from './DefinitionsList'
+import { parkedFor } from '@/lib/switches'
 
 // The agreed meaning of every figure this company shares.
 //
@@ -25,6 +26,8 @@ export default async function DefinitionsPage() {
   if (!entity) redirect('/login')
 
   const isBuyer = entity.entityType === 'BUYER'
+  // Definition agreements are parked (refocus 2.8); the wording itself stays.
+  const agreementsOff = parkedFor('/api/definitions/agreements') !== null
 
   return (
     <div style={{ width: '100%' }}>
@@ -37,7 +40,7 @@ export default async function DefinitionsPage() {
         </p>
       </div>
 
-      {overview.awaitingYou > 0 && (
+      {overview.awaitingYou > 0 && !agreementsOff && (
         <div
           style={{
             backgroundColor: colours.amberBg,
@@ -78,6 +81,7 @@ export default async function DefinitionsPage() {
         <DefinitionsList
           definitions={overview.definitions}
           counterparties={overview.counterparties}
+          agreementsOff={agreementsOff}
           showTechnicalDetail={isBuyer}
         />
       )}
