@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { publicOrigin } from '@/lib/public-origin'
+import { parkedFor } from '@/lib/switches'
 
 // The public site. A new marketing page is added here by hand; the test checks
 // every entry is reachable without signing in.
@@ -20,5 +21,8 @@ const PAGES = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = publicOrigin()
-  return PAGES.map(path => ({ url: path === '/' ? origin : `${origin}${path}` }))
+  // A parked page is not offered to search engines (refocus 2.6).
+  return PAGES.filter(path => !parkedFor(path)).map(path => ({
+    url: path === '/' ? origin : `${origin}${path}`,
+  }))
 }

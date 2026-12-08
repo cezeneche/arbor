@@ -3,17 +3,11 @@ import { requirePageSession } from '@/lib/page-auth'
 import { prisma } from '@/lib/prisma'
 import { colours, typography, spacing, textStyles } from '@/lib/design-system'
 import { ApiKeyManager } from './ApiKeyManager'
-import { BenchmarkConsentToggle } from './BenchmarkConsentToggle'
 import { BackLink } from '@/components/BackLink'
 
 export default async function ApiKeysPage() {
   const session = await requirePageSession()
   const entityId = getSessionUser(session).entityId as string
-
-  const entity = await prisma.entity.findUnique({
-    where: { id: entityId },
-    select: { allowBenchmarkAggregation: true },
-  })
 
   const keys = await prisma.apiKey.findMany({
     where: { entityId, isActive: true },
@@ -186,11 +180,6 @@ export default async function ApiKeysPage() {
       </p>
 
       <ApiKeyManager initialKeys={serialised} />
-
-      {/* Data sharing / sector benchmarks consent */}
-      <div style={{ marginTop: spacing[4] }}>
-        <BenchmarkConsentToggle initialValue={entity?.allowBenchmarkAggregation ?? false} />
-      </div>
     </div>
   )
 }

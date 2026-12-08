@@ -6,6 +6,7 @@
 import robots from '../robots'
 import sitemap from '../sitemap'
 import { isPublicPath } from '@/lib/public-paths'
+import { parkedFor } from '@/lib/switches'
 
 beforeEach(() => {
   process.env.NEXT_PUBLIC_APP_URL = 'https://arbor.example'
@@ -31,4 +32,9 @@ test('robots keeps token links, the API and sign-in pages out, and points at the
 test('robots.txt and sitemap.xml are reachable without signing in', () => {
   expect(isPublicPath('/robots.txt')).toBe(true)
   expect(isPublicPath('/sitemap.xml')).toBe(true)
+})
+
+// Refocus 2.6: a parked page is not offered to search engines.
+test('the sitemap lists no parked page', () => {
+  for (const url of sitemap().map(e => e.url)) expect(parkedFor(new URL(url).pathname || '/', {})).toBeNull()
 })

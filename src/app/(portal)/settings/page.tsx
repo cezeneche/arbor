@@ -12,10 +12,13 @@ import { JurisdictionSelector } from './JurisdictionSelector'
 import { TwoFactorSetup } from './TwoFactorSetup'
 import { resolveJurisdiction } from '@/lib/nucleos/jurisdiction'
 import { logsAndAccessLinks } from '@/lib/settings-links'
+import { parkedFor } from '@/lib/switches'
 import { OrganisationIdCard } from '@/components/OrganisationIdCard'
 
 export default async function SettingsPage() {
   const session = await requirePageSession()
+  // Benchmarks are parked (refocus 2.6): no consent toggle, no mention. The stored consent stays.
+  const benchmarksOn = parkedFor('/benchmarks') === null
 
   const userId = getSessionUser(session).id
   const entityId = getSessionUser(session).entityId as string
@@ -105,7 +108,7 @@ export default async function SettingsPage() {
           <p style={{ ...textStyles.sectionSubtitle, marginBottom: spacing[2] }}>
             Control how your data is used beyond your own account.
           </p>
-          <BenchmarkConsentToggle initialValue={entity.allowBenchmarkAggregation} />
+          {benchmarksOn && <BenchmarkConsentToggle initialValue={entity.allowBenchmarkAggregation} />}
           {divider}
           <p style={{ ...textStyles.caption, color: colours.textTertiary, lineHeight: '1.6' }}>
             To request account closure or permanent data deletion, contact{' '}
@@ -124,8 +127,8 @@ export default async function SettingsPage() {
         <div style={sectionStyle}>
           <p style={{ ...textStyles.sectionTitle, marginBottom: spacing[1] }}>Logs &amp; access</p>
           <p style={{ ...textStyles.sectionSubtitle, marginBottom: spacing[2] }}>
-            Review the history of every change to your data. Data quality, trends and benchmarks now live in
-            Records.
+            Review the history of every change to your data. Data quality
+            {benchmarksOn ? ', trends and benchmarks' : ' and trends'} now live in Records.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {logsAndAccessLinks(entity.entityType).map(row => (

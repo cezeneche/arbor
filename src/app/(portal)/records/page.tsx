@@ -60,7 +60,10 @@ export default async function RecordsPage({
   const period = periodOverlapWhere(from, to)
   const recordFilter = typeof sp.record === 'string' ? sp.record : null
   const page = parsePage(sp.page)
-  const view = sp.view === 'trends' ? 'trends' : sp.view === 'benchmarks' ? 'benchmarks' : 'records'
+  // Benchmarks are parked (refocus 2.6): no toggle, and the view falls back to the records.
+  const benchmarksOn = parkedFor('/benchmarks') === null
+  const view =
+    sp.view === 'trends' ? 'trends' : sp.view === 'benchmarks' && benchmarksOn ? 'benchmarks' : 'records'
 
   // Narrowed rather than cast: these come from the query string, so `as never`
   // was handing an arbitrary string to Prisma as an enum. An unrecognised value
@@ -272,9 +275,11 @@ export default async function RecordsPage({
           <Link href="/records?view=trends" style={viewToggleStyle(view === 'trends')}>
             Trends
           </Link>
-          <Link href="/records?view=benchmarks" style={viewToggleStyle(view === 'benchmarks')}>
-            Benchmarks
-          </Link>
+          {benchmarksOn && (
+            <Link href="/records?view=benchmarks" style={viewToggleStyle(view === 'benchmarks')}>
+              Benchmarks
+            </Link>
+          )}
         </div>
 
         {view === 'trends' ? (

@@ -20,7 +20,7 @@ export type ParkedFeature = {
   name: string
   /** What it is, in a sentence. */
   what: string
-  /** Path prefixes, matched on whole segments: pages, API routes and crons. */
+  /** Path prefixes, matched on whole segments (`*` for one segment): pages, API routes and crons. */
   paths: string[]
   /** Inngest function ids. */
   jobs: string[]
@@ -90,6 +90,32 @@ export const PARKED: readonly ParkedFeature[] = [
     paths: ['/api/definitions/agreements', '/settings/stewards', '/api/stewards'],
     jobs: [],
   },
+  {
+    // 2.6. Sector benchmarks, the privacy maths behind them, the consent that
+    // feeds them, and the institutional enquiry page that sells them. Selling
+    // insights is a different business from converting data. Stored consents
+    // stay as given.
+    name: 'benchmarks',
+    what: 'Sector benchmarks, their privacy maths and consent, and the institutional enquiry page',
+    paths: [
+      '/benchmarks',
+      '/api/benchmarks',
+      '/api/admin/benchmarks',
+      '/api/settings/benchmark-consent',
+      '/api/entities/*/benchmark-consent',
+      '/institutional',
+      '/api/institutional',
+    ],
+    jobs: [],
+  },
+  {
+    // 2.6. An admin experiment that only groups field names. Discovering the
+    // shape of unfamiliar data is rebuilt properly as 4B.5.
+    name: 'schema-inference',
+    what: 'The admin experiment that groups field names across documents',
+    paths: ['/api/admin/schema-inference'],
+    jobs: [],
+  },
 ]
 
 type Env = Record<string, string | undefined>
@@ -104,7 +130,12 @@ export function featuresOn(env: Env = process.env): Set<string> {
   )
 }
 
-const covers = (prefix: string, pathname: string) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+/** Whether a prefix covers a path, on whole segments; `*` stands for one segment, such as an id. */
+function covers(prefix: string, pathname: string): boolean {
+  const want = prefix.split('/')
+  const have = pathname.split('/')
+  return have.length >= want.length && want.every((segment, i) => segment === '*' || segment === have[i])
+}
 
 /** The parked, switched-off feature a path belongs to, or null. */
 export function parkedFor(
