@@ -29,7 +29,7 @@ describe('cronSchedule', () => {
   })
 
   it('is null for a route Vercel does not schedule', () => {
-    expect(cronSchedule('/api/cron/project-graph')).toBeNull()
+    expect(cronSchedule('/api/cron/calibrate')).toBeNull()
   })
 })
 
@@ -117,7 +117,7 @@ describe('cronRoute', () => {
   it('runs an unscheduled route without a monitor', async () => {
     const { d, checkIns } = deps()
     const res = await cronRoute(
-      '/api/cron/project-graph',
+      '/api/cron/calibrate',
       async () => new Response('ok'),
       d,
     )(req('Bearer s3cret'))
