@@ -9,12 +9,14 @@ import { weeklyReviewDigestFunction } from '@/inngest/functions/weekly-review-di
 import { parseInboundRequestFunction } from '@/inngest/functions/parse-inbound-request'
 import { recoverStalledDocumentsFunction } from '@/inngest/functions/recover-stalled-documents'
 import { reportFailuresFunction } from '@/inngest/functions/report-failures'
+import { servedFunctions } from '@/lib/switches'
 
 export const runtime = 'nodejs'
 
 export const { GET, POST, PUT } = serve({
   client: inngest,
-  functions: [
+  // A parked feature's jobs are not served, so they stop (refocus to-do 2.1).
+  functions: servedFunctions([
     extractDocumentFunction,
     checkCertificateExpiryFunction,
     deliverWebhookFunction,
@@ -25,5 +27,5 @@ export const { GET, POST, PUT } = serve({
     parseInboundRequestFunction,
     recoverStalledDocumentsFunction,
     reportFailuresFunction,
-  ],
+  ]),
 })

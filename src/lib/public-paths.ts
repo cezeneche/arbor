@@ -35,6 +35,9 @@ const PUBLIC_PREFIXES = [
   '/supplier',
   // offline Merkle inclusion verifier (client-only, no data fetched)
   '/verify-merkle',
+  // Shown in place of a parked feature's pages (src/lib/switches.ts); says only
+  // that the feature is switched off.
+  '/switched-off',
   // Self-authenticating / public API routes
   '/api/legal',
   '/api/auth',
