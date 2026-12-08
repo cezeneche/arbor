@@ -12,9 +12,8 @@
 // deployment, e.g. ARBOR_FEATURES_ON=buyer-network. Each entry, and how to turn
 // it back on, is also recorded in docs/archive/README.md.
 //
-// Pure and dependency-free apart from NextResponse, so the proxy can use it.
-
-import { NextResponse, type NextRequest } from 'next/server'
+// Pure and dependency-free, so the proxy, server pages and browser code (the
+// menu) can all read it. The proxy's response lives in switches-proxy.ts.
 
 export type ParkedFeature = {
   /** The name to put in ARBOR_FEATURES_ON. Lower case, hyphens. */
@@ -52,29 +51,6 @@ export function parkedFor(
 ): ParkedFeature | null {
   const on = featuresOn(env)
   return registry.find(f => !on.has(f.name) && f.paths.some(p => covers(p, pathname))) ?? null
-}
-
-export const SWITCHED_OFF_PAGE = '/switched-off'
-
-/**
- * The proxy's answer for a parked path: a plain JSON refusal for an API route,
- * the switched-off page (at the same address) for anything else. Null when the
- * path is not parked.
- */
-export function parkedResponse(
-  req: NextRequest,
-  env: Env = process.env,
-  registry: readonly ParkedFeature[] = PARKED,
-): NextResponse | null {
-  const path = req.nextUrl.pathname
-  if (!parkedFor(path, env, registry)) return null
-  if (path.startsWith('/api/')) {
-    return NextResponse.json(
-      { error: 'This part of Arbor is switched off.', code: 'FEATURE_OFF' },
-      { status: 404 },
-    )
-  }
-  return NextResponse.rewrite(new URL(SWITCHED_OFF_PAGE, req.nextUrl.origin))
 }
 
 /** The Inngest functions to serve: every one whose feature is not parked. */

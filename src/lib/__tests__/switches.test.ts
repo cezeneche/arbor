@@ -3,11 +3,11 @@ import {
   PARKED,
   featuresOn,
   parkedFor,
-  parkedResponse,
   servedFunctions,
   visibleLinks,
   type ParkedFeature,
 } from '@/lib/switches'
+import { parkedResponse } from '@/lib/switches-proxy'
 import { isPublicPath } from '@/lib/public-paths'
 import { readFileSync } from 'node:fs'
 
@@ -124,8 +124,8 @@ describe('the wiring', () => {
     jest.isolateModules(() => {
       jest.doMock('next-auth', () => () => ({ auth: (callback: Handler) => callback }))
       jest.doMock('@/lib/auth.config', () => ({ authConfig: {} }))
-      jest.doMock('@/lib/switches', () => {
-        const actual = jest.requireActual('@/lib/switches')
+      jest.doMock('@/lib/switches-proxy', () => {
+        const actual = jest.requireActual('@/lib/switches-proxy')
         return {
           ...actual,
           PARKED: registry,

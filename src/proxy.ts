@@ -6,7 +6,7 @@ import { unauthenticatedAction } from '@/lib/unauthenticated-response'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { REQUEST_ID_HEADER, acceptRequestId } from '@/lib/request-id'
-import { parkedResponse } from '@/lib/switches'
+import { parkedResponse } from '@/lib/switches-proxy'
 
 // Create a middleware-only NextAuth instance using the Edge-safe config.
 // This avoids pulling in Prisma or bcryptjs into the Edge runtime bundle.
