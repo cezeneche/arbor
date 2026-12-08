@@ -122,3 +122,17 @@ describe('RecordsQueryPanel', () => {
     expect(screen.getByRole('button', { name: 'Show me our energy records for 2026' })).toBeInTheDocument()
   })
 })
+
+// Refocus 2.10: natural-language query is parked. The Records page passes
+// off when /api/query/nl is parked, and the panel then shows only the page.
+describe('when natural-language query is parked', () => {
+  it('shows the page and no query handle', () => {
+    render(
+      <RecordsQueryPanel off>
+        <p>the records</p>
+      </RecordsQueryPanel>,
+    )
+    expect(screen.getByText('the records')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /query panel/i })).not.toBeInTheDocument()
+  })
+})

@@ -40,12 +40,15 @@ type QueryResult = {
 
 export function RecordsQueryPanel({
   children,
+  off = false,
   plainTiers = false,
   // Built from the records this entity actually holds, so a suggested question
   // can never return an empty table.
   suggestions = [],
 }: {
   children: React.ReactNode
+  /** Natural-language query is parked (refocus 2.10): show the page alone. */
+  off?: boolean
   plainTiers?: boolean
   suggestions?: string[]
 }) {
@@ -55,6 +58,8 @@ export function RecordsQueryPanel({
   const [result, setResult] = useState<QueryResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  if (off) return <>{children}</>
 
   function toggle() {
     setOpen(prev => {

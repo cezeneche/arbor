@@ -25,6 +25,7 @@ Every parked feature is an entry in `src/lib/switches.ts`. To turn one back on, 
 |---|---|---|---|
 | `confidence-learning` | 2.11 | The nightly calibration (`/api/cron/calibrate`) and accuracy (`/api/cron/accuracy`) jobs | Re-add both crons to `vercel.json` (03:00 and 03:30 UTC). Their Sentry monitors (`cron-calibrate`, `cron-accuracy`) were muted or deleted when parked; recreate them. |
 | `manual-entry` | 2.12 | `POST /api/records/manual`: a figure typed in with no document | Nothing else. Before turning it back on, fix what the 30 Nov to-do item 1.3 found: it accepts any field name, a domain chosen by the caller and a negative quantity, and writes beside existing records without asking. |
+| `nl-query` | 2.10 | `POST /api/query/nl` and the query panel on Records | Nothing else: the panel reappears when the switch is on. With AI off it answers by keywords only. |
 
 ## Archived code
 
