@@ -38,3 +38,16 @@ Every parked feature is an entry in `src/lib/switches.ts`. To turn one back on, 
 ## Archived code
 
 Removed from the code, restorable from the tag `pre-refocus-2026-12` with `git checkout pre-refocus-2026-12 -- <paths>`. Filled in by refocus to-do item 3.8.
+
+Database tables were never dropped (refocus 3.6): `GraphNode`, `GraphEdge`, `DpBenchmarkRelease` and every parked feature's tables stay in the schema and the database.
+
+| Group | Item | PR | Paths |
+|---|---|---|---|
+| Zero-knowledge proofs | 3.1 | #266 | `src/lib/zk`, `src/app/api/admin/zk` |
+| Supply-chain graph projection | 3.2 | #267 | `src/lib/graph`, `src/app/api/admin/graph`, `src/app/api/cron/project-graph` |
+| Flow checks | 3.3 | #268, #272 | `src/lib/flow`, `src/lib/brain/flow-client.ts`, `src/app/api/admin/flow`, `brain/app/flow.py`, `brain/tests/test_flow.py` (and the flow parts of `src/lib/brain/types.ts`, `brain/app/main.py`, `brain/app/models.py`) |
+| Constraint scan route | 3.4 | #269 | `src/app/api/admin/constraints` |
+| Unused dashboard parts and the coverage grid | 3.5 | #270 | `src/components/overview/AttentionBlock.tsx`, `src/components/overview/ProvenanceBar.tsx`, `src/components/overview/SetupChecklist.tsx`, `src/components/overview/CoverageMatrix.tsx`, `src/lib/layer3/overview-attention.ts`, `src/lib/layer3/overview-totals.ts`, `src/lib/layer3/coverage-matrix.ts` |
+| The master plan (a document, moved not removed) | 3.7 | #271 | now `docs/archive/MASTER_PLAN.md` |
+
+To restore a group, check its paths out from the tag, then restore any shared file's removed part by hand from the same tag (for example `git show pre-refocus-2026-12:brain/app/main.py`).
