@@ -182,3 +182,13 @@ describe('the wiring', () => {
     expect(source).toMatch(/functions: servedFunctions\(\[/)
   })
 })
+
+// Which refocus item parked what. Each item adds its own line.
+describe('parked by the refocus items', () => {
+  it.each([['2.11', 'confidence-learning', ['/api/cron/calibrate', '/api/cron/accuracy']]])(
+    '%s parks %s',
+    (_, name, paths) => {
+      for (const path of paths as string[]) expect(parkedFor(path, {})?.name).toBe(name)
+    },
+  )
+})
