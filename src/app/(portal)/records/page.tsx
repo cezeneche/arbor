@@ -12,6 +12,7 @@ import { TrustIndicator } from '@/components/TrustIndicator'
 import type { ConfidencePosterior } from '@/lib/confidence/types'
 import { Pagination, PAGE_SIZE } from '@/components/Pagination'
 import { RecordsQueryPanel } from '@/components/RecordsQueryPanel'
+import { parkedFor } from '@/lib/switches'
 import { RecordQualitySummary } from '@/components/RecordQualitySummary'
 import { RecordTrends } from '@/components/RecordTrends'
 import { BenchmarksView } from '@/components/BenchmarksView'
@@ -195,7 +196,11 @@ export default async function RecordsPage({
   }
 
   return (
-    <RecordsQueryPanel plainTiers={isSupplier} suggestions={querySuggestions}>
+    <RecordsQueryPanel
+      off={parkedFor('/api/query/nl') !== null}
+      plainTiers={isSupplier}
+      suggestions={querySuggestions}
+    >
       <div style={{ width: '100%' }}>
         <div
           style={{

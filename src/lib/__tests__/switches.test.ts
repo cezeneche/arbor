@@ -187,7 +187,14 @@ describe('the wiring', () => {
 const PARKED_BY_ITEM: [item: string, name: string, paths: string[]][] = [
   ['2.11', 'confidence-learning', ['/api/cron/calibrate', '/api/cron/accuracy']],
   ['2.12', 'manual-entry', ['/api/records/manual']],
+  ['2.10', 'nl-query', ['/api/query/nl']],
 ]
+
+// The Records page hides its query panel while natural-language query is parked.
+it('the Records page switches the query panel off with the switch', () => {
+  const page = readFileSync('src/app/(portal)/records/page.tsx', 'utf8')
+  expect(page).toMatch(/off=\{parkedFor\('\/api\/query\/nl'\) !== null\}/)
+})
 
 describe('parked by the refocus items', () => {
   it.each(PARKED_BY_ITEM)('%s parks %s', (_, name, paths) => {

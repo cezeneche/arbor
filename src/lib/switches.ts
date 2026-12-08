@@ -47,6 +47,15 @@ export const PARKED: readonly ParkedFeature[] = [
     paths: ['/api/records/manual'],
     jobs: [],
   },
+  {
+    // 2.10. Questions asked of the records in plain words. Search on top of the
+    // data rather than conversion; findability returns as 4E.5. The Records
+    // page hides its query panel while this is parked.
+    name: 'nl-query',
+    what: 'Asking questions of the records in plain words (the query panel on Records)',
+    paths: ['/api/query/nl'],
+    jobs: [],
+  },
 ]
 
 type Env = Record<string, string | undefined>
