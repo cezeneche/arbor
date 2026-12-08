@@ -188,6 +188,7 @@ const PARKED_BY_ITEM: [item: string, name: string, paths: string[]][] = [
   ['2.11', 'confidence-learning', ['/api/cron/calibrate', '/api/cron/accuracy']],
   ['2.12', 'manual-entry', ['/api/records/manual']],
   ['2.10', 'nl-query', ['/api/query/nl']],
+  ['2.9', 'scim', ['/api/workos/scim']],
 ]
 
 // The Records page hides its query panel while natural-language query is parked.
@@ -200,4 +201,13 @@ describe('parked by the refocus items', () => {
   it.each(PARKED_BY_ITEM)('%s parks %s', (_, name, paths) => {
     for (const path of paths) expect(parkedFor(path, {})?.name).toBe(name)
   })
+})
+
+// What the parking items must leave on (refocus 2.9 and others).
+it.each([
+  ['single sign-on', ['/sso', '/api/workos/authorize', '/api/workos/callback', '/api/workos/organization']],
+  ['API keys and webhooks', ['/settings/api-keys', '/api/api-keys', '/settings/webhooks', '/api/webhooks']],
+  ['incoming signed webhooks', ['/api/inbound-email', '/api/alerts/sentry']],
+])('keeps %s on', (_, paths) => {
+  for (const path of paths) expect(parkedFor(path, {})).toBeNull()
 })
