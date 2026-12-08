@@ -190,6 +190,16 @@ const PARKED_BY_ITEM: [item: string, name: string, paths: string[]][] = [
   ['2.10', 'nl-query', ['/api/query/nl']],
   ['2.9', 'scim', ['/api/workos/scim']],
   [
+    '2.8',
+    'definition-agreements',
+    [
+      '/api/definitions/agreements',
+      '/api/definitions/agreements/a1/respond',
+      '/settings/stewards',
+      '/api/stewards',
+    ],
+  ],
+  [
     '2.7',
     'assurance-portals',
     [
@@ -220,6 +230,10 @@ it.each([
   ['single sign-on', ['/sso', '/api/workos/authorize', '/api/workos/callback', '/api/workos/organization']],
   ['API keys and webhooks', ['/settings/api-keys', '/api/api-keys', '/settings/webhooks', '/api/webhooks']],
   ['incoming signed webhooks', ['/api/inbound-email', '/api/alerts/sentry']],
+  [
+    'the definitions themselves',
+    ['/definitions', '/api/definitions', '/api/admin/definitions', '/api/cron/escalate-flags'],
+  ],
   [
     'the audit package and public verification',
     [

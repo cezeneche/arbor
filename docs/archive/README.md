@@ -28,6 +28,7 @@ Every parked feature is an entry in `src/lib/switches.ts`. To turn one back on, 
 | `nl-query` | 2.10 | `POST /api/query/nl` and the query panel on Records | Nothing else: the panel reappears when the switch is on. With AI off it answers by keywords only. |
 | `scim` | 2.9 | `POST /api/workos/scim`: WorkOS Directory Sync creating and deactivating users. Single sign-on stays on. | Turn the Directory Sync webhook back on in WorkOS (it was disabled when parked, so WorkOS stopped retrying). While parked, removing someone from a customer's directory does **not** remove their Arbor access; an administrator deactivates them in Arbor. |
 | `assurance-portals` | 2.7 | The auditor portal (`/auditor`), the verifier portal (`/verifier`, `/api/verifier`), and the operator routes that grant access to them | Nothing else. The audit package, each organisation's audit chain and `/verify-merkle` stayed on throughout. Production had no auditor access and no verification assignments when parked. |
+| `definition-agreements` | 2.8 | Agreeing a figure's wording with another company (`/api/definitions/agreements`), and the steward screen (`/settings/stewards`, `/api/stewards`) | Nothing else. `/definitions` still shows what every figure means; its agreement buttons return with the switch. Flags still route to an admin when no steward is named, and the escalation job kept running. Production had no agreements and no stewards when parked. |
 
 ## Archived code
 

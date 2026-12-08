@@ -80,6 +80,16 @@ export const PARKED: readonly ParkedFeature[] = [
     ],
     jobs: [],
   },
+  {
+    // 2.8. Agreeing the wording of a figure with another company, and naming a
+    // steward per kind of data. The definitions themselves stay (labels, exports
+    // and units use them), as do flag routing, due dates and the escalation job.
+    // With no steward named, a flag goes to the longest-standing admin.
+    name: 'definition-agreements',
+    what: 'Agreeing what a figure means with another company, and naming data stewards',
+    paths: ['/api/definitions/agreements', '/settings/stewards', '/api/stewards'],
+    jobs: [],
+  },
 ]
 
 type Env = Record<string, string | undefined>
