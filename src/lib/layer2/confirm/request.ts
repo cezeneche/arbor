@@ -40,6 +40,9 @@ export const confirmRequestSchema = z.object({
   // duplicate something already stored, the request is refused with the list so
   // the user can decide — the write path never picks for them.
   onDuplicate: z.enum(['replace', 'keep_both']).optional(),
+  // Absent means not asked. Sent after the person says a document addressed to
+  // another name is their organisation's own (refocus 4A.3).
+  ownership: z.literal('ours').optional(),
 })
 
 export type ConfirmRequest = z.infer<typeof confirmRequestSchema>

@@ -36,6 +36,8 @@ export interface ConfirmationWrite {
   replacePriorIds: Map<string, string[]>
   /** Recorded in the same transaction, so a confirmed CBAM document can never exist without it. */
   cbamHandoff: CbamHandoffInput | null
+  /** A document addressed to another name the person said is theirs (refocus 4A.3). */
+  ownershipAnswer?: { fieldName: string; addressedTo: string } | null
 }
 
 /**
@@ -175,6 +177,37 @@ export async function writeConfirmation(
   }
 
   if (w.cbamHandoff) await enqueueCbamHandoff(tx, w.cbamHandoff)
+
+  // The answer is its own chain entry, as sign-up records the terms: the
+  // records' own entries are unchanged, so no hash is built differently.
+  if (w.ownershipAnswer) {
+    const at = new Date().toISOString()
+    const recordId = `consent_ownership_${w.documentId}_${Date.now()}`
+    await appendAuditEntry(tx, {
+      entityId: w.entityId,
+      recordId,
+      eventType: 'OWNERSHIP_CONFIRMED',
+      payload: {
+        recordId,
+        entityId: w.entityId,
+        domain: 'COMPLIANCE',
+        fieldName: 'addressed_to_us',
+        value: 1,
+        unit: 'acknowledgement',
+        originalValue: 1,
+        originalUnit: 'acknowledgement',
+        periodStart: at,
+        periodEnd: at,
+        trustTier: 'A',
+        confidenceScore: 1.0,
+        sourceText: `This document's ${w.ownershipAnswer.fieldName} reads "${w.ownershipAnswer.addressedTo}". The person saving it confirmed it is this organisation's own (for example a trading name or a group company).`,
+        documentId: w.documentId,
+        extractionMethod: 'MANUAL_ENTRY',
+        submittedAt: at,
+        submittedById: w.userId,
+      },
+    })
+  }
 
   return { recordIds, supersededScopes }
 }

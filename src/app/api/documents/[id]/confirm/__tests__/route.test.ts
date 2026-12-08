@@ -487,3 +487,40 @@ describe('after the commit', () => {
     expect(calls.superseded).toEqual([])
   })
 })
+
+// Refocus 4A.3: a document addressed to another organisation is not saved
+// until the person says whether it is theirs, and the answer is on record.
+describe('a document addressed to someone else', () => {
+  const otherCompanys = (body: Row = {}) => ({
+    fields: [kwh()],
+    context: [{ fieldName: 'account_holder_name', confirmedValue: 'Northern Foundry Ltd' }],
+    ...body,
+  })
+
+  it('asks whose it is, and writes nothing until answered', async () => {
+    const { status, body } = await confirm(otherCompanys())
+    expect(status).toBe(409)
+    expect(body.code).toBe('ASK_OWNERSHIP')
+    expect(body.addressedTo).toBe('Northern Foundry Ltd')
+    expect(body.error).toBe('This is addressed to Northern Foundry Ltd. Is it yours?')
+    expect(calls.written).toEqual([])
+  })
+
+  it('saves once the person says it is theirs, with the answer as its own audit entry', async () => {
+    const { status } = await confirm(otherCompanys({ ownership: 'ours' }))
+    expect(status).toBe(200)
+    expect(calls.written).toHaveLength(1)
+    const answer = calls.withdrawn.find(e => e.eventType === 'OWNERSHIP_CONFIRMED')
+    expect(answer).toMatchObject({ entityId: 'entity-1' })
+    expect(String(answer!.recordId)).toMatch(/^consent_ownership_doc-1_/)
+    expect(String((answer!.payload as Row).sourceText)).toContain('Northern Foundry Ltd')
+  })
+
+  it('does not ask when the name is the organisation, however it is shortened', async () => {
+    const { status } = await confirm({
+      fields: [kwh()],
+      context: [{ fieldName: 'account_holder_name', confirmedValue: 'ACME STEEL LIMITED' }],
+    })
+    expect(status).toBe(200)
+  })
+})
