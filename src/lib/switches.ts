@@ -37,6 +37,16 @@ export const PARKED: readonly ParkedFeature[] = [
     paths: ['/api/cron/calibrate', '/api/cron/accuracy'],
     jobs: [],
   },
+  {
+    // 2.12. Writes a record with no document behind it, beside existing records
+    // and without asking, so it breaks the link to an original. Production had
+    // no manual records and no API keys. Typing values in from a document
+    // returns as 4A.5.
+    name: 'manual-entry',
+    what: 'Typing a figure in with no document behind it (POST /api/records/manual)',
+    paths: ['/api/records/manual'],
+    jobs: [],
+  },
 ]
 
 type Env = Record<string, string | undefined>

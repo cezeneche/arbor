@@ -184,11 +184,13 @@ describe('the wiring', () => {
 })
 
 // Which refocus item parked what. Each item adds its own line.
+const PARKED_BY_ITEM: [item: string, name: string, paths: string[]][] = [
+  ['2.11', 'confidence-learning', ['/api/cron/calibrate', '/api/cron/accuracy']],
+  ['2.12', 'manual-entry', ['/api/records/manual']],
+]
+
 describe('parked by the refocus items', () => {
-  it.each([['2.11', 'confidence-learning', ['/api/cron/calibrate', '/api/cron/accuracy']]])(
-    '%s parks %s',
-    (_, name, paths) => {
-      for (const path of paths as string[]) expect(parkedFor(path, {})?.name).toBe(name)
-    },
-  )
+  it.each(PARKED_BY_ITEM)('%s parks %s', (_, name, paths) => {
+    for (const path of paths) expect(parkedFor(path, {})?.name).toBe(name)
+  })
 })
