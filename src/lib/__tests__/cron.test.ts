@@ -25,7 +25,7 @@ describe('cronSchedule', () => {
   // expect runs exactly when Vercel makes them, from one source.
   it('reads the schedule from vercel.json', () => {
     expect(cronSchedule('/api/cron/keepalive')).toBe('0 6 * * *')
-    expect(cronSchedule('/api/cron/calibrate')).toBe('0 3 * * *')
+    expect(cronSchedule('/api/cron/escalate-flags')).toBe('0 8 * * *')
   })
 
   it('is null for a route Vercel does not schedule', () => {

@@ -27,7 +27,17 @@ export type ParkedFeature = {
 }
 
 /** Every parked feature. Refocus to-do items 2.3 and 2.5–2.12 add entries. */
-export const PARKED: readonly ParkedFeature[] = []
+export const PARKED: readonly ParkedFeature[] = [
+  {
+    // 2.11. Fits confidence to people's corrections; ran every night on no data
+    // while AI is off. Corrections are still recorded at confirm, as the future
+    // training data. To turn back on, also re-add both crons to vercel.json.
+    name: 'confidence-learning',
+    what: 'The nightly calibration and accuracy jobs, which fit confidence scores to corrections',
+    paths: ['/api/cron/calibrate', '/api/cron/accuracy'],
+    jobs: [],
+  },
+]
 
 type Env = Record<string, string | undefined>
 

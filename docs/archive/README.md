@@ -19,6 +19,12 @@ system — for that, see the [README](../../README.md), [CLAUDE.md](../../CLAUDE
 
 Switched off, code kept, data kept. Filled in by refocus to-do item 2.15: each switch, what it covers, and how to turn it back on.
 
+Every parked feature is an entry in `src/lib/switches.ts`. To turn one back on, add its name to `ARBOR_FEATURES_ON` (comma-separated) in the deployment's environment, plus anything listed under "Also".
+
+| Name | Item | What it covers | Also, to turn back on |
+|---|---|---|---|
+| `confidence-learning` | 2.11 | The nightly calibration (`/api/cron/calibrate`) and accuracy (`/api/cron/accuracy`) jobs | Re-add both crons to `vercel.json` (03:00 and 03:30 UTC). Their Sentry monitors (`cron-calibrate`, `cron-accuracy`) were muted or deleted when parked; recreate them. |
+
 ## Archived code
 
 Removed from the code, restorable from the tag `pre-refocus-2026-12` with `git checkout pre-refocus-2026-12 -- <paths>`. Filled in by refocus to-do item 3.8.
