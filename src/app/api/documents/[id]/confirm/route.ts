@@ -12,7 +12,7 @@ import { findDuplicates, replacementsByField } from '@/lib/layer2/duplicate-chec
 import { runSerializable } from '@/lib/layer2/serializable'
 import { reviewTier } from '@/lib/layer2/review-tier'
 import { documentPeriod } from '@/lib/review/review-policy'
-import { isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
+import { cbamSwitchedOn, isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
 import { resolveJurisdiction } from '@/lib/nucleos/jurisdiction'
 import { REQUEST_ID_HEADER } from '@/lib/request-id'
 import { confirmRequestSchema } from '@/lib/layer2/confirm/request'
@@ -161,35 +161,39 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // The CBAM handoff is recorded inside the transaction, so a confirmed CBAM
   // document can never exist without its handoff on record — and can be
   // resumed from that record if everything after the commit fails.
-  const cbamHandoff = cbamDocument
-    ? {
-        documentId,
-        entityId,
-        documentType: document.documentType,
-        jurisdiction: resolveJurisdiction(
-          (
-            await prisma.entity.findUnique({
-              where: { id: entityId },
-              select: { cbamJurisdiction: true },
-            })
-          )?.cbamJurisdiction,
-        ),
-        confirmed: confirmedValues,
-        // From the confirmed document date, checked above, rather than the
-        // periods the client sent: the quarter is the one fact about a case
-        // that must come from the document.
-        reportingPeriodEnd: documentPeriod(Object.fromEntries(confirmedValues), {
+  //
+  // While CBAM is switched off (refocus 2.3) the document is saved as ever and
+  // no case is put on record.
+  const cbamHandoff =
+    cbamDocument && cbamSwitchedOn()
+      ? {
+          documentId,
+          entityId,
           documentType: document.documentType,
-        })!.periodEnd,
-        // What extraction read, so the case can show where each figure came from.
-        readFields: (job?.extractedFields ?? []).map(f => ({
-          fieldName: f.fieldName,
-          extractedValue: f.rawValue,
-          sourceText: f.sourceText,
-          confidence: f.confidenceScore,
-        })),
-      }
-    : null
+          jurisdiction: resolveJurisdiction(
+            (
+              await prisma.entity.findUnique({
+                where: { id: entityId },
+                select: { cbamJurisdiction: true },
+              })
+            )?.cbamJurisdiction,
+          ),
+          confirmed: confirmedValues,
+          // From the confirmed document date, checked above, rather than the
+          // periods the client sent: the quarter is the one fact about a case
+          // that must come from the document.
+          reportingPeriodEnd: documentPeriod(Object.fromEntries(confirmedValues), {
+            documentType: document.documentType,
+          })!.periodEnd,
+          // What extraction read, so the case can show where each figure came from.
+          readFields: (job?.extractedFields ?? []).map(f => ({
+            fieldName: f.fieldName,
+            extractedValue: f.rawValue,
+            sourceText: f.sourceText,
+            confidence: f.confidenceScore,
+          })),
+        }
+      : null
 
   let written: Awaited<ReturnType<typeof writeConfirmation>>
   try {

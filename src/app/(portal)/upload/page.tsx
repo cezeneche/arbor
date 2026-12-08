@@ -9,6 +9,7 @@ import { DocumentHistory } from '@/components/DocumentHistory'
 import { parsePage } from '@/lib/pagination'
 import { uploadAddress } from '@/lib/email/config'
 import { parkedFor } from '@/lib/switches'
+import { cbamSwitchedOn } from '@/lib/nucleos/cbam-relevance'
 
 export default async function UploadPage({
   searchParams,
@@ -87,7 +88,7 @@ export default async function UploadPage({
         }}
       >
         {user.role === 'ADMIN' || user.role === 'CONTRIBUTOR' ? (
-          <UploadZone initialType={initialType} />
+          <UploadZone initialType={initialType} cbamOn={cbamSwitchedOn()} />
         ) : (
           <p style={textStyles.caption}>
             Your account has read-only access. You can view uploaded documents below.

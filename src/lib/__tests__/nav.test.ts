@@ -1,5 +1,17 @@
 import { getNavLinks, isLinkActive, showsCbam } from '@/lib/nav'
 
+// CBAM is parked (refocus 2.3). Tests of the CBAM menu run with it switched on.
+function withCbamOn(fn: () => void): () => void {
+  return () => {
+    process.env.ARBOR_FEATURES_ON = 'cbam'
+    try {
+      fn()
+    } finally {
+      delete process.env.ARBOR_FEATURES_ON
+    }
+  }
+}
+
 // Uploads contains the upload form and document history. While the buyer
 // network is parked (refocus 2.5), Sharing takes the place of Requests, which
 // held it, and buyers have no Suppliers page.
@@ -15,17 +27,20 @@ describe('getNavLinks — supplier spine', () => {
     expect(hrefs).not.toContain('/requests')
   })
 
-  it('adds CBAM after Sharing when it is relevant to the organisation', () => {
-    expect(getNavLinks('SUPPLIER', { showCbam: true }).map(l => l.label)).toEqual([
-      'Home',
-      'Records',
-      'Uploads',
-      'Review',
-      'Sharing',
-      'CBAM',
-      'Settings',
-    ])
-  })
+  it(
+    'adds CBAM after Sharing when it is relevant to the organisation',
+    withCbamOn(() => {
+      expect(getNavLinks('SUPPLIER', { showCbam: true }).map(l => l.label)).toEqual([
+        'Home',
+        'Records',
+        'Uploads',
+        'Review',
+        'Sharing',
+        'CBAM',
+        'Settings',
+      ])
+    }),
+  )
 
   it('does not surface reads-not-fills tools in primary nav', () => {
     expect(hrefs).not.toContain('/benchmarks')
@@ -48,18 +63,21 @@ describe('getNavLinks — buyer spine', () => {
     expect(hrefs).not.toContain('/supply-chain')
   })
 
-  it('adds CBAM after Entity network when it is relevant to the organisation', () => {
-    expect(getNavLinks('BUYER', { showCbam: true }).map(l => l.label)).toEqual([
-      'Home',
-      'Records',
-      'Uploads',
-      'Review',
-      'Sharing',
-      'CBAM',
-      'Export',
-      'Settings',
-    ])
-  })
+  it(
+    'adds CBAM after Entity network when it is relevant to the organisation',
+    withCbamOn(() => {
+      expect(getNavLinks('BUYER', { showCbam: true }).map(l => l.label)).toEqual([
+        'Home',
+        'Records',
+        'Uploads',
+        'Review',
+        'Sharing',
+        'CBAM',
+        'Export',
+        'Settings',
+      ])
+    }),
+  )
 
   it('moves reads-not-fills tools (Benchmarks, Activity, Access) under Settings', () => {
     expect(hrefs).not.toContain('/benchmarks')
@@ -125,6 +143,13 @@ describe('isLinkActive', () => {
 // nav link stays active across them and no sub-navigation is introduced.
 
 describe('CBAM section', () => {
+  beforeEach(() => {
+    process.env.ARBOR_FEATURES_ON = 'cbam'
+  })
+  afterEach(() => {
+    delete process.env.ARBOR_FEATURES_ON
+  })
+
   it('appears for both entity types when relevant', () => {
     for (const type of ['SUPPLIER', 'BUYER'] as const) {
       expect(getNavLinks(type, { showCbam: true }).map(l => l.label)).toContain('CBAM')
@@ -199,4 +224,11 @@ describe('operator links', () => {
       expect(hrefs).not.toContain('/admin/matches')
     }
   })
+})
+
+// Refocus 2.3: while CBAM is switched off, its menu entry never shows.
+it('never shows CBAM while it is switched off, even for an organisation with CBAM activity', () => {
+  for (const type of ['SUPPLIER', 'BUYER'] as const) {
+    expect(getNavLinks(type, { showCbam: true }).map(l => l.label)).not.toContain('CBAM')
+  }
 })

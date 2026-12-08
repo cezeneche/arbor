@@ -7,7 +7,7 @@ import { duplicateCandidates, prepareFields } from '@/lib/layer2/confirm/prepare
 import { findDuplicates } from '@/lib/layer2/duplicate-check'
 import { canonicaliseMeasurement } from '@/lib/layer2/canonical-measurement'
 import { reviewTier } from '@/lib/layer2/review-tier'
-import { isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
+import { cbamSwitchedOn, isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
 import { buildCasePayload } from '@/lib/nucleos/case-payload'
 import { documentPeriod } from '@/lib/review/review-policy'
 import { DOMAIN_BY_DOCUMENT_TYPE } from '@/lib/constants'
@@ -36,7 +36,8 @@ export function confirmAsShown(documentType: string, extracted: Any[], priors: A
   const duplicates = findDuplicates(duplicateCandidates(prepared, cbam), priors)
   const tier = reviewTier({ documentType: documentType, cbam, hasExtraction: true, extracted: new Map(extracted.map((f: Any) => [f.fieldName, f.rawValue])), confirmed, sourceText: new Map(extracted.map((f: Any) => [f.fieldName, f.sourceText])), entityName: entityName, recordPeriodEnds: fields.map(f => f.periodEnd) })
   const records = prepared.map((p: Any) => { const c = canonicaliseMeasurement(p.siValue, p.siUnit); return { fieldName: p.field.fieldName, value: c.value, unit: c.unit, periodStart: p.periodStart, periodEnd: p.periodEnd } })
-  const casePayload = cbam ? buildCasePayload({ confirmed, jurisdiction: 'UK' as Any, reportingPeriodEnd: documentPeriod(values, { documentType: documentType })!.periodEnd }) : null
+  // As the confirm route does: no case while CBAM is switched off (refocus 2.3).
+  const casePayload = cbam && cbamSwitchedOn() ? buildCasePayload({ confirmed, jurisdiction: 'UK' as Any, reportingPeriodEnd: documentPeriod(values, { documentType: documentType })!.periodEnd }) : null
   return { outcome: duplicates.length ? 'asks about duplicates' : 'saved', tier, duplicates: duplicates.map((d: Any) => d.priorSummary), records, casePayload }
 }
 

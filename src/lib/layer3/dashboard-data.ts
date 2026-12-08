@@ -1,4 +1,5 @@
 import { parkedFor } from '@/lib/switches'
+import { cbamSwitchedOn } from '@/lib/nucleos/cbam-relevance'
 import 'server-only'
 import { prisma } from '@/lib/prisma'
 import { DOMAIN_BY_DOCUMENT_TYPE, type DataDomain } from '@/lib/constants'
@@ -11,6 +12,8 @@ export async function loadDashboard(entityId: string, userId: string, now: Date)
   // so no task, commitment or search result can lead to a parked page.
   const networkOn = parkedFor('/requests') === null
   const noneWhileParked = networkOn ? undefined : { in: [] as string[] }
+  // CBAM is switched off (refocus 2.3): Home shows no cases or unfinished handoffs.
+  const cbamOn = cbamSwitchedOn()
   const [
     entity,
     documents,
@@ -96,7 +99,7 @@ export async function loadDashboard(entityId: string, userId: string, now: Date)
       orderBy: { createdAt: 'desc' },
     }),
     prisma.cbamCaseLink.findMany({
-      where: { entityId },
+      where: { entityId, id: cbamOn ? undefined : { in: [] as string[] } },
       select: {
         id: true,
         documentId: true,
@@ -224,7 +227,7 @@ export async function loadDashboard(entityId: string, userId: string, now: Date)
     reviewCount: documents.filter(d => d.status === 'REVIEW_REQUIRED' || d.autoAcceptedAt).length,
     caseCount: new Set(handoffs.map(h => h.nucleosCaseId).filter(Boolean)).size,
     unfinishedCases: handoffs.filter(h => h.status !== 'CREATED').length,
-    showCbam: entity.cbamEnabled || handoffs.length > 0,
+    showCbam: cbamOn && (entity.cbamEnabled || handoffs.length > 0),
   }
 }
 

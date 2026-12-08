@@ -61,7 +61,15 @@ const visuallyHidden = {
 
 const MAX_BATCH = 20
 
-export function UploadZone({ initialType = '' }: { initialType?: string }) {
+export function UploadZone({
+  initialType = '',
+  cbamOn = false,
+}: {
+  initialType?: string
+  /** CBAM is switched off (refocus 2.3): its declaration type is not offered. */
+  cbamOn?: boolean
+}) {
+  const documentTypes = DOCUMENT_TYPES.filter(dt => cbamOn || dt.value !== 'CBAM_DECLARATION')
   const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [files, setFiles] = useState<File[]>([])
@@ -255,7 +263,7 @@ export function UploadZone({ initialType = '' }: { initialType?: string }) {
               style={inputStyle}
             >
               <option value="">Select document type…</option>
-              {DOCUMENT_TYPES.map(dt => (
+              {documentTypes.map(dt => (
                 <option key={dt.value} value={dt.value}>
                   {dt.label}
                 </option>
