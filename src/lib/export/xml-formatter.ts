@@ -56,6 +56,10 @@ export function formatRecordsAsXML(records: ExportRecord[]): string {
     <PeriodEnd>${escapeXml(toIso(r.periodEnd))}</PeriodEnd>
     <ExtractionMethod>${escapeXml(r.extractionMethod)}</ExtractionMethod>
     <SourceDocumentId>${escapeXml(r.documentId)}</SourceDocumentId>
+    <SourceText>${escapeXml(r.sourceText)}</SourceText>
+    <SubmittedAt>${r.submittedAt ? escapeXml(toIso(r.submittedAt)) : ''}</SubmittedAt>
+    <AuditReference>${escapeXml(r.auditHash)}</AuditReference>
+    <OriginalValue unit="${escapeXml(r.originalUnit)}">${r.originalValue ?? ''}</OriginalValue>
 ${definitionElement(r)}
   </Record>`,
   )

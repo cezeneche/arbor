@@ -67,3 +67,31 @@ describe('formatRecordsAsXML', () => {
     expect(xml).toContain('2026-01-01T00:00:00.000Z')
   })
 })
+
+// Refocus 4A.1: the XML export carries the same provenance as the CSV.
+it('carries source text, submission time, audit reference and the original value', () => {
+  const xml = formatRecordsAsXML([
+    {
+      id: 'rec-1',
+      domain: 'ENERGY',
+      fieldName: 'total_consumption_kwh',
+      value: 45000,
+      unit: 'MJ',
+      trustTier: 'A',
+      confidenceScore: 0.95,
+      periodStart: new Date('2026-01-01T00:00:00.000Z'),
+      periodEnd: new Date('2026-01-31T00:00:00.000Z'),
+      extractionMethod: 'DOCUMENT_AI',
+      documentId: 'doc-1',
+      sourceText: 'Total <consumption>: 12,500 kWh',
+      submittedAt: new Date('2026-02-02T09:00:00.000Z'),
+      auditHash: 'ab12cd34',
+      originalValue: 12500,
+      originalUnit: 'kWh',
+    },
+  ])
+  expect(xml).toContain('<SourceText>Total &lt;consumption&gt;: 12,500 kWh</SourceText>')
+  expect(xml).toContain('<SubmittedAt>2026-02-02T09:00:00.000Z</SubmittedAt>')
+  expect(xml).toContain('<AuditReference>ab12cd34</AuditReference>')
+  expect(xml).toContain('<OriginalValue unit="kWh">12500</OriginalValue>')
+})
