@@ -26,6 +26,14 @@ export const UNREADABLE_MESSAGE: Record<Unreadable, string> = {
   broken: 'This PDF could not be opened. Save it again as a PDF and upload that.',
 }
 
+/**
+ * What the review screen says when a document could not be read (refocus 4A.5):
+ * why, and that the person can type the figures in from it. Never a dead end.
+ */
+export function unreadableNote(kind: Unreadable): string {
+  return `${UNREADABLE_MESSAGE[kind]} Type the figures in from the document; they are saved as Declared.`
+}
+
 const listed = (n: number[]) =>
   n.length === 1 ? `Page ${n[0]}` : `Pages ${n.slice(0, -1).join(', ')} and ${n.at(-1)}`
 

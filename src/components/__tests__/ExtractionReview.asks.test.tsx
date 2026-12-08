@@ -89,6 +89,32 @@ test('shows the words each value was read from', () => {
   expect(screen.getByText(/61\.42 L @ 143\.9p/)).toBeInTheDocument()
 })
 
+// Refocus 4A.5: an unreadable document says so, and the fields are there to type into.
+test('tells the person to type the figures in when Arbor could not read the document', () => {
+  const note =
+    'This is a photo or a scan, and Arbor cannot read pictures of text yet. Type the figures in from the document; they are saved as Declared.'
+  render(
+    <ExtractionReview
+      document={
+        {
+          ...doc('ELECTRICITY_BILL', [field('total_consumption_kwh', null, 'kWh')]),
+          extractionJobs: [
+            {
+              id: 'j',
+              status: 'COMPLETE',
+              errorMessage: note,
+              extractedFields: [field('total_consumption_kwh', null, 'kWh')],
+            },
+          ],
+        } as never
+      }
+      entityName="Acme Ltd"
+    />,
+  )
+  expect(screen.getByText(note)).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Confirm and save records' })).toBeInTheDocument()
+})
+
 // Refocus 4A.3: a document addressed to someone else is asked about, inline.
 describe('a document addressed to another organisation', () => {
   const bill = () =>
