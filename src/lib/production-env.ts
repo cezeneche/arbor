@@ -1,6 +1,6 @@
 import { aiEnabled } from './ai/switch'
 import { redisCredentials } from './redis-credentials'
-import { parkedFor } from '@/lib/switches'
+import { parkedFor } from './switches'
 
 // What a production deployment cannot run without. Checked by the build
 // (next.config.ts) and reported by /api/health/ready.

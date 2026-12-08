@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { REQUIRED_PRODUCTION_ENV, missingProductionEnv } from '../production-env'
 
 // A production build without these deploys an app that fails on first use —
@@ -70,4 +72,12 @@ describe('missingProductionEnv', () => {
     }
     expect(missingProductionEnv(off)).toEqual([])
   })
+})
+
+// next.config.ts loads this file to refuse a build with missing settings, and
+// Next's config loader cannot resolve the "@/" alias: one such import broke
+// every production build (refocus 2.3).
+it('imports only by relative path, so next.config.ts can load it', () => {
+  const source = readFileSync(join(__dirname, '..', 'production-env.ts'), 'utf8')
+  expect(source).not.toMatch(/from '@\//)
 })
