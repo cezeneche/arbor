@@ -1,3 +1,5 @@
+import { visibleLinks } from '@/lib/switches'
+
 // Home is the decision surface. Uploads contains the upload form and document history;
 // Review contains documents awaiting confirmation. Records contains reusable data.
 // Shared links belong to the Requests workflow.
@@ -75,7 +77,8 @@ export function getNavLinks(
   opts: { showCbam?: boolean; isPlatformAdmin?: boolean } = {},
 ): NavLink[] {
   const showCbam = opts.showCbam ?? false
-  const links = entityType === 'BUYER' ? buyerLinks(showCbam) : supplierLinks(showCbam)
+  // A parked feature's links never show (refocus to-do 2.1).
+  const links = visibleLinks(entityType === 'BUYER' ? buyerLinks(showCbam) : supplierLinks(showCbam))
   // Operators review pilot and institutional enquiries, and proposed company
   // matches, which pair entities across organisations; nobody else sees either.
   if (opts.isPlatformAdmin) {

@@ -6,6 +6,7 @@ import { unauthenticatedAction } from '@/lib/unauthenticated-response'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { REQUEST_ID_HEADER, acceptRequestId } from '@/lib/request-id'
+import { parkedResponse } from '@/lib/switches-proxy'
 
 // Create a middleware-only NextAuth instance using the Edge-safe config.
 // This avoids pulling in Prisma or bcryptjs into the Edge runtime bundle.
@@ -23,6 +24,10 @@ function redirectTo(req: NextRequest, path: string): NextResponse {
 }
 
 function route(req: NextRequest & { auth: unknown }): NextResponse | undefined {
+  // A parked feature is off for everyone, signed in or not (refocus to-do 2.1).
+  const parked = parkedResponse(req)
+  if (parked) return parked
+
   const isAuthed = hasSignedInUser(req.auth)
   const isPublic = isPublicPath(req.nextUrl.pathname)
 
