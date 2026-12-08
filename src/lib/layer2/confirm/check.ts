@@ -4,6 +4,7 @@ import { DOCUMENT_FIELD_DEFINITIONS } from '@/lib/extraction/field-definitions'
 import { isCbamFieldName } from '@/lib/nucleos/cbam-fields'
 import { missingCbamDocumentDate } from '@/lib/review/review-policy'
 import type { ConfirmRequest } from './request'
+import { PARTY_NAME_FIELDS, sameOrganisation } from '@/lib/extraction/admissibility'
 
 /**
  * Every field that cannot be saved, and why. Empty when all can.
@@ -81,4 +82,22 @@ export function missingDocumentDateError(
     problem: 'missing_document_date',
     message: confirmFieldMessage('missing_document_date'),
   }
+}
+
+/**
+ * Whether a document names another organisation as its holder, buyer or
+ * importer (refocus 4A.3). Saving it as the organisation's own needs the person
+ * to say it is theirs (a trading name, a group company) — the extraction's flag
+ * alone let it through on one Save.
+ */
+export function ownershipQuestion(
+  values: ReadonlyMap<string, string>,
+  entityName: string,
+): { fieldName: string; addressedTo: string } | null {
+  if (!entityName) return null
+  for (const fieldName of PARTY_NAME_FIELDS) {
+    const name = values.get(fieldName)?.trim()
+    if (name && !sameOrganisation(name, entityName)) return { fieldName, addressedTo: name }
+  }
+  return null
 }
