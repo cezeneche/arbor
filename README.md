@@ -17,8 +17,8 @@ gates, and what is parked or archived. CBAM, handled by the Nucleos engine in
 |---|---|
 | `src/` | The Next.js app (App Router), TypeScript, Prisma, Postgres |
 | `prisma/` | Schema and migrations |
-| `nucleos/` | The CBAM engine (FastAPI, Python) and its legacy front ends |
-| `brain/` | Stateless maths service (calibration, fusion, privacy) — Python |
+| `nucleos/` | The CBAM engine (FastAPI, Python). Switched off: see [docs/archive/README.md](docs/archive/README.md) |
+| `brain/` | Stateless maths service (calibration, fusion, organisation matching, physical checks) — Python |
 | `contract/` | The Arbor–Nucleos contract; TypeScript is generated from it |
 | `docs/` | Deployment, integration rollout, security (WISP, risk register, incident response) |
 

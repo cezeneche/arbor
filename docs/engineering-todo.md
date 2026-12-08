@@ -55,7 +55,7 @@ Suggested order: A1 and A3 first (small; A1 corrects wrong information shown to 
 ## C. Later: planned, built only when earned
 
 - [ ] **C1. Passkeys (WebAuthn).** The third step of the login-security roadmap. Password reset and two-factor sign-in are built; there is no `Authenticator` model yet.
-- [ ] **C2. Remaining master-plan maths** (see `docs/MASTER_PLAN.md`), each deferred by design until customer data justifies it:
+- [ ] **C2. Remaining master-plan maths** (see `docs/archive/MASTER_PLAN.md`), each deferred by design until customer data justifies it:
   - real zero-knowledge proofs (an honest `PendingProofSystem` placeholder today);
   - differentially private medians and quartiles;
   - supply-chain flow conservation checks;
