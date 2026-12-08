@@ -87,19 +87,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mk-notice" aria-label="CBAM for importers">
-        <div className="mk-container mk-notice-inner">
-          <p>
-            <strong>Importing steel, aluminium, cement, fertilisers or hydrogen?</strong> UK CBAM charges
-            begin on 1 January 2027. Arbor prepares your UK and EU CBAM figures from your customs declarations
-            and supplier data, with every figure traceable to its source.
-          </p>
-          <Link className="mk-text-link" href="/cbam-compliance">
-            CBAM for importers <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </section>
-
       <section className="mk-section">
         <div className="mk-container mk-statement">
           <h2>The next request should not start from zero.</h2>
@@ -183,7 +170,7 @@ export default function HomePage() {
               <span className="mk-eyebrow mk-eyebrow-light">For buyers</span>
               <h3>See what backs each figure you receive.</h3>
               <p>
-                Send suppliers a request for the figures you need. For each record they share, you see whether
+                Suppliers share their records with you directly. For each record they share, you see whether
                 it was read from a document, declared or estimated.
               </p>
               <a className="mk-text-link" href={pilotRequestHref('buyer')}>

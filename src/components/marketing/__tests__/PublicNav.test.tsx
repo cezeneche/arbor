@@ -70,10 +70,8 @@ test('route changes reset the disclosure, including when returning to an earlier
 })
 
 // Importers are the site's second audience; their page is one click from anywhere.
-test('offers the CBAM page for importers', () => {
-  pathname = '/cbam-compliance'
+// Refocus 2.14: CBAM is switched off, so the public menu does not offer it.
+test('does not offer the CBAM page', () => {
   render(<PublicNav />)
-  const cbam = screen.getByRole('link', { name: 'CBAM' })
-  expect(cbam).toHaveAttribute('href', '/cbam-compliance')
-  expect(cbam).toHaveAttribute('aria-current', 'page')
+  expect(screen.queryByRole('link', { name: 'CBAM' })).not.toBeInTheDocument()
 })

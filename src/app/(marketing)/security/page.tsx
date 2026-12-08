@@ -43,9 +43,9 @@ export default function SecurityPage() {
             <h2>Who can see what</h2>
             <p>
               Each organisation&apos;s records are its own. People in an organisation have a role:
-              administrator, contributor, viewer, verifier or auditor. A buyer sees a supplier&apos;s records
-              only when the supplier grants access, for the kinds of data and the period the supplier chooses,
-              and the supplier can remove that access at any time.
+              administrator, contributor or viewer. A buyer sees a supplier&apos;s records only when the
+              supplier grants access, for the kinds of data and the period the supplier chooses, and the
+              supplier can remove that access at any time.
             </p>
             <p>
               Removing access stops any further reads through Arbor. Copies downloaded from Arbor are outside

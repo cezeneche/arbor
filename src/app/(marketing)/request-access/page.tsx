@@ -18,7 +18,6 @@ export default async function RequestAccessPage({
     params.audience === 'supplier' || params.audience === 'buyer' || params.audience === 'importer'
       ? params.audience
       : 'general'
-  const importer = audience === 'importer'
   const plans = planNames(audience)
   const plan = params.plan && plans.includes(params.plan) ? params.plan : ''
 
@@ -27,16 +26,10 @@ export default async function RequestAccessPage({
       <div className="mk-container mk-request-grid">
         <div className="mk-request-intro">
           <span className="mk-eyebrow">Private pilot</span>
-          <h1>
-            {importer
-              ? 'Tell us about your CBAM imports.'
-              : 'Tell us what you need to do with operational data.'}
-          </h1>
+          <h1>Tell us what you need to do with operational data.</h1>
           <p>
-            {importer
-              ? 'Share the goods you import, where from, and whether you file in the UK, the EU or both.'
-              : 'Share a little about your organisation and the documents or supplier requests you handle.'}{' '}
-            This is an expression of interest; it does not create an account or reserve a plan.
+            Share a little about your organisation and the documents you handle. This is an expression of
+            interest; it does not create an account or reserve a plan.
           </p>
           <div className="mk-request-aside">
             <strong>Already invited?</strong>

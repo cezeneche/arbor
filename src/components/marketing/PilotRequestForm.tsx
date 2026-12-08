@@ -145,7 +145,6 @@ export function PilotRequestForm({
               <option value="general">Exploring Arbor</option>
               <option value="supplier">Supplier or manufacturer</option>
               <option value="buyer">Buyer or procurement team</option>
-              <option value="importer">Importer with CBAM obligations</option>
             </select>
           </div>
           {planNames(form.audience).length > 0 && (

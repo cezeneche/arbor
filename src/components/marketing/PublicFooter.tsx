@@ -19,7 +19,8 @@ export function PublicFooter() {
           <div>
             <p className="mk-footer-heading">Product</p>
             <Link href="/how-it-works">How it works</Link>
-            <Link href="/cbam-compliance">CBAM for importers</Link>
+            {/* Parked with CBAM (refocus 2.3, 2.14). */}
+            {!parkedFor('/cbam-compliance') && <Link href="/cbam-compliance">CBAM for importers</Link>}
             <Link href="/pricing">Pricing</Link>
             <Link href="/about">About</Link>
             {/* Parked with benchmarks (refocus 2.6). */}

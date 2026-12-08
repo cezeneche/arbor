@@ -14,7 +14,8 @@ beforeEach(() => {
 
 test('the sitemap lists the public pages on the canonical origin, and only public ones', () => {
   const urls = sitemap().map(e => e.url)
-  for (const path of ['/', '/how-it-works', '/cbam-compliance', '/pricing', '/about', '/security']) {
+  // The CBAM page is parked (refocus 2.14), so it is not listed.
+  for (const path of ['/', '/how-it-works', '/pricing', '/about', '/security']) {
     expect(urls).toContain(`https://arbor.example${path === '/' ? '' : path}`)
   }
   for (const url of urls) expect(isPublicPath(new URL(url).pathname || '/')).toBe(true)
