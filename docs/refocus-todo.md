@@ -184,9 +184,10 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
 
 Park means switched off, with the code kept. Off means the page is unavailable, the route refuses, scheduled work stops and the data stays. Each parked thing is recorded in `docs/archive/README.md`, with how to turn it back on.
 
-- [ ] **2.1 One list of switches** (M). One module, off by default, enforced **on the server** as well as hidden in menus. Layer: 3 for reads; the guard applies to every route. A test walks every switch.
+- [x] **2.1 One list of switches** (M). One module, off by default, enforced **on the server** as well as hidden in menus. Layer: 3 for reads; the guard applies to every route. A test walks every switch.
   - Done when: a test proves that for each switch the page, the route and the job are all off, and that turning the switch on restores them unchanged.
-- [ ] **2.2 Arbor reads customs declarations and supplier invoices itself** (L, before 2.3). Layer 1.
+  - Evidence (8 Dec 2026): PR #251 (and the browser-safe split in it). `src/lib/switches.ts` + `switches-proxy.ts`; `ARBOR_FEATURES_ON` turns a feature on. The switch test walks every entry: page rewritten to `/switched-off`, route JSON 404 `FEATURE_OFF`, job not served, link hidden; on restores all four. Production, 8 Dec: every parked path tried answered as switched off.
+- [x] **2.2 Arbor reads customs declarations and supplier invoices itself** (L, before 2.3). Layer 1.
   - **Trap:** today `CUSTOMS_DECLARATION`, `SUPPLIER_INVOICE` and `CBAM_DECLARATION` **always** go to Nucleos, whatever the organisation's CBAM setting. See `src/inngest/functions/extract-document.ts` (the `isCbamRelevant` branch), and nine call sites of `isCbamRelevant`: reading, review screen, review policy, confirm, tier, handoff and reuse. If Nucleos is off, these documents cannot be read at all, because the branch fails closed.
   - Arbor's free label reader has no labels for commodity code, declared, net or gross weight, procedure code or MRN.
   - Add them to `src/lib/extraction/label-vocabulary.ts`, taking the **general reading logic only** from `nucleos/api/ledger_app/services/`:
@@ -202,7 +203,8 @@ Park means switched off, with the code kept. Off means the page is unavailable, 
     - the customs and invoice cases in the free test set read **with Nucleos stopped**, at or above their 1.3 scores;
     - case 28 (6-digit code) is still flagged;
     - the admissibility tests pass.
-- [ ] **2.3 Switch CBAM off** (M, after 2.1 and 2.2). Layers 1–3.
+  - Evidence (8 Dec 2026): PR #260 (two commits). `src/lib/extraction/goods-line-reader.ts`, in the goods-line names, no CBAM rules (a test forbids emissions, method, route and relief fields). Measured with Nucleos stopped (`eval/arbor_messy/results/scores-cbam-off-2026-12-08.md`): 12 of 24 right after one Save, as at 1.3; 239 values returned, all right; every customs and invoice case right; case 28's 6-digit code still flagged. Emissions are no longer read (CBAM; declared emissions are 4E.2). Stored recall fell from 52% to 37% because codes, origins and references were stored only inside the CBAM case; they become typed records in 4C. Quantities stored as before (68%).
+- [x] **2.3 Switch CBAM off** (M, after 2.1 and 2.2). Layers 1–3.
   - Steps:
     1. While CBAM is off, `isCbamRelevant` answers no, so all three document types go to Arbor's readers.
     2. `CBAM_DECLARATION` is removed from the upload choices. Existing documents of that type still open.
@@ -218,14 +220,16 @@ Park means switched off, with the code kept. Off means the page is unavailable, 
     - every audit chain verifies;
     - the golden set and `verify:boundary` are unchanged;
     - turning the switch on in a test restores today's behaviour.
-- [ ] **2.4 Stop what surrounds CBAM** (S, after 2.3).
+  - Evidence (8 Dec 2026): PR #261. `cbam` parked; `cbamSwitchedOn()` gates reading, the confirm handoff, readiness, production settings, Settings, Home, the menu and the upload types; the `cbam-handoffs` cron is out of `vercel.json`. The trap needed no re-reading: Arbor and Nucleos produce the same field names, and the only later difference (opening a case) is decided by the switch at confirm. Production, 8 Dec: `/api/health/ready` 200 without asking Nucleos; `/cbam` and `/api/cbam/*` switched off. The golden set and `verify:boundary` pass in CI (no Nucleos code changed). Tests describing CBAM run with it switched on, so turning it on restores today's behaviour. Audit-chain code was not touched; a live chain check needs the owner's sign-in.
+- [x] **2.4 Stop what surrounds CBAM** (S, after 2.3).
   - Disable `.github/workflows/hmrc-rates.yml` with `gh workflow disable`, which can be undone.
   - Close PR #244 with a note.
   - Add a status line to `nucleos/CLAUDE.md`: switched off, no changes while off. This is a document, not code; owner-approved under D3.
   - Keep the Nucleos database backup running.
   - The owner pauses the Nucleos deployment (O9).
   - Done when: no CBAM job, workflow or pull request runs or opens, and the Nucleos backup is still green.
-- [ ] **2.5 Park the buyer network** (M, after 2.1). Parks:
+  - Evidence (8 Dec 2026): PR #263 (status note in `nucleos/CLAUDE.md`). `HMRC exchange rates` workflow `disabled_manually`; PR #244 closed with a note; the database backup ran green on 6, 7 and 8 December and keeps running. O9 (pausing the Nucleos deployment) is the owner's.
+- [x] **2.5 Park the buyer network** (M, after 2.1). Parks:
   - supplier data requests and inbound requests;
   - questionnaires and questionnaire prefill;
   - the supply-chain page;
@@ -237,34 +241,43 @@ Park means switched off, with the code kept. Off means the page is unavailable, 
     - the parked pages are hidden and their routes refuse;
     - share links and grants still work, with grant tests unchanged;
     - old shares show exactly what they froze.
-- [ ] **2.6 Park benchmarks, the institutional page and the privacy-benchmark code** (S, after 2.1). Also parks the schema-inference admin route and its client: the capability is rebuilt in 4B.5.
+  - Evidence (8 Dec 2026): PR #259. `buyer-network` parked, with the `parse-inbound-request` job. Sharing replaces Requests in the menu; request emails are accepted with `switchedOff` and start nothing; Home reads no requests; back links never lead into a parked feature. A test holds share links, grants, revoke and `/api/v1` on; grant tests unchanged. Production had no shares or grants, so no frozen share could change.
+- [x] **2.6 Park benchmarks, the institutional page and the privacy-benchmark code** (S, after 2.1). Also parks the schema-inference admin route and its client: the capability is rebuilt in 4B.5.
   - **Trap:** `BenchmarkConsentToggle` sits on the API-keys settings page. Move it off that page and keep the stored consent.
   - Update the sitemap and links.
   - Done when:
     - no screen, link or public claim mentions a benchmark that cannot be seen;
     - the one stored consent is unchanged;
     - the API-keys page works.
-- [ ] **2.7 Park the auditor and verifier portals** (S, after 2.1). **Keep** the audit package and the public verification page.
+  - Evidence (8 Dec 2026): PR #258. `benchmarks` and `schema-inference` parked; the consent toggle is off the API-keys page; Records, Settings, the footer and the sitemap follow the switch; the one stored consent was not written to. Production, 8 Dec: `/benchmarks`, `/institutional` and `/api/benchmarks` switched off.
+- [x] **2.7 Park the auditor and verifier portals** (S, after 2.1). **Keep** the audit package and the public verification page.
   - Done when: the portals refuse politely, and audit packages and `/verify-merkle` still pass.
-- [ ] **2.8 Park the definition-agreement and steward screens** (S, after 2.1).
+  - Evidence (8 Dec 2026): PR #256. `assurance-portals` parked; a test holds the audit package, each organisation's audit chain and public verification on. Production, 8 Dec: `/auditor` switched off; `/api/audit/verify-public` and `/verify-merkle` answer 200. Nobody lost access: production had no auditor access or assignments.
+- [x] **2.8 Park the definition-agreement and steward screens** (S, after 2.1).
   - **Trap:** keep the definitions themselves: labels, exports and units use them. Keep flag routing, due dates and the escalation job.
   - With no steward named, flags still reach an administrator.
   - Done when: exports are unchanged and no flag is left with nobody.
-- [ ] **2.9 Park user provisioning (SCIM). Keep single sign-on, API keys and webhooks** (S, after 2.1).
+  - Evidence (8 Dec 2026): PR #257. `definition-agreements` parked; `/definitions` still shows every wording, without agreement buttons; Settings and Home stop linking to the steward screen. A test holds the definitions and the escalation job on; `resolveFlagOwner` already sends a flag to the longest-standing admin when no steward is named.
+- [x] **2.9 Park user provisioning (SCIM). Keep single sign-on, API keys and webhooks** (S, after 2.1).
   - **Trap:** inbound email, Sentry and WorkOS signatures share webhook code. Touch only SCIM.
   - Done when:
     - the SCIM routes refuse;
     - the SSO-linked organisation can still sign in (test);
     - API keys and webhooks are unchanged.
-- [ ] **2.10 Park natural-language query** (S, after 2.1). Parks `src/app/api/query/nl` and anything that only it uses. Keep `src/lib/query-interpreter/keyword-parser.ts` and anything else still imported.
+  - Evidence (8 Dec 2026): PR #255. `scim` parked; a test holds sign-in through WorkOS, API keys, webhooks and the signed inbound webhooks on. Production, 8 Dec: `/api/workos/scim` switched off. Owner (later, by their choice): disable the Directory Sync webhook in WorkOS.
+- [x] **2.10 Park natural-language query** (S, after 2.1). Parks `src/app/api/query/nl` and anything that only it uses. Keep `src/lib/query-interpreter/keyword-parser.ts` and anything else still imported.
   - Done when: the route refuses and no screen links to it.
-- [ ] **2.11 Stop the empty nightly jobs** (S). The calibrate job (157 runs on no data) and the accuracy job, while AI is off and there are no labels. Keep recording corrections: they are the future training data.
+  - Evidence (8 Dec 2026): PR #254. `nl-query` parked; the Records page hides its query panel. Production, 8 Dec: `/api/query/nl` switched off.
+- [x] **2.11 Stop the empty nightly jobs** (S). The calibrate job (157 runs on no data) and the accuracy job, while AI is off and there are no labels. Keep recording corrections: they are the future training data.
   - Done when: no empty job runs, and corrections are still stored.
-- [ ] **2.12 Switch off the stand-alone manual-entry endpoint** (S, after 2.1). `src/app/api/records/manual/route.ts` writes a record with no source, beside existing records and without asking. That breaks the traceable link in the purpose. 1.1 found no manual records and no API keys, so nothing depends on it. Typing values in **from a document** returns in 4A.5.
+  - Evidence (8 Dec 2026): PR #252. Both crons removed from `vercel.json` and parked as `confidence-learning`; a schedule test keeps any parked job out of `vercel.json`. Corrections are still recorded at confirm (confirm route tests). Production, 8 Dec: `/api/cron/calibrate` switched off. Owner (later): mute the `cron-calibrate` and `cron-accuracy` Sentry monitors.
+- [x] **2.12 Switch off the stand-alone manual-entry endpoint** (S, after 2.1). `src/app/api/records/manual/route.ts` writes a record with no source, beside existing records and without asking. That breaks the traceable link in the purpose. 1.1 found no manual records and no API keys, so nothing depends on it. Typing values in **from a document** returns in 4A.5.
   - Done when: the route refuses, with a test.
-- [ ] **2.13 Keep sector documents readable** (S). Agricultural and environmental types stay uploadable and readable; the old plan's "hide agricultural types" is reversed. The sector must not decide whether Arbor can read a document. Park any sector campaign pages on the public site.
+  - Evidence (8 Dec 2026): PR #253. `manual-entry` parked. Production, 8 Dec: `POST /api/records/manual` answered `FEATURE_OFF`.
+- [x] **2.13 Keep sector documents readable** (S). Agricultural and environmental types stay uploadable and readable; the old plan's "hide agricultural types" is reversed. The sector must not decide whether Arbor can read a document. Park any sector campaign pages on the public site.
   - Done when: the fertiliser document in production still opens, exports and verifies, and no public page sells a parked sector campaign.
-- [ ] **2.14 Make public claims match** (M, after 2.3–2.13). Covers:
+  - Evidence (8 Dec 2026): Phase 2 closing PR. A test keeps agricultural and environmental types offered at upload. Production's fertiliser document (read-only check, 8 Dec) is read and awaiting review, with no records yet, so there is nothing to export or verify; nothing in Phase 2 touched it. The public site has no sector campaign page; the home page's "Agriculture: land and crop records" is true.
+- [x] **2.14 Make public claims match** (M, after 2.3–2.13). Covers:
   - the home page and How it works;
   - the CBAM page (parked) and pricing;
   - the security page;
@@ -274,10 +287,20 @@ Park means switched off, with the code kept. Off means the page is unavailable, 
 
   No change in legal meaning without counsel.
   - Done when: every public claim is true of what a customer can use, and nothing sells CBAM.
-- [ ] **2.15 Register what is parked** (S, alongside 2.2–2.14). `docs/archive/README.md` gets a "Parked" section: each switch, what it covers, and how to turn it back on.
+  - Evidence (8 Dec 2026): PR #262. The CBAM page is parked (menu, footer and sitemap follow); the CBAM notice and the about and pricing CBAM sections are gone; the pilot form offers no CBAM importer; the buyer card describes shared records, not requests; the security page names only roles in use. The API guide names nothing parked. For counsel, not edited: `src/lib/legal/subprocessors.ts` still lists Slack alerts for CBAM cases and WorkOS SCIM.
+- [x] **2.15 Register what is parked** (S, alongside 2.2–2.14). `docs/archive/README.md` gets a "Parked" section: each switch, what it covers, and how to turn it back on.
   - Done when: every switch in 2.1 has an entry.
 
-**Gate 2.**
+  - Evidence (8 Dec 2026): Every switch has a row in `docs/archive/README.md` with how to turn it back on; a test fails if a parked feature has no row or a row has no feature.
+**Gate 2. Passed 8 December 2026** (reviewed by Claude):
+
+1. Items 2.1–2.15 are ticked, each with evidence.
+2. PRs #251–#263 are merged and live: production is running `main` at `879035d` or later.
+3. Every CI job on `main` at `879035d` passed (arbor, migrations, nucleos with the golden set and `verify:boundary`, brain, messy-data). `/api/health/ready` returns 200 without Nucleos.
+4. The free test set, now run without Nucleos: 12 of 24 right after one Save, 239 of 239 returned values right, 0 saved without a person. At the floor, so the floor stays.
+5. The purpose rule holds. Every merge parked something (2.1, 2.3–2.12), kept something readable (2.2, 2.13), or made the public claims true (2.14). Nothing was built beyond the to-do.
+6. Open owner items: O9 (pause the Nucleos deployment); mute two Sentry monitors and disable the WorkOS Directory Sync webhook (owner's choice: after the phases); counsel to review the sub-processor list.
+7. Owner sign-off: given by merging the pull request that records this gate.
 
 ---
 

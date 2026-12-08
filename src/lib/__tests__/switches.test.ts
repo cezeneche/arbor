@@ -348,3 +348,11 @@ it('Settings, Home and the upload page follow the CBAM switch', () => {
   )
   expect(readFileSync('src/app/(portal)/upload/page.tsx', 'utf8')).toMatch(/cbamOn=\{cbamSwitchedOn\(\)\}/)
 })
+
+// Refocus 2.15: every parked feature is in the register, with how to turn it back on.
+it('has a row in docs/archive/README.md for every parked feature', () => {
+  const register = readFileSync('docs/archive/README.md', 'utf8')
+  const rows = new Set([...register.matchAll(/^\| `([a-z-]+)` \|/gm)].map(m => m[1]))
+  expect([...new Set(PARKED.map(f => f.name))].filter(name => !rows.has(name))).toEqual([])
+  expect([...rows].filter(name => !PARKED.some(f => f.name === name))).toEqual([])
+})

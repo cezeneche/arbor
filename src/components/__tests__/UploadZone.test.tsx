@@ -122,3 +122,19 @@ describe('while CBAM is switched off', () => {
     )
   })
 })
+
+// Refocus 2.13: the sector must not decide whether Arbor can read a document.
+it('offers agricultural and environmental document types', () => {
+  render(<UploadZone />)
+  const values = screen.getAllByRole('option').map(o => (o as HTMLOptionElement).value)
+  for (const type of [
+    'CROP_YIELD_RECORD',
+    'FERTILISER_RECORD',
+    'LIVESTOCK_RECORD',
+    'LAND_USE_CERTIFICATE',
+    'WATER_RECORD',
+    'WASTE_RECORD',
+    'ENVIRONMENTAL_CERTIFICATE',
+  ])
+    expect(values).toContain(type)
+})
