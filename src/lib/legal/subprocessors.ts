@@ -2,7 +2,7 @@
 // actual deployment, provider contracts, processing locations and transfer
 // safeguards before using this list in an executed DPA.
 export const DPA_VERSION = 'v1'
-export const DPA_LAST_UPDATED = '28 November 2026'
+export const DPA_LAST_UPDATED = '8 December 2026'
 
 export interface SubProcessor {
   name: string
@@ -58,7 +58,7 @@ export const SUB_PROCESSORS: SubProcessor[] = [
   {
     name: 'Slack Technologies, LLC',
     activity:
-      'Internal alerts: new enquiries (organisation name), CBAM cases needing review, and operational alerts (no customer figures)',
+      'Internal alerts: new enquiries (organisation name) and operational alerts (no customer figures)',
     location: 'To confirm',
     dpaUrl: 'https://slack.com/terms-of-service/data-processing',
   },
@@ -77,7 +77,7 @@ export const SUB_PROCESSORS: SubProcessor[] = [
   },
   {
     name: 'WorkOS, Inc.',
-    activity: 'Enterprise SSO authentication and SCIM directory provisioning',
+    activity: 'Enterprise single sign-on authentication',
     location: 'To confirm',
     dpaUrl: 'https://workos.com/legal/dpa',
   },
