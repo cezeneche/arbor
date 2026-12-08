@@ -13,6 +13,7 @@ import { TwoFactorSetup } from './TwoFactorSetup'
 import { resolveJurisdiction } from '@/lib/nucleos/jurisdiction'
 import { logsAndAccessLinks } from '@/lib/settings-links'
 import { parkedFor } from '@/lib/switches'
+import { cbamSwitchedOn } from '@/lib/nucleos/cbam-relevance'
 import { OrganisationIdCard } from '@/components/OrganisationIdCard'
 
 export default async function SettingsPage() {
@@ -89,18 +90,21 @@ export default async function SettingsPage() {
           <OrganisationIdCard entityId={entityId} />
         </div>
 
-        {/* Imports — whether CBAM is shown, and the regime every CBAM document is read under. */}
-        <div style={sectionStyle}>
-          <CbamSectionToggle
-            initialValue={entity.cbamEnabled}
-            hasActivity={cbamDocuments > 0 || entity._count.cbamCaseLinks > 0}
-            isAdmin={sessionRole === 'ADMIN'}
-          />
-          <JurisdictionSelector
-            initialValue={resolveJurisdiction(entity.cbamJurisdiction)}
-            isAdmin={sessionRole === 'ADMIN'}
-          />
-        </div>
+        {/* Imports — whether CBAM is shown, and the regime every CBAM document is read under.
+          Hidden while CBAM is switched off (refocus 2.3). */}
+        {cbamSwitchedOn() && (
+          <div style={sectionStyle}>
+            <CbamSectionToggle
+              initialValue={entity.cbamEnabled}
+              hasActivity={cbamDocuments > 0 || entity._count.cbamCaseLinks > 0}
+              isAdmin={sessionRole === 'ADMIN'}
+            />
+            <JurisdictionSelector
+              initialValue={resolveJurisdiction(entity.cbamJurisdiction)}
+              isAdmin={sessionRole === 'ADMIN'}
+            />
+          </div>
+        )}
 
         {/* Data preferences */}
         <div style={sectionStyle}>

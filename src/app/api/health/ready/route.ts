@@ -11,6 +11,7 @@ import { evaluateReadiness } from '@/lib/readiness'
 import { rateLimiterHealth } from '@/lib/rate-limit'
 import { monitoredServiceToken, serviceTokenExpiry } from '@/lib/nucleos/service-auth'
 import { probeNucleos } from '@/lib/nucleos/readiness-probe'
+import { cbamSwitchedOn } from '@/lib/nucleos/cbam-relevance'
 import { isCronRequest } from '@/lib/cron'
 
 export const dynamic = 'force-dynamic'
@@ -35,9 +36,13 @@ async function checkDatabase(): Promise<{ ok: boolean; detail?: string }> {
 }
 
 export async function GET(req: NextRequest) {
+  // With CBAM switched off (refocus 2.3) nothing depends on Nucleos.
+  const cbamOn = cbamSwitchedOn()
   const [database, nucleos, rateLimiter] = await Promise.all([
     checkDatabase(),
-    probeNucleos(process.env.NUCLEOS_URL, { timeoutMs: TIMEOUT_MS }),
+    cbamOn
+      ? probeNucleos(process.env.NUCLEOS_URL, { timeoutMs: TIMEOUT_MS })
+      : { ok: true, detail: 'CBAM is switched off; Nucleos is not needed.' },
     rateLimiterHealth(),
   ])
   const readiness = evaluateReadiness({
@@ -45,7 +50,9 @@ export async function GET(req: NextRequest) {
     database,
     nucleos,
     rateLimiter,
-    serviceToken: serviceTokenExpiry(monitoredServiceToken()),
+    serviceToken: cbamOn
+      ? serviceTokenExpiry(monitoredServiceToken())
+      : { expiresAt: null, daysLeft: null, expired: false },
   })
 
   const operator = isCronRequest(req.headers.get('authorization'))

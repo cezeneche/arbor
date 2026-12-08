@@ -103,3 +103,22 @@ test('the picker can be reached and opened from the keyboard', async () => {
   await user.keyboard('{Enter}')
   expect(opened).toHaveBeenCalled()
 })
+
+// Refocus 2.3: CBAM is switched off, so a CBAM declaration is not offered as a
+// type to upload. Customs declarations and supplier invoices still are.
+describe('while CBAM is switched off', () => {
+  it('does not offer the CBAM declaration type', () => {
+    render(<UploadZone cbamOn={false} />)
+    const values = screen.getAllByRole('option').map(o => (o as HTMLOptionElement).value)
+    expect(values).not.toContain('CBAM_DECLARATION')
+    expect(values).toContain('CUSTOMS_DECLARATION')
+    expect(values).toContain('SUPPLIER_INVOICE')
+  })
+
+  it('offers it while CBAM is on', () => {
+    render(<UploadZone cbamOn />)
+    expect(screen.getAllByRole('option').map(o => (o as HTMLOptionElement).value)).toContain(
+      'CBAM_DECLARATION',
+    )
+  })
+})

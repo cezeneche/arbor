@@ -10,6 +10,8 @@ describe('missingProductionEnv', () => {
   const complete: Record<string, string> = {
     ...Object.fromEntries(REQUIRED_PRODUCTION_ENV.map(k => [k, 'set'])),
     NUCLEOS_INTERNAL_TOKEN: 'set',
+    // Nucleos is needed only while CBAM is switched on (refocus 2.3).
+    ARBOR_FEATURES_ON: 'cbam',
     UPSTASH_REDIS_REST_URL: 'https://u.example',
     UPSTASH_REDIS_REST_TOKEN: 'u-token',
   }
@@ -56,5 +58,16 @@ describe('missingProductionEnv', () => {
     ]) {
       expect(REQUIRED_PRODUCTION_ENV).toContain(name)
     }
+  })
+
+  // Refocus 2.3: CBAM is switched off, so Nucleos is not needed to run.
+  it('needs no Nucleos settings while CBAM is switched off', () => {
+    const off = {
+      ...complete,
+      ARBOR_FEATURES_ON: undefined,
+      NUCLEOS_URL: undefined,
+      NUCLEOS_INTERNAL_TOKEN: undefined,
+    }
+    expect(missingProductionEnv(off)).toEqual([])
   })
 })

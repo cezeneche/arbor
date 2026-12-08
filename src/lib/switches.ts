@@ -29,6 +29,24 @@ export type ParkedFeature = {
 /** Every parked feature. Refocus to-do items 2.3 and 2.5–2.12 add entries. */
 export const PARKED: readonly ParkedFeature[] = [
   {
+    // 2.3. CBAM cases, returns, relief, the supplier emissions form, the case
+    // handoff sweep, and the CBAM settings. A downstream compliance product,
+    // switched off entirely by the owner (D3). Customs declarations and supplier
+    // invoices are still read and saved, by Arbor (2.2); no case is opened.
+    name: 'cbam',
+    what: 'CBAM cases and returns, the supplier emissions form, and the CBAM settings',
+    paths: [
+      '/cbam',
+      '/api/cbam',
+      '/supplier',
+      '/api/supplier-form',
+      '/api/cron/cbam-handoffs',
+      '/api/settings/cbam-section',
+      '/api/settings/cbam-jurisdiction',
+    ],
+    jobs: [],
+  },
+  {
     // 2.11. Fits confidence to people's corrections; ran every night on no data
     // while AI is off. Corrections are still recorded at confirm, as the future
     // training data. To turn back on, also re-add both crons to vercel.json.

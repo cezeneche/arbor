@@ -195,6 +195,21 @@ describe('the wiring', () => {
 
 // Which refocus item parked what. Each item adds its own line.
 const PARKED_BY_ITEM: [item: string, name: string, paths: string[]][] = [
+  [
+    '2.3',
+    'cbam',
+    [
+      '/cbam',
+      '/cbam/case-1',
+      '/api/cbam/scope-check',
+      '/api/cbam/cases/c1/return',
+      '/supplier/t1',
+      '/api/supplier-form/t1',
+      '/api/cron/cbam-handoffs',
+      '/api/settings/cbam-section',
+      '/api/settings/cbam-jurisdiction',
+    ],
+  ],
   ['2.11', 'confidence-learning', ['/api/cron/calibrate', '/api/cron/accuracy']],
   ['2.12', 'manual-entry', ['/api/records/manual']],
   ['2.10', 'nl-query', ['/api/query/nl']],
@@ -322,4 +337,13 @@ it('the upload page and Home follow the buyer-network switch', () => {
   expect(upload).toMatch(/parkedFor\('\/supply-chain'\) === null &&/)
   const home = readFileSync('src/lib/layer3/dashboard-data.ts', 'utf8')
   expect(home).toMatch(/const networkOn = parkedFor\('\/requests'\) === null/)
+})
+
+// Refocus 2.3: with CBAM off, no signed-in screen offers it.
+it('Settings, Home and the upload page follow the CBAM switch', () => {
+  expect(readFileSync('src/app/(portal)/settings/page.tsx', 'utf8')).toMatch(/cbamSwitchedOn\(\) &&/)
+  expect(readFileSync('src/lib/layer3/dashboard-data.ts', 'utf8')).toMatch(
+    /const cbamOn = cbamSwitchedOn\(\)/,
+  )
+  expect(readFileSync('src/app/(portal)/upload/page.tsx', 'utf8')).toMatch(/cbamOn=\{cbamSwitchedOn\(\)\}/)
 })

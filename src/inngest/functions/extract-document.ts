@@ -21,8 +21,7 @@ import { readAnyLabels, readByLabels } from '@/lib/extraction/label-reader'
 import { detectTextLanguage } from '@/lib/extraction/detect-language'
 import { isGenericExtraction } from '@/lib/extraction/generic'
 import { aiEnabled } from '@/lib/ai/switch'
-import { isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
-import { parkedFor } from '@/lib/switches'
+import { cbamSwitchedOn, isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
 import { readGoodsLines, GOODS_LINE_READER_VERSION } from '@/lib/extraction/goods-line-reader'
 import { extractCbamFields } from '@/lib/nucleos/extraction-client'
 import { toExtractedFieldRows } from '@/lib/nucleos/field-mapper'
@@ -137,7 +136,7 @@ export const extractDocumentFunction = inngest.createFunction(
     // With CBAM switched off (refocus 2.2, 2.3), Arbor reads these documents
     // itself, from their own text, in the same goods-line names Nucleos uses, so
     // review, confirm and the tier policy are unchanged. Nothing reaches Nucleos.
-    if (isCbamRelevant(documentType) && parkedFor('/cbam')) {
+    if (isCbamRelevant(documentType) && !cbamSwitchedOn()) {
       const text =
         reading ?? (await step.run('read-text-for-goods', async () => readDocument(base64, mediaType)))
       if (text.unreadable) {

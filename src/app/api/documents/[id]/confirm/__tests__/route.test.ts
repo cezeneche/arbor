@@ -409,7 +409,8 @@ describe('after the commit', () => {
     ])
   })
 
-  it('opens the CBAM case: on record inside the transaction, then run', async () => {
+  it('opens the CBAM case while CBAM is on: on record inside the transaction, then run', async () => {
+    process.env.ARBOR_FEATURES_ON = 'cbam'
     state.document = electricityBill({ documentType: 'CUSTOMS_DECLARATION' })
     const { status, body } = await confirm({
       fields: [
@@ -429,6 +430,30 @@ describe('after the commit', () => {
     ])
     expect(calls.ranHandoff).toEqual(['doc-1'])
     expect(body.cbam).toEqual({ caseId: 'case-1', status: 'CREATED', problems: [], needs: [] })
+    delete process.env.ARBOR_FEATURES_ON
+  })
+
+  // Refocus 2.3: CBAM is switched off. The declaration's records are saved as
+  // ever, and no case is put on record or opened.
+  it('saves a customs declaration without opening a case while CBAM is off', async () => {
+    delete process.env.ARBOR_FEATURES_ON
+    state.document = electricityBill({ documentType: 'CUSTOMS_DECLARATION' })
+    const { status, body } = await confirm({
+      fields: [
+        {
+          fieldName: 'lines[0].net_mass_kg',
+          confirmedValue: '24500',
+          confirmedUnit: 'kg',
+          domain: 'LOGISTICS',
+          ...JAN,
+        },
+      ],
+      context: [{ fieldName: 'import_date', confirmedValue: '2026-01-15' }],
+    })
+    expect(status).toBe(200)
+    expect(calls.enqueued).toEqual([])
+    expect(calls.ranHandoff).toEqual([])
+    expect(body.cbam).toBeUndefined()
   })
 
   it('never supersedes a goods line by position', async () => {

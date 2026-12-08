@@ -168,18 +168,16 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: |
-            nucleos/api/requirements.txt
-            brain/requirements.txt
+          cache-dependency-path: brain/requirements.txt
 
       - name: Install Arbor
         run: npm ci
 
-      # run.sh starts both services from their own virtual environments.
-      - name: Install Nucleos and the brain
+      # run.sh starts the brain from its own virtual environment. Nucleos is not
+      # started: CBAM is switched off (refocus 2.3) and Arbor reads every
+      # document itself.
+      - name: Install the brain
         run: |
-          python -m venv nucleos/.venv
-          nucleos/.venv/bin/python -m pip install -r nucleos/api/requirements.txt
           python -m venv brain/.venv
           brain/.venv/bin/python -m pip install -r brain/requirements.txt uvicorn
 

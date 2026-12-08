@@ -1,5 +1,6 @@
 import { aiEnabled } from './ai/switch'
 import { redisCredentials } from './redis-credentials'
+import { parkedFor } from '@/lib/switches'
 
 // What a production deployment cannot run without. Checked by the build
 // (next.config.ts) and reported by /api/health/ready.
@@ -30,10 +31,13 @@ export const NUCLEOS_CREDENTIAL_LABEL = 'NUCLEOS_OIDC_AUDIENCE or NUCLEOS_INTERN
 export const REDIS_CREDENTIALS_LABEL = 'UPSTASH_REDIS_REST_URL / KV_REST_API_URL (+ token)'
 
 export function missingProductionEnv(env: Record<string, string | undefined>): string[] {
-  const missing: string[] = REQUIRED_PRODUCTION_ENV.filter(k => !env[k])
+  // Nucleos is needed only while CBAM is switched on (refocus 2.3).
+  const cbamOn = parkedFor('/cbam', env) === null
+  const missing: string[] = REQUIRED_PRODUCTION_ENV.filter(k => !env[k] && (cbamOn || k !== 'NUCLEOS_URL'))
   // Only when paid AI has been switched on.
   if (aiEnabled(env) && !env.ANTHROPIC_API_KEY) missing.push('ANTHROPIC_API_KEY')
-  if (!env.NUCLEOS_OIDC_AUDIENCE && !env.NUCLEOS_INTERNAL_TOKEN) missing.push(NUCLEOS_CREDENTIAL_LABEL)
+  if (cbamOn && !env.NUCLEOS_OIDC_AUDIENCE && !env.NUCLEOS_INTERNAL_TOKEN)
+    missing.push(NUCLEOS_CREDENTIAL_LABEL)
   // Rate limits; login fails closed without them.
   if (!redisCredentials(env)) missing.push(REDIS_CREDENTIALS_LABEL)
   return missing
