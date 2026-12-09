@@ -5,6 +5,7 @@ import { requireWriteAccess } from '@/lib/auth-helpers'
 import { err } from '@/lib/api-helpers'
 import { storeDocument } from '@/lib/storage'
 import { sniffFileType } from '@/lib/upload/sniff'
+import { classifyFile } from '@/lib/upload/file-kinds'
 import { documentTypeSchema, DOCUMENT_MAX_BYTES, ALLOWED_MIME_TYPES } from '@/lib/constants'
 import { TOO_LARGE_MESSAGE } from '@/lib/upload/messages'
 import { assertUploadAllowed } from '@/lib/plan-guard'
@@ -55,7 +56,13 @@ export async function POST(req: NextRequest) {
   const header = new Uint8Array(await file.slice(0, 16).arrayBuffer())
   const sniffedType = sniffFileType(header)
   if (!sniffedType) {
-    return err('File content does not match a supported type (PDF, JPEG, PNG).', 'UNSUPPORTED_FILE_TYPE', 415)
+    // Say what the file is, when its bytes tell (refocus 4B.2).
+    const file = classifyFile(header)
+    return err(
+      'refused' in file ? file.refused : 'File content does not match a supported type (PDF, JPEG, PNG).',
+      'UNSUPPORTED_FILE_TYPE',
+      415,
+    )
   }
 
   const { url } = await storeDocument(file, entityId, sniffedType)
