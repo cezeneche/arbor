@@ -13,8 +13,7 @@ import { err } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { assertUploadAllowed } from '@/lib/plan-guard'
 import { readStoredDocument, removeStoredDocument } from '@/lib/storage'
-import { sniffFileType, extensionForType } from '@/lib/upload/sniff'
-import { classifyFile } from '@/lib/upload/file-kinds'
+import { classifyFile, EXTENSION, isAdmitted, NOT_READ_YET } from '@/lib/upload/file-kinds'
 import { registerStoredDocument } from '@/lib/upload/register'
 import { documentTypeSchema, DOCUMENT_MAX_BYTES } from '@/lib/constants'
 import { TOO_LARGE_MESSAGE, MISMATCHED_CONTENT_MESSAGE } from '@/lib/upload/messages'
@@ -33,7 +32,7 @@ const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 /** Only the shape createDocumentUploadUrl signs, inside this organisation's folder. */
 export function isSignablePath(path: string, entityId: string): boolean {
   const escaped = entityId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`^${escaped}/${UUID}\\.(pdf|jpg|png)$`).test(path)
+  return new RegExp(`^${escaped}/${UUID}\\.(pdf|jpg|png|docx|txt|eml)$`).test(path)
 }
 
 export async function POST(req: NextRequest) {
@@ -75,12 +74,14 @@ export async function POST(req: NextRequest) {
 
   if (stored.size > DOCUMENT_MAX_BYTES) return refuse(TOO_LARGE_MESSAGE, 'FILE_TOO_LARGE', 413)
 
-  const sniffedType = sniffFileType(stored.header)
-  if (!sniffedType || !body.path.endsWith(`.${extensionForType(sniffedType)}`)) {
-    // Say what the file is, when its bytes tell (refocus 4B.2).
-    const file = classifyFile(stored.header)
-    return refuse('refused' in file ? file.refused : MISMATCHED_CONTENT_MESSAGE, 'UNSUPPORTED_FILE_TYPE', 415)
+  // What the file is, from all its bytes (refocus 4B.2).
+  const file = classifyFile(stored.bytes)
+  if ('refused' in file) return refuse(file.refused, 'UNSUPPORTED_FILE_TYPE', 415)
+  if (!isAdmitted(file.kind)) return refuse(NOT_READ_YET, 'UNSUPPORTED_FILE_TYPE', 415)
+  if (!body.path.endsWith(`.${EXTENSION[file.kind]}`)) {
+    return refuse(MISMATCHED_CONTENT_MESSAGE, 'UNSUPPORTED_FILE_TYPE', 415)
   }
+  const sniffedType = file.mime
 
   return registerStoredDocument({
     entityId,

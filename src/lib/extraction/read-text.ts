@@ -5,6 +5,8 @@ import type { ExtractionInput } from './types'
 import type { DocumentText } from './document-text'
 import { isReadable, lineText, toLines, type Line } from './page-lines'
 import { readPdfItems, UnreadablePdfError, type PdfItems } from './pdf-text'
+import { readTextDocument, type TextKind } from './text-documents'
+import { MIME } from '@/lib/upload/file-kinds'
 
 /** Pages read from one document; a longer one is marked as partly read. */
 export const MAX_READ_PAGES = 30
@@ -17,6 +19,8 @@ export interface DocumentReading {
   partlyRead: string | null
   /** Set when none of it was. */
   unreadable: Unreadable | null
+  /** Files attached to a saved email, which are not read as part of it (refocus 4B.11). */
+  attachments?: string[]
 }
 
 /** What the person is told, for each way a document has no text. */
@@ -37,12 +41,27 @@ export function unreadableNote(kind: Unreadable): string {
 const listed = (n: number[]) =>
   n.length === 1 ? `Page ${n[0]}` : `Pages ${n.slice(0, -1).join(', ')} and ${n.at(-1)}`
 
+const TEXT_KINDS: Record<string, TextKind> = {
+  [MIME.docx]: 'docx',
+  [MIME.txt]: 'txt',
+  [MIME.eml]: 'eml',
+}
+
 export async function readDocument(
   base64: string,
-  mediaType: ExtractionInput['mediaType'],
+  mediaType: ExtractionInput['mediaType'] | string,
   readItems: (bytes: Uint8Array, maxPages: number) => Promise<PdfItems> = readPdfItems,
 ): Promise<DocumentReading> {
   const none = (unreadable: Unreadable): DocumentReading => ({ pages: [], partlyRead: null, unreadable })
+  // Word, text and email (refocus 4B.10, 4B.11): read as lines, like a PDF's text.
+  const textKind = TEXT_KINDS[mediaType]
+  if (textKind) {
+    const { pages, partlyRead, unreadable, attachments } = await readTextDocument(
+      Buffer.from(base64, 'base64'),
+      textKind,
+    )
+    return { pages, partlyRead, unreadable, ...(attachments.length ? { attachments } : {}) }
+  }
   if (mediaType !== 'application/pdf') return none('picture')
 
   let items: PdfItems
@@ -80,4 +99,10 @@ export function toDocumentText(reading: DocumentReading): DocumentText {
     engine: 'pdf-text',
     meanConfidence: null,
   }
+}
+
+/** What the review says about a saved email's attachments: they are not read with it. */
+export function attachmentsNote(names: string[]): string {
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+  return `This email has ${names.length === 1 ? 'an attachment' : `${names.length} attachments`} (${list}) that ${names.length === 1 ? 'was' : 'were'} not read with it. Upload ${names.length === 1 ? 'it' : 'them'} on ${names.length === 1 ? 'its' : 'their'} own.`
 }

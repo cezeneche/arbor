@@ -16,6 +16,7 @@ import {
   toDocumentText,
   UNREADABLE_MESSAGE,
   unreadableNote,
+  attachmentsNote,
   type DocumentReading,
 } from '@/lib/extraction/read-text'
 import { readAnyLabels, readByLabels } from '@/lib/extraction/label-reader'
@@ -104,19 +105,24 @@ export const extractDocumentFunction = inngest.createFunction(
     })
 
     // With AI off, everything below works from the text the file already carries.
-    const reading = aiEnabled()
-      ? null
-      : await step.run('read-text', async () => readDocument(base64, mediaType))
+    // Word, text and email are read as text whatever the AI setting; the model
+    // path takes only PDFs and pictures (refocus 4B.10, 4B.11).
+    const visual = mediaType === 'application/pdf' || mediaType.startsWith('image/')
+    const reading =
+      aiEnabled() && visual ? null : await step.run('read-text', async () => readDocument(base64, mediaType))
+    // Every model call below is reached only when there is no text reading, which
+    // is only for a PDF or a picture.
+    const modelMediaType = mediaType as 'application/pdf' | 'image/jpeg' | 'image/png'
 
     const detectedLanguage = await step.run('detect-language', async () => {
       if (reading) return detectTextLanguage(toDocumentText(reading).text)
-      return (await detectLanguage(base64, mediaType)).language
+      return (await detectLanguage(base64, modelMediaType)).language
     })
 
     // Judging a picture takes a model, so without one its quality is not known.
     const quality: { quality: number | null; issues: QualityAssessmentResult['issues'] } = reading
       ? { quality: null, issues: [] }
-      : await step.run('assess-image-quality', async () => assessImageQuality(base64, mediaType))
+      : await step.run('assess-image-quality', async () => assessImageQuality(base64, modelMediaType))
 
     // Below the floor, do not attempt extraction — ask the user to re-upload.
     if (quality.quality !== null && quality.quality < MIN_EXTRACTABLE_QUALITY) {
@@ -209,7 +215,7 @@ export const extractDocumentFunction = inngest.createFunction(
       }
 
       const documentText = await step.run('transcribe-document', async () => {
-        return reading ? toDocumentText(reading) : extractDocumentText(base64, mediaType)
+        return reading ? toDocumentText(reading) : extractDocumentText(base64, modelMediaType)
       })
 
       // The regime the entity actually files under, not a constant. UK and EU
@@ -284,7 +290,7 @@ export const extractDocumentFunction = inngest.createFunction(
       if (reading) return readingResult(documentType, reading, detectedLanguage)
       return extractDocumentWithConsistency({
         documentBase64: base64,
-        mediaType,
+        mediaType: modelMediaType,
         documentType,
         entityName,
         detectedLanguage,
@@ -335,7 +341,11 @@ export const extractDocumentFunction = inngest.createFunction(
           documentClass: extractionResult.documentClass ?? null,
           extractorVersion: reading ? LABEL_READER_VERSION : EXTRACTOR_VERSION,
           // On a completed job this is a note for the review screen (refocus 4A.5).
-          errorMessage: reading?.unreadable ? unreadableNote(reading.unreadable) : null,
+          errorMessage: reading?.unreadable
+            ? unreadableNote(reading.unreadable)
+            : reading?.attachments?.length
+              ? attachmentsNote(reading.attachments)
+              : null,
           truncated: Boolean(reading?.partlyRead),
           truncationReason: reading?.partlyRead ?? null,
           rawOutput: extractionResult as unknown as Prisma.InputJsonValue,

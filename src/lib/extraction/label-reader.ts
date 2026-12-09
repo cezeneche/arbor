@@ -347,6 +347,8 @@ const PERIOD_FIELDS: Record<string, 'start' | 'end'> = {
   reporting_period_end: 'end',
 }
 
+const NOT_A_PARTY = /@|^>|\?$/
+
 // "Acme Ltd, North Works, Bilston" names a company and then says where it is.
 const PARTY = /(?:_name|_entity|holder|_body)$/
 const NAME_THEN_PLACE = /^(.*?\b(?:ltd|limited|plc|llp|inc|gmbh|b\.?v|s\.?a|a\.?ş)\.?),\s.+$/i
@@ -393,6 +395,9 @@ export function readByLabels(
           doubt: 'Check each line against the document.',
         }
     }
+    // A party's name is never an email address, a quoted reply or a question:
+    // emails and text carry all three near the top (refocus 4B.11).
+    if (candidate && PARTY.test(name) && NOT_A_PARTY.test(candidate.value.trim())) candidate = null
     const company = candidate && PARTY.test(name) && NAME_THEN_PLACE.exec(candidate.value)
     if (candidate && company) candidate = { ...candidate, value: company[1] }
     found.set(name, candidate)

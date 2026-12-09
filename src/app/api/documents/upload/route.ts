@@ -4,9 +4,8 @@ import { z } from 'zod'
 import { requireWriteAccess } from '@/lib/auth-helpers'
 import { err } from '@/lib/api-helpers'
 import { storeDocument } from '@/lib/storage'
-import { sniffFileType } from '@/lib/upload/sniff'
-import { classifyFile } from '@/lib/upload/file-kinds'
-import { documentTypeSchema, DOCUMENT_MAX_BYTES, ALLOWED_MIME_TYPES } from '@/lib/constants'
+import { classifyFile, isAdmitted, NOT_READ_YET } from '@/lib/upload/file-kinds'
+import { documentTypeSchema, DOCUMENT_MAX_BYTES } from '@/lib/constants'
 import { TOO_LARGE_MESSAGE } from '@/lib/upload/messages'
 import { assertUploadAllowed } from '@/lib/plan-guard'
 import { registerStoredDocument } from '@/lib/upload/register'
@@ -47,23 +46,11 @@ export async function POST(req: NextRequest) {
 
   if (!file) return err('No file provided', 'NO_FILE', 400)
   if (file.size > DOCUMENT_MAX_BYTES) return err(TOO_LARGE_MESSAGE, 'FILE_TOO_LARGE', 413)
-  if (!ALLOWED_MIME_TYPES.has(file.type)) {
-    return err('Unsupported file type. Accepted: PDF, JPEG, PNG', 'UNSUPPORTED_FILE_TYPE', 415)
-  }
-
-  // Trust the file's magic bytes, not the client-declared MIME. Reject spoofed
-  // content even when the declared type is in the allowlist.
-  const header = new Uint8Array(await file.slice(0, 16).arrayBuffer())
-  const sniffedType = sniffFileType(header)
-  if (!sniffedType) {
-    // Say what the file is, when its bytes tell (refocus 4B.2).
-    const file = classifyFile(header)
-    return err(
-      'refused' in file ? file.refused : 'File content does not match a supported type (PDF, JPEG, PNG).',
-      'UNSUPPORTED_FILE_TYPE',
-      415,
-    )
-  }
+  // What the file is, from its bytes, never its name or declared type (refocus 4B.2).
+  const kind = classifyFile(new Uint8Array(await file.arrayBuffer()))
+  if ('refused' in kind) return err(kind.refused, 'UNSUPPORTED_FILE_TYPE', 415)
+  if (!isAdmitted(kind.kind)) return err(NOT_READ_YET, 'UNSUPPORTED_FILE_TYPE', 415)
+  const sniffedType = kind.mime
 
   const { url } = await storeDocument(file, entityId, sniffedType)
 

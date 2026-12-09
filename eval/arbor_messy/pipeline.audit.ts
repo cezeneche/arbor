@@ -66,8 +66,7 @@ const nothing = new Proxy({}, { get: () => async () => [] })
 void nothing
 
 import { extractDocumentFunction } from '@/inngest/functions/extract-document'
-import { sniffFileType } from '@/lib/upload/sniff'
-import { ALLOWED_MIME_TYPES } from '@/lib/constants'
+import { classifyFile, isAdmitted } from '@/lib/upload/file-kinds'
 import { confirmAsShown } from './confirm-as-shown'
 
 const HERE = path.join(process.cwd(), 'eval/arbor_messy')
@@ -79,9 +78,11 @@ test('pipeline', async () => {
   for (const c of spec.cases) {
     if (only && !only.includes(c.id)) continue
     const bytes = readFileSync(path.join(HERE, 'inputs', c.file))
-    const type = sniffFileType(bytes.subarray(0, 16))
+    // As the upload routes do (refocus 4B.2): by content, and only kinds Arbor reads.
+    const kind = classifyFile(new Uint8Array(bytes))
+    const type = 'kind' in kind && isAdmitted(kind.kind) ? kind.mime : null
     const started = Date.now()
-    if (!type || !ALLOWED_MIME_TYPES.has(type)) {
+    if (!type) {
       results.push({ id: c.id, file: c.file, stage: 'upload', status: 'REJECTED_AT_UPLOAD', ms: 0, started, fields: [], records: [] })
       continue
     }

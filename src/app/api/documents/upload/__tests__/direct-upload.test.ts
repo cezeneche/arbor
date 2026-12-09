@@ -56,13 +56,15 @@ import { NextRequest } from 'next/server'
 const post = (body: unknown) =>
   new NextRequest('http://arbor.test/api/documents/upload/x', { method: 'POST', body: JSON.stringify(body) })
 
+// What storage returns: the size, and all the bytes (judged whole, refocus 4B.2).
+const stored = (s: { size: number; header: Uint8Array }) => ({ ...s, bytes: s.header })
 const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37])
 const PATH = 'entity-1/11111111-2222-4333-8444-555555555555.pdf'
 
 beforeEach(() => {
   jest.clearAllMocks()
   documentFindFirst.mockResolvedValue(null)
-  readStoredDocument.mockResolvedValue({ size: 6_000_000, header: PDF })
+  readStoredDocument.mockResolvedValue(stored({ size: 6_000_000, header: PDF }))
 })
 
 describe('POST /api/documents/upload/start', () => {
@@ -83,9 +85,17 @@ describe('POST /api/documents/upload/start', () => {
     expect(createDocumentUploadUrl).not.toHaveBeenCalled()
   })
 
+  // Refocus 4B.10, 4B.11: Word, text and saved emails are admitted; an .eml
+  // often arrives with no declared type, so its name decides the path.
+  it('signs a saved email by its name when the browser declares no type', async () => {
+    const res = await start(post({ fileName: 'shipment.eml', size: 6_000_000, contentType: '' }))
+    expect(res.status).toBe(200)
+    expect(createDocumentUploadUrl).toHaveBeenCalledWith('entity-1', 'message/rfc822')
+  })
+
   it('refuses a type Arbor does not read', async () => {
     const res = await start(
-      post({ fileName: 'notes.docx', size: 6_000_000, contentType: 'application/msword' }),
+      post({ fileName: 'deliveries.xlsx', size: 6_000_000, contentType: 'application/vnd.ms-excel' }),
     )
     expect(res.status).toBe(415)
     expect(createDocumentUploadUrl).not.toHaveBeenCalled()
@@ -150,7 +160,9 @@ describe('POST /api/documents/upload/finish', () => {
   })
 
   it('removes and refuses a file whose bytes are not a PDF, JPEG or PNG', async () => {
-    readStoredDocument.mockResolvedValueOnce({ size: 6_000_000, header: new Uint8Array([0x4d, 0x5a, 0, 0]) })
+    readStoredDocument.mockResolvedValueOnce(
+      stored({ size: 6_000_000, header: new Uint8Array([0x4d, 0x5a, 0, 0]) }),
+    )
     const res = await finish(post(body))
     expect(res.status).toBe(415)
     expect(removeStoredDocument).toHaveBeenCalledWith(PATH)
@@ -159,20 +171,24 @@ describe('POST /api/documents/upload/finish', () => {
 
   // Refocus 4B.2: the refusal says what the file is, in plain words.
   it('says a renamed program is a program', async () => {
-    readStoredDocument.mockResolvedValueOnce({
-      size: 6_000_000,
-      header: new Uint8Array([0x4d, 0x5a, 0x90, 0]),
-    })
+    readStoredDocument.mockResolvedValueOnce(
+      stored({
+        size: 6_000_000,
+        header: new Uint8Array([0x4d, 0x5a, 0x90, 0]),
+      }),
+    )
     const res = await finish(post(body))
     expect(res.status).toBe(415)
     expect((await res.json()).error).toMatch(/This is a program/)
   })
 
   it('says a web page named as a data file is a web page', async () => {
-    readStoredDocument.mockResolvedValueOnce({
-      size: 600,
-      header: new TextEncoder().encode('<!DOCTYPE html><html>'),
-    })
+    readStoredDocument.mockResolvedValueOnce(
+      stored({
+        size: 600,
+        header: new TextEncoder().encode('<!DOCTYPE html><html>'),
+      }),
+    )
     const res = await finish(post(body))
     expect(res.status).toBe(415)
     expect((await res.json()).error).toMatch(/web page/)
@@ -180,14 +196,14 @@ describe('POST /api/documents/upload/finish', () => {
 
   it('removes and refuses a file whose bytes do not match the type it was signed for', async () => {
     const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
-    readStoredDocument.mockResolvedValueOnce({ size: 6_000_000, header: png })
+    readStoredDocument.mockResolvedValueOnce(stored({ size: 6_000_000, header: png }))
     const res = await finish(post(body))
     expect(res.status).toBe(415)
     expect(removeStoredDocument).toHaveBeenCalledWith(PATH)
   })
 
   it('removes and refuses a stored file over 50 MB', async () => {
-    readStoredDocument.mockResolvedValueOnce({ size: 60 * 1024 * 1024, header: PDF })
+    readStoredDocument.mockResolvedValueOnce(stored({ size: 60 * 1024 * 1024, header: PDF }))
     const res = await finish(post(body))
     expect(res.status).toBe(413)
     expect(removeStoredDocument).toHaveBeenCalledWith(PATH)

@@ -42,7 +42,47 @@ export const MIME: Record<FileKind, string> = {
 }
 
 /** Kinds Arbor has a reader for. Each item of 4B adds its kinds as its reader lands. */
-const ADMITTED: ReadonlySet<FileKind> = new Set<FileKind>(['pdf', 'jpeg', 'png'])
+const ADMITTED: ReadonlySet<FileKind> = new Set<FileKind>([
+  'pdf',
+  'jpeg',
+  'png',
+  // 4B.10, 4B.11: Word, plain text and saved email, read as lines of text.
+  'docx',
+  'txt',
+  'eml',
+])
+
+export const EXTENSION: Record<FileKind, string> = {
+  pdf: 'pdf',
+  jpeg: 'jpg',
+  png: 'png',
+  xlsx: 'xlsx',
+  xls: 'xls',
+  ods: 'ods',
+  docx: 'docx',
+  csv: 'csv',
+  txt: 'txt',
+  xml: 'xml',
+  json: 'json',
+  eml: 'eml',
+  edi: 'edi',
+  dbf: 'dbf',
+}
+
+/** The admitted kind a MIME type or a file name's extension names, for signing an upload path. */
+export function admittedKindFor(mime: string, fileName = ''): FileKind | null {
+  const byMime = (Object.keys(MIME) as FileKind[]).find(k => MIME[k] === mime)
+  const ext = fileName.toLowerCase().split('.').pop() ?? ''
+  const byName = (Object.keys(EXTENSION) as FileKind[]).find(
+    k => EXTENSION[k] === ext || (k === 'jpeg' && ext === 'jpeg'),
+  )
+  const kind = byMime ?? byName ?? null
+  return kind && ADMITTED.has(kind) ? kind : null
+}
+
+/** What an upload refused only because Arbor cannot read its kind yet is told. */
+export const NOT_READ_YET =
+  'Arbor cannot read this kind of file yet. Upload it as a PDF, a photo, a Word document, a text file or a saved email.'
 
 export function isAdmitted(kind: FileKind): boolean {
   return ADMITTED.has(kind)
@@ -168,4 +208,10 @@ export function classifyFile(b: Uint8Array): ClassifiedFile {
   }
   if (looksLikeCsv(start)) return { kind: 'csv', mime: MIME.csv }
   return { kind: 'txt', mime: MIME.txt }
+}
+
+/** The file extension Arbor stores a file of this MIME type under. */
+export function extensionOfMime(mime: string): string {
+  const kind = (Object.keys(MIME) as FileKind[]).find(k => MIME[k] === mime)
+  return kind ? EXTENSION[kind] : 'bin'
 }
