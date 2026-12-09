@@ -355,7 +355,7 @@ Each item is its own pull request. First search for every import, route caller, 
 
 ### 4A. Fix today's path (sprint 4)
 
-- [ ] **4A.1 Make the CSV export safe and complete** (S). Layer 3. Two faults in `src/lib/export/csv-formatter.ts`:
+- [x] **4A.1 Make the CSV export safe and complete** (S). Layer 3. Two faults in `src/lib/export/csv-formatter.ts`:
   - text beginning `=`, `+`, `-`, `@`, tab or return is written as it is, so a spreadsheet could run it;
   - a lone carriage return is not quoted.
 
@@ -363,7 +363,8 @@ Each item is its own pull request. First search for every import, route caller, 
 
   Neutralise **text** cells only: negative numbers must stay numbers. Add the new columns **at the end**, so existing imports keep working. Check XML for the same missing provenance.
   - Done when: hostile cells open as plain text, numbers open as numbers, the old columns keep their order, and every PRD §20.2 item is present.
-- [ ] **4A.2 Let an organisation download its own records** (M, after 4A.1). Layer 3.
+  - Evidence (9 Dec 2026): PR #275. Text cells beginning =, +, -, @, tab or return get a leading apostrophe; numbers untouched (a negative stays a number); a lone carriage return is quoted. Source text, submitted time, audit reference, original value and unit added at the end of the CSV (old columns unchanged) and to the XML. Tests: each hostile prefix, negative number, lone \r, every PRD §20.2 item.
+- [x] **4A.2 Let an organisation download its own records** (M, after 4A.1). Layer 3.
   - A new read-only route for the signed-in organisation's own records. Do not loosen `/api/query/export`.
   - Formats: CSV and JSON, with the same filters as the screen.
   - Verified, Declared and Estimated always appear, in plain words.
@@ -372,16 +373,28 @@ Each item is its own pull request. First search for every import, route caller, 
     - each organisation can export only its own records;
     - another organisation's ID in the request changes nothing;
     - 10,000 records export in full.
-- [ ] **4A.3 Another company's bill** (S). Layer 2. Today it saves as Declared on one Save.
+  - Evidence (9 Dec 2026): PR #276. `GET /api/records/export` (CSV or JSON): the session's organisation only (another organisation's id in the request is ignored, tested), the Records screen's filters through one `ownRecordsWhere`, read in batches of 1,000 by cursor (10,000 records tested, all exported), trust label in plain words on every row. "Download these records" on Records. `/api/query/export` not loosened. Production, 9 Dec: the route exists and asks for sign-in.
+- [x] **4A.3 Another company's bill** (S). Layer 2. Today it saves as Declared on one Save.
   - Ask "This is addressed to X. Is it yours?" and require an answer.
   - Record the answer as its own audit entry, as sign-up does with the terms. Do not add fields to the existing record entry, which would change how hashes are built.
   - Done when: case 29 cannot be saved without that answer, and a trading name or a group company can be.
-- [ ] **4A.4 Net weight above gross weight** (S). Flag it, and require a person to correct or explain it.
+  - Evidence (9 Dec 2026): PR #277. Confirm refuses with "This is addressed to X. Is it yours?" (409 `ASK_OWNERSHIP`) until answered; "yes" saves and writes the answer as its own audit entry (`OWNERSHIP_CONFIRMED`, `consent_` record id) in the same transaction; "no" saves nothing. A shortened own name does not ask. Free test set: case 29 now asks instead of saving; a trading name or group company saves after "yes".
+- [x] **4A.4 Net weight above gross weight** (S). Flag it, and require a person to correct or explain it.
   - Done when: case 28 no longer saves silently.
-- [ ] **4A.5 Type it in from the document** (M). Layers 1–2. When a document, or part of one, cannot be read, a person types the values **beside the document**. They are Declared and linked to that document and page, so the link to the original holds. This replaces the old stand-alone "Add a figure".
+  - Evidence (9 Dec 2026): PR #278. The reader reads each item's gross mass and flags a net mass above it; confirm refuses (`net_above_gross`) until whichever was misread is corrected. Net above gross is impossible, so correction, not explanation, is required. Free test set: case 28 is refused; cases 04 and 34 still save.
+- [x] **4A.5 Type it in from the document** (M). Layers 1–2. When a document, or part of one, cannot be read, a person types the values **beside the document**. They are Declared and linked to that document and page, so the link to the original holds. This replaces the old stand-alone "Add a figure".
   - Done when: no document a person can read is a dead end, and every typed value names its document.
 
-**Gate 4A.**
+  - Evidence (9 Dec 2026): PR #279. An unreadable customs declaration or invoice gets empty goods-line fields to type into instead of "Extraction failed"; every unreadable document's review says why and that the figures can be typed in. Typed values have no source text, so they are Declared (tests for a bill and a declaration), and each record keeps its documentId. Free test set: the photos (13, 15, 18) and the unreadable declaration (16) now open with fields to fill.
+**Gate 4A. Passed 9 December 2026** (reviewed by Claude):
+
+1. Items 4A.1–4A.5 are ticked, each with evidence.
+2. PRs #275–#279 are merged. Production runs `main` at `a62f4c0`, which includes them; the deploy was delayed a day by Vercel's daily limit (fixed by #280: no previews for `refocus/*` branches).
+3. Every CI job on `main` passed. `/api/health/ready` returns 200.
+4. The free test set: 12 of 24 right after one Save, 239 of 239 returned values right, 0 saved without a person. Case 28 is now refused and case 29 now asks, which is the point; no good case changed. The floor stays.
+5. The purpose rule holds. Every change gets data out safely (e), lets a person check and correct it (d), or recovers what a source holds (b, typing in from an unreadable document). Nothing else was built.
+6. Open owner items: unchanged from Gate 3.
+7. Owner sign-off: given by merging the pull request that records this gate (the owner has asked for merges without asking: merged by Claude once CI passes).
 
 ### 4B. Files: spreadsheets, text, structured and legacy formats (sprints 5–7)
 
