@@ -1,9 +1,15 @@
 import { getSupabaseAdmin, DOCUMENTS_BUCKET } from './supabase-admin'
 import { toStoragePath } from './storage-path'
+import { classifyFile, type FileKind } from './upload/file-kinds'
+
+type ReadMediaType = 'application/pdf' | 'image/jpeg' | 'image/png'
+
+/** The kinds the extraction pipeline reads from storage today; 4B adds more. */
+const READ_AS: ReadonlySet<FileKind> = new Set<FileKind>(['pdf', 'jpeg', 'png'])
 
 export async function fetchDocumentAsBase64(storedPath: string): Promise<{
   base64: string
-  mediaType: 'application/pdf' | 'image/jpeg' | 'image/png'
+  mediaType: ReadMediaType
 }> {
   const supabase = getSupabaseAdmin()
   const path = toStoragePath(storedPath)
@@ -11,17 +17,14 @@ export async function fetchDocumentAsBase64(storedPath: string): Promise<{
   const { data, error } = await supabase.storage.from(DOCUMENTS_BUCKET).download(path)
   if (error || !data) throw new Error(`Failed to fetch document: ${error?.message ?? 'empty response'}`)
 
-  const contentType = data.type
-  const buffer = await data.arrayBuffer()
-  const base64 = Buffer.from(buffer).toString('base64')
-
-  const mediaType: 'application/pdf' | 'image/jpeg' | 'image/png' = contentType.includes('pdf')
-    ? 'application/pdf'
-    : contentType.includes('png')
-      ? 'image/png'
-      : 'image/jpeg'
-
-  return { base64, mediaType }
+  const bytes = new Uint8Array(await data.arrayBuffer())
+  // The bytes decide (refocus 4B.2). The stored content type is what the
+  // uploader declared, and an unknown one used to be read as a JPEG.
+  const file = classifyFile(bytes)
+  if (!('kind' in file) || !READ_AS.has(file.kind)) {
+    throw new Error('This stored file is not a kind of file Arbor reads yet.')
+  }
+  return { base64: Buffer.from(bytes).toString('base64'), mediaType: file.mime as ReadMediaType }
 }
 
 /** A stored file's bytes, for serving it back to its owner. */

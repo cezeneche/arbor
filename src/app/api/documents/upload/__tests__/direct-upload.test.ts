@@ -157,6 +157,27 @@ describe('POST /api/documents/upload/finish', () => {
     expect(createDocumentWithinQuota).not.toHaveBeenCalled()
   })
 
+  // Refocus 4B.2: the refusal says what the file is, in plain words.
+  it('says a renamed program is a program', async () => {
+    readStoredDocument.mockResolvedValueOnce({
+      size: 6_000_000,
+      header: new Uint8Array([0x4d, 0x5a, 0x90, 0]),
+    })
+    const res = await finish(post(body))
+    expect(res.status).toBe(415)
+    expect((await res.json()).error).toMatch(/This is a program/)
+  })
+
+  it('says a web page named as a data file is a web page', async () => {
+    readStoredDocument.mockResolvedValueOnce({
+      size: 600,
+      header: new TextEncoder().encode('<!DOCTYPE html><html>'),
+    })
+    const res = await finish(post(body))
+    expect(res.status).toBe(415)
+    expect((await res.json()).error).toMatch(/web page/)
+  })
+
   it('removes and refuses a file whose bytes do not match the type it was signed for', async () => {
     const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
     readStoredDocument.mockResolvedValueOnce({ size: 6_000_000, header: png })

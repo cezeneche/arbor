@@ -14,6 +14,7 @@ import { prisma } from '@/lib/prisma'
 import { assertUploadAllowed } from '@/lib/plan-guard'
 import { readStoredDocument, removeStoredDocument } from '@/lib/storage'
 import { sniffFileType, extensionForType } from '@/lib/upload/sniff'
+import { classifyFile } from '@/lib/upload/file-kinds'
 import { registerStoredDocument } from '@/lib/upload/register'
 import { documentTypeSchema, DOCUMENT_MAX_BYTES } from '@/lib/constants'
 import { TOO_LARGE_MESSAGE, MISMATCHED_CONTENT_MESSAGE } from '@/lib/upload/messages'
@@ -76,7 +77,9 @@ export async function POST(req: NextRequest) {
 
   const sniffedType = sniffFileType(stored.header)
   if (!sniffedType || !body.path.endsWith(`.${extensionForType(sniffedType)}`)) {
-    return refuse(MISMATCHED_CONTENT_MESSAGE, 'UNSUPPORTED_FILE_TYPE', 415)
+    // Say what the file is, when its bytes tell (refocus 4B.2).
+    const file = classifyFile(stored.header)
+    return refuse('refused' in file ? file.refused : MISMATCHED_CONTENT_MESSAGE, 'UNSUPPORTED_FILE_TYPE', 415)
   }
 
   return registerStoredDocument({
