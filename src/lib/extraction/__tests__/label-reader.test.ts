@@ -236,3 +236,20 @@ it('does not take the next column’s money for a unit', () => {
     'kWh',
   )
 })
+
+// Refocus 4B.11: emails and text carry addresses and quoted replies. A party's
+// name is never an email address, a quoted line or a question.
+describe('names that cannot be a party', () => {
+  const pages = (...texts: string[]) => [{ lines: texts.map(t => [{ text: t, x: 0, right: 90 }]) }]
+  it('does not take a sender address as the shipper', () => {
+    const rows = readByLabels('DELIVERY_NOTE', pages('From: despatch@borusan.example', 'DN 88402'))
+    expect(rows.find(r => r.fieldName === 'shipper_name')?.rawValue ?? null).toBeNull()
+  })
+  it('does not take a quoted reply line as the receiving company', () => {
+    const rows = readByLabels(
+      'MATERIAL_INTAKE',
+      pages('> can you confirm the steel figures for Feb?', 'March TBC.'),
+    )
+    expect(rows.find(r => r.fieldName === 'receiving_entity')?.rawValue ?? null).toBeNull()
+  })
+})

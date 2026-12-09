@@ -2,7 +2,7 @@
 // email provider's declared contentType is fully attacker-controlled, so we sniff
 // the magic bytes (same as normal uploads) and enforce size + count limits before
 // anything is stored or processed. This is the only gate on the inbound path.
-import { sniffFileType, type SniffedType } from '@/lib/upload/sniff'
+import { classifyFile, isAdmitted } from '@/lib/upload/file-kinds'
 
 export interface RawInboundAttachment {
   name: string
@@ -12,7 +12,7 @@ export interface RawInboundAttachment {
 
 export interface AcceptedAttachment {
   name: string
-  type: SniffedType
+  type: string
   bytes: Buffer
 }
 
@@ -42,10 +42,10 @@ export function selectInboundAttachments(
     }
     if (bytes.length === 0 || bytes.length > maxBytes) continue
 
-    const type = sniffFileType(bytes.subarray(0, 16))
-    if (!type) continue
+    const file = classifyFile(new Uint8Array(bytes))
+    if ('refused' in file || !isAdmitted(file.kind)) continue
 
-    accepted.push({ name: att.name, type, bytes })
+    accepted.push({ name: att.name, type: file.mime, bytes })
   }
   return accepted
 }

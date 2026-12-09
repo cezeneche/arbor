@@ -2,10 +2,11 @@ import { getSupabaseAdmin, DOCUMENTS_BUCKET } from './supabase-admin'
 import { toStoragePath } from './storage-path'
 import { classifyFile, type FileKind } from './upload/file-kinds'
 
-type ReadMediaType = 'application/pdf' | 'image/jpeg' | 'image/png'
+/** A PDF or picture goes to the model path when AI is on; anything else is read as text. */
+type ReadMediaType = 'application/pdf' | 'image/jpeg' | 'image/png' | (string & {})
 
 /** The kinds the extraction pipeline reads from storage today; 4B adds more. */
-const READ_AS: ReadonlySet<FileKind> = new Set<FileKind>(['pdf', 'jpeg', 'png'])
+const READ_AS: ReadonlySet<FileKind> = new Set<FileKind>(['pdf', 'jpeg', 'png', 'docx', 'txt', 'eml'])
 
 export async function fetchDocumentAsBase64(storedPath: string): Promise<{
   base64: string

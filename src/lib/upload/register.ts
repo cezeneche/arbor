@@ -10,14 +10,13 @@ import { ok, err } from '@/lib/api-helpers'
 import { inngest } from '@/inngest/client'
 import { createDocumentWithinQuota, UploadQuotaError } from '@/lib/document-quota'
 import { logError } from '@/lib/log'
-import type { SniffedType } from '@/lib/upload/sniff'
 import type { DocumentType } from '@/lib/constants'
 
 export interface StoredUpload {
   entityId: string
   userId: string
   fileName: string
-  fileType: SniffedType
+  fileType: string
   /** The storage path, kept as the document's blobUrl. */
   path: string
   documentType: DocumentType
