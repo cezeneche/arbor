@@ -398,7 +398,7 @@ Each item is its own pull request. First search for every import, route caller, 
 
 ### 4B. Files: spreadsheets, text, structured and legacy formats (sprints 5–7)
 
-- [ ] **4B.1 Choose the parsers** (M). Free, maintained, and passing `scripts/ci/audit-gate.mjs`. Check advisories on the day: the `xlsx` package on npm has known high-severity ones. Consider our own code for CSV, fixed-width and DBF. Candidates are needed for:
+- [x] **4B.1 Choose the parsers** (M). Free, maintained, and passing `scripts/ci/audit-gate.mjs`. Check advisories on the day: the `xlsx` package on npm has known high-severity ones. Consider our own code for CSV, fixed-width and DBF. Candidates are needed for:
   - CSV, XLSX and `.xls`;
   - XML and JSON;
   - `.docx`, and `.doc` only if a free, safe reader exists;
@@ -408,6 +408,21 @@ Each item is its own pull request. First search for every import, route caller, 
 
   Measure on files 19, 20 and 21 and on real samples (O2).
   - Done when: each choice and its reasons are written here, including any format with no safe free reader, which then stays refused with plain words.
+  - Decision (9 Dec 2026). Advisories checked on the day against GitHub's advisory database; versions from npm.
+
+    | Format | Reader | Why |
+    |---|---|---|
+    | `.xlsx`, `.xls`, `.ods` | SheetJS Community Edition **0.20.3**, from the vendor's own release (`https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`), pinned with its integrity hash; Apache-2.0 | npm's `xlsx` stops at 0.18.5 with two high advisories and no fixed npm release; 0.20.3 is outside every advisory range and `npm audit` is clean. The one free reader that also reads old `.xls`. Read file 19 exactly (two header rows, subtotal and total rows, mixed date formats, a number stored as text); formulas are not evaluated, only stored results are read. **Dependabot cannot update a URL dependency, so it is checked by hand at every gate.** |
+    | CSV, fixed-width text | Arbor's own code | RFC 4180 plus separator, text-encoding and decimal detection; files 20 (title row, typo header, units inside cells, total row, repeated row) and 21 (Windows-1252, semicolons, decimal commas) are its tests. No dependency needed. |
+    | XML | `fast-xml-parser` **5.12.1**, MIT | Current release is outside every advisory range (the last fixed in 5.12.1). Entities and DOCTYPE processing off; depth and size limits in 4B.9. |
+    | JSON | built in | Depth and size limits in 4B.9. |
+    | `.docx` | `mammoth` **1.13.1**, BSD-2-Clause | Text and tables; its one advisory affects only < 1.11.0. |
+    | `.doc` (old Word binary) | **refused in plain words**: "Save it as .docx and upload that." | No maintained free reader (`word-extractor` last released in 2022). |
+    | `.eml` | `postal-mime` **4.2.1**, MIT-0 | Its advisory affects only < 4.0.8; attachments become their own documents (4B.11). |
+    | EDI (X12, EDIFACT) | Arbor's own code | Segments and elements split by the separators the interchange declares; `node-x12` unreleased since 2022. |
+    | DBF (dBase) | Arbor's own code | A small reader of the header and records (character, number, float, date, logical fields) on a buffer; `dbffile` reads only from file paths. |
+
+    Rejected: `exceljs` (no release since December 2024; `.xlsx` only), `read-excel-file` (sound, but `.xlsx` only), `@xmldom/xmldom` (a DOM is not needed). Real-sample measurement waits for O2: each format is claimed only once it passes on a real sample (rule 13).
 - [ ] **4B.2 Let the files in safely** (M, after 4B.1, needs O8). Change every place that assumes PDF, JPEG or PNG:
   - `src/lib/upload/sniff.ts`;
   - `ALLOWED_MIME_TYPES` in `src/lib/constants.ts`;
