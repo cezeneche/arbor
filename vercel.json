@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "refocus/*": false } },
   "ignoreCommand": "base=${VERCEL_GIT_PREVIOUS_SHA:-$(git merge-base HEAD origin/main 2>/dev/null)}; if [ -n \"$base\" ] && [ \"$base\" != \"$(git rev-parse HEAD)\" ] && git diff --quiet \"$base\" HEAD -- . ':(exclude)nucleos'; then exit 0; else exit 1; fi",
   "crons": [
     { "path": "/api/cron/resolve-entities", "schedule": "0 4 * * 1" },
