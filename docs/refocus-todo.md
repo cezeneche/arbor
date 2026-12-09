@@ -78,7 +78,8 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
 - [ ] **O2. Real documents.** Supply 20–30 real documents from two or three SMEs, with written consent. Include messy ones: photos, faded scans, spreadsheets, forwarded emails and **legacy exports** (old `.xls`, fixed-width text, EDI, DBF, Access exports). Needed by 1.5 and by every format claim (rule 13).
 - [ ] **O3. A second labeller** for those documents.
 - [ ] **O4. Trust label for spreadsheets and exports a company made itself.** *Recommended: always Declared, until the admissibility spec defines the type.* Needed by 4B.8.
-- [ ] **O5. Review the record design** (4C.1) before any table is created. The approach is decided (D4). The detailed design is the hardest thing to undo.
+- [x] **O5. Review the record design** (4C.1) before any table is created. The approach is decided (D4). The detailed design is the hardest thing to undo.
+  - Approved 9 Dec 2026 by the owner, as written in `docs/design/typed-records.md` (PR #285): all six points under "What the owner is asked to approve".
 - [ ] **O6. Email domain.** Choose and own it, and set up inbound email. Needed by 4E.12. (Also `docs/marketing/todo.md` D2 and O-F1.)
 - [ ] **O7. Menu preview.** Approve a clickable preview (4H) before it ships.
 - [ ] **O8. One real run:** upload a PDF over 4.5 MB on a preview. Open since O-F7. Needed by 4B.2.
@@ -495,7 +496,7 @@ Each item is its own pull request. First search for every import, route caller, 
 
 ### 4C. Records that hold more than numbers (sprints 8–10)
 
-- [ ] **4C.1 Write the design** (M, needs O5). Approach decided (D4):
+- [x] **4C.1 Write the design** (M, needs O5). Approach decided (D4):
   - `DataRecord` stays unchanged for measurements.
   - New typed records sit beside it:
     - text, date, identifier, money and code facts;
@@ -512,6 +513,7 @@ Each item is its own pull request. First search for every import, route caller, 
   - how an organisation's suppliers and customers stay private to it;
   - what the Nucleos contract reads. *Required: unchanged.*
   - Done when: the owner has approved it.
+  - Evidence (9 Dec 2026): `docs/design/typed-records.md` (PR #285) answers all six questions; the owner approved it the same day (O5).
 - [ ] **4C.2 Create the tables** (M, after 4C.1). Additive migration, row-level security, indexes, no public grants. The backup login can read the new tables, and the restore check covers them.
   - Done when: the migration and security CI jobs pass, and a backup and test restore include the new tables.
 - [ ] **4C.3 Write them in one transaction** (L, after 4C.2). The event, its typed facts and its figures are certified together or not at all, with HMAC and tier at write time.

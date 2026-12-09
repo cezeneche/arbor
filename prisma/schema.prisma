@@ -126,6 +126,12 @@ model Entity {
   cbamVerificationStatements CbamVerificationStatement[]
   cbamNarratives             CbamNarrative[]
   ingestOperations           IngestOperation[]
+  events                     Event[]
+  facts                      Fact[]
+  parties                    Party[]
+  products                   Product[]
+  sites                      Site[]
+  aliases                    Alias[]
 }
 
 // USER
@@ -170,6 +176,9 @@ model User {
   accounts                Account[]
   sessions                Session[]
   submissions             DataRecord[]
+  eventSubmissions        Event[]
+  factSubmissions         Fact[]
+  aliasConfirmations      Alias[]
   requests                DataRequest[]
   passwordResetTokens     PasswordResetToken[]
   emailVerificationTokens EmailVerificationToken[]
@@ -254,6 +263,8 @@ model Document {
   extractionJobs    ExtractionJob[]
   groundTruthLabels GroundTruthLabel[]
   cbamCaseLink      CbamCaseLink?
+  events            Event[]
+  facts             Fact[]
 
   @@index([entityId, status])
   @@index([entityId, submittedAt])
@@ -564,6 +575,11 @@ model DataRecord {
   auditHash           String
   // Batch/mill records go stale after this date (null for non-batch records).
   staleAfterDate      DateTime?
+  // The line, row or period this measurement was read from (refocus 4C). Null
+  // for every record written before typed records, which keep today's
+  // supersession rule; docs/design/typed-records.md.
+  eventId             String?
+  event               Event?           @relation(fields: [eventId], references: [id], onDelete: Restrict)
 
   validationFlags ValidationFlag[]
   accessLogs      RecordAccessLog[]
@@ -574,6 +590,200 @@ model DataRecord {
   @@index([entityId, submittedAt])
   @@index([documentId])
   @@index([entityId, staleAfterDate])
+  @@index([eventId])
+}
+
+// TYPED RECORDS — values that are not measurements (refocus 4C)
+// Design approved by the owner on 9 December 2026: docs/design/typed-records.md.
+// DataRecord stays as it is for measurements; these sit beside it. Like
+// DataRecord, Event and Fact rows are never edited: a correction is a new row
+// that supersedes the old one, and a withdrawal is a chain entry plus
+// isActive = false. Party, Product, Site and Alias belong to one organisation
+// and are never matched across organisations.
+
+// What kind of line, row or period an event is. Its identity (below) says when
+// two events are the same one, which is what supersession matches on.
+enum EventKind {
+  METER_PERIOD
+  INVOICE_LINE
+  DELIVERY_LINE
+  PURCHASE
+  IMPORT_ITEM
+  SPREADSHEET_ROW
+  OTHER
+}
+
+// One thing that happened, as one document records it: a delivery line, a meter
+// period, a purchase, an import item, a spreadsheet row.
+model Event {
+  id               String    @id @default(cuid())
+  entityId         String
+  entity           Entity    @relation(fields: [entityId], references: [id])
+  documentId       String?
+  document         Document? @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  // Position of the line in its document, 0-based; null for a whole-document event.
+  lineIndex        Int?
+  kind             EventKind
+  periodStart      DateTime?
+  periodEnd        DateTime?
+  // When two events are the same one, e.g. "meter:<ref>|<start>|<end>" or
+  // "invoice:<number>|line:<n>". Same identity supersedes; different never does.
+  identity         String
+  partyId          String?
+  party            Party?    @relation(fields: [partyId], references: [id], onDelete: Restrict)
+  productId        String?
+  product          Product?  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  siteId           String?
+  site             Site?     @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  // Where in the source it was read: page and box, sheet and cell, character
+  // span, path, or line and columns. JSON so new readers need no migration.
+  sourceRef        Json?
+  submittedAt      DateTime  @default(now())
+  submittedById    String
+  submittedBy      User      @relation(fields: [submittedById], references: [id])
+  supersededById   String?
+  supersededBy     Event?    @relation("EventSupersession", fields: [supersededById], references: [id])
+  supersededByThis Event[]   @relation("EventSupersession")
+  isActive         Boolean   @default(true)
+  auditHash        String
+
+  facts       Fact[]
+  dataRecords DataRecord[]
+
+  @@index([entityId, isActive])
+  @@index([entityId, identity, isActive])
+  @@index([documentId])
+  @@index([partyId])
+  @@index([productId])
+  @@index([siteId])
+}
+
+// The type of a fact's value, which says which value column holds it.
+// TEXT, IDENTIFIER and CODE use valueText; DATE valueDate; MONEY valueAmount
+// with currency; BOOLEAN valueBoolean.
+enum FactValueType {
+  TEXT
+  DATE
+  IDENTIFIER
+  CODE
+  MONEY
+  BOOLEAN
+}
+
+// One typed value that is not a measurement: a name, a reference, a date, a
+// code, an amount of money, yes or no. Money is never converted: it has no SI
+// unit, and converting currency would be a calculation.
+model Fact {
+  id               String           @id @default(cuid())
+  entityId         String
+  entity           Entity           @relation(fields: [entityId], references: [id])
+  documentId       String?
+  document         Document?        @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  eventId          String?
+  event            Event?           @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  // The field, in the admissibility spec's names (e.g. "invoice_number").
+  name             String
+  valueType        FactValueType
+  valueText        String?          @db.Text
+  valueDate        DateTime?
+  valueAmount      Decimal?         @db.Decimal(20, 4)
+  // ISO 4217 code, for MONEY only.
+  currency         String?
+  valueBoolean     Boolean?
+  sourceText       String?          @db.Text
+  sourceRef        Json?
+  confidenceScore  Float            @default(1.0)
+  trustTier        TrustTier
+  extractionMethod ExtractionMethod
+  submittedAt      DateTime         @default(now())
+  submittedById    String
+  submittedBy      User             @relation(fields: [submittedById], references: [id])
+  supersededById   String?
+  supersededBy     Fact?            @relation("FactSupersession", fields: [supersededById], references: [id])
+  supersededByThis Fact[]           @relation("FactSupersession")
+  isActive         Boolean          @default(true)
+  auditHash        String
+
+  @@index([entityId, isActive])
+  @@index([entityId, name, isActive])
+  @@index([documentId])
+  @@index([eventId])
+}
+
+// A supplier, customer, carrier or installation as one organisation knows it.
+model Party {
+  id            String   @id @default(cuid())
+  ownerEntityId String
+  owner         Entity   @relation(fields: [ownerEntityId], references: [id])
+  name          String
+  // { "vat": "...", "eori": "...", "companyNumber": "..." }
+  identifiers   Json     @default("{}")
+  isActive      Boolean  @default(true)
+  auditHash     String
+  createdAt     DateTime @default(now())
+
+  events Event[]
+
+  @@index([ownerEntityId, isActive])
+  @@index([ownerEntityId, name])
+}
+
+// A product or material as one organisation knows it.
+model Product {
+  id            String   @id @default(cuid())
+  ownerEntityId String
+  owner         Entity   @relation(fields: [ownerEntityId], references: [id])
+  name          String
+  code          String?
+  isActive      Boolean  @default(true)
+  auditHash     String
+  createdAt     DateTime @default(now())
+
+  events Event[]
+
+  @@index([ownerEntityId, isActive])
+  @@index([ownerEntityId, code])
+}
+
+// A site or meter point as one organisation knows it.
+model Site {
+  id            String   @id @default(cuid())
+  ownerEntityId String
+  owner         Entity   @relation(fields: [ownerEntityId], references: [id])
+  name          String
+  meterRefs     String[] @default([])
+  isActive      Boolean  @default(true)
+  auditHash     String
+  createdAt     DateTime @default(now())
+
+  events Event[]
+
+  @@index([ownerEntityId, isActive])
+}
+
+enum AliasKind {
+  PARTY
+  PRODUCT
+  SITE
+}
+
+// Another way a document writes a party, product or site, confirmed by a
+// person. targetId is the Party, Product or Site its kind names.
+model Alias {
+  id            String    @id @default(cuid())
+  ownerEntityId String
+  owner         Entity    @relation(fields: [ownerEntityId], references: [id])
+  kind          AliasKind
+  targetId      String
+  text          String
+  confirmedById String
+  confirmedBy   User      @relation(fields: [confirmedById], references: [id])
+  confirmedAt   DateTime  @default(now())
+  isActive      Boolean   @default(true)
+  auditHash     String
+
+  @@index([ownerEntityId, kind, text])
+  @@index([targetId])
 }
 
 // RECORD ACCESS LOG — who viewed which record, when, how
