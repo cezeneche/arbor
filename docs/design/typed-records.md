@@ -1,6 +1,6 @@
 # Records that hold more than numbers
 
-Refocus to-do **4C.1**. Status: **proposed, awaiting the owner's approval (O5)**. No table is created until it is approved. Written 9 December 2026.
+Refocus to-do **4C.1**. Status: **approved by the owner on 9 December 2026 (O5)**. Written the same day. The tables are created in 4C.2 (migration `20261210000000_typed_records`).
 
 The approach is already decided (D4): `DataRecord` stays exactly as it is for measurements, and new typed records sit beside it. This document says how. It starts from section 7 of `eval/arbor_messy/REPORT.md` and answers the six questions 4C.1 asks.
 
@@ -100,6 +100,19 @@ Nucleos reads confirmed records and case payloads over the boundary. CBAM is swi
 - **Applied before the deploy** (`docs/DEPLOYMENT.md`).
 - **The read-only backup login can read the new tables**, and the restore drill covers them.
 - **Nothing is backfilled.** Old documents gain events and facts only when a person chooses "Finish organising this document" (4C.7).
+
+### As built (4C.2, 9 December 2026)
+
+The tables match the model above. These details were settled while building them:
+- **Every new row carries `isActive` and `auditHash`.** That includes parties, products, sites and aliases, because they are links on the chain (section 2).
+- **`documentId` is optional on events and facts**, as on `DataRecord`, so a value typed in without a document can be stored. It is then Declared.
+- **A value's links to its source refuse deletion.** That covers its document, its event, and an event's party, product and site. Nothing is deleted anyway: withdrawal is a chain entry.
+- **The database checks a fact's value:**
+  - it is in the one column its type names, and the others are empty;
+  - money carries a three-letter currency code;
+  - the confidence score is between 0 and 1.
+- **The database checks an event's period and line:** a period never ends before it starts, and a line index is never negative.
+- **Event kinds:** meter period, invoice line, delivery line, purchase, import item, spreadsheet row, other.
 
 ## What the owner is asked to approve
 
