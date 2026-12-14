@@ -83,6 +83,7 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
   - Approved 9 Dec 2026 by the owner, as written in `docs/design/typed-records.md` (PR #285): all six points under "What the owner is asked to approve".
 - [ ] **O6. Email domain.** Choose and own it, and set up inbound email. Needed by 4E.12. (Also `docs/marketing/todo.md` D2 and O-F1.)
 - [ ] **O7. Menu preview.** Approve a clickable preview (4H) before it ships.
+  - Ready to try (14 Dec 2026). Sign in as an operator, open Settings, and press "Try the new workspace". It changes only your own menu: Inbox, Review, Data, Export and Settings. Inbox (4H.1) and Export (4H.4) are new; Data opens Records until 4H.3 builds it. Press "Go back to the current menu" to leave. Nobody else sees a change.
 - [ ] **O8. One real run:** upload a PDF over 4.5 MB on a preview. Open since O-F7. Needed by 4B.2.
 - [ ] **O9. Pause the Nucleos production deployment** on Vercel, after 2.3 is live. Keep its database and its backup.
 - [ ] **O10. Gate sign-offs.** One per gate.

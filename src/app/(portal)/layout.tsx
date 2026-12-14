@@ -7,6 +7,8 @@ import { colours, spacing } from '@/lib/design-system'
 import type { CSSProperties } from 'react'
 import shellStyles from '@/components/PortalShell.module.css'
 import { showsCbam } from '@/lib/nav'
+import { cookies } from 'next/headers'
+import { WORKSPACE_COOKIE, workspaceOn } from '@/lib/workspace/workspace'
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   // requirePageSession re-reads the user on every render: it rejects deactivated
@@ -76,6 +78,10 @@ export default async function PortalLayout({ children }: { children: React.React
         recordCount={recordCount}
         showCbam={showCbam}
         isPlatformAdmin={account?.isPlatformAdmin ?? false}
+        // The new workspace (refocus 4H), for an operator previewing it (O7).
+        workspace={
+          (account?.isPlatformAdmin ?? false) && workspaceOn((await cookies()).get(WORKSPACE_COOKIE)?.value)
+        }
       />
       <main className={shellStyles.main}>
         {account && !account.emailVerifiedAt && (
