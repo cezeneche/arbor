@@ -21,6 +21,7 @@ import {
 } from '@/lib/extraction/read-text'
 import { readAnyLabels, readByLabels } from '@/lib/extraction/label-reader'
 import { markPictureFields } from '@/lib/extraction/picture-fields'
+import { recogniseType, typeQuestion } from '@/lib/extraction/document-type'
 import { readEmissionsStatement } from '@/lib/extraction/emissions-statement'
 import { detectTextLanguage } from '@/lib/extraction/detect-language'
 import { isGenericExtraction } from '@/lib/extraction/generic'
@@ -37,6 +38,14 @@ import { extractionJurisdiction, resolveJurisdiction } from '@/lib/nucleos/juris
 import { logError } from '@/lib/log'
 import { readSheets, tableKindOfFile } from '@/lib/sheets/read-sheet'
 import type { Prisma } from '@prisma/client'
+
+// What kind of document this reads as, beside what the person chose (refocus
+// 4E.6): the one question for review when they disagree, or none.
+function typeCheckOf(documentType: string, reading: DocumentReading) {
+  if (reading.unreadable) return null
+  const recognised = recogniseType(toDocumentText(reading).text)
+  return { recognised: recognised.type, sure: recognised.sure, ...typeQuestion(documentType, recognised) }
+}
 
 // A document read by its labels. One with no readable text is not a failure: its
 // fields come back empty, and the person fills in what they can.
@@ -206,7 +215,11 @@ export const extractDocumentFunction = inngest.createFunction(
             errorMessage: text.unreadable ? unreadableNote(text.unreadable) : null,
             truncated: Boolean(text.partlyRead),
             truncationReason: text.partlyRead ?? null,
-            rawOutput: { reader: GOODS_LINE_READER_VERSION, fields } as unknown as Prisma.InputJsonValue,
+            rawOutput: {
+              reader: GOODS_LINE_READER_VERSION,
+              fields,
+              typeCheck: typeCheckOf(documentType, text),
+            } as unknown as Prisma.InputJsonValue,
             extractedFields: {
               create: fields.map(f => ({
                 fieldName: f.fieldName,
@@ -387,7 +400,10 @@ export const extractDocumentFunction = inngest.createFunction(
               : null,
           truncated: Boolean(reading?.partlyRead),
           truncationReason: reading?.partlyRead ?? null,
-          rawOutput: extractionResult as unknown as Prisma.InputJsonValue,
+          rawOutput: {
+            ...extractionResult,
+            ...(reading ? { typeCheck: typeCheckOf(documentType, reading) } : {}),
+          } as unknown as Prisma.InputJsonValue,
           extractedFields: {
             create: fields.map((f: ExtractedFieldResult) => {
               const def = defs.find(d => d.name === f.fieldName)
