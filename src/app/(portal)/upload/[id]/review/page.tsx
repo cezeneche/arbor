@@ -74,6 +74,14 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
       )?.name
     : null
 
+  // What the document says that does not add up (refocus 4F.1): flags, never figures.
+  const insideChecks =
+    job?.status === 'COMPLETE'
+      ? ((job.rawOutput as { checks?: { message?: unknown }[] } | null)?.checks ?? [])
+          .map(c => c?.message)
+          .filter((m): m is string => typeof m === 'string')
+      : []
+
   // Several documents in one file, not yet answered (refocus 4E.11).
   const several = job?.status === 'COMPLETE' ? severalUnanswered(job.rawOutput) : null
 
@@ -182,6 +190,30 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
           {document.fileName} · {document.documentType.replace(/_/g, ' ')}
         </p>
       </div>
+
+      {insideChecks.length > 0 && (
+        <div
+          style={{
+            backgroundColor: colours.amberBg,
+            border: `1px solid ${colours.amber}`,
+            borderRadius: '6px',
+            padding: spacing[2],
+            marginBottom: spacing[3],
+            fontSize: typography.sizes.sm,
+            fontWeight: typography.weights.light,
+            color: colours.amber,
+          }}
+        >
+          <p style={{ margin: `0 0 ${spacing[1]}`, fontWeight: typography.weights.medium }}>
+            Some of this document does not add up. Check it before saving:
+          </p>
+          <ul style={{ margin: 0, paddingLeft: spacing[3] }}>
+            {insideChecks.map((m, i) => (
+              <li key={i}>{m}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {truncation && (
         <div

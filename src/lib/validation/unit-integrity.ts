@@ -1,4 +1,5 @@
-// Layer 3 — Access. Pure, read-only. §1: one canonical unit per record type.
+// Pure, read-only. §1: one canonical unit per record type. Moved from Layer 3
+// for the checks inside a saved document (refocus 4F.1), its only caller.
 //
 // A record type declares its canonical unit in the definitions catalogue, and
 // the writer converts to it on the way in. A record stored in anything else got

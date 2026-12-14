@@ -699,14 +699,23 @@ Each item is its own pull request. First search for every import, route caller, 
 
 ### 4F. Checks and provenance (sprints 16–17)
 
-- [ ] **4F.1 Checks inside one document** (M, after 4E.1). Validation only: results are flags, never new figures.
+- [x] **4F.1 Checks inside one document** (M, after 4E.1). Validation only: results are flags, never new figures.
   - Lines add up to the total.
   - Quantity times price matches the amount.
   - Present reading minus previous reading equals consumption.
   - Plausible ranges by kind.
   - Valid periods.
-  - Kept for this item (3.5, 8 Dec): `src/lib/layer3/unit-integrity.ts` (`findUnitConflicts`), which finds records stored in a unit their field's other records do not use. Its only caller was archived in 3.5; it and its test stay for this item to use.
+  - Kept for this item (3.5, 8 Dec), now used and moved to `src/lib/validation/unit-integrity.ts`: (`findUnitConflicts`), which finds records stored in a unit their field's other records do not use. Its only caller was archived in 3.5; it and its test stay for this item to use.
   - Done when: each check has a passing and a failing example, and an impossible 10^30 kWh cannot pass quietly.
+  - Evidence (14 Dec 2026), `src/lib/validation/inside-document.ts` (pure):
+    - **Table lines:** quantity × price = amount, and the lines add up to the total row: amounts, and weights converted between t, kg and lb. The table reader now also reads the Amount column and the total row, for the checks only; stored lines are unchanged.
+    - **Meter readings:** present − previous = consumption, in both ways bills print it.
+    - **Ranges by kind:** negative is critical, more than any one document could hold is critical (a billion kWh, a million tonnes, 10^8 m³), and zero is a warning.
+    - **Periods:** ending before starting is critical; years long or still to come is a warning.
+    - **Units:** a figure stored in a unit other than its kind's (`findUnitConflicts`, moved from Layer 3 to `src/lib/validation/` for this) is flagged.
+    - **Where they run.** Reading-time results show on the review page before saving. After saving, `runInsideChecks` raises every problem as a routed ValidationFlag on the record it is about. Flags only: no figure is written or changed.
+    - **Tests:** a passing and a failing example for each check, from cases 02, 06, 08, 27 and 31. Against a real Postgres, 10^30 kWh gets a critical flag, routed to a person, the figure stays as saved, and a retry adds nothing.
+    - **Free test set:** case 02's lines, amounts and mixed-unit weights add up, and cases 06 and 08's readings agree. The check flags six bills whose printed readings do not give their consumption, and each flag is true: the generator reuses one previous reading (07, 29, 31, 32, 35), and case 27 runs backwards. Scores unchanged: 18 of 24, 254 of 254, stored 192.
 - [ ] **4F.2 Checks between documents** (M, after 4E.5). Rebuild `src/lib/validation/cross-validation.ts` on events and products. Several rules compare names nothing stores, such as `total_quantity`, and some compare a weight with a quantity that may be a count.
   - Done when: every rule has a test that fires, rules that cannot fire are gone, and each user sees plain words.
 - [ ] **4F.3 Keep the physical checks working without the brain** (M). `src/lib/constraints/run-constraint-validation.ts` runs on every confirmation and is silent when `brain/` is down. Move these simple rules into TypeScript with identical results first; then saving no longer needs the brain.
