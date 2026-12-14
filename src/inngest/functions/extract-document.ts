@@ -37,7 +37,7 @@ import { toExtractedFieldRows } from '@/lib/nucleos/field-mapper'
 import { extractionJurisdiction, resolveJurisdiction } from '@/lib/nucleos/jurisdiction'
 import { logError } from '@/lib/log'
 import { readSheets, tableKindOfFile } from '@/lib/sheets/read-sheet'
-import type { Prisma } from '@prisma/client'
+import type { DocumentType, Prisma } from '@prisma/client'
 
 // What kind of document this reads as, beside what the person chose (refocus
 // 4E.6): the one question for review when they disagree, or none.
@@ -97,7 +97,7 @@ export const extractDocumentFunction = inngest.createFunction(
     },
   },
   async ({ event, step }) => {
-    const { documentId, entityId, entityName, documentType, reportingPeriodEnd } = event.data as {
+    const { documentId, entityId, entityName, reportingPeriodEnd } = event.data as {
       documentId: string
       entityId: string
       entityName: string
@@ -115,6 +115,21 @@ export const extractDocumentFunction = inngest.createFunction(
       })
     })
 
+    // "Let Arbor decide" (refocus 4E.8) arrives as OTHER: the kind is recognised
+    // from what the document says, and used when sure.
+    let documentType = (event.data as { documentType: string }).documentType
+    const chosenNothing = documentType === 'OTHER'
+    const decide = async (text: string) => {
+      if (!chosenNothing) return
+      const r = recogniseType(text)
+      if (!r.sure || !r.type) return
+      const type = r.type
+      await step.run('use-recognised-type', () =>
+        prisma.document.update({ where: { id: documentId }, data: { documentType: type as DocumentType } }),
+      )
+      documentType = type
+    }
+
     const { base64, mediaType } = await step.run('fetch-document', async () => {
       const doc = await prisma.document.findUniqueOrThrow({ where: { id: documentId } })
       return fetchDocumentAsBase64(doc.blobUrl)
@@ -125,6 +140,12 @@ export const extractDocumentFunction = inngest.createFunction(
     // confirms the columns and checks the rows on review before anything is saved.
     const tableKind = tableKindOfFile(mediaType, new Uint8Array(Buffer.from(base64, 'base64')))
     if (tableKind) {
+      if (chosenNothing) {
+        const first = readSheets(new Uint8Array(Buffer.from(base64, 'base64')), tableKind, 'OTHER')
+        if (!('unreadable' in first)) {
+          await decide(first.sheets.flatMap(s => s.columns.flatMap(c => [c.header, ...c.sample])).join('\n'))
+        }
+      }
       await step.run('read-sheet', async () => {
         const read = readSheets(new Uint8Array(Buffer.from(base64, 'base64')), tableKind, documentType)
         await prisma.extractionJob.update({
@@ -135,7 +156,13 @@ export const extractDocumentFunction = inngest.createFunction(
               : {
                   status: 'COMPLETE',
                   completedAt: new Date(),
-                  rawOutput: read as unknown as Prisma.InputJsonValue,
+                  rawOutput: {
+                    ...read,
+                    // Not chosen and not recognised for sure: asked on review (4E.8).
+                    ...(documentType === 'OTHER'
+                      ? { typeCheck: typeQuestion('OTHER', { type: null, sure: false }) }
+                      : {}),
+                  } as unknown as Prisma.InputJsonValue,
                 },
         })
         await prisma.document.update({ where: { id: documentId }, data: { status: 'REVIEW_REQUIRED' } })
@@ -149,6 +176,7 @@ export const extractDocumentFunction = inngest.createFunction(
     const visual = mediaType === 'application/pdf' || mediaType.startsWith('image/')
     const reading =
       aiEnabled() && visual ? null : await step.run('read-text', async () => readDocument(base64, mediaType))
+    if (reading && !reading.unreadable) await decide(toDocumentText(reading).text)
     // Every model call below is reached only when there is no text reading, which
     // is only for a PDF or a picture.
     const modelMediaType = mediaType as 'application/pdf' | 'image/jpeg' | 'image/png'

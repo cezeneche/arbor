@@ -61,6 +61,11 @@ const visuallyHidden = {
 
 const MAX_BATCH = 20
 
+/** The kinds of file Arbor reads, by name: a folder's other files are left out, and said so. */
+const ACCEPT =
+  '.pdf,.jpg,.jpeg,.png,.heic,.heif,.tif,.tiff,.xlsx,.xls,.ods,.csv,.xml,.json,.edi,.x12,.dbf,.docx,.txt,.eml'
+const READABLE = new Set(ACCEPT.split(',').map(e => e.slice(1)))
+
 export function UploadZone({
   initialType = '',
   cbamOn = false,
@@ -73,7 +78,10 @@ export function UploadZone({
   const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [files, setFiles] = useState<File[]>([])
-  const [documentType, setDocumentType] = useState(initialType)
+  // "Let Arbor decide" (refocus 4E.8): the kind is recognised from the document.
+  const [documentType, setDocumentType] = useState(initialType || 'OTHER')
+  const folderInputRef = useRef<HTMLInputElement>(null)
+  const [note, setNote] = useState<string | null>(null)
   const [reportingPeriodEnd, setReportingPeriodEnd] = useState('')
   const [dragging, setDragging] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -82,7 +90,19 @@ export function UploadZone({
 
   function addFiles(list: FileList | null) {
     if (!list) return
-    const incoming = Array.from(list)
+    const all = Array.from(list)
+    // A folder holds other files too: only the kinds Arbor reads are added.
+    const incoming = all.filter(f => READABLE.has(f.name.toLowerCase().split('.').pop() ?? ''))
+    const skipped = all.length - incoming.length
+    const room = Math.max(0, MAX_BATCH - files.length)
+    const notes: string[] = []
+    if (skipped > 0)
+      notes.push(
+        `${skipped} file${skipped === 1 ? ' is' : 's are'} not a kind Arbor reads and ${skipped === 1 ? 'was' : 'were'} left out.`,
+      )
+    if (incoming.length > room)
+      notes.push(`Only ${room} more can be added now (${MAX_BATCH} at a time). Upload the rest next.`)
+    setNote(notes.length ? notes.join(' ') : null)
     setFiles(prev => [...prev, ...incoming].slice(0, MAX_BATCH))
   }
 
@@ -202,12 +222,22 @@ export function UploadZone({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.tif,.tiff,.xlsx,.xls,.ods,.csv,.xml,.json,.edi,.x12,.dbf,.docx,.txt,.eml"
+            accept={ACCEPT}
             multiple
             onChange={handleFileChange}
             aria-label="Files to upload"
             tabIndex={-1}
             style={visuallyHidden}
+          />
+          <input
+            ref={folderInputRef}
+            type="file"
+            multiple
+            onChange={handleFileChange}
+            aria-label="A folder to upload"
+            tabIndex={-1}
+            style={visuallyHidden}
+            {...({ webkitdirectory: '' } as Record<string, string>)}
           />
 
           {files.length > 0 ? (
@@ -240,11 +270,34 @@ export function UploadZone({
                   margin: `${spacing[1]} 0 0`,
                 }}
               >
-                PDF, photo, spreadsheet, CSV or other export, Word, text or saved email, up to 50 MB each ·
-                upload several at once
+                PDF, photo, spreadsheet, CSV or other export, Word, text or saved email, up to 50 MB each · up
+                to {MAX_BATCH} at a time
               </p>
-              <div style={{ marginTop: spacing[2] }}>
+              <div
+                style={{
+                  marginTop: spacing[2],
+                  display: 'flex',
+                  gap: spacing[1],
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
                 <ChooseButton onClick={openPicker} />
+                <button
+                  type="button"
+                  onClick={() => folderInputRef.current?.click()}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    color: colours.navy,
+                    fontSize: typography.sizes.sm,
+                    fontWeight: typography.weights.light,
+                    cursor: 'pointer',
+                  }}
+                >
+                  or a whole folder
+                </button>
               </div>
             </div>
           )}
@@ -263,12 +316,14 @@ export function UploadZone({
               required
               style={inputStyle}
             >
-              <option value="">Select document type…</option>
-              {documentTypes.map(dt => (
-                <option key={dt.value} value={dt.value}>
-                  {dt.label}
-                </option>
-              ))}
+              <option value="OTHER">Let Arbor decide (recommended)</option>
+              {documentTypes
+                .filter(dt => dt.value !== 'OTHER')
+                .map(dt => (
+                  <option key={dt.value} value={dt.value}>
+                    {dt.label}
+                  </option>
+                ))}
             </select>
           </div>
 
@@ -308,6 +363,18 @@ export function UploadZone({
           </div>
 
           {/* Error */}
+          {note && (
+            <p
+              style={{
+                fontSize: typography.sizes.sm,
+                fontWeight: typography.weights.light,
+                color: colours.textSecondary,
+                margin: 0,
+              }}
+            >
+              {note}
+            </p>
+          )}
           {error && (
             <p
               style={{
