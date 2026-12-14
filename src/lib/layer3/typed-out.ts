@@ -134,3 +134,18 @@ export async function typedRecordsGoingOut(
     : []
   return { facts, events }
 }
+
+/**
+ * Of the facts going out to a grantee, those its grants allow by name: a grant
+ * that names its fields grants facts of those names only (refocus 4G.1).
+ */
+export function factsGrantedByName<F extends { entityId: string; name: string }>(
+  facts: readonly F[],
+  grantsOf: (entityId: string) => readonly { fieldNames?: string[] | null }[],
+): F[] {
+  return facts.filter(f =>
+    grantsOf(f.entityId).some(
+      g => !g.fieldNames || g.fieldNames.length === 0 || g.fieldNames.includes(f.name),
+    ),
+  )
+}

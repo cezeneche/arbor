@@ -6,6 +6,8 @@ import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
 import { logRecordAccess } from '@/lib/layer3/grant-access'
 import { domainSchema } from '@/lib/constants'
 import { GRANT_SCOPE_SELECT, anyGrantCoversRecord, toGrantScope } from '@/lib/layer3/grant-scope'
+import { factsGrantedByName, typedRecordsGoingOut } from '@/lib/layer3/typed-out'
+import { trustLabelOf } from '@/lib/export/csv-formatter'
 
 const querySchema = z.object({
   domain: domainSchema.optional(),
@@ -77,6 +79,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ supp
     'API',
   )
 
+  // Typed facts go out only with the granted figures they describe, and only of
+  // the names a field-scoped grant lists (refocus 4G.1, 4G.2).
+  const typed = await typedRecordsGoingOut(
+    prisma,
+    pageRecords.map(r => ({ entityId: supplierId, documentId: r.documentId, eventId: r.eventId })),
+  )
+  const facts = factsGrantedByName(typed.facts, () => scopes)
+
   return NextResponse.json({
     supplierId,
     page,
@@ -99,6 +109,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ supp
       extractionMethod: r.extractionMethod,
       documentId: r.documentId,
       auditHash: r.auditHash,
+      trustLabel: trustLabelOf(r.trustTier),
     })),
+    facts: facts.map(f => ({ ...f, trustLabel: trustLabelOf(f.trustTier) })),
+    events: typed.events.filter(
+      e => pageRecords.some(r => r.eventId === e.id) || facts.some(f => f.eventId === e.id),
+    ),
   })
 }

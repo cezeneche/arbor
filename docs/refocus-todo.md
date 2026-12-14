@@ -774,8 +774,19 @@ Each item is its own pull request. First search for every import, route caller, 
       - a grant to everything shows the invoice line's description;
       - only the exported figures are logged.
     - **Against a real Postgres:** a package carries the line's description and the note's reference, every hash is in the chain, and it verifies.
-- [ ] **4G.2 The API** (M, after 4G.1). Typed records, figures, sources and trust labels through API keys. Document it.
+- [x] **4G.2 The API** (M, after 4G.1). Typed records, figures, sources and trust labels through API keys. Document it.
   - Done when: everything the export gives is available through the API, with a test per scope.
+  - Evidence (14 Dec 2026):
+    - **Own organisation, `GET /api/v1/records`.** It gives what the export gives: figures with plain trust labels and sources; the facts and events that go with them; the same supplier, product, site and reference filters; and the facts as a spreadsheet (`what=facts`).
+    - **Buyers, `GET /api/v1/supply-chain/{id}/records`.** It gives a supplier's figures, facts and events only as far as the grants reach. A field-scoped grant gives facts of the names it lists only. Each figure read is logged.
+    - **One shared rule.** The rule for field-scoped grants is now `factsGrantedByName`, used by the buyer export and the API alike.
+    - **Documented** in `docs/api.md`: keys, scopes, every endpoint, what each value carries, grants and webhooks.
+    - **Tests per scope:**
+      - a read-only key reads its own figures, facts and events, and cannot write;
+      - no key, or a revoked one, reads nothing;
+      - a buyer key with no grant gets 403;
+      - an energy grant gives the bill and its facts but not the materials line, and logs only what it gave;
+      - a field-scoped grant gives facts of its names only.
 - [x] **4G.3 Webhooks for jobs** (M). They have no tests today. Add tests first, then events for: document read, needs review, saved and failed. Signed, retried, and never carrying more than the receiving key may see.
   - Done when: each event has a test, and a failed delivery retries and then reports.
   - Evidence (14 Dec 2026):

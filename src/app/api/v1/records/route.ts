@@ -5,7 +5,9 @@ import { prisma } from '@/lib/prisma'
 import { authenticateApiKeyRequest } from '@/lib/api-key-auth'
 import { ok, err } from '@/lib/api-helpers'
 import { writeRecordWithAuditEntry } from '@/lib/layer2/record-writer'
-import { formatRecordsAsCSV } from '@/lib/export/csv-formatter'
+import { formatFactsAsCSV, formatRecordsAsCSV, trustLabelOf } from '@/lib/export/csv-formatter'
+import { typedRecordsGoingOut } from '@/lib/layer3/typed-out'
+import { recordScopes } from '@/lib/layer3/record-scope'
 import { formatRecordsAsXML } from '@/lib/export/xml-formatter'
 import { getSystemUser } from '@/lib/layer2/system-actor'
 import { domainSchema, tierSchema } from '@/lib/constants'
@@ -56,6 +58,13 @@ export async function GET(req: NextRequest) {
   const domain = domainParam ? domainSchema.parse(domainParam) : undefined
   const tier = tierParam ? tierSchema.parse(tierParam) : undefined
 
+  // The same narrowings as the export: supplier, product, site, reference (refocus 4G.2).
+  const scopes = await recordScopes(prisma, auth.entityId!, {
+    supplier: searchParams.get('supplier'),
+    product: searchParams.get('product'),
+    site: searchParams.get('site'),
+    reference: searchParams.get('reference'),
+  })
   const records = await prisma.dataRecord.findMany({
     where: {
       entityId: auth.entityId!,
@@ -64,6 +73,7 @@ export async function GET(req: NextRequest) {
       ...(tier ? { trustTier: tier } : {}),
       ...(periodStart ? { periodStart: { gte: new Date(periodStart) } } : {}),
       ...(periodEnd ? { periodEnd: { lte: new Date(periodEnd) } } : {}),
+      ...(scopes.length ? { AND: [...scopes] } : {}),
     },
     select: {
       id: true,
@@ -82,9 +92,25 @@ export async function GET(req: NextRequest) {
       originalValue: true,
       originalUnit: true,
       documentId: true,
+      eventId: true,
     },
     orderBy: { submittedAt: 'desc' },
   })
+
+  // Typed facts and events go with the figures they describe (refocus 4G.1, 4G.2).
+  const typed = await typedRecordsGoingOut(
+    prisma,
+    records.map(r => ({ entityId: auth.entityId!, documentId: r.documentId, eventId: r.eventId })),
+  )
+  if (searchParams.get('what') === 'facts') {
+    return new NextResponse(formatFactsAsCSV(typed.facts), {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="arbor-facts.csv"',
+      },
+    })
+  }
 
   if (format === 'csv') {
     const csv = formatRecordsAsCSV(records)
@@ -108,7 +134,12 @@ export async function GET(req: NextRequest) {
     })
   }
 
-  return ok({ records, count: records.length })
+  return ok({
+    records: records.map(r => ({ ...r, trustLabel: trustLabelOf(r.trustTier) })),
+    count: records.length,
+    facts: typed.facts.map(f => ({ ...f, trustLabel: trustLabelOf(f.trustTier) })),
+    events: typed.events,
+  })
 }
 
 export async function POST(req: NextRequest) {

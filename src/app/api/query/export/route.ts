@@ -6,7 +6,7 @@ import { getSessionUser } from '@/lib/session'
 import { requireAuth } from '@/lib/auth-helpers'
 import { prisma } from '@/lib/prisma'
 import { formatFactsAsCSV, formatRecordsAsCSV } from '@/lib/export/csv-formatter'
-import { typedRecordsGoingOut } from '@/lib/layer3/typed-out'
+import { factsGrantedByName, typedRecordsGoingOut } from '@/lib/layer3/typed-out'
 import { logRecordAccess } from '@/lib/layer3/grant-access'
 import { formatRecordsAsXML } from '@/lib/export/xml-formatter'
 import { withDefinitions } from '@/lib/layer3/load-definitions'
@@ -119,11 +119,8 @@ export async function GET(req: NextRequest) {
       records.map(r => ({ entityId: r.entityId, documentId: r.documentId, eventId: r.eventId })),
     )
     // A grant that names its fields grants facts of those names only.
-    const scopes = (entityId: string) => grants.filter(g => g.grantorEntityId === entityId).map(toGrantScope)
-    const facts = typed.facts.filter(f =>
-      scopes(f.entityId).some(
-        g => !g.fieldNames || g.fieldNames.length === 0 || g.fieldNames.includes(f.name),
-      ),
+    const facts = factsGrantedByName(typed.facts, entityId =>
+      grants.filter(g => g.grantorEntityId === entityId).map(toGrantScope),
     )
     return new NextResponse(formatFactsAsCSV(facts), {
       status: 200,
