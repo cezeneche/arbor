@@ -577,12 +577,13 @@ Each item is its own pull request. First search for every import, route caller, 
 - [x] **4D.2 Turn scanned PDF pages into images** (M, after 4D.1). Only pages with no text; keep the true text of the rest.
   - Done when: a mixed PDF reads both kinds of page and marks which is which.
   - Evidence (14 Dec 2026): `readPdfPageImages` (pdf-text.ts) takes each text-less page's picture out of the PDF (the largest image on the page); only those pages go to OCR, so every other page keeps its true text. Test: a mixed PDF (an electricity bill page with text, then a scanned delivery note) reads "Total consumption 48,250 kWh" from page 1's text and "88340" from page 2's picture, and says "Page 2 was read from a picture: check its figures against it." OCR never runs on a text page (tested).
-- [ ] **4D.3 Clean up the picture** (M, after 4D.1).
+- [x] **4D.3 Clean up the picture** (M, after 4D.1).
   - Rotate, straighten and crop.
   - Contrast, denoise and sharpen, for **faded** and low-light images.
   - Accept iPhone HEIC and TIFF, under the same file rules as 4B.2.
   - Keep the original. Clean-up only produces what is read; it is never stored as the source.
   - Done when: each format has a test, a faded sample reads better than without clean-up (scored), and a damaged image is refused politely.
+  - Evidence (14 Dec 2026): `src/lib/extraction/picture-clean.ts`. Each picture is decoded first (`jpeg-js`, `pngjs`, `utif` for TIFF, `heic-decode` for iPhone HEIC); one that cannot be opened is refused politely ("This picture is damaged and could not be opened. Take or export it again and upload that."). Read as it is first; if that is weak, the cleaned copy (grey, a light blur against grain, contrast stretched from the 1st to the 99th percentile, chosen on numbers: a background-flattening variant read worse); if neither can be read, the cleaned copy turned a quarter, half and three quarters round. The reading with the most sure words is kept; a slight tilt is handled by the engine. Nothing cleaned is stored: the original stays the source. Tests with the real engine: a faded receipt reads at most 1 of 5 figures without clean-up and at least 4 with it (6 of 6 when measured); an iPhone HEIC photo and a TIFF scan are admitted and read; a damaged JPEG is refused politely. Licence note: `libheif-js`, which `heic-decode` uses, is LGPL-3.0, used unchanged on our own servers.
 - [x] **4D.4 Judge quality without a model** (S, after 4D.1).
   - Done when: case 16 is refused and case 13 is not.
   - Evidence (14 Dec 2026): `judgePicture` (ocr.ts), without a model: fewer than three words the engine is at least 60% sure of means the picture cannot be read. Tests on the real files: case 16 is refused ("too blurred, faint or dark"), case 13 is read.

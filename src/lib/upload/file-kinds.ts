@@ -10,6 +10,8 @@ export type FileKind =
   | 'pdf'
   | 'jpeg'
   | 'png'
+  | 'heic'
+  | 'tiff'
   | 'xlsx'
   | 'xls'
   | 'ods'
@@ -28,6 +30,8 @@ export const MIME: Record<FileKind, string> = {
   pdf: 'application/pdf',
   jpeg: 'image/jpeg',
   png: 'image/png',
+  heic: 'image/heic',
+  tiff: 'image/tiff',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   xls: 'application/vnd.ms-excel',
   ods: 'application/vnd.oasis.opendocument.spreadsheet',
@@ -46,6 +50,9 @@ const ADMITTED: ReadonlySet<FileKind> = new Set<FileKind>([
   'pdf',
   'jpeg',
   'png',
+  // 4D.3: HEIC photos and TIFF scans, read by OCR like JPEG and PNG.
+  'heic',
+  'tiff',
   // 4B.10, 4B.11: Word, plain text and saved email, read as lines of text.
   'docx',
   'txt',
@@ -67,6 +74,8 @@ export const EXTENSION: Record<FileKind, string> = {
   pdf: 'pdf',
   jpeg: 'jpg',
   png: 'png',
+  heic: 'heic',
+  tiff: 'tiff',
   xlsx: 'xlsx',
   xls: 'xls',
   ods: 'ods',
@@ -85,7 +94,11 @@ export function admittedKindFor(mime: string, fileName = ''): FileKind | null {
   const byMime = (Object.keys(MIME) as FileKind[]).find(k => MIME[k] === mime)
   const ext = fileName.toLowerCase().split('.').pop() ?? ''
   const byName = (Object.keys(EXTENSION) as FileKind[]).find(
-    k => EXTENSION[k] === ext || (k === 'jpeg' && ext === 'jpeg'),
+    k =>
+      EXTENSION[k] === ext ||
+      (k === 'jpeg' && ext === 'jpeg') ||
+      (k === 'tiff' && ext === 'tif') ||
+      (k === 'heic' && ext === 'heif'),
   )
   const kind = byMime ?? byName ?? null
   return kind && ADMITTED.has(kind) ? kind : null
@@ -191,6 +204,16 @@ export function classifyFile(b: Uint8Array): ClassifiedFile {
   if (startsWith(b, [0x25, 0x50, 0x44, 0x46])) return { kind: 'pdf', mime: MIME.pdf }
   if (startsWith(b, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return { kind: 'png', mime: MIME.png }
   if (startsWith(b, [0xff, 0xd8, 0xff])) return { kind: 'jpeg', mime: MIME.jpeg }
+  // TIFF scans and iPhone HEIC photos (refocus 4D.3).
+  if (startsWith(b, [0x49, 0x49, 0x2a, 0x00]) || startsWith(b, [0x4d, 0x4d, 0x00, 0x2a])) {
+    return { kind: 'tiff', mime: MIME.tiff }
+  }
+  if (b.length >= 12 && String.fromCharCode(...b.subarray(4, 8)) === 'ftyp') {
+    const brand = String.fromCharCode(...b.subarray(8, 12))
+    if (['heic', 'heix', 'hevc', 'heim', 'heis', 'mif1', 'msf1'].includes(brand)) {
+      return { kind: 'heic', mime: MIME.heic }
+    }
+  }
   if (startsWith(b, [0x50, 0x4b, 0x03, 0x04])) return zipKind(b)
   if (startsWith(b, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) return oleKind(b)
   // Windows, Linux and macOS programs, whatever they are named.

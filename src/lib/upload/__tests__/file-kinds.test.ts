@@ -4,6 +4,8 @@ import { classifyFile, isAdmitted } from '../file-kinds'
 // Refocus 4B.2: a file is known by its content, never by its name or the type
 // the browser claims. What Arbor cannot read safely is refused in plain words.
 const input = (name: string) => new Uint8Array(readFileSync(`eval/arbor_messy/inputs/${name}`))
+const fixture = (name: string) =>
+  new Uint8Array(readFileSync(`src/lib/extraction/__tests__/fixtures/pictures/${name}`))
 const bytes = (text: string) => new TextEncoder().encode(text)
 const latin1 = (text: string) => new Uint8Array([...text].map(c => c.charCodeAt(0)))
 const join = (...parts: (Uint8Array | string)[]) => {
@@ -26,6 +28,8 @@ describe('what a file is, by its content', () => {
   it.each([
     ['a PDF', input('01_rechnung_de.pdf'), 'pdf'],
     ['a JPEG', input('13_fuel_receipt_photo.jpg'), 'jpeg'],
+    ['an iPhone HEIC photo', fixture('receipt.heic'), 'heic'],
+    ['a TIFF scan', fixture('receipt.tiff'), 'tiff'],
     ['an Excel workbook', input('19_deliveries.xlsx'), 'xlsx'],
     ['a CSV file', input('20_fuel_log.csv'), 'csv'],
     ['a Windows-1252 CSV with semicolons', input('21_meter_export_eu.csv'), 'csv'],
@@ -82,6 +86,8 @@ describe('what is admitted today', () => {
       'pdf',
       'jpeg',
       'png',
+      'heic',
+      'tiff',
       'xlsx',
       'xls',
       'ods',
