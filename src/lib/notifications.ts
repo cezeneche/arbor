@@ -104,6 +104,13 @@ export interface NotificationPayloads {
     stewardName: string
     domain: string
   }
+  EMAIL_NOT_ACCEPTED: {
+    /** As the email gave it: it can be faked, so it is shown, never replied to. */
+    fromEmail: string | null
+    subject: string | null
+    accepted: number
+    leftOut: { name: string; reason: string }[]
+  }
 }
 
 export type NotificationInput<T extends NotificationType = NotificationType> = {
@@ -218,6 +225,10 @@ function notificationSubject(
       const p = payload as NotificationPayloads['BUYER_DISPUTE_ANSWERED']
       return `${p.supplierName} ${p.outcome === 'kept' ? 'stands by' : 'corrected'} the ${p.fieldLabel.toLowerCase()} you disputed`
     }
+    case 'EMAIL_NOT_ACCEPTED': {
+      const p = payload as NotificationPayloads['EMAIL_NOT_ACCEPTED']
+      return `${p.leftOut.length} thing${p.leftOut.length === 1 ? '' : 's'} from an email ${p.leftOut.length === 1 ? 'was' : 'were'} not taken in`
+    }
     default:
       return `arbor notification`
   }
@@ -290,6 +301,18 @@ function notificationHtml(
           ? `checked the value and says it is right${p.note ? `: &ldquo;${escapeHtml(p.note)}&rdquo;` : '.'}`
           : 'has corrected it. The original is preserved.'
       return `<p>You disputed <strong>${escapeHtml(p.fieldLabel)}</strong> for ${escapeHtml(p.period)}. <strong>${escapeHtml(p.supplierName)}</strong> ${answer}<br><a href="${appUrl}/supply-chain">View the record</a></p>`
+    }
+    case 'EMAIL_NOT_ACCEPTED': {
+      const p = payload as NotificationPayloads['EMAIL_NOT_ACCEPTED']
+      const from = p.fromEmail ? ` from ${escapeHtml(p.fromEmail)}` : ''
+      const about = p.subject ? ` (&ldquo;${escapeHtml(p.subject)}&rdquo;)` : ''
+      const items = p.leftOut
+        .map(l => `<li><strong>${escapeHtml(l.name)}</strong>: ${escapeHtml(l.reason)}</li>`)
+        .join('')
+      const kept = p.accepted
+        ? `${escapeHtml(p.accepted)} file${p.accepted === 1 ? ' was' : 's were'} taken in and ${p.accepted === 1 ? 'is' : 'are'} being read. `
+        : ''
+      return `<p>An email${from}${about} reached your upload address. ${kept}These were not taken in:</p><ul>${items}</ul><p>Nothing was sent back to the sender.<br><a href="${appUrl}/upload">Upload them yourself</a></p>`
     }
     default:
       return `<p><a href="${appUrl}">Log in to arbor</a></p>`

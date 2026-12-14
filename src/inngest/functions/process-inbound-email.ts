@@ -1,16 +1,24 @@
 import { inngest } from '@/inngest/client'
 import { prisma } from '@/lib/prisma'
 import { getSystemUser } from '@/lib/layer2/system-actor'
-import { storeDocumentBytes } from '@/lib/storage'
-import { selectInboundAttachments, type RawInboundAttachment } from '@/lib/upload/inbound-attachments'
-import { DOCUMENT_MAX_BYTES, MAX_INBOUND_ATTACHMENTS } from '@/lib/constants'
-import { sha256Hex } from '@/lib/upload/content-hash'
-import { earlierCopy } from '@/lib/document-quota'
+import { removeStoredDocument } from '@/lib/storage'
+import { createDocumentWithinQuota, UploadQuotaError } from '@/lib/document-quota'
+import { sendNotification } from '@/lib/notifications'
+import type { LeftOut } from '@/lib/upload/inbound-email'
 
-// process an inbound email forwarded by the email provider (Postmark /
-// SendGrid inbound parse). Attachments become Document records and are sent
-// through the standard extraction pipeline. Unknown tokens are silently dropped
-// to prevent enumeration.
+// What an email brought in becomes documents (refocus 4E.12). The webhook has
+// already judged and stored the files (src/app/api/inbound-email); here each
+// becomes a Document within the upload allowance, checked for a repeat, and is
+// read as "Let Arbor decide". Whatever was left out, by the email check or the
+// allowance, is told to the organisation's own users, inside Arbor and by email.
+// Nothing goes back to the sender: the address can be faked.
+interface StoredFile {
+  path: string
+  name: string
+  type: string
+  contentHash: string
+}
+
 export const processInboundEmailFunction = inngest.createFunction(
   {
     id: 'process-inbound-email',
@@ -19,64 +27,57 @@ export const processInboundEmailFunction = inngest.createFunction(
     triggers: [{ event: 'email/inbound' }],
   },
   async ({ event, step }) => {
-    const { entityToken, attachments } = event.data as {
-      entityToken: string
+    const { entityId, fromEmail, subject, files, refused } = event.data as {
+      entityId: string
       fromEmail?: string
-      attachments: RawInboundAttachment[]
+      subject?: string
+      files: StoredFile[]
+      refused: LeftOut[]
     }
 
-    const entity = await step.run('resolve-entity', async () =>
-      prisma.entity.findUnique({
-        where: { uploadEmailToken: entityToken },
-        select: { id: true, legalName: true },
-      }),
+    const entity = await step.run('find-organisation', () =>
+      prisma.entity.findUnique({ where: { id: entityId }, select: { id: true, legalName: true } }),
     )
-    if (!entity) return { dropped: true, reason: 'unknown_token' }
+    if (!entity) return { dropped: true, reason: 'organisation removed' }
 
-    // The provider's declared contentType is attacker-controlled, so validate by
-    // magic bytes and cap size/count before storing anything (same as the browser
-    // upload path). Rejected attachments are simply dropped.
-    const accepted = selectInboundAttachments(attachments ?? [], {
-      maxCount: MAX_INBOUND_ATTACHMENTS,
-      maxBytes: DOCUMENT_MAX_BYTES,
-    })
-
-    // The email has no human to pick a document type; default to OTHER and let
-    // the reviewer reclassify. Each attachment is a separate document + job.
-    const created: string[] = []
-    for (let i = 0; i < accepted.length; i++) {
-      const att = accepted[i]
-
-      const docId = await step.run(`store-attachment-${i}`, async () => {
+    const leftOut: LeftOut[] = [...(refused ?? [])]
+    let accepted = 0
+    for (let i = 0; i < (files ?? []).length; i++) {
+      const f = files[i]
+      const outcome = await step.run(`register-${i}`, async () => {
         const systemUser = await getSystemUser(entity.id)
-        // Private bucket (bearer-token retrieval) — never public blob storage.
-        const { url } = await storeDocumentBytes(att.bytes, entity.id, att.type)
-        // Nobody to ask by email (refocus 4E.9): kept, and marked as a repeat
-        // so the review page says so.
-        const contentHash = sha256Hex(att.bytes)
-        const earlier = await earlierCopy(prisma, entity.id, contentHash)
-        const doc = await prisma.document.create({
-          data: {
-            entityId: entity.id,
-            fileName: att.name,
-            fileType: att.type,
-            documentType: 'OTHER',
-            blobUrl: url,
-            submittedById: systemUser.id,
-            status: 'PENDING',
-            contentHash,
-            repeatOf: earlier?.id ?? null,
-          },
-          select: { id: true },
-        })
-        return doc.id
+        try {
+          // The same allowance as an upload; nobody to ask about a repeat, so
+          // it is kept and marked (refocus 4E.9), and the review page says so.
+          const doc = await createDocumentWithinQuota(
+            {
+              entityId: entity.id,
+              fileName: f.name,
+              fileType: f.type,
+              documentType: 'OTHER',
+              blobUrl: f.path,
+              submittedById: systemUser.id,
+              status: 'PENDING',
+            },
+            {},
+            { contentHash: f.contentHash, allowRepeat: true },
+          )
+          return { documentId: doc.id }
+        } catch (e) {
+          if (!(e instanceof UploadQuotaError)) throw e
+          await removeStoredDocument(f.path).catch(() => {})
+          return { refused: e.message }
+        }
       })
-      created.push(docId)
-
-      await step.sendEvent(`extract-${i}`, {
+      if ('refused' in outcome) {
+        leftOut.push({ name: f.name, reason: outcome.refused })
+        continue
+      }
+      accepted++
+      await step.sendEvent(`read-${i}`, {
         name: 'document/uploaded',
         data: {
-          documentId: docId,
+          documentId: outcome.documentId,
           entityId: entity.id,
           entityName: entity.legalName,
           documentType: 'OTHER',
@@ -84,6 +85,16 @@ export const processInboundEmailFunction = inngest.createFunction(
       })
     }
 
-    return { entityId: entity.id, documentsCreated: created.length }
+    if (leftOut.length > 0) {
+      await step.run('tell-the-organisation', () =>
+        sendNotification({
+          entityId: entity.id,
+          type: 'EMAIL_NOT_ACCEPTED',
+          payload: { fromEmail: fromEmail ?? null, subject: subject ?? null, accepted, leftOut },
+        }),
+      )
+    }
+
+    return { entityId: entity.id, documentsCreated: accepted, leftOut: leftOut.length }
   },
 )
