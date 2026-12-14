@@ -4,7 +4,7 @@ import { resolveUnit } from '@/lib/layer2/canonical-measurement'
 import { documentPeriod, NUMERIC_FIELDS } from '@/lib/review/review-policy'
 import { evaluateAdmissibility } from '@/lib/extraction/admissibility'
 import { DOCUMENT_FIELD_DEFINITIONS } from '@/lib/extraction/field-definitions'
-import { CROSS_VALIDATION_RULES } from '@/lib/validation/cross-validation'
+import { CROSS_RULES } from '@/lib/validation/cross-validation'
 import { sniffFileType } from '@/lib/upload/sniff'
 import { selectInboundAttachments } from '@/lib/upload/inbound-attachments'
 import { findDuplicates } from '@/lib/layer2/duplicate-check'
@@ -68,11 +68,8 @@ test('probes', () => {
   say('## types whose definition has no storable field')
   for (const [t, defs] of Object.entries(DOCUMENT_FIELD_DEFINITIONS)) if (!defs.some(d => NUMERIC_FIELDS.has(d.name))) say(t)
 
-  say('## cross-validation rules that can never fire (a side names a field nothing stores)')
-  for (const r of CROSS_VALIDATION_RULES) {
-    const dead = [[r.docTypeA, r.fieldA], [r.docTypeB, r.fieldB]].filter(([t, f]) => !NUMERIC_FIELDS.has(f) || !(DOCUMENT_FIELD_DEFINITIONS[t] ?? []).some(d => d.name === f))
-    say(`${dead.length ? 'DEAD' : 'live'} ${r.docTypeA}.${r.fieldA} vs ${r.docTypeB}.${r.fieldB}${dead.length ? '  missing: ' + dead.map(d => d.join('.')).join(', ') : ''}`)
-  }
+  say('## cross-validation rules (rebuilt in refocus 4F.2 on stored lines, references and periods; each has a test that fires)')
+  for (const [rule, what] of Object.entries(CROSS_RULES)) say(`${rule}: ${what}`)
 
   say('## ingestion gate')
   const b64 = (s: string) => Buffer.from(s, 'latin1').toString('base64')

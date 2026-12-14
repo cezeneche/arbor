@@ -716,8 +716,20 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Where they run.** Reading-time results show on the review page before saving. After saving, `runInsideChecks` raises every problem as a routed ValidationFlag on the record it is about. Flags only: no figure is written or changed.
     - **Tests:** a passing and a failing example for each check, from cases 02, 06, 08, 27 and 31. Against a real Postgres, 10^30 kWh gets a critical flag, routed to a person, the figure stays as saved, and a retry adds nothing.
     - **Free test set:** case 02's lines, amounts and mixed-unit weights add up, and cases 06 and 08's readings agree. The check flags six bills whose printed readings do not give their consumption, and each flag is true: the generator reuses one previous reading (07, 29, 31, 32, 35), and case 27 runs backwards. Scores unchanged: 18 of 24, 254 of 254, stored 192.
-- [ ] **4F.2 Checks between documents** (M, after 4E.5). Rebuild `src/lib/validation/cross-validation.ts` on events and products. Several rules compare names nothing stores, such as `total_quantity`, and some compare a weight with a quantity that may be a count.
+- [x] **4F.2 Checks between documents** (M, after 4E.5). Rebuild `src/lib/validation/cross-validation.ts` on events and products. Several rules compare names nothing stores, such as `total_quantity`, and some compare a weight with a quantity that may be a count.
   - Done when: every rule has a test that fires, rules that cannot fire are gone, and each user sees plain words.
+  - Evidence (14 Dec 2026): `src/lib/validation/cross-validation.ts` was rebuilt on what is stored.
+    - **What it compares.** Line figures by product: each line's event, its `line_description`, and a person's product joins. The references documents give each other, as facts. The periods bills cover. Only documents that name each other are compared, product by product and in the same unit, so monthly deliveries of one product are never set against each other.
+    - **The five rules** (`CROSS_RULES`, each with a test that fires and one that passes):
+      - an invoice, delivery note or intake record has no more than the order it names asked for;
+      - an intake record agrees with the delivery note it names;
+      - an intake record agrees with the invoice it names;
+      - renewable certificates cover no more than the bills for their whole period, judged only when the bills cover it;
+      - a bill of lading's gross weight is no more than the freight charged for its container.
+    - **Removed: the eleven old rules.** Eight compared names nothing stores (`total_quantity`, `total_input_quantity`), so they could never fire. One set a yearly certificate against a single month's bill. The other two compared unrelated documents of a kind.
+    - **Messages are plain words**, e.g. "Invoice BCB/10293 has 2,600 kg of Bright steel bar 60mm EN8, more than order MPE-PO-5521 asked for (2,400 kg)." References match as written, whatever the spacing and punctuation.
+    - **Against a real Postgres, through the confirm write:** such an invoice is flagged on both documents, routed to a person, recorded once, and adds nothing when run again. An invoice naming another order is not compared.
+    - **Free test set unchanged** (18 of 24, 254 of 254, stored 192). Each case is judged in an empty store, so no pair meets there.
 - [ ] **4F.3 Keep the physical checks working without the brain** (M). `src/lib/constraints/run-constraint-validation.ts` runs on every confirmation and is silent when `brain/` is down. Move these simple rules into TypeScript with identical results first; then saving no longer needs the brain.
   - Done when: both give the same answers on the same inputs, and the checks run with the brain off.
 - [ ] **4F.4 Highlight the source** (L, after 4B.4, 4D.5). Page and box, sheet and cell, path, or line, shown in review.
