@@ -623,11 +623,12 @@ Each item is its own pull request. First search for every import, route caller, 
 
 ### 4E. Organise and sort (sprints 13–15)
 
-- [ ] **4E.1 Line items** (L, after 4C.5, 4C.6). Read them, show them as a table in review, correct them row by row, and store each with its source.
+- [x] **4E.1 Line items** (L, after 4C.5, 4C.6). Read them, show them as a table in review, correct them row by row, and store each with its source.
   - Done when:
     - cases 03 and 10 store every line;
     - case 14 does too, once scans are read (4D);
     - delivery spreadsheets store every row.
+  - Evidence (14 Dec 2026): `src/lib/layer2/confirm/lines.ts`. The lines the reader finds are shown as a table in review (`LineItemsTable.tsx`): each row corrected on its own, rows added or removed. On saving, each line is its own event (a delivery line, an invoice line, a purchase), its description a fact and its quantity a figure, with the text of its own row as its source; a line changed or added by the person is Declared. A line with a problem is named and fixed before saving. A purchase order's lines are stored as `quantity_ordered`, never added to what arrived; a bill of materials keeps its line quantities as text (a recipe, not activity). The same document read again replaces its lines one for one, and "Finish organising" gives an older document its lines (4C.7). Free test set: **15 → 18 of 24 right after one Save**, cases 03 (4 lines), 10 (3) and 14 (2, scanned) storing every line; stored values 166 → 187; every returned value right. Against a real Postgres: case 03's four lines are stored with their rows as source, a corrected copy replaces them one for one, and the chain verifies. Delivery spreadsheets store every row (4B.6).
 - [ ] **4E.2 Supplier emissions statements** (S, after 4C.6). This is reading a document type, not calculating.
   - Done when: case 05 stores its emissions as declared figures, never as calculated ones.
 - [ ] **4E.3 Match supplier names inside documents** (M, after 4C.6). Use the existing entity resolution, in this order:

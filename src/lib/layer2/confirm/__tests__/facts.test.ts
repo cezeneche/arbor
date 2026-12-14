@@ -22,7 +22,7 @@ describe('howStored: no silent loss (4C.6)', () => {
   )
 
   it.each(rows)('%s.%s is accounted for', (_, __, how) => {
-    expect(['figure', 'fact', 'not stored']).toContain(how.as)
+    expect(['figure', 'fact', 'lines', 'not stored']).toContain(how.as)
     if (how.as === 'fact') expect(['TEXT', 'DATE', 'IDENTIFIER', 'CODE']).toContain(how.valueType)
     if (how.as === 'not stored') expect(how.reason.length).toBeGreaterThan(10)
   })
@@ -47,7 +47,7 @@ describe('howStored: no silent loss (4C.6)', () => {
     ['period_start', 'DATE'],
     ['supplier_name', 'TEXT'],
     ['vintage_year', 'TEXT'],
-    ['line_items', 'TEXT'],
+    ['line_items', 'lines'],
   ])('%s is stored as %s', (name, expected) => {
     const how = howStored(name)
     expect(how.as === 'fact' ? how.valueType : how.as).toBe(expected)

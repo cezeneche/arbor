@@ -14,6 +14,7 @@ import { runSerializable } from '@/lib/layer2/serializable'
 import { documentPeriod } from '@/lib/review/review-policy'
 import { documentIdentity, isCertificateIdentity } from '@/lib/layer2/confirm/identity'
 import { factsFromConfirmed } from '@/lib/layer2/confirm/facts'
+import { parseLineItems, planLineItems } from '@/lib/layer2/confirm/lines'
 import { AlreadyOrganised, NotOrganisable, writeOrganisation } from '@/lib/layer2/confirm/organise'
 import { TypedRecordError } from '@/lib/layer2/typed-writer'
 import { tableKindOf } from '@/lib/sheets/read-sheet'
@@ -93,7 +94,22 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     ),
     documentTier,
   })
-  if (facts.length === 0) {
+  // Its lines too (refocus 4E.1): a document saved before lines were kept gains them.
+  const readLineField = (job?.extractedFields ?? []).find(f => f.fieldName === 'line_items')
+  const lines = planLineItems({
+    documentType: document.documentType,
+    documentId,
+    identity: identity?.identity ?? null,
+    lines: parseLineItems(confirmed.get('line_items')),
+    readLines: parseLineItems(readLineField?.rawValue),
+    source: readLineField?.sourceText ?? null,
+    period: own ? { start: own.periodStart, end: own.periodEnd } : period,
+    documentTier,
+  })
+  if (lines.problems.length > 0) {
+    return err(lines.problems.map(p => p.why).join(' '), 'FIELD_VALIDATION_ERROR', 400)
+  }
+  if (facts.length === 0 && lines.groups.length === 0) {
     return err('There is nothing to organise: fill in at least one value.', 'NOTHING_TO_ORGANISE', 400)
   }
 
@@ -106,6 +122,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         identity,
         facts,
         period,
+        lines: lines.groups,
       }),
     )
     return ok({ eventId, facts: facts.length })

@@ -38,6 +38,30 @@ export interface SeedDefinition {
 const SPEC = 'Arbor Admissibility Spec v1.0'
 
 export const SEED_DEFINITIONS: SeedDefinition[] = [
+  // LOGISTICS, added with line items (refocus 4E.1)
+  {
+    fieldName: 'quantity',
+    domain: 'LOGISTICS',
+    label: 'Goods delivered',
+    definition: 'How much of one line of goods a delivery note says was delivered.',
+    boundary:
+      'Includes the quantity on the delivery note for that line, in the unit it is given in. Excludes goods ordered but not yet delivered and goods sent back on arrival; packaging is excluded only where the note lists it on its own line.',
+    canonicalUnit: 'kg',
+    admissibility: 'COMPULSORY',
+    sourceStandard: SPEC,
+  },
+  // MATERIALS, added with line items (refocus 4E.1)
+  {
+    fieldName: 'quantity_ordered',
+    domain: 'MATERIALS',
+    label: 'Quantity ordered',
+    definition: 'How much of one line of goods was ordered, as the purchase order states it.',
+    boundary:
+      'Includes the quantity on the order as raised or as changed by the person. Excludes what was delivered, which is counted from delivery notes and goods-in records, so an order is never added to what arrived.',
+    canonicalUnit: null,
+    admissibility: 'OPTIONAL',
+    sourceStandard: SPEC,
+  },
   // ENERGY
   {
     fieldName: 'total_consumption_kwh',
@@ -726,9 +750,25 @@ export const FACT_DEFINITIONS: FactDefinition[] = [
     definition: 'Any limits on the work the report says it had.',
   },
   {
+    fieldName: 'line_description',
+    label: 'Line',
+    definition: 'What one line of the document is for, as the document describes it.',
+  },
+  {
     fieldName: 'line_items',
     label: 'Lines',
-    definition: 'The lines of the document, kept as written until each is read on its own.',
+    definition:
+      'The lines of the document. Each is saved as its own line, with its description and quantity.',
+  },
+  {
+    fieldName: 'line_quantity',
+    label: 'Quantity on the line',
+    definition: 'How much one line lists, as written. Kept as text where the line is not goods moving.',
+  },
+  {
+    fieldName: 'line_unit_price',
+    label: 'Price per unit',
+    definition: 'The price of one unit on this line, as printed. Not converted.',
   },
   {
     fieldName: 'log_or_batch_reference',

@@ -134,7 +134,12 @@ it.each([
 ])('saves a %s with every compulsory value as a fact', async (type, values) => {
   const documentId = await save(type, values)
   const facts = await prisma.fact.findMany({ where: { documentId, isActive: true } })
-  expect(facts.map(f => f.name).sort()).toEqual(Object.keys(values).sort())
+  // Lines are stored as their own events (4E.1), not as one block of text.
+  expect(facts.map(f => f.name).sort()).toEqual(
+    Object.keys(values)
+      .filter(k => k !== 'line_items')
+      .sort(),
+  )
   expect(facts.every(f => f.trustTier === 'A' && f.sourceText)).toBe(true)
   expect(await prisma.event.count({ where: { documentId, isActive: true } })).toBe(1)
 })

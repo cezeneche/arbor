@@ -18,6 +18,7 @@ import { DOCUMENT_FIELD_DEFINITIONS } from '@/lib/extraction/field-definitions'
 import { DOMAIN_BY_DOCUMENT_TYPE } from '@/lib/constants'
 import { docTypeToDomain } from '@/lib/layer3/compulsory-fields'
 import { NUMERIC_FIELDS } from '@/lib/review/review-policy'
+import { LINE_FIGURE } from '@/lib/layer2/confirm/lines'
 
 /** Every (fieldName, domain) pair a confirmed document can write to the store. */
 function storablePairs(): { documentType: string; fieldName: string; domain: string }[] {
@@ -28,6 +29,10 @@ function storablePairs(): { documentType: string; fieldName: string; domain: str
     const domain = DOMAIN_BY_DOCUMENT_TYPE[documentType]
     if (!domain) continue
     for (const f of fields) {
+      // A goods document's lines are stored as figures too (refocus 4E.1).
+      if (f.name === 'line_items' && LINE_FIGURE[documentType]) {
+        pairs.push({ documentType, fieldName: LINE_FIGURE[documentType], domain })
+      }
       if (!NUMERIC_FIELDS.has(f.name)) continue
       pairs.push({ documentType, fieldName: f.name, domain })
     }

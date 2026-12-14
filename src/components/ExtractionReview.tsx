@@ -1,5 +1,7 @@
 'use client'
 
+import { LineItemsTable } from './LineItemsTable'
+import { LINE_FIGURE, parseLineItems } from '@/lib/layer2/confirm/lines'
 import { CbamResumeHandoff, type HandoffState } from './CbamResumeHandoff'
 import { CbamHandoffInputs } from './CbamHandoffInputs'
 import { reviewTier } from '@/lib/layer2/review-tier'
@@ -234,7 +236,10 @@ export function ExtractionReview({
       return
     }
     const withValues = fields.filter(f => values[f.fieldName])
-    const hasFigures = withValues.some(f => isRecordProducingField(f.fieldName))
+    // Line quantities on a goods document are figures too (refocus 4E.1).
+    const hasFigures =
+      withValues.some(f => isRecordProducingField(f.fieldName)) ||
+      (Boolean(LINE_FIGURE[document.documentType]) && parseLineItems(values.line_items).some(l => l.quantity))
 
     // Figures need the dates they cover. A document with none (a certificate,
     // a delivery note) is saved by its other values (refocus 4C.5).
@@ -464,8 +469,9 @@ export function ExtractionReview({
           border: `1px solid ${colours.border}`,
           borderRadius: '6px',
           padding: spacing[2],
-          // Closes a short last row rather than leaving half of it empty.
-          gridColumn: spansRow ? '1 / -1' : undefined,
+          // Closes a short last row rather than leaving half of it empty. The
+          // lines table takes the whole width.
+          gridColumn: spansRow || field.fieldName === 'line_items' ? '1 / -1' : undefined,
         }}
       >
         <div
@@ -492,14 +498,22 @@ export function ExtractionReview({
           </span>
         </div>
 
-        <input
-          id={field.id}
-          type="text"
-          value={values[field.fieldName] ?? ''}
-          onChange={e => setValues(prev => ({ ...prev, [field.fieldName]: e.target.value }))}
-          placeholder={isMissing ? 'Not found in document' : undefined}
-          style={inputStyle()}
-        />
+        {field.fieldName === 'line_items' ? (
+          <LineItemsTable
+            id={field.id}
+            value={values[field.fieldName] || '[]'}
+            onChange={v => setValues(prev => ({ ...prev, [field.fieldName]: v }))}
+          />
+        ) : (
+          <input
+            id={field.id}
+            type="text"
+            value={values[field.fieldName] ?? ''}
+            onChange={e => setValues(prev => ({ ...prev, [field.fieldName]: e.target.value }))}
+            placeholder={isMissing ? 'Not found in document' : undefined}
+            style={inputStyle()}
+          />
+        )}
 
         {unitUnknown(field) && (
           <label style={{ display: 'block', marginTop: spacing[1] }}>

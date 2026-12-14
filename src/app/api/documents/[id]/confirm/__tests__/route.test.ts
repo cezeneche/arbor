@@ -33,6 +33,7 @@ const calls = {
   tierInput: null as Row | null,
   events: [] as Row[],
   facts: [] as Row[],
+  lines: [] as Row[],
 }
 
 let tier: 'A' | 'B' = 'B'
@@ -77,6 +78,14 @@ jest.mock('@/lib/layer2/typed-writer', () => ({
   writeFactWithAuditEntry: async (_tx: unknown, fact: Row) => {
     calls.facts.push(fact)
     return { factId: `fct-${calls.facts.length}`, hash: 'h' }
+  },
+  writeEventGroup: async (_tx: unknown, group: { records: Row[] }) => {
+    calls.lines.push(group)
+    return {
+      eventId: `line-${calls.lines.length}`,
+      factIds: [],
+      recordIds: group.records.map(() => 'line-rec'),
+    }
   },
 }))
 jest.mock('@/lib/layer2/audit-append', () => ({
@@ -174,6 +183,7 @@ beforeEach(() => {
   calls.tierInput = null
   calls.events = []
   calls.facts = []
+  calls.lines = []
   state.sameIdentity = []
   tier = 'B'
 })
@@ -679,4 +689,58 @@ it('never saves anything from a spreadsheet as Verified, whatever review would s
   await confirm({ fields: [kwh()], context: [{ fieldName: 'invoice_number', confirmedValue: 'X1' }] })
   expect(calls.written[0]).toMatchObject({ trustTier: 'B' })
   expect(calls.facts.every(f => f.trustTier === 'B')).toBe(true)
+})
+
+// Refocus 4E.1: each line of a goods document saved as its own event.
+describe('line items', () => {
+  const delivery = (lines: unknown) =>
+    electricityBill({
+      documentType: 'DELIVERY_NOTE',
+      extractionJobs: [
+        {
+          completedAt: new Date(),
+          extractedFields: [
+            {
+              fieldName: 'line_items',
+              rawValue: JSON.stringify(lines),
+              sourceText: 'Item | Qty | Unit\nTube 76.1x3.2 | 3.9 | tonnes\nTube 48.3x3.2 | 4,120 | kg',
+              confidenceScore: 0.9,
+            },
+          ],
+        },
+      ],
+    })
+  const LINES = [
+    { description: 'Tube 76.1x3.2', quantity: '3.9', unit: 'tonnes' },
+    { description: 'Tube 48.3x3.2', quantity: '4,120', unit: 'kg' },
+  ]
+  const context = (lines: unknown) => [
+    { fieldName: 'delivery_note_reference', confirmedValue: '88340' },
+    { fieldName: 'delivery_date', confirmedValue: '02 Apr 2026' },
+    { fieldName: 'line_items', confirmedValue: JSON.stringify(lines) },
+  ]
+
+  it('saves every line as its own event with its quantity, and no block of line text', async () => {
+    state.document = delivery(LINES)
+    tier = 'A'
+    const { status } = await confirm({ fields: [], context: context(LINES) })
+    expect(status).toBe(200)
+    expect(calls.lines).toHaveLength(2)
+    expect((calls.lines[1] as { records: Row[] }).records[0]).toMatchObject({
+      fieldName: 'quantity',
+      value: 4120,
+      unit: 'kg',
+      trustTier: 'A',
+    })
+    expect(calls.facts.map(f => f.name)).not.toContain('line_items')
+  })
+
+  it('refuses a line it cannot save, saying which, before anything is written', async () => {
+    state.document = delivery(LINES)
+    const bad = [{ description: 'Tube', quantity: 'lots', unit: 'kg' }]
+    const { status, body } = await confirm({ fields: [], context: context(bad) })
+    expect(status).toBe(400)
+    expect(body.error).toBe('Line 1: the quantity "lots" is not a number.')
+    expect(calls.lines).toEqual([])
+  })
 })
