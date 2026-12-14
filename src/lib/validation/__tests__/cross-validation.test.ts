@@ -1,133 +1,202 @@
-import { crossValidate, periodsOverlap, unitsComparable } from '../cross-validation'
+// Refocus 4F.2: checks between documents, rebuilt on what is stored: line
+// figures by product (events), the references documents give each other
+// (facts), and the periods bills cover. Every rule fires in a test; each result
+// is in plain words; a rule that compared names nothing stores is gone.
+import { crossFindings, sameReference, type DocView } from '../cross-validation'
 
-const baseInput = {
-  entityId: 'ent_001',
-  documentAId: 'doc_a',
-  documentBId: 'doc_b',
-  fieldName: 'shipment_weight',
-}
+const view = (over: Partial<DocView> & Pick<DocView, 'id' | 'type'>): DocView => ({
+  fileName: `${over.id}.pdf`,
+  refs: {},
+  lines: [],
+  figures: [],
+  ...over,
+})
+const line = (recordId: string, productId: string, productName: string, value: number, unit = 'kg') => ({
+  recordId,
+  productId,
+  productName,
+  value,
+  unit,
+})
+const MAR = { periodStart: new Date('2026-03-01T00:00:00Z'), periodEnd: new Date('2026-03-31T00:00:00Z') }
+const fig = (recordId: string, fieldName: string, value: number, unit: string, period = MAR) => ({
+  recordId,
+  fieldName,
+  value,
+  unit,
+  ...period,
+})
 
-describe('crossValidate  -  pure function', () => {
-  it('passes when values are within tolerance', () => {
-    const result = crossValidate({ ...baseInput, valueA: 1000, valueB: 1010, tolerancePercent: 2 })
-    expect(result.passed).toBe(true)
-    expect(result.discrepancyPercent).toBeCloseTo(1, 1)
+const order = view({
+  id: 'po',
+  type: 'PURCHASE_ORDER',
+  refs: { po_number: 'MPE-PO-5521' },
+  lines: [line('po1', 'bar', 'Bright steel bar', 2400), line('po2', 'flat', 'Flat 50x10', 1850)],
+})
+const invoice = (bar: number) =>
+  view({
+    id: 'inv',
+    type: 'SUPPLIER_INVOICE',
+    refs: { invoice_number: 'BCB/10293', purchase_order_reference: 'MPE PO 5521' },
+    lines: [line('i1', 'bar', 'Bright steel bar', bar), line('i2', 'flat', 'Flat 50x10', 1850)],
   })
 
-  it('fails when values exceed tolerance', () => {
-    const result = crossValidate({ ...baseInput, valueA: 1000, valueB: 1050, tolerancePercent: 2 })
-    expect(result.passed).toBe(false)
-    expect(result.discrepancyPercent).toBeCloseTo(4.76, 1)
+describe('what was ordered', () => {
+  it('an invoice within its order passes, product by product', () => {
+    const found = crossFindings(invoice(2400), [order])
+    expect(found.map(f => f.passed)).toEqual([true, true])
   })
 
-  it('passes when both values are exactly zero', () => {
-    const result = crossValidate({ ...baseInput, valueA: 0, valueB: 0, tolerancePercent: 0 })
-    expect(result.passed).toBe(true)
-    expect(result.discrepancyPercent).toBe(0)
-    expect(result.message).toContain('Both values are zero')
+  it('an invoice for more than was ordered fires, in plain words, whichever arrives first', () => {
+    const late = crossFindings(invoice(2600), [order]).filter(f => !f.passed)
+    expect(late).toEqual([
+      expect.objectContaining({
+        rule: 'ordered',
+        documentAId: 'inv',
+        documentBId: 'po',
+        recordIds: ['i1', 'po1'],
+        message:
+          'Invoice BCB/10293 has 2,600 kg of Bright steel bar, more than order MPE-PO-5521 asked for (2,400 kg).',
+      }),
+    ])
+    // The order saved after the invoice finds the same thing.
+    const early = crossFindings(order, [invoice(2600)]).filter(f => !f.passed)
+    expect(early.map(f => f.message)).toEqual([late[0].message])
   })
 
-  it('fails at exactly tolerance + epsilon', () => {
-    const result = crossValidate({ ...baseInput, valueA: 100, valueB: 103, tolerancePercent: 2 })
-    expect(result.passed).toBe(false)
-  })
-
-  it('passes at exactly tolerance', () => {
-    const result = crossValidate({ ...baseInput, valueA: 100, valueB: 102, tolerancePercent: 2 })
-    expect(result.passed).toBe(true)
-  })
-
-  it('uses the larger value as reference denominator', () => {
-    // 90 vs 100: discrepancy = |90-100| / 100 = 10%
-    const result = crossValidate({ ...baseInput, valueA: 90, valueB: 100, tolerancePercent: 5 })
-    expect(result.discrepancyPercent).toBeCloseTo(10, 5)
-    expect(result.passed).toBe(false)
-  })
-
-  it('zero-tolerance rule: any discrepancy fails (REGO vs meter read)', () => {
-    const result = crossValidate({ ...baseInput, valueA: 1000, valueB: 1001, tolerancePercent: 0 })
-    expect(result.passed).toBe(false)
-  })
-
-  it('message contains both values on failure', () => {
-    const result = crossValidate({ ...baseInput, valueA: 500, valueB: 700, tolerancePercent: 5 })
-    expect(result.message).toContain('500')
-    expect(result.message).toContain('700')
+  it('a document naming another order, or a product counted in another unit, is not compared', () => {
+    const other = { ...invoice(9999), refs: { purchase_order_reference: 'MPE-PO-1' } }
+    expect(crossFindings(other, [order])).toEqual([])
+    const counted = view({ ...invoice(0), lines: [line('i1', 'bar', 'Bright steel bar', 12, 'pcs')] })
+    expect(crossFindings(counted, [order])).toEqual([])
   })
 })
 
-describe('crossValidate — directional ceiling rules', () => {
-  const base = {
-    entityId: 'e1',
-    documentAId: 'a',
-    documentBId: 'b',
-    fieldName: 'total_consumption_kwh',
-    tolerancePercent: 0,
-    comparison: 'B_MUST_NOT_EXCEED_A' as const,
-  }
+describe('what was delivered and received', () => {
+  const note = view({
+    id: 'dn',
+    type: 'DELIVERY_NOTE',
+    refs: { delivery_note_reference: 'DN 88213-B' },
+    lines: [line('d1', 'tube', 'Welded tube', 6750)],
+  })
+  const intake = (kg: number) =>
+    view({
+      id: 'in',
+      type: 'MATERIAL_INTAKE',
+      refs: { delivery_note_reference: '88213-B' },
+      lines: [line('m1', 'tube', 'Welded tube', kg)],
+    })
 
-  // The defect: "REGO quantity must not exceed metered consumption" was written as
-  // an agreement with zero tolerance, so a certificate covering LESS than the
-  // metered consumption — the normal, correct case — failed.
-  it('passes when B is below A, which is the ordinary case', () => {
-    const result = crossValidate({ ...base, valueA: 100000, valueB: 40000 })
-    expect(result.passed).toBe(true)
-    expect(result.discrepancyPercent).toBe(0)
+  it('an intake that agrees with its delivery note passes', () => {
+    expect(crossFindings(intake(6750), [note]).map(f => f.passed)).toEqual([true])
   })
 
-  it('passes when B equals A', () => {
-    expect(crossValidate({ ...base, valueA: 100000, valueB: 100000 }).passed).toBe(true)
+  it('an intake that disagrees fires', () => {
+    expect(crossFindings(intake(6000), [note])[0]).toMatchObject({
+      rule: 'delivered',
+      passed: false,
+      message: 'Intake record received 6,000 kg of Welded tube, but delivery note DN 88213-B says 6,750 kg.',
+    })
   })
 
-  it('fails when B exceeds A — the double-counting case the rule exists for', () => {
-    const result = crossValidate({ ...base, valueA: 100000, valueB: 120000 })
-    expect(result.passed).toBe(false)
-    expect(result.message).toContain('exceeds')
-  })
-
-  it('is not symmetric — swapping the values changes the verdict', () => {
-    expect(crossValidate({ ...base, valueA: 120000, valueB: 100000 }).passed).toBe(true)
-    expect(crossValidate({ ...base, valueA: 100000, valueB: 120000 }).passed).toBe(false)
-  })
-
-  it('still agrees symmetrically under the default comparison', () => {
-    const a = crossValidate({ ...base, comparison: 'AGREE', valueA: 100, valueB: 110, tolerancePercent: 20 })
-    const b = crossValidate({ ...base, comparison: 'AGREE', valueA: 110, valueB: 100, tolerancePercent: 20 })
-    expect(a.passed).toBe(true)
-    expect(b.passed).toBe(true)
-  })
-})
-
-describe('periodsOverlap', () => {
-  const q1 = { periodStart: new Date('2026-01-01'), periodEnd: new Date('2026-03-31') }
-  const q2 = { periodStart: new Date('2026-04-01'), periodEnd: new Date('2026-06-30') }
-
-  it('is true for the same period', () => {
-    expect(periodsOverlap(q1, q1)).toBe(true)
-  })
-
-  // The defect: every accepted counterpart was compared regardless of period, so a
-  // Q1 invoice was checked against a Q4 delivery note.
-  it('is false for periods that do not touch', () => {
-    expect(periodsOverlap(q1, q2)).toBe(false)
-  })
-
-  it('is true when one period contains the other', () => {
-    const year = { periodStart: new Date('2026-01-01'), periodEnd: new Date('2026-12-31') }
-    expect(periodsOverlap(q1, year)).toBe(true)
-    expect(periodsOverlap(year, q1)).toBe(true)
-  })
-
-  it('is true when periods share a single boundary day', () => {
-    const touching = { periodStart: new Date('2026-03-31'), periodEnd: new Date('2026-05-31') }
-    expect(periodsOverlap(q1, touching)).toBe(true)
+  it('an intake against the invoice it names', () => {
+    const inv = view({
+      id: 'inv',
+      type: 'SUPPLIER_INVOICE',
+      refs: { invoice_number: 'BMB-26-0917' },
+      lines: [line('i1', 'tube', 'Welded tube', 6750)],
+    })
+    const rec = view({
+      id: 'in',
+      type: 'MATERIAL_INTAKE',
+      refs: { supplier_invoice_reference: 'BMB-26-0917' },
+      lines: [line('m1', 'tube', 'Welded tube', 7500)],
+    })
+    expect(crossFindings(rec, [inv])[0]).toMatchObject({ rule: 'invoiced', passed: false })
   })
 })
 
-describe('unitsComparable', () => {
-  it('compares only like with like', () => {
-    expect(unitsComparable('mj', 'MJ')).toBe(true)
-    expect(unitsComparable(' kg ', 'kg')).toBe(true)
-    expect(unitsComparable('mj', 'kg')).toBe(false)
+describe('renewable certificates against the bills', () => {
+  const bill = (id: string, kwh: number, start: string, end: string) =>
+    view({
+      id,
+      type: 'ELECTRICITY_BILL',
+      figures: [
+        fig(id, 'total_consumption_kwh', kwh * 3.6, 'mj', {
+          periodStart: new Date(start),
+          periodEnd: new Date(end),
+        }),
+      ],
+    })
+  const cert = (mwh: number) =>
+    view({
+      id: 'rego',
+      type: 'RENEWABLE_CERTIFICATE',
+      refs: { certificate_number: 'R01234' },
+      figures: [
+        fig('c1', 'quantity_mwh', mwh * 3600, 'mj', {
+          periodStart: new Date('2026-01-01T00:00:00Z'),
+          periodEnd: new Date('2026-02-28T00:00:00Z'),
+        }),
+      ],
+    })
+  const bills = [
+    bill('jan', 40000, '2026-01-01T00:00:00Z', '2026-01-31T00:00:00Z'),
+    bill('feb', 35000, '2026-02-01T00:00:00Z', '2026-02-28T00:00:00Z'),
+  ]
+
+  it('a certificate within what the bills show was used passes', () => {
+    expect(crossFindings(cert(60), bills).map(f => f.passed)).toEqual([true])
   })
+
+  it('a certificate covering more than was used fires', () => {
+    expect(crossFindings(cert(80), bills)[0]).toMatchObject({
+      rule: 'certificate',
+      passed: false,
+      recordIds: ['c1', 'jan', 'feb'],
+      message:
+        'Certificate R01234 covers 80,000 kWh for 1 Jan 2026 to 28 Feb 2026, more than the 75,000 kWh the bills for that time show was used.',
+    })
+  })
+
+  it('is not judged when the bills do not cover the whole period', () => {
+    expect(crossFindings(cert(80), [bills[0]])).toEqual([])
+  })
+})
+
+describe('freight and the bill of lading', () => {
+  const freight = view({
+    id: 'fr',
+    type: 'FREIGHT_INVOICE',
+    refs: { invoice_number: 'TAF-30077', container_reference: 'TCLU 448812-0' },
+    figures: [fig('f1', 'shipment_weight', 12480, 'kg')],
+  })
+  const lading = (kg: number) =>
+    view({
+      id: 'bl',
+      type: 'BILL_OF_LADING',
+      refs: { bill_of_lading_number: 'MSKU-1', container_numbers: 'TCLU4488120, MSCU1234567' },
+      figures: [fig('b1', 'gross_weight', kg, 'kg')],
+    })
+
+  it('a gross weight within the chargeable weight passes', () => {
+    expect(crossFindings(lading(12000), [freight]).map(f => f.passed)).toEqual([true])
+  })
+
+  it('a gross weight above the chargeable weight fires', () => {
+    expect(crossFindings(freight, [lading(14000)])[0]).toMatchObject({
+      rule: 'freight',
+      passed: false,
+      message:
+        'Bill of lading MSKU-1 gives a gross weight of 14,000 kg, more than the 12,480 kg charged on freight invoice TAF-30077.',
+    })
+  })
+})
+
+it('references match as written, whatever the spacing and punctuation', () => {
+  expect(sameReference('MPE-PO-5521', 'mpe po 5521')).toBe(true)
+  expect(sameReference('DN 88213-B', '88213-B')).toBe(true)
+  expect(sameReference('TCLU4488120, MSCU1234567', 'TCLU 448812-0')).toBe(true)
+  expect(sameReference('MPE-PO-5521', 'MPE-PO-552')).toBe(false)
+  expect(sameReference('', '')).toBe(false)
 })

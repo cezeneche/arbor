@@ -43,9 +43,7 @@ export async function afterConfirm(c: CommittedConfirmation): Promise<CbamHandof
 
   // Cross-validation runs after commit — it reads accepted records and writes CV results.
   // Failures here do not roll back the confirmation (warnings only, not blocking).
-  await runCrossValidation(c.entityId, c.documentId, c.documentType).catch(e =>
-    log('confirm: runCrossValidation failed', e),
-  )
+  await runCrossValidation(c.entityId, c.documentId).catch(e => log('confirm: runCrossValidation failed', e))
 
   // algebraic-constraint intake flagging: raise non-blocking
   // ValidationFlags for physically impossible / fraudulent records (mass

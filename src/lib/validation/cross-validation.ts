@@ -1,321 +1,546 @@
-// crossValidate is Layer 2 (pure function  -  no DB reads, no side effects).
-// runCrossValidation is Layer 1 (reads DB, raises flags).
-
+// Checks between documents (refocus 4F.2), rebuilt on what Arbor stores:
+// - line figures by product (each line is an event with its product, 4E.1/4E.4);
+// - the references documents give each other (facts: an order number on an
+//   invoice, a delivery note number on an intake record);
+// - the periods bills cover.
+// Only documents that name each other are compared, product by product and in
+// the same unit, so monthly deliveries of one product are never set against
+// each other. Validation only: results are flags, never figures.
+//
+// crossFindings is pure. runCrossValidation reads the database and raises flags.
 import { prisma } from '@/lib/prisma'
 import { stampFlagOwnership } from '@/lib/stewardship/route-flags'
-import type { DocumentType } from '@prisma/client'
+import { partyNameKey } from '@/lib/parties/match'
 
-/** How two figures are meant to relate.
- *
- *  AGREE is the ordinary case: they describe the same quantity and should match
- *  within a tolerance. B_MUST_NOT_EXCEED_A is a ceiling, not an agreement — a
- *  renewable certificate may cover less consumption than was metered, and usually
- *  does; what it must never do is cover more. Expressing that as AGREE with a zero
- *  tolerance made any certificate below consumption fail, which is the normal,
- *  correct state of affairs. */
-export type CrossValidationComparison = 'AGREE' | 'B_MUST_NOT_EXCEED_A'
+export interface DocLine {
+  recordId: string
+  productId: string
+  productName: string
+  value: number
+  unit: string
+}
+export interface DocFigure {
+  recordId: string
+  fieldName: string
+  value: number
+  unit: string
+  periodStart: Date
+  periodEnd: Date
+}
+export interface DocView {
+  id: string
+  type: string
+  fileName: string
+  /** Fact name → value as written. */
+  refs: Record<string, string>
+  lines: DocLine[]
+  figures: DocFigure[]
+}
 
-export interface CrossValidationInput {
-  entityId: string
+export interface CrossFinding {
+  rule: 'ordered' | 'delivered' | 'invoiced' | 'certificate' | 'freight'
+  /** The side the rule is about (the invoice against its order, …). */
   documentAId: string
   documentBId: string
   fieldName: string
   valueA: number
   valueB: number
   tolerancePercent: number
-  comparison?: CrossValidationComparison
-}
-
-export interface CrossValidationOutput {
-  passed: boolean
   discrepancyPercent: number
+  passed: boolean
+  /** A's records, then B's: each gets the flag when they disagree. */
+  recordIds: string[]
+  recordAId: string
+  recordBId: string
   message: string
 }
 
-export function crossValidate(input: CrossValidationInput): CrossValidationOutput {
-  const comparison = input.comparison ?? 'AGREE'
+const tokens = (ref: string) =>
+  ref
+    .split(/[,;/]|\s{2,}/)
+    .map(t => t.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+    .filter(t => t.length >= 4)
 
-  const reference = Math.max(Math.abs(input.valueA), Math.abs(input.valueB))
-  const discrepancyPercent = reference === 0 ? 0 : (Math.abs(input.valueA - input.valueB) / reference) * 100
-
-  if (comparison === 'B_MUST_NOT_EXCEED_A') {
-    // Only the overshoot matters, and only beyond the tolerance.
-    const overshootPercent =
-      reference === 0 ? 0 : (Math.max(0, input.valueB - input.valueA) / reference) * 100
-    const passed = overshootPercent <= input.tolerancePercent
-    return {
-      passed,
-      discrepancyPercent: overshootPercent,
-      message: passed
-        ? `Within limit: ${input.valueB} does not exceed ${input.valueA}.`
-        : `${input.valueB} exceeds ${input.valueA} by ${overshootPercent.toFixed(2)}%. This figure cannot be larger than the one it is claimed against.`,
-    }
+/**
+ * Two references are the same as written, whatever the spacing and punctuation:
+ * "MPE-PO-5521" is "mpe po 5521", "DN 88213-B" is "88213-B" (a prefix of
+ * letters only is dropped), and a list of containers holds one of them.
+ */
+export function sameReference(a: string | undefined, b: string | undefined): boolean {
+  if (!a || !b) return false
+  const whole = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '')
+  const match = (x: string, y: string) => {
+    if (x.length < 4 || y.length < 4) return false
+    if (x === y) return true
+    const [short, long] = x.length < y.length ? [x, y] : [y, x]
+    return long.endsWith(short) && /^[A-Z]+$/.test(long.slice(0, long.length - short.length))
   }
-
-  if (input.valueA === 0 && input.valueB === 0) {
-    return { passed: true, discrepancyPercent: 0, message: 'Both values are zero  -  consistent.' }
-  }
-
-  const passed = discrepancyPercent <= input.tolerancePercent
-
-  return {
-    passed,
-    discrepancyPercent,
-    message: passed
-      ? `Values consistent within ${input.tolerancePercent}% tolerance (${discrepancyPercent.toFixed(2)}% discrepancy).`
-      : `Discrepancy of ${discrepancyPercent.toFixed(2)}% exceeds ${input.tolerancePercent}% tolerance. A: ${input.valueA}, B: ${input.valueB}.`,
-  }
+  if (match(whole(a), whole(b))) return true
+  return tokens(a).some(x => tokens(b).some(y => match(x, y)))
 }
 
-/** Two records describe the same activity only if the periods they cover overlap.
- *  Comparing a Q1 freight invoice with a Q4 delivery note produces a discrepancy
- *  that is not a discrepancy, and buries the real ones. */
-export function periodsOverlap(
-  a: { periodStart: Date; periodEnd: Date },
-  b: { periodStart: Date; periodEnd: Date },
-): boolean {
-  return a.periodStart <= b.periodEnd && b.periodStart <= a.periodEnd
+const NAME: Record<string, string> = {
+  SUPPLIER_INVOICE: 'Invoice',
+  DELIVERY_NOTE: 'Delivery note',
+  MATERIAL_INTAKE: 'Intake record',
+  PURCHASE_ORDER: 'Order',
+  RENEWABLE_CERTIFICATE: 'Certificate',
+  FREIGHT_INVOICE: 'Freight invoice',
+  BILL_OF_LADING: 'Bill of lading',
+}
+const OWN_REF: Record<string, string> = {
+  SUPPLIER_INVOICE: 'invoice_number',
+  DELIVERY_NOTE: 'delivery_note_reference',
+  PURCHASE_ORDER: 'po_number',
+  RENEWABLE_CERTIFICATE: 'certificate_number',
+  FREIGHT_INVOICE: 'invoice_number',
+  BILL_OF_LADING: 'bill_of_lading_number',
+}
+const label = (d: DocView) => {
+  const ref = d.refs[OWN_REF[d.type] ?? '']
+  const name = NAME[d.type] ?? 'Document'
+  return ref ? `${name} ${ref}` : d.type in OWN_REF ? `${name} ${d.fileName}` : name
+}
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
+
+const qty = (n: number) => n.toLocaleString('en-GB', { maximumFractionDigits: 3 })
+const onDay = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const percentOff = (a: number, b: number) => {
+  const ref = Math.max(Math.abs(a), Math.abs(b))
+  return ref === 0 ? 0 : (Math.abs(a - b) / ref) * 100
 }
 
-/** Values are only comparable in the same unit. Records are normalised to SI at
- *  write time, so this should hold — where it does not, the honest answer is to
- *  compare nothing rather than to compare numbers that mean different things. */
-export function unitsComparable(unitA: string, unitB: string): boolean {
-  return unitA.trim().toLowerCase() === unitB.trim().toLowerCase()
-}
-
-export const CROSS_VALIDATION_RULES = [
+/** Documents that name each other, and how their lines must relate. */
+const LINKS = [
   {
-    docTypeA: 'FREIGHT_INVOICE',
-    docTypeB: 'DELIVERY_NOTE',
-    fieldA: 'shipment_weight',
-    fieldB: 'total_quantity',
-    tolerancePercent: 2,
-    description: 'Freight invoice weight vs delivery note quantity',
-  },
-  {
-    docTypeA: 'FREIGHT_INVOICE',
-    docTypeB: 'CUSTOMS_DECLARATION',
-    fieldA: 'shipment_weight',
-    fieldB: 'declared_weight',
-    tolerancePercent: 2,
-    description: 'Freight invoice weight vs customs declared weight',
-  },
-  {
-    docTypeA: 'SUPPLIER_INVOICE',
-    docTypeB: 'DELIVERY_NOTE',
-    fieldA: 'total_quantity',
-    fieldB: 'total_quantity',
-    tolerancePercent: 1,
-    description: 'Invoice quantity vs delivery note quantity',
-  },
-  {
-    docTypeA: 'SUPPLIER_INVOICE',
-    docTypeB: 'PURCHASE_ORDER',
-    fieldA: 'total_quantity',
-    fieldB: 'total_quantity',
+    rule: 'ordered' as const,
+    from: ['SUPPLIER_INVOICE', 'DELIVERY_NOTE', 'MATERIAL_INTAKE'],
+    ref: 'purchase_order_reference',
+    to: 'PURCHASE_ORDER',
+    toRef: 'po_number',
+    ceiling: true,
     tolerancePercent: 5,
-    description: 'Invoice quantity vs PO quantity',
   },
   {
-    docTypeA: 'ELECTRICITY_BILL',
-    docTypeB: 'RENEWABLE_CERTIFICATE',
-    fieldA: 'total_consumption_kwh',
-    fieldB: 'quantity_mwh',
-    tolerancePercent: 0,
-    // A ceiling, not an agreement: certificates covering less than the metered
-    // consumption are the normal case. Only an overshoot is a finding.
-    comparison: 'B_MUST_NOT_EXCEED_A' as const,
-    description: 'REGO quantity must not exceed metered consumption',
-  },
-  // §3.2 Delivery Note cross-validations per admissibility spec
-  {
-    docTypeA: 'DELIVERY_NOTE',
-    docTypeB: 'MATERIAL_INTAKE',
-    fieldA: 'total_quantity',
-    fieldB: 'quantity',
+    rule: 'delivered' as const,
+    from: ['MATERIAL_INTAKE'],
+    ref: 'delivery_note_reference',
+    to: 'DELIVERY_NOTE',
+    toRef: 'delivery_note_reference',
+    ceiling: false,
     tolerancePercent: 2,
-    description: 'Delivery note quantity vs material intake received quantity',
-  },
-  // §3.3 Customs Declaration cross-validations per admissibility spec
-  {
-    docTypeA: 'CUSTOMS_DECLARATION',
-    docTypeB: 'SUPPLIER_INVOICE',
-    fieldA: 'declared_weight',
-    fieldB: 'total_quantity',
-    tolerancePercent: 5,
-    description: 'Customs declared weight vs supplier invoice quantity',
-  },
-  // §2.4 Process Data Sheet cross-validations per admissibility spec
-  {
-    docTypeA: 'PROCESS_DATA_SHEET',
-    docTypeB: 'ELECTRICITY_BILL',
-    fieldA: 'energy_consumption',
-    fieldB: 'total_consumption_kwh',
-    tolerancePercent: 5,
-    description: 'Process data sheet energy consumption vs electricity bill metered consumption',
   },
   {
-    docTypeA: 'PROCESS_DATA_SHEET',
-    docTypeB: 'MATERIAL_INTAKE',
-    fieldA: 'total_input_quantity',
-    fieldB: 'quantity',
-    tolerancePercent: 10,
-    description: 'Process data sheet inputs vs material intake received quantity',
-  },
-  // §2.2 Material Intake cross-validations per admissibility spec
-  {
-    docTypeA: 'MATERIAL_INTAKE',
-    docTypeB: 'SUPPLIER_INVOICE',
-    fieldA: 'quantity',
-    fieldB: 'total_quantity',
+    rule: 'invoiced' as const,
+    from: ['MATERIAL_INTAKE'],
+    ref: 'supplier_invoice_reference',
+    to: 'SUPPLIER_INVOICE',
+    toRef: 'invoice_number',
+    ceiling: false,
     tolerancePercent: 2,
-    description: 'Material intake quantity vs supplier invoice quantity',
-  },
-  {
-    docTypeA: 'MATERIAL_INTAKE',
-    docTypeB: 'PRODUCTION_LOG',
-    fieldA: 'quantity',
-    fieldB: 'total_input_quantity',
-    tolerancePercent: 10,
-    description: 'Material intake received vs production log material consumption',
   },
 ]
 
-export async function runCrossValidation(
-  entityId: string,
-  newDocumentId: string,
-  newDocumentType: string,
-): Promise<void> {
-  const applicable = CROSS_VALIDATION_RULES.filter(
-    r => r.docTypeA === newDocumentType || r.docTypeB === newDocumentType,
+function byProduct(lines: DocLine[]) {
+  const out = new Map<string, { name: string; unit: string; value: number; recordIds: string[] }>()
+  for (const l of lines) {
+    const key = `${l.productId}\u0000${l.unit.toLowerCase()}`
+    const g = out.get(key) ?? { name: l.productName, unit: l.unit, value: 0, recordIds: [] }
+    g.value += l.value
+    g.recordIds.push(l.recordId)
+    out.set(key, g)
+  }
+  return out
+}
+
+function compareLines(a: DocView, b: DocView, link: (typeof LINKS)[number]): CrossFinding[] {
+  const bs = byProduct(b.lines)
+  const found: CrossFinding[] = []
+  for (const [key, ga] of byProduct(a.lines)) {
+    const gb = bs.get(key)
+    if (!gb) continue
+    const off = link.ceiling
+      ? Math.max(0, ((ga.value - gb.value) / Math.max(gb.value, 1e-9)) * 100)
+      : percentOff(ga.value, gb.value)
+    const passed = off <= link.tolerancePercent
+    const what = `${qty(ga.value)} ${ga.unit} of ${ga.name}`
+    const theirs = `${qty(gb.value)} ${gb.unit}`
+    const message =
+      link.rule === 'ordered'
+        ? `${label(a)} has ${what}, more than ${lower(label(b))} asked for (${theirs}).`
+        : link.rule === 'delivered'
+          ? `${label(a)} received ${what}, but ${lower(label(b))} says ${theirs}.`
+          : `${label(a)} received ${what}, but ${lower(label(b))} bills ${theirs}.`
+    found.push({
+      rule: link.rule,
+      documentAId: a.id,
+      documentBId: b.id,
+      // Readable in an audit package, and the same on every run.
+      fieldName: `quantity: ${ga.name}`,
+      valueA: ga.value,
+      valueB: gb.value,
+      tolerancePercent: link.tolerancePercent,
+      discrepancyPercent: off,
+      passed,
+      recordIds: [...ga.recordIds, ...gb.recordIds],
+      recordAId: ga.recordIds[0],
+      recordBId: gb.recordIds[0],
+      message: passed
+        ? link.ceiling
+          ? `${label(a)} is within ${lower(label(b))} for ${ga.name}.`
+          : `${label(a)} and ${lower(label(b))} agree on ${ga.name}.`
+        : message,
+    })
+  }
+  return found
+}
+
+const DAY = 24 * 3600 * 1000
+const days = (s: Date, e: Date) => Math.round((e.getTime() - s.getTime()) / DAY) + 1
+
+/** A certificate's energy against the bills for its whole period, or nothing when they do not cover it. */
+function certificateAgainstBills(cert: DocView, bills: DocView[]): CrossFinding[] {
+  const c = cert.figures.find(f => f.fieldName === 'quantity_mwh' && f.unit.toLowerCase() === 'mj')
+  if (!c) return []
+  const inside = bills
+    .flatMap(b => b.figures)
+    .filter(
+      f =>
+        f.fieldName === 'total_consumption_kwh' &&
+        f.unit.toLowerCase() === 'mj' &&
+        f.periodStart >= c.periodStart &&
+        f.periodEnd <= c.periodEnd,
+    )
+  const covered = new Set<number>()
+  for (const f of inside) {
+    for (let t = f.periodStart.getTime(); t <= f.periodEnd.getTime(); t += DAY)
+      covered.add(Math.floor(t / DAY))
+  }
+  if (inside.length === 0 || covered.size < 0.95 * days(c.periodStart, c.periodEnd)) return []
+  const used = inside.reduce((s, f) => s + f.value, 0)
+  const passed = c.value <= used
+  const kwh = (mj: number) => qty(Math.round(mj / 3.6))
+  return [
+    {
+      rule: 'certificate',
+      documentAId: cert.id,
+      documentBId: bills.find(b => b.figures.includes(inside[0]))!.id,
+      fieldName: 'quantity_mwh',
+      valueA: c.value,
+      valueB: used,
+      tolerancePercent: 0,
+      discrepancyPercent: passed ? 0 : ((c.value - used) / used) * 100,
+      passed,
+      recordIds: [c.recordId, ...inside.map(f => f.recordId)],
+      recordAId: c.recordId,
+      recordBId: inside[0].recordId,
+      message: passed
+        ? `${label(cert)} is within what the bills show was used.`
+        : `${label(cert)} covers ${kwh(c.value)} kWh for ${onDay(c.periodStart)} to ${onDay(c.periodEnd)}, more than the ${kwh(used)} kWh the bills for that time show was used.`,
+    },
+  ]
+}
+
+/** The gross weight on a bill of lading cannot exceed the weight a freight invoice charged for. */
+function freightAgainstLading(freight: DocView, lading: DocView): CrossFinding[] {
+  if (!sameReference(freight.refs.container_reference, lading.refs.container_numbers)) return []
+  const charged = freight.figures.find(
+    f => f.fieldName === 'shipment_weight' && f.unit.toLowerCase() === 'kg',
   )
+  const gross = lading.figures.find(f => f.fieldName === 'gross_weight' && f.unit.toLowerCase() === 'kg')
+  if (!charged || !gross) return []
+  const off = Math.max(0, ((gross.value - charged.value) / Math.max(charged.value, 1e-9)) * 100)
+  const passed = off <= 2
+  return [
+    {
+      rule: 'freight',
+      documentAId: lading.id,
+      documentBId: freight.id,
+      fieldName: 'gross_weight',
+      valueA: gross.value,
+      valueB: charged.value,
+      tolerancePercent: 2,
+      discrepancyPercent: off,
+      passed,
+      recordIds: [gross.recordId, charged.recordId],
+      recordAId: gross.recordId,
+      recordBId: charged.recordId,
+      message: passed
+        ? `${label(lading)} and ${lower(label(freight))} agree on the weight.`
+        : `${label(lading)} gives a gross weight of ${qty(gross.value)} kg, more than the ${qty(charged.value)} kg charged on ${lower(label(freight))}.`,
+    },
+  ]
+}
 
-  for (const rule of applicable) {
-    const counterpartType = rule.docTypeA === newDocumentType ? rule.docTypeB : rule.docTypeA
-    const counterpartField = rule.docTypeA === newDocumentType ? rule.fieldB : rule.fieldA
-    const thisField = rule.docTypeA === newDocumentType ? rule.fieldA : rule.fieldB
+/** What each rule compares, in plain words: every one has a test that fires (refocus 4F.2). */
+export const CROSS_RULES: Record<CrossFinding['rule'], string> = {
+  ordered:
+    'An invoice, delivery note or intake record has no more of a product than the order it names asked for (5%).',
+  delivered: 'An intake record agrees with the delivery note it names, product by product (2%).',
+  invoiced: 'An intake record agrees with the invoice it names, product by product (2%).',
+  certificate: 'Renewable certificates cover no more than the bills for their whole period show was used.',
+  freight:
+    'A bill of lading gross weight is no more than the weight charged on the freight invoice for its container (2%).',
+}
 
-    const counterpartDocs = await prisma.document.findMany({
-      where: { entityId, documentType: counterpartType as DocumentType, status: 'ACCEPTED' },
-      include: {
-        dataRecords: { where: { fieldName: counterpartField, isActive: true } },
-      },
-    })
-
-    const thisDoc = await prisma.document.findUnique({
-      where: { id: newDocumentId },
-      include: {
-        dataRecords: { where: { fieldName: thisField, isActive: true } },
-      },
-    })
-
-    if (!thisDoc || thisDoc.dataRecords.length === 0) continue
-
-    for (const counterpart of counterpartDocs) {
-      if (counterpart.id === newDocumentId) continue
-
-      for (const recordB of counterpart.dataRecords) {
-        for (const recordA of thisDoc.dataRecords) {
-          // Only records covering the same stretch of time describe the same
-          // activity. Every accepted counterpart used to be compared regardless of
-          // period, so a Q1 invoice was checked against a Q4 delivery note and the
-          // resulting "discrepancy" buried the real ones.
-          if (!periodsOverlap(recordA, recordB)) continue
-
-          // Records are normalised to SI at write time, so a unit mismatch here
-          // means the two figures are not the same kind of quantity. Comparing
-          // them would produce a number that means nothing.
-          if (!unitsComparable(recordA.unit, recordB.unit)) continue
-
-          // A rule is directional: valueA is always the rule's docTypeA side, so
-          // "B must not exceed A" keeps its meaning whichever document arrived last.
-          const thisIsA = rule.docTypeA === newDocumentType
-          const valueA = thisIsA ? recordA.value : recordB.value
-          const valueB = thisIsA ? recordB.value : recordA.value
-
-          const result = crossValidate({
-            entityId,
-            documentAId: newDocumentId,
-            documentBId: counterpart.id,
-            fieldName: thisField,
-            valueA,
-            valueB,
-            tolerancePercent: rule.tolerancePercent,
-            comparison: 'comparison' in rule ? rule.comparison : 'AGREE',
-          })
-
-          // Re-running cross-validation (a re-confirmation, a retry, a backfill)
-          // used to add another row and another pair of flags every time. The
-          // record pair identifies the comparison, so the same comparison updates
-          // in place instead of accumulating.
-          await prisma.crossValidationResult.upsert({
-            where: {
-              documentAId_documentBId_fieldName_recordAId_recordBId: {
-                documentAId: newDocumentId,
-                documentBId: counterpart.id,
-                fieldName: thisField,
-                recordAId: recordA.id,
-                recordBId: recordB.id,
-              },
-            },
-            create: {
-              entityId,
-              documentAId: newDocumentId,
-              documentBId: counterpart.id,
-              recordAId: recordA.id,
-              recordBId: recordB.id,
-              fieldName: thisField,
-              valueA,
-              valueB,
-              tolerancePercent: rule.tolerancePercent,
-              discrepancyPercent: result.discrepancyPercent,
-              passed: result.passed,
-            },
-            update: {
-              valueA,
-              valueB,
-              tolerancePercent: rule.tolerancePercent,
-              discrepancyPercent: result.discrepancyPercent,
-              passed: result.passed,
-            },
-          })
-
-          if (!result.passed) {
-            // Both sides of the discrepancy get an owner and a deadline, routed
-            // by the domain each record sits in — the two records can belong to
-            // different domains and therefore different stewards.
-            //
-            // A record that already carries an unresolved flag for this comparison
-            // does not get a second one; the same finding raised twice is noise
-            // that pushes the real backlog out of sight.
-            const alreadyFlagged = await prisma.validationFlag.findMany({
-              where: {
-                dataRecordId: { in: [recordA.id, recordB.id] },
-                flagType: 'CROSS_DOC_DISCREPANCY',
-                resolvedAt: null,
-                message: result.message,
-              },
-              select: { dataRecordId: true },
-            })
-            const flaggedIds = new Set(alreadyFlagged.map(f => f.dataRecordId))
-
-            const pending = [recordA.id, recordB.id]
-              .filter(id => !flaggedIds.has(id))
-              .map(dataRecordId => ({
-                dataRecordId,
-                flagType: 'CROSS_DOC_DISCREPANCY' as const,
-                message: result.message,
-                severity: 'WARNING' as const,
-              }))
-
-            if (pending.length > 0) {
-              const owned = await stampFlagOwnership(pending, entityId)
-              await prisma.validationFlag.createMany({ data: owned })
-            }
-          }
-        }
+/** Every comparison the newly saved document takes part in, passed or not. */
+export function crossFindings(doc: DocView, others: readonly DocView[]): CrossFinding[] {
+  const found: CrossFinding[] = []
+  for (const link of LINKS) {
+    if (link.from.includes(doc.type) && doc.refs[link.ref]) {
+      for (const o of others) {
+        if (o.type === link.to && sameReference(doc.refs[link.ref], o.refs[link.toRef]))
+          found.push(...compareLines(doc, o, link))
+      }
+    }
+    if (doc.type === link.to && doc.refs[link.toRef]) {
+      for (const o of others) {
+        if (link.from.includes(o.type) && sameReference(o.refs[link.ref], doc.refs[link.toRef]))
+          found.push(...compareLines(o, doc, link))
       }
     }
   }
+  if (doc.type === 'RENEWABLE_CERTIFICATE')
+    found.push(
+      ...certificateAgainstBills(
+        doc,
+        others.filter(o => o.type === 'ELECTRICITY_BILL'),
+      ),
+    )
+  if (doc.type === 'ELECTRICITY_BILL') {
+    const bills = [doc, ...others.filter(o => o.type === 'ELECTRICITY_BILL')]
+    for (const cert of others.filter(o => o.type === 'RENEWABLE_CERTIFICATE'))
+      found.push(...certificateAgainstBills(cert, bills))
+  }
+  if (doc.type === 'FREIGHT_INVOICE')
+    for (const o of others.filter(o => o.type === 'BILL_OF_LADING'))
+      found.push(...freightAgainstLading(doc, o))
+  if (doc.type === 'BILL_OF_LADING')
+    for (const o of others.filter(o => o.type === 'FREIGHT_INVOICE'))
+      found.push(...freightAgainstLading(o, doc))
+  return found
+}
+
+// ---- Reading and writing (Layer 1: reads the database, raises flags) ----
+
+const LINE_FIELDS = ['quantity', 'quantity_ordered']
+const REF_FACTS = [
+  ...new Set([
+    ...LINKS.flatMap(l => [l.ref, l.toRef]),
+    ...Object.values(OWN_REF),
+    'container_reference',
+    'container_numbers',
+  ]),
+]
+
+/** The organisation's product names, and the names a person joined to them, to product ids. */
+async function productKeys(entityId: string) {
+  const [products, aliases] = await Promise.all([
+    prisma.product.findMany({
+      where: { ownerEntityId: entityId, isActive: true },
+      select: { id: true, name: true },
+    }),
+    prisma.alias.findMany({
+      where: { ownerEntityId: entityId, kind: 'PRODUCT', isActive: true },
+      select: { text: true, targetId: true },
+    }),
+  ])
+  const keys = new Map<string, string>()
+  for (const p of products) keys.set(partyNameKey(p.name), p.id)
+  for (const a of aliases) keys.set(partyNameKey(a.text), a.targetId)
+  return keys
+}
+
+async function loadViews(entityId: string, ids: string[]): Promise<DocView[]> {
+  if (ids.length === 0) return []
+  const [docs, facts, records, keys] = await Promise.all([
+    prisma.document.findMany({
+      where: { id: { in: ids }, entityId, status: 'ACCEPTED' },
+      select: { id: true, documentType: true, fileName: true },
+    }),
+    prisma.fact.findMany({
+      where: {
+        documentId: { in: ids },
+        entityId,
+        isActive: true,
+        name: { in: [...REF_FACTS, 'line_description'] },
+      },
+      select: { documentId: true, eventId: true, name: true, valueText: true },
+    }),
+    prisma.dataRecord.findMany({
+      where: { documentId: { in: ids }, entityId, isActive: true },
+      select: {
+        id: true,
+        documentId: true,
+        eventId: true,
+        fieldName: true,
+        value: true,
+        unit: true,
+        periodStart: true,
+        periodEnd: true,
+      },
+    }),
+    productKeys(entityId),
+  ])
+  const describe = new Map(
+    facts.filter(f => f.name === 'line_description' && f.eventId).map(f => [f.eventId!, f.valueText ?? '']),
+  )
+  return docs.map(d => {
+    const refs: Record<string, string> = {}
+    for (const f of facts) {
+      if (f.documentId === d.id && f.name !== 'line_description' && f.valueText && !refs[f.name]) {
+        refs[f.name] = f.valueText
+      }
+    }
+    const own = records.filter(r => r.documentId === d.id)
+    const lines: DocLine[] = own.flatMap(r => {
+      if (!LINE_FIELDS.includes(r.fieldName) || !r.eventId) return []
+      const name = describe.get(r.eventId)
+      if (!name) return []
+      const key = partyNameKey(name)
+      return [
+        {
+          recordId: r.id,
+          productId: keys.get(key) ?? `name:${key}`,
+          productName: name,
+          value: r.value,
+          unit: r.unit,
+        },
+      ]
+    })
+    const figures: DocFigure[] = own
+      .filter(r => !LINE_FIELDS.includes(r.fieldName))
+      .map(r => ({
+        recordId: r.id,
+        fieldName: r.fieldName,
+        value: r.value,
+        unit: r.unit,
+        periodStart: r.periodStart,
+        periodEnd: r.periodEnd,
+      }))
+    return { id: d.id, type: d.documentType, fileName: d.fileName, refs, lines, figures }
+  })
+}
+
+/** The saved documents that could be compared with this one: those it names, or that name it, and bills or certificates for its time. */
+async function counterparts(entityId: string, doc: DocView): Promise<string[]> {
+  const ids = new Set<string>()
+  const ownRefs = Object.values(doc.refs)
+  if (ownRefs.length > 0) {
+    const named = await prisma.fact.findMany({
+      where: { entityId, isActive: true, name: { in: REF_FACTS }, documentId: { not: doc.id } },
+      select: { documentId: true, valueText: true },
+    })
+    for (const f of named) {
+      if (f.documentId && ownRefs.some(r => sameReference(r, f.valueText ?? ''))) ids.add(f.documentId)
+    }
+  }
+  const energy = doc.figures.filter(
+    f => f.fieldName === 'quantity_mwh' || f.fieldName === 'total_consumption_kwh',
+  )
+  for (const f of energy) {
+    const around = await prisma.dataRecord.findMany({
+      where: {
+        entityId,
+        isActive: true,
+        documentId: { not: doc.id },
+        ...(f.fieldName === 'quantity_mwh'
+          ? {
+              fieldName: 'total_consumption_kwh',
+              periodStart: { gte: f.periodStart },
+              periodEnd: { lte: f.periodEnd },
+            }
+          : {
+              fieldName: 'quantity_mwh',
+              periodStart: { lte: f.periodStart },
+              periodEnd: { gte: f.periodEnd },
+            }),
+      },
+      select: { documentId: true, periodStart: true, periodEnd: true },
+    })
+    for (const r of around) if (r.documentId) ids.add(r.documentId)
+    // A bill's certificate is judged against all the bills in its period.
+    if (f.fieldName === 'total_consumption_kwh') {
+      for (const cert of around) {
+        const bills = await prisma.dataRecord.findMany({
+          where: {
+            entityId,
+            isActive: true,
+            fieldName: 'total_consumption_kwh',
+            periodStart: { gte: cert.periodStart },
+            periodEnd: { lte: cert.periodEnd },
+          },
+          select: { documentId: true },
+        })
+        for (const b of bills) if (b.documentId && b.documentId !== doc.id) ids.add(b.documentId)
+      }
+    }
+  }
+  return [...ids]
+}
+
+export async function runCrossValidation(entityId: string, documentId: string): Promise<CrossFinding[]> {
+  const [doc] = await loadViews(entityId, [documentId])
+  if (!doc) return []
+  const others = await loadViews(entityId, await counterparts(entityId, doc))
+  const findings = crossFindings(doc, others)
+
+  for (const f of findings) {
+    // The same comparison updates in place: a retry or a later save adds no row.
+    const values = {
+      valueA: f.valueA,
+      valueB: f.valueB,
+      tolerancePercent: f.tolerancePercent,
+      discrepancyPercent: f.discrepancyPercent,
+      passed: f.passed,
+    }
+    await prisma.crossValidationResult.upsert({
+      where: {
+        documentAId_documentBId_fieldName_recordAId_recordBId: {
+          documentAId: f.documentAId,
+          documentBId: f.documentBId,
+          fieldName: f.fieldName,
+          recordAId: f.recordAId,
+          recordBId: f.recordBId,
+        },
+      },
+      create: {
+        entityId,
+        documentAId: f.documentAId,
+        documentBId: f.documentBId,
+        fieldName: f.fieldName,
+        recordAId: f.recordAId,
+        recordBId: f.recordBId,
+        ...values,
+      },
+      update: values,
+    })
+    if (f.passed) continue
+
+    // Each side gets the flag, routed by its own domain; never the same finding twice.
+    const already = await prisma.validationFlag.findMany({
+      where: {
+        dataRecordId: { in: f.recordIds },
+        flagType: 'CROSS_DOC_DISCREPANCY',
+        resolvedAt: null,
+        message: f.message,
+      },
+      select: { dataRecordId: true },
+    })
+    const flagged = new Set(already.map(a => a.dataRecordId))
+    const pending = f.recordIds
+      .filter(id => !flagged.has(id))
+      .map(dataRecordId => ({
+        dataRecordId,
+        flagType: 'CROSS_DOC_DISCREPANCY' as const,
+        message: f.message,
+        severity: 'WARNING' as const,
+      }))
+    if (pending.length > 0) {
+      const owned = await stampFlagOwnership(pending, entityId)
+      await prisma.validationFlag.createMany({ data: owned })
+    }
+  }
+  return findings
 }
