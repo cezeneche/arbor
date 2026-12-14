@@ -24,6 +24,7 @@ import { markPictureFields } from '@/lib/extraction/picture-fields'
 import { recogniseType, typeQuestion } from '@/lib/extraction/document-type'
 import { documentsInFile } from '@/lib/extraction/several-documents'
 import { placesOf } from '@/lib/extraction/source-place'
+import { dispatchWebhook, type WebhookEvent } from '@/lib/webhooks/dispatch'
 import { readGoodsTable } from '@/lib/extraction/line-item-reader'
 import { lineText } from '@/lib/extraction/page-lines'
 import { checkMeterRows, checkTable } from '@/lib/validation/inside-document'
@@ -122,6 +123,13 @@ export const extractDocumentFunction = inngest.createFunction(
         where: { id: documentId, status: 'EXTRACTING' },
         data: { status: 'REVIEW_REQUIRED' },
       })
+      const { entityId, documentType } = (event.data?.event?.data ?? {}) as {
+        entityId?: string
+        documentType?: string
+      }
+      if (entityId) {
+        await dispatchWebhook(entityId, 'document.failed', { documentId, documentType, reason: 'gave_up' })
+      }
     },
   },
   async ({ event, step }) => {
@@ -132,6 +140,16 @@ export const extractDocumentFunction = inngest.createFunction(
       documentType: string
       reportingPeriodEnd?: string
     }
+
+    // Webhooks for the document's journey (refocus 4G.3): only to this
+    // organisation's own subscriptions, and only ids, kinds and counts, never
+    // the values read.
+    const tell = (events: WebhookEvent[], data: Record<string, unknown> = {}) =>
+      step.run(`webhook-${events.join('+')}`, () =>
+        Promise.all(
+          events.map(e => dispatchWebhook(entityId, e, { documentId, documentType: currentType(), ...data })),
+        ),
+      )
 
     const job = await step.run('create-extraction-job', async () => {
       await prisma.document.update({
@@ -146,6 +164,7 @@ export const extractDocumentFunction = inngest.createFunction(
     // "Let Arbor decide" (refocus 4E.8) arrives as OTHER: the kind is recognised
     // from what the document says, and used when sure.
     let documentType = (event.data as { documentType: string }).documentType
+    const currentType = () => documentType
     const chosenNothing = documentType === 'OTHER'
     const decide = async (text: string) => {
       if (!chosenNothing) return
@@ -174,7 +193,7 @@ export const extractDocumentFunction = inngest.createFunction(
           await decide(first.sheets.flatMap(s => s.columns.flatMap(c => [c.header, ...c.sample])).join('\n'))
         }
       }
-      await step.run('read-sheet', async () => {
+      const sheetRead = await step.run('read-sheet', async () => {
         const read = readSheets(new Uint8Array(Buffer.from(base64, 'base64')), tableKind, documentType)
         await prisma.extractionJob.update({
           where: { id: job.id },
@@ -200,7 +219,11 @@ export const extractDocumentFunction = inngest.createFunction(
                 },
         })
         await prisma.document.update({ where: { id: documentId }, data: { status: 'REVIEW_REQUIRED' } })
+        return !('unreadable' in read)
       })
+      await tell(
+        sheetRead ? ['document.read', 'document.needs_review'] : ['document.failed', 'document.needs_review'],
+      )
       return { documentId, sheet: true }
     }
 
@@ -242,6 +265,7 @@ export const extractDocumentFunction = inngest.createFunction(
         })
         await prisma.document.update({ where: { id: documentId }, data: { status: 'REVIEW_REQUIRED' } })
       })
+      await tell(['document.failed', 'document.needs_review'], { reason: 'low_quality' })
       return { success: false, reason: 'low_quality', quality: quality.quality }
     }
 
@@ -301,6 +325,7 @@ export const extractDocumentFunction = inngest.createFunction(
         })
         await prisma.document.update({ where: { id: documentId }, data: { status: 'REVIEW_REQUIRED' } })
       })
+      await tell(['document.read', 'document.needs_review'])
       return { success: true, route: 'arbor-goods-lines', truncated: Boolean(text.partlyRead) }
     }
 
@@ -328,6 +353,7 @@ export const extractDocumentFunction = inngest.createFunction(
           })
           await prisma.document.update({ where: { id: documentId }, data: { status: 'REVIEW_REQUIRED' } })
         })
+        await tell(['document.failed', 'document.needs_review'], { reason: 'unreadable' })
         return { success: false, reason: 'unreadable' }
       }
 
@@ -389,6 +415,7 @@ export const extractDocumentFunction = inngest.createFunction(
         })
       })
 
+      await tell(['document.read', 'document.needs_review'])
       return { success: true, route: 'nucleos', truncated: documentText.truncated }
     }
 
@@ -433,6 +460,7 @@ export const extractDocumentFunction = inngest.createFunction(
         })
         await prisma.document.update({ where: { id: documentId }, data: { status: 'REJECTED' } })
       })
+      await tell(['document.failed'], { reason: 'not_read' })
       return { success: false }
     }
 
@@ -519,6 +547,13 @@ export const extractDocumentFunction = inngest.createFunction(
           criticalCount: admissibility.criticalCount,
         },
       })
+    })
+
+    await tell(['document.read', 'document.needs_review'], {
+      fieldCount: fields.length,
+      flagCount: admissibility.flags.length,
+      // Nothing could be read (a locked or unreadable file): a person types it in.
+      ...(reading?.unreadable ? { unreadable: reading.unreadable } : {}),
     })
 
     return {

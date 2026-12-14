@@ -23,6 +23,12 @@ jest.mock('@/lib/extraction/ocr', () => ({
   ...jest.requireActual('@/lib/extraction/ocr'),
   ocrImage: async () => ({ words: [], lines: [], width: 0, height: 0 }),
 }))
+const webhooks: { entityId: string; event: string; data: Record<string, unknown> }[] = []
+jest.mock('@/lib/webhooks/dispatch', () => ({
+  dispatchWebhook: async (entityId: string, event: string, data: Record<string, unknown>) => {
+    webhooks.push({ entityId, event, data })
+  },
+}))
 const nucleos = jest.fn()
 jest.mock('@/lib/nucleos/extraction-client', () => ({
   extractCbamFields: (...a: unknown[]) => nucleos(...a),
@@ -76,6 +82,7 @@ const field = (name: string) =>
 
 beforeEach(() => {
   ;[model, items, nucleos, create, documentUpdate, jobUpdate].forEach(m => m.mockReset())
+  webhooks.length = 0
   file.mediaType = 'application/pdf'
   delete process.env.AI_CALLS
   cbamOn.value = true
@@ -299,4 +306,44 @@ it('keeps where on the page each value was read', async () => {
   pdf(['Account holder: Acme Ltd', 'Total consumption: 48,250 kWh'])
   await run('ELECTRICITY_BILL')
   expect(saved().rawOutput.places.total_consumption_kwh).toEqual({ kind: 'line', page: 1, line: 2 })
+})
+
+// refocus 4G.3: the document's journey, told to the organisation's own webhooks,
+// with ids, kinds and counts, never the values read.
+it('a document read tells "read" and "needs review", without its values', async () => {
+  pdf(['Account holder: Acme Ltd', 'Total consumption: 48,250 kWh'])
+  await run('ELECTRICITY_BILL')
+  expect(webhooks.map(w => [w.entityId, w.event])).toEqual([
+    ['e', 'document.read'],
+    ['e', 'document.needs_review'],
+  ])
+  expect(webhooks[0].data).toMatchObject({ documentId: 'd', documentType: 'ELECTRICITY_BILL' })
+  expect(JSON.stringify(webhooks)).not.toContain('48,250')
+})
+
+it('a locked file is read as nothing to type from, and says why', async () => {
+  items.mockRejectedValue(new UnreadablePdfError(true))
+  await run('ELECTRICITY_BILL')
+  expect(webhooks.map(w => w.event)).toEqual(['document.read', 'document.needs_review'])
+  expect(webhooks[1].data).toMatchObject({ unreadable: 'locked' })
+})
+
+it('a reading that gave up after every retry tells "failed"', async () => {
+  const config = (
+    extractDocumentFunction as unknown as { config: { onFailure: (a: unknown) => Promise<void> } }
+  ).config
+  const { prisma } = jest.requireMock('@/lib/prisma') as { prisma: Record<string, Record<string, unknown>> }
+  prisma.extractionJob.updateMany = async () => ({})
+  prisma.document.updateMany = async () => ({})
+  await config.onFailure({
+    event: { data: { event: { data: { documentId: 'd', entityId: 'e', documentType: 'GAS_BILL' } } } },
+    error: new Error('boom'),
+  })
+  expect(webhooks).toEqual([
+    {
+      entityId: 'e',
+      event: 'document.failed',
+      data: { documentId: 'd', documentType: 'GAS_BILL', reason: 'gave_up' },
+    },
+  ])
 })

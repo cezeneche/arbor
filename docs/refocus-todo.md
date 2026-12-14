@@ -766,8 +766,21 @@ Each item is its own pull request. First search for every import, route caller, 
   - Done when: grant tests prove no path shows more than was granted, and old shares still show exactly what they froze.
 - [ ] **4G.2 The API** (M, after 4G.1). Typed records, figures, sources and trust labels through API keys. Document it.
   - Done when: everything the export gives is available through the API, with a test per scope.
-- [ ] **4G.3 Webhooks for jobs** (M). They have no tests today. Add tests first, then events for: document read, needs review, saved and failed. Signed, retried, and never carrying more than the receiving key may see.
+- [x] **4G.3 Webhooks for jobs** (M). They have no tests today. Add tests first, then events for: document read, needs review, saved and failed. Signed, retried, and never carrying more than the receiving key may see.
   - Done when: each event has a test, and a failed delivery retries and then reports.
+  - Evidence (14 Dec 2026):
+    - **Tests first, for what webhooks already did.**
+      - Dispatch goes only to the receiving organisation's active subscriptions that asked for the event, and never throws into the work that raised it.
+      - Delivery is signed with HMAC-SHA256 under the subscription's secret.
+      - A refusal by the endpoint throws, so Inngest retries it 3 times. A destination that policy forbids is not retried. An inactive subscription is skipped.
+    - **After the last retry it reports.** The subscription's status in settings reads "Failed after every retry: …", and the failure goes to the operations alerts.
+    - **Four new events** (`src/lib/webhooks/events.ts`, also offered on the settings page):
+      - `document.read` and `document.needs_review`, when a reading ends;
+      - `document.failed`, when it cannot be read, a reading gives up after every retry, or a sheet save fails;
+      - `document.saved`, on confirm and when a sheet save completes.
+
+      Each goes to the document's own organisation only. It carries ids, kind, counts, tier and why nothing was read; never the values. A test checks that 48,250 does not appear in the payload.
+    - **No migration:** subscriptions keep their events as JSON, and the old database enum is used by no column.
 
 **Gate 4G.**
 

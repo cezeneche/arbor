@@ -69,6 +69,15 @@ export async function afterConfirm(c: CommittedConfirmation): Promise<CbamHandof
     log('confirm: supersession notification failed', e)
   }
 
+  // The organisation's own webhooks (refocus 4G.3): the document is saved. Ids,
+  // kind, tier and how many records; never the values.
+  await dispatchWebhook(c.entityId, 'document.saved', {
+    documentId: c.documentId,
+    documentType: c.documentType,
+    trustTier: c.trustTier,
+    recordCount: c.recordIds.length,
+  })
+
   if (c.trustTier === 'A' && c.prepared.length > 0) {
     try {
       await announceCertified(c)

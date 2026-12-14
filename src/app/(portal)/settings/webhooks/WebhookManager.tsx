@@ -1,5 +1,6 @@
 'use client'
 
+import { WEBHOOK_EVENTS } from '@/lib/webhooks/events'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { colours, typography, spacing, textStyles } from '@/lib/design-system'
@@ -15,12 +16,7 @@ interface Subscription {
   lastDeliveryStatus: string | null
 }
 
-const EVENT_OPTIONS = [
-  { value: 'RECORD_CERTIFIED', label: 'Record certified' },
-  { value: 'RECORD_SUPERSEDED', label: 'Record superseded' },
-  { value: 'ACCESS_GRANTED', label: 'Access granted' },
-  { value: 'ACCESS_REVOKED', label: 'Access revoked' },
-]
+const EVENT_OPTIONS = WEBHOOK_EVENTS.map(e => ({ value: e.value, label: e.label }))
 
 export function WebhookManager({ initialSubscriptions }: { initialSubscriptions: Subscription[] }) {
   const router = useRouter()

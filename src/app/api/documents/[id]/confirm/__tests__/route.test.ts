@@ -449,7 +449,9 @@ describe('trust tier', () => {
     tier = 'A'
     await confirm({ fields: [kwh()] })
     expect(calls.written[0].trustTier).toBe('A')
-    expect(calls.webhooks).toEqual([
+    // Buyers hear only of Verified records; the saving organisation hears its
+    // document was saved (refocus 4G.3).
+    expect(calls.webhooks.filter(w => w[1] !== 'document.saved')).toEqual([
       [
         'buyer-1',
         'record.certified',
@@ -464,9 +466,25 @@ describe('trust tier', () => {
     ])
   })
 
-  it('announces nothing for Declared records', async () => {
+  it('announces nothing to buyers for Declared records', async () => {
     await confirm({ fields: [kwh()] })
-    expect(calls.webhooks).toEqual([])
+    expect(calls.webhooks.filter(w => w[1] !== 'document.saved')).toEqual([])
+  })
+
+  it('tells the saving organisation its document was saved, with no values', async () => {
+    await confirm({ fields: [kwh()] })
+    expect(calls.webhooks).toEqual([
+      [
+        'entity-1',
+        'document.saved',
+        {
+          documentId: 'doc-1',
+          documentType: 'ELECTRICITY_BILL',
+          trustTier: 'B',
+          recordCount: expect.any(Number),
+        },
+      ],
+    ])
   })
 })
 
