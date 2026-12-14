@@ -231,7 +231,7 @@ test('pipeline', async () => {
       ret,
       threw,
       jobError: job?.errorMessage ?? null,
-      confirmedType: job?.rawOutput?.documentTypeConfirmed ?? job?.documentClass ?? null,
+      confirmedType: job?.rawOutput?.documentTypeConfirmed ?? job?.documentClass ?? null, typeCheck: job?.rawOutput?.typeCheck ?? null,
       truncated: job?.truncated ?? null,
       notes: job?.rawOutput?.extractionNotes ?? null,
       docFlags: job?.rawOutput?.flags ?? null,

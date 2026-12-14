@@ -10,6 +10,7 @@ import { DOMAIN_BY_DOCUMENT_TYPE } from '@/lib/constants'
 import { truncationNotice } from '@/lib/review/truncation-notice'
 import { isRecordProducingField } from '@/lib/review/confirm-split'
 import { SheetReview } from '@/components/SheetReview'
+import { TypeQuestion } from '@/components/TypeQuestion'
 import type { SheetSummary } from '@/lib/sheets/read-sheet'
 import { mappableFields } from '@/lib/extraction/column-mapping'
 import type { DataDomain } from '@prisma/client'
@@ -40,6 +41,11 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   if (document.entityId !== entityId) redirect('/dashboard')
 
   const job = document.extractionJobs[0]
+
+  // The one question when it reads as another kind than chosen (refocus 4E.6).
+  const typeCheck = (
+    job?.rawOutput as { typeCheck?: { question?: string; suggested?: string | null } | null } | null
+  )?.typeCheck
 
   // A spreadsheet or CSV file (refocus 4B.6): its own review, by columns and rows.
   const sheets =
@@ -219,7 +225,23 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
         </div>
       )}
 
-      {job?.status === 'QUEUED' || job?.status === 'RUNNING' || !job ? (
+      {typeCheck?.question &&
+        job?.status === 'COMPLETE' &&
+        !['ACCEPTED', 'WITHDRAWN', 'PENDING', 'EXTRACTING'].includes(document.status) && (
+          <TypeQuestion
+            documentId={document.id}
+            chosen={document.documentType}
+            question={typeCheck.question}
+            suggested={typeCheck.suggested ?? null}
+          />
+        )}
+
+      {job?.status === 'QUEUED' ||
+      job?.status === 'RUNNING' ||
+      !job ||
+      // Being read again as another kind (refocus 4E.7).
+      document.status === 'PENDING' ||
+      document.status === 'EXTRACTING' ? (
         <ExtractionPoller documentId={document.id} />
       ) : (
         <div
