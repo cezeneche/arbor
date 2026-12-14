@@ -5,6 +5,7 @@
 // modification of any data record.
 import type { DataDomain } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
+import { typedRecordsGoingOut } from '@/lib/layer3/typed-out'
 import { generateAuditPackage, type AuditPackage, type AuditVerification } from './generator'
 import { verifyChain } from '@/lib/layer2/audit-chain'
 import type { AuditPayload } from '@/lib/layer2/audit-chain'
@@ -81,6 +82,8 @@ export async function assembleAuditPackage(opts: AssembleOptions): Promise<Assem
           c => inScopeDocumentIds.has(c.documentAId) || inScopeDocumentIds.has(c.documentBId),
         )
       : allCrossValidations
+
+  const typed = await typedRecordsGoingOut(prisma, records)
 
   const chainEntries = auditEntries.map(e => ({
     hash: e.hash,
@@ -175,11 +178,15 @@ export async function assembleAuditPackage(opts: AssembleOptions): Promise<Assem
       passed: c.passed,
     })),
     verification,
+    // Format 2 (refocus 4G.1): the facts and events that go with these records.
+    ...typed,
   })
 
   // shadow-compare the Merkle commitment against the linear chain.
   const chainHashes = new Set(auditEntries.map(e => e.hash))
-  const allLeavesInChain = pkg.dataRecords.every(r => chainHashes.has(r.auditHash))
+  const allLeavesInChain = [...pkg.dataRecords, ...(pkg.facts ?? []), ...(pkg.events ?? [])].every(r =>
+    chainHashes.has(r.auditHash),
+  )
   const merkleShadow: MerkleShadowCompare = {
     chainVerified: chainIntegrityVerified,
     allLeavesInChain,

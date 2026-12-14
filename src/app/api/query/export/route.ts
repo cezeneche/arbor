@@ -5,7 +5,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionUser } from '@/lib/session'
 import { requireAuth } from '@/lib/auth-helpers'
 import { prisma } from '@/lib/prisma'
-import { formatRecordsAsCSV } from '@/lib/export/csv-formatter'
+import { formatFactsAsCSV, formatRecordsAsCSV } from '@/lib/export/csv-formatter'
+import { typedRecordsGoingOut } from '@/lib/layer3/typed-out'
+import { logRecordAccess } from '@/lib/layer3/grant-access'
 import { formatRecordsAsXML } from '@/lib/export/xml-formatter'
 import { withDefinitions } from '@/lib/layer3/load-definitions'
 import { domainSchema } from '@/lib/constants'
@@ -84,6 +86,7 @@ export async function GET(req: NextRequest) {
       periodEnd: true,
       extractionMethod: true,
       documentId: true,
+      eventId: true,
       submittedAt: true,
       sourceText: true,
       auditHash: true,
@@ -99,6 +102,37 @@ export async function GET(req: NextRequest) {
   const records = candidateRecords.filter(record =>
     anyGrantCoversRecord(grants.filter(g => g.grantorEntityId === record.entityId).map(toGrantScope), record),
   )
+
+  // Each exported figure is written to the access log (refocus 4G.1). Best-effort:
+  // a log failure never blocks the read.
+  await logRecordAccess(
+    records.map(r => r.id),
+    buyerEntityId,
+    'EXPORT',
+  )
+
+  // Typed facts go out only with the granted figures they describe (refocus
+  // 4G.1): a line's facts with that line, a document's with any of its figures.
+  if (sp.get('what') === 'facts') {
+    const typed = await typedRecordsGoingOut(
+      prisma,
+      records.map(r => ({ entityId: r.entityId, documentId: r.documentId, eventId: r.eventId })),
+    )
+    // A grant that names its fields grants facts of those names only.
+    const scopes = (entityId: string) => grants.filter(g => g.grantorEntityId === entityId).map(toGrantScope)
+    const facts = typed.facts.filter(f =>
+      scopes(f.entityId).some(
+        g => !g.fieldNames || g.fieldNames.length === 0 || g.fieldNames.includes(f.name),
+      ),
+    )
+    return new NextResponse(formatFactsAsCSV(facts), {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="arbor-facts.csv"',
+      },
+    })
+  }
 
   // Attach the agreed business definition in force when each record was submitted,
   // plus this buyer's agreement state for that wording. Travels with the data on

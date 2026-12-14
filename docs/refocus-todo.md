@@ -764,6 +764,16 @@ Each item is its own pull request. First search for every import, route caller, 
 
 - [ ] **4G.1 Carry typed records out of Arbor** (L, after 4E.5). Organisation and buyer exports, share links, the audit package and the access log. Version the audit-package format so old packages still verify.
   - Done when: grant tests prove no path shows more than was granted, and old shares still show exactly what they froze.
+  - Part 1 done (14 Dec 2026). The box stays open for part 2: share links that freeze their facts, which needs a migration.
+    - **One rule for every way out** (`src/lib/layer3/typed-out.ts`). A line's facts go with that line's figures, and a document's facts with any of its figures. So no path shows a fact about something it does not also show.
+    - **The organisation's export** gives facts and events in JSON, and facts as a spreadsheet (`what=facts`), with plain trust labels.
+    - **The buyer export** gives a supplier's facts only with granted figures. A grant that names its fields gives facts of those names only. Each exported figure is now written to the access log; before, the export logged nothing.
+    - **Audit package format 2** carries facts and events, with their chain hashes in the Merkle commitment. A package made before still verifies, unchanged (a pinned format-1 fixture). Changing a fact, or stripping the version to pass a package off as format 1, is caught. An unknown version is refused.
+    - **Grant tests:**
+      - an energy grant shows the bill's facts, and nothing of the materials invoice or of a supplier with no grant;
+      - a grant to everything shows the invoice line's description;
+      - only the exported figures are logged.
+    - **Against a real Postgres:** a package carries the line's description and the note's reference, every hash is in the chain, and it verifies.
 - [ ] **4G.2 The API** (M, after 4G.1). Typed records, figures, sources and trust labels through API keys. Document it.
   - Done when: everything the export gives is available through the API, with a test per scope.
 - [x] **4G.3 Webhooks for jobs** (M). They have no tests today. Add tests first, then events for: document read, needs review, saved and failed. Signed, retried, and never carrying more than the receiving key may see.

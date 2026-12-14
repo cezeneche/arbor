@@ -27,6 +27,39 @@ export interface AuditDataRecord {
   auditHash: string
 }
 
+/** Format 2 (refocus 4G.1): typed records travel too. A package without a
+ *  format version is format 1 and verifies exactly as it always did. */
+export const AUDIT_PACKAGE_FORMAT = 2 as const
+
+/** A typed fact (refocus 4C): a supplier, a reference, a date, kept as written. */
+export interface AuditFact {
+  id: string
+  entityId: string
+  documentId: string | null
+  eventId: string | null
+  name: string
+  valueType: string
+  /** The value as text: a date as ISO, money as a decimal string. */
+  value: string | null
+  currency: string | null
+  trustTier: 'A' | 'B' | 'C'
+  sourceText: string | null
+  auditHash: string
+}
+
+/** What a document is of, or one of its lines (refocus 4C, 4E.1). */
+export interface AuditEvent {
+  id: string
+  entityId: string
+  documentId: string | null
+  kind: string
+  identity: string
+  lineIndex: number | null
+  periodStart: string | null
+  periodEnd: string | null
+  auditHash: string
+}
+
 export interface AuditSourceDocument {
   id: string
   documentType: string
@@ -67,6 +100,9 @@ export interface AuditPackageInput {
   verification?: AuditVerification | null
   /** public verify endpoint embedded in the package's instructions. */
   publicVerifyEndpoint?: string
+  /** Typed records (format 2). Given, the package is format 2. */
+  facts?: AuditFact[]
+  events?: AuditEvent[]
 }
 
 // instructions an external auditor can follow to verify the package
@@ -113,6 +149,10 @@ export interface AuditMerkleCommitment {
 }
 
 export interface AuditPackage {
+  /** 2 for packages carrying typed records; absent on format 1 packages. */
+  formatVersion?: typeof AUDIT_PACKAGE_FORMAT
+  facts?: AuditFact[]
+  events?: AuditEvent[]
   entityId: string
   entityName: string
   periodStart: Date
@@ -134,7 +174,7 @@ export interface AuditPackage {
 // (Node crypto only), like the integrity hash. The root is deliberately NOT
 // folded into packageIntegrityHash: it is an additive commitment, so existing
 // package hashes (and the public-verify records that store them) are unchanged.
-function buildMerkleCommitment(records: AuditDataRecord[]): AuditMerkleCommitment {
+function buildMerkleCommitment(records: { id: string; auditHash: string }[]): AuditMerkleCommitment {
   const leaves = records.map(r => r.auditHash)
   const root = merkleRoot(leaves)
   const inclusionProofs = records.map((r, i) => ({
@@ -173,6 +213,10 @@ export function buildPackageCore(input: {
   sourceDocuments: Array<Omit<AuditSourceDocument, 'submittedAt'> & { submittedAt: Date | string }>
   crossValidationResults: AuditCrossValidationResult[]
   verification: AuditVerification | null
+  /** Format 2 only: a format 1 core is exactly what it always was. */
+  formatVersion?: typeof AUDIT_PACKAGE_FORMAT
+  facts?: AuditFact[]
+  events?: AuditEvent[]
 }): unknown {
   const iso = (d: Date | string) => (typeof d === 'string' ? new Date(d).toISOString() : d.toISOString())
 
@@ -193,6 +237,9 @@ export function buildPackageCore(input: {
     })),
     crossValidationResults: input.crossValidationResults,
     verification: input.verification,
+    ...(input.formatVersion === AUDIT_PACKAGE_FORMAT
+      ? { formatVersion: input.formatVersion, facts: input.facts ?? [], events: input.events ?? [] }
+      : {}),
   }
 }
 
@@ -218,6 +265,10 @@ export function generateAuditPackage(input: AuditPackageInput): AuditPackage {
   }
 
   const verification = input.verification ?? null
+  const typed = input.facts !== undefined || input.events !== undefined
+  const v2 = typed
+    ? { formatVersion: AUDIT_PACKAGE_FORMAT, facts: input.facts ?? [], events: input.events ?? [] }
+    : null
 
   const packageIntegrityHash = computePackageIntegrityHash({
     entityId: input.entityId,
@@ -229,11 +280,13 @@ export function generateAuditPackage(input: AuditPackageInput): AuditPackage {
     sourceDocuments: input.sourceDocuments,
     crossValidationResults: input.crossValidationResults,
     verification,
+    ...(v2 ?? {}),
   })
 
   const endpoint = input.publicVerifyEndpoint ?? '/api/audit/verify-public'
 
   return {
+    ...(v2 ?? {}),
     entityId: input.entityId,
     entityName: input.entityName,
     periodStart: input.periodStart,
@@ -245,7 +298,8 @@ export function generateAuditPackage(input: AuditPackageInput): AuditPackage {
     crossValidationResults: input.crossValidationResults,
     verification,
     packageIntegrityHash,
-    merkle: buildMerkleCommitment(input.dataRecords),
+    // Format 2 commits to the typed records' chain hashes too.
+    merkle: buildMerkleCommitment([...input.dataRecords, ...(v2 ? [...v2.events, ...v2.facts] : [])]),
     verificationInstructions: {
       description:
         'To independently verify this package, POST the whole file to the endpoint below as {"package": <this JSON>}. Arbor recomputes the integrity hash from the contents you send and reports whether that hash was one it issued. Sending the hash on its own would only confirm that some package had it — not that this file is that package.',
