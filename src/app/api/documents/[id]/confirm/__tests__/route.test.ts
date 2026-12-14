@@ -239,6 +239,37 @@ describe('refusals before anything is written', () => {
     expect((await confirm({ fields: [kwh()] })).body.code).toBe('DOCUMENT_WITHDRAWN')
   })
 
+  // refocus 4E.11: two bills in one file never become one.
+  it('refuses a file that holds several documents until a person says it is one', async () => {
+    const two = {
+      count: 2,
+      parts: [
+        { from: 1, to: 1 },
+        { from: 2, to: 2 },
+      ],
+    }
+    state.document = electricityBill({
+      extractionJobs: [{ extractedFields: [], rawOutput: { severalDocuments: two } }],
+    })
+    const refused = await confirm({ fields: [kwh()] })
+    expect(refused.status).toBe(409)
+    expect(refused.body.code).toBe('SEVERAL_DOCUMENTS')
+    expect(refused.body.parts).toEqual(two.parts)
+    expect(calls.written).toHaveLength(0)
+
+    state.document = electricityBill({
+      extractionJobs: [
+        {
+          extractedFields: [],
+          rawOutput: {
+            severalDocuments: { ...two, oneDocument: { by: 'user-1', at: '2026-12-14T10:00:00Z' } },
+          },
+        },
+      ],
+    })
+    expect((await confirm({ fields: [kwh()] })).status).toBe(200)
+  })
+
   it('reopens an auto-accepted document for its first human confirmation', async () => {
     state.document = electricityBill({ status: 'ACCEPTED', autoAcceptedAt: new Date() })
     expect((await confirm({ fields: [kwh()] })).status).toBe(200)

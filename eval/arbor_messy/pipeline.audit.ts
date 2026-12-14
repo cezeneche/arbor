@@ -142,6 +142,7 @@ import { classifyFile, isAdmitted } from '@/lib/upload/file-kinds'
 import { confirmAsShown, sheetAsShown } from './confirm-as-shown'
 import { stopOcr } from '@/lib/extraction/ocr'
 import { tableKindOf } from '@/lib/sheets/read-sheet'
+import { severalUnanswered } from '@/lib/extraction/several-documents'
 
 const HERE = path.join(process.cwd(), 'eval/arbor_messy')
 const spec = JSON.parse(readFileSync(path.join(HERE, 'expected/cases.json'), 'utf8'))
@@ -208,7 +209,12 @@ test('pipeline', async () => {
     const recs = store.records.filter((r: Any) => r.documentId === docId && r.isActive)
     let confirm: Any = null
     try {
-      confirm = job?.rawOutput?.sheets
+      // As the confirm route does (refocus 4E.11): several documents in one file
+      // are asked about before anything is saved.
+      const several = severalUnanswered(job?.rawOutput)
+      confirm = several
+        ? { outcome: 'asks: several documents', reason: JSON.stringify(several.parts) }
+        : job?.rawOutput?.sheets
         ? sheetAsShown(new Uint8Array(bytes), tableKindOf(type)!, doc.documentType, job.rawOutput.sheets)
         : job?.extractedFields?.length
           ? confirmAsShown(

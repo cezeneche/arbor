@@ -272,3 +272,24 @@ describe('a spreadsheet', () => {
     file.base64 = ''
   })
 })
+
+// refocus 4E.11: the reading says when a file holds several documents.
+it('notes two bills in one file, by page, and says nothing for one', async () => {
+  pdf(
+    ['Severn Valley Energy', 'Invoice SVE-778120', 'Total consumption: 48,250 kWh'],
+    ['Severn Valley Energy', 'Invoice SVE-778121', 'Total consumption: 17,905 kWh'],
+  )
+  await run('ELECTRICITY_BILL')
+  expect(saved().rawOutput.severalDocuments).toEqual({
+    count: 2,
+    parts: [
+      { from: 1, to: 1 },
+      { from: 2, to: 2 },
+    ],
+  })
+
+  jobUpdate.mockReset()
+  pdf(['Severn Valley Energy', 'Invoice SVE-778120', 'Total consumption: 48,250 kWh'])
+  await run('ELECTRICITY_BILL')
+  expect(saved().rawOutput.severalDocuments).toBeUndefined()
+})

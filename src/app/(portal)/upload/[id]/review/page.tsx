@@ -12,6 +12,8 @@ import { isRecordProducingField } from '@/lib/review/confirm-split'
 import { SheetReview } from '@/components/SheetReview'
 import { TypeQuestion } from '@/components/TypeQuestion'
 import { ReadAgain } from '@/components/ReadAgain'
+import { SeveralDocuments } from '@/components/SeveralDocuments'
+import { severalUnanswered } from '@/lib/extraction/several-documents'
 import { readByOlderReader } from '@/lib/extraction/extractor-version'
 import type { SheetSummary } from '@/lib/sheets/read-sheet'
 import { mappableFields } from '@/lib/extraction/column-mapping'
@@ -71,6 +73,9 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
         })
       )?.name
     : null
+
+  // Several documents in one file, not yet answered (refocus 4E.11).
+  const several = job?.status === 'COMPLETE' ? severalUnanswered(job.rawOutput) : null
 
   // The one question when it reads as another kind than chosen (refocus 4E.6).
   const typeCheck = (
@@ -256,6 +261,10 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
       )}
 
       {olderReading && <ReadAgain documentId={document.id} />}
+
+      {!olderReading && document.status === 'REVIEW_REQUIRED' && several && (
+        <SeveralDocuments documentId={document.id} parts={several.parts} />
+      )}
 
       {readAgainBy?.at && (
         <p style={{ ...textStyles.caption, margin: `0 0 ${spacing[3]}` }}>
