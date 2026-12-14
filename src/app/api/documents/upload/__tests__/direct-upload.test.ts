@@ -95,8 +95,8 @@ describe('POST /api/documents/upload/start', () => {
 
   it('refuses a type Arbor does not read', async () => {
     const res = await start(
-      // dBase files are read from 4B.12; until then they are refused.
-      post({ fileName: 'stock.dbf', size: 6_000_000, contentType: 'application/x-dbase' }),
+      // Old Word files have no safe free reader (4B.1).
+      post({ fileName: 'letter.doc', size: 6_000_000, contentType: 'application/msword' }),
     )
     expect(res.status).toBe(415)
     expect(createDocumentUploadUrl).not.toHaveBeenCalled()

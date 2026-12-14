@@ -19,6 +19,8 @@ const READ_AS: ReadonlySet<FileKind> = new Set<FileKind>([
   'csv',
   'xml',
   'json',
+  'edi',
+  'dbf',
 ])
 
 export async function fetchDocumentAsBase64(storedPath: string): Promise<{

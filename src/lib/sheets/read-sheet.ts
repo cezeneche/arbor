@@ -12,6 +12,7 @@ import {
   type RowValues,
 } from '@/lib/extraction/column-mapping'
 import { MIME } from '@/lib/upload/file-kinds'
+import { looksFixedWidth } from '@/lib/extraction/legacy-readers'
 
 const TABLE_KINDS: Record<string, TableKind> = {
   [MIME.xlsx]: 'xlsx',
@@ -20,11 +21,22 @@ const TABLE_KINDS: Record<string, TableKind> = {
   [MIME.csv]: 'csv',
   [MIME.xml]: 'xml',
   [MIME.json]: 'json',
+  [MIME.edi]: 'edi',
+  [MIME.dbf]: 'dbf',
 }
 
 /** The table kind of a stored file's type, or null when it is not a table. */
 export function tableKindOf(mime: string): TableKind | null {
   return TABLE_KINDS[mime] ?? null
+}
+
+/**
+ * The table kind of a stored file, from its type and, for plain text, its
+ * contents: a text file is a table only when it is fixed-width (4B.12).
+ */
+export function tableKindOfFile(mime: string, bytes: Uint8Array): TableKind | null {
+  if (mime === MIME.txt) return looksFixedWidth(new TextDecoder('utf-8').decode(bytes)) ? 'fixed' : null
+  return tableKindOf(mime)
 }
 
 export interface SheetSummary {

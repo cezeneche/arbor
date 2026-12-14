@@ -202,7 +202,7 @@ export function UploadZone({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.ods,.csv,.xml,.json,.docx,.txt,.eml"
+            accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.ods,.csv,.xml,.json,.edi,.x12,.dbf,.docx,.txt,.eml"
             multiple
             onChange={handleFileChange}
             aria-label="Files to upload"
@@ -240,8 +240,8 @@ export function UploadZone({
                   margin: `${spacing[1]} 0 0`,
                 }}
               >
-                PDF, photo, spreadsheet, CSV, XML or JSON export, Word, text or saved email, up to 50 MB each
-                · upload several at once
+                PDF, photo, spreadsheet, CSV or other export, Word, text or saved email, up to 50 MB each ·
+                upload several at once
               </p>
               <div style={{ marginTop: spacing[2] }}>
                 <ChooseButton onClick={openPicker} />
