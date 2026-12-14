@@ -17,6 +17,8 @@ import { sheetRowsFor, tableKindOfFile, type ConfirmedMapping } from '@/lib/shee
 import { logError } from '@/lib/log'
 
 export const SAVE_BATCH = 200
+/** A batch writes hundreds of rows: more than Prisma's 5-second default. */
+export const SAVE_BATCH_TIMEOUT_MS = 120_000
 
 export interface SaveSheetRequest {
   documentId: string
@@ -66,8 +68,10 @@ export const saveSheetFunction = inngest.createFunction(
       saved += await step.run(`batch-${b}`, async () => {
         const rows = (await plannedRows(d)).slice(b * SAVE_BATCH, (b + 1) * SAVE_BATCH)
         try {
-          return await runSerializable(tx =>
-            writeSheetBatch(tx, { entityId: d.entityId, documentId: d.documentId, userId: d.userId, rows }),
+          return await runSerializable(
+            tx =>
+              writeSheetBatch(tx, { entityId: d.entityId, documentId: d.documentId, userId: d.userId, rows }),
+            { timeoutMs: SAVE_BATCH_TIMEOUT_MS },
           )
         } catch (e) {
           if (e instanceof SheetOverCapacity) throw new NonRetriableError(e.message)

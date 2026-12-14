@@ -115,10 +115,25 @@ export interface StoredFactFields {
   submittedById: string
 }
 
+export interface StoredPartyFields {
+  name: string
+  identifiers: unknown
+}
+
+export interface StoredAliasFields {
+  kind: string
+  targetId: string
+  text: string
+  confirmedById: string
+}
+
 export interface ChainRows {
   records: Map<string, StoredRecordFields & { eventId?: string | null }>
   events: Map<string, StoredEventFields>
   facts: Map<string, StoredFactFields>
+  /** Suppliers and aliases (refocus 4E.3); absent where a caller has none to check. */
+  parties?: Map<string, StoredPartyFields>
+  aliases?: Map<string, StoredAliasFields>
 }
 
 const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null)
@@ -216,9 +231,31 @@ export function chainEntryProblems(eventType: string, p: ChainPayload, rows: Cha
       if (!fact) return [`${typed.recordId}: fact missing from database`]
       return altered(typed.recordId, factMismatches(typed, fact))
     }
+    case 'party': {
+      const party = rows.parties?.get(typed.recordId)
+      if (!party) return [`${typed.recordId}: party missing from database`]
+      const fields: string[] = []
+      if (party.name !== typed.name) fields.push('name')
+      if (stableJson(party.identifiers) !== typed.identifiers) fields.push('identifiers')
+      return altered(typed.recordId, fields)
+    }
+    case 'alias': {
+      const alias = rows.aliases?.get(typed.recordId)
+      if (!alias) return [`${typed.recordId}: alias missing from database`]
+      const fields: string[] = []
+      if (alias.kind !== typed.aliasKind) fields.push('kind')
+      if (alias.targetId !== typed.targetId) fields.push('targetId')
+      if (alias.text !== typed.text) fields.push('text')
+      if (alias.confirmedById !== typed.submittedById) fields.push('confirmedById')
+      return altered(typed.recordId, fields)
+    }
     case 'withdrawal': {
       const found =
-        typed.target === 'event' ? rows.events.has(typed.recordId) : rows.facts.has(typed.recordId)
+        typed.target === 'event'
+          ? rows.events.has(typed.recordId)
+          : typed.target === 'fact'
+            ? rows.facts.has(typed.recordId)
+            : Boolean(rows.aliases?.has(typed.recordId))
       return found ? [] : [`${typed.recordId}: ${typed.target} missing from database`]
     }
     default:

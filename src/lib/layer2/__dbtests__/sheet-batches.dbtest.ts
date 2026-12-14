@@ -63,13 +63,16 @@ afterAll(async () => {
 async function saveAll(failAtBatch?: number) {
   for (let b = 0; b * BATCH < planned.length; b++) {
     const rows = planned.slice(b * BATCH, (b + 1) * BATCH)
-    await runSerializable(async tx => {
-      const written = await writeSheetBatch(tx, { entityId, documentId, userId, rows })
-      // Half-way through, the job dies after its batch has written: the
-      // transaction rolls the batch back.
-      if (b === failAtBatch) throw new Error('killed half-way')
-      return written
-    })
+    await runSerializable(
+      async tx => {
+        const written = await writeSheetBatch(tx, { entityId, documentId, userId, rows })
+        // Half-way through, the job dies after its batch has written: the
+        // transaction rolls the batch back.
+        if (b === failAtBatch) throw new Error('killed half-way')
+        return written
+      },
+      { timeoutMs: 120_000 },
+    )
   }
 }
 

@@ -17,6 +17,7 @@ import {
   type GroupFact,
 } from '../typed-writer'
 import type { PlannedLine } from './lines'
+import { createParty, recordAlias } from '@/lib/parties/write'
 import type { DocumentIdentity } from './identity'
 
 export type SupersededScope = { domain: string; periodStart: Date; periodEnd: Date }
@@ -59,7 +60,15 @@ export interface ConfirmationWrite {
   period?: { start: Date; end: Date } | null
   /** Each line of the document, as its own event (refocus 4E.1). */
   lines?: readonly PlannedLine[]
+  /** The supplier named on the document, and what a person decided about it (refocus 4E.3). */
+  supplier?: SupplierDecision | null
 }
+
+export type SupplierDecision =
+  | { name: string; action: 'known' }
+  | { name: string; action: 'new' }
+  | { name: string; action: 'same'; partyId: string }
+  | { name: string; action: 'different'; partyId: string }
 
 /**
  * Runs inside runSerializable, which reruns it after a write conflict.
@@ -257,6 +266,24 @@ export async function writeConfirmation(
           data: { isActive: false },
         })
       }
+    }
+  }
+
+  // The supplier (refocus 4E.3): a new name becomes one of the organisation's
+  // suppliers; a proposed match is kept, or refused for good, as the person said.
+  if (w.supplier) {
+    const s = w.supplier
+    if (s.action === 'new' || s.action === 'different') {
+      await createParty(tx, { ownerEntityId: w.entityId, name: s.name, userId: w.userId })
+    }
+    if (s.action === 'same' || s.action === 'different') {
+      await recordAlias(tx, {
+        ownerEntityId: w.entityId,
+        partyId: s.partyId,
+        text: s.name,
+        same: s.action === 'same',
+        userId: w.userId,
+      })
     }
   }
 

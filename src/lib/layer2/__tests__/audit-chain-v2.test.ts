@@ -148,7 +148,7 @@ describe('version 2', () => {
 
   it('refuses a version or kind it does not know, rather than hashing it as version 1', () => {
     expect(() => computeRecordHash({ ...fact, v: 3 } as unknown as ChainPayload, null)).toThrow()
-    expect(() => computeRecordHash({ ...fact, kind: 'party' } as unknown as ChainPayload, null)).toThrow()
+    expect(() => computeRecordHash({ ...fact, kind: 'product' } as unknown as ChainPayload, null)).toThrow()
   })
 })
 

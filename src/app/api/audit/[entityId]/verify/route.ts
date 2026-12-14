@@ -16,7 +16,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ ent
 
   if (sessionEntityId !== entityId) return err('Access denied', 'FORBIDDEN', 403)
 
-  const [entries, records, events, facts] = await Promise.all([
+  const [entries, records, events, facts, parties, aliases] = await Promise.all([
     prisma.auditEntry.findMany({
       where: { entityId },
       orderBy: { sequence: 'asc' },
@@ -80,9 +80,19 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ ent
         submittedById: true,
       },
     }),
+    prisma.party.findMany({
+      where: { ownerEntityId: entityId },
+      select: { id: true, name: true, identifiers: true },
+    }),
+    prisma.alias.findMany({
+      where: { ownerEntityId: entityId },
+      select: { id: true, kind: true, targetId: true, text: true, confirmedById: true },
+    }),
   ])
 
   const rows = {
+    parties: new Map(parties.map(p => [p.id, p])),
+    aliases: new Map(aliases.map(a => [a.id, a])),
     records: new Map(records.map(r => [r.id, r])),
     events: new Map(events.map(e => [e.id, e])),
     facts: new Map(facts.map(f => [f.id, f])),

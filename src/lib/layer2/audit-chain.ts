@@ -127,15 +127,47 @@ export interface WithdrawalAuditPayload {
   kind: 'withdrawal'
   recordId: string
   entityId: string
-  target: 'event' | 'fact'
+  target: 'event' | 'fact' | 'alias'
   documentId: string | null
   reason: string
   submittedAt: string
   submittedById: string
 }
 
+/** A supplier, product or site one organisation knows (refocus 4E.3). */
+export interface PartyAuditPayload {
+  v: 2
+  kind: 'party'
+  recordId: string
+  entityId: string
+  name: string
+  /** stableJson of the identifiers. */
+  identifiers: string | null
+  submittedAt: string
+  submittedById: string
+}
+
+/** A person's decision that a name is, or is not, one of the organisation's own. */
+export interface AliasAuditPayload {
+  v: 2
+  kind: 'alias'
+  recordId: string
+  entityId: string
+  aliasKind: string
+  targetId: string
+  text: string
+  decision: 'same' | 'not the same'
+  submittedAt: string
+  submittedById: string
+}
+
 export type TypedAuditPayload =
-  RecordV2AuditPayload | EventAuditPayload | FactAuditPayload | WithdrawalAuditPayload
+  | RecordV2AuditPayload
+  | EventAuditPayload
+  | FactAuditPayload
+  | PartyAuditPayload
+  | AliasAuditPayload
+  | WithdrawalAuditPayload
 
 /** Anything that can be a link in the chain. */
 export type ChainPayload = AuditPayload | TypedAuditPayload
@@ -192,6 +224,18 @@ const V2_FIELDS: Record<TypedAuditPayload['kind'], readonly string[]> = {
     'trustTier',
     'confidenceScore',
     'extractionMethod',
+    'submittedAt',
+    'submittedById',
+  ],
+  // Added with supplier matching (refocus 4E.3): new kinds, so no hash changes.
+  party: ['recordId', 'entityId', 'name', 'identifiers', 'submittedAt', 'submittedById'],
+  alias: [
+    'recordId',
+    'entityId',
+    'aliasKind',
+    'targetId',
+    'text',
+    'decision',
     'submittedAt',
     'submittedById',
   ],
