@@ -1,8 +1,10 @@
 {
-  "why": "Refocus to-do 1.4. The free test set (run.sh --no-ai) must not fall below these on any pull request. The floor only rises: each phase gate raises it to what that gate measured. Set 7 December 2026 from results/scores-baseline-2026-12-07.md; stored values added at Gate 4C, 14 December 2026, from results/scores-gate-4c-2026-12-14.md. Raised on 14 December 2026, when spreadsheets were saved (4B.6), to 15 right after one Save and 165 stored. Raised at Gate 4D, 14 December 2026, to 166 stored (results/scores-gate-4d-2026-12-14.md).",
+  "why": "Refocus to-do 1.4. The free test set (run.sh --no-ai) must not fall below these on any pull request. The floor only rises: each phase gate raises it to what that gate measured. Set 7 December 2026 from results/scores-baseline-2026-12-07.md; stored values added at Gate 4C, 14 December 2026, from results/scores-gate-4c-2026-12-14.md. Raised on 14 December 2026, when spreadsheets were saved (4B.6), to 15 right after one Save and 165 stored. Raised at Gate 4D, 14 December 2026, to 166 stored (results/scores-gate-4d-2026-12-14.md). Flags worth reading added for refocus 4F.5, 14 December 2026: at least half the judged flags must be real problems, and no value wrong by ten times or more may go unflagged (measured 17 of 27, and 0).",
   "goodCases": 24,
   "oneSaveRight": 15,
   "readPrecision": 1,
   "savedWithoutPerson": 0,
-  "stored": 166
+  "stored": 166,
+  "flagsRealShare": 0.5,
+  "wrongTenfoldUnflagged": 0
 }

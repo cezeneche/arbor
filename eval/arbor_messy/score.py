@@ -16,7 +16,7 @@ Three levels, because they differ a great deal:
   stored  it reaches structure: a DataRecord (auto-accepted, or saved by a
           reviewer pressing Save with no edits) or a CBAM case payload.
 """
-import json, re, sys, unicodedata, datetime as dt
+import json, math, re, sys, unicodedata, datetime as dt
 from pathlib import Path
 H = Path(__file__).parent
 spec = json.loads((H / "expected/cases.json").read_text())
@@ -197,10 +197,57 @@ for r in docs:
 cs = sorted(docs, key=lambda r: -r["cost"]); L.append("Dearest: " + ", ".join(f"{r['id']} ${r['cost']:.3f}" for r in cs[:4]))
 for name, sel in (("generic route", lambda r: r.get("type") not in ("CUSTOMS_DECLARATION","SUPPLIER_INVOICE","CBAM_DECLARATION")), ("CBAM route", lambda r: r.get("type") in ("CUSTOMS_DECLARATION","SUPPLIER_INVOICE","CBAM_DECLARATION"))):
     g = [r for r in docs if sel(r) and r["cost"] > 0 and r["id"] not in ("16", "29")]; g and L.append(f"{name}: {len(g)} documents, ${sum(r['cost'] for r in g)/len(g):.4f} each, mean {sum(r['ms'] for r in g)/len(g)/1000:.1f}s")
+# Flags worth reading (refocus 4F.5): of the fields a person is asked to check
+# on the good cases, how many were real problems, judged against the expected
+# answers; and whether any value wrong by ten times or more went unflagged.
+# A flag whose field the expected answers do not cover is not judged.
+DATE_FIELDS = {n for v in DATE.values() for n in v} | {"period_start", "period_end", "invoice_date"}
+def field_right(c, name, value):
+    """True when the value matches the expected answer, False when it does not, None when not judged."""
+    if name in SUP and c.get("supplier"):
+        return any(norm(e) and (norm(e) in norm(value) or norm(value) in norm(e)) for e in c["supplier"])
+    if name in REF and c.get("ref"):
+        return norm(c["ref"]) in norm(value)
+    if name in DATE_FIELDS and (c.get("date") or c.get("period")):
+        want = {c.get("date")} | set(c.get("period") or [])
+        return bool(dates(value) & want)
+    if name in QTY and c.get("lines"):
+        return any(close(n, l["qty"]) for n in numbers(value) for l in c["lines"] if l.get("qty") is not None)
+    return None
+def tenfold(c, value):
+    qs = [l["qty"] for l in c.get("lines") or [] if l.get("qty")]
+    ns = [n for n in numbers(value) if n]
+    if not qs or not ns: return False
+    return min(abs(math.log10(abs(n) / abs(q))) for n in ns for q in qs) >= 1
+flag_real = flag_noise = flag_unjudged = 0; noise = []; unflagged10 = []
+for c in spec["cases"]:
+    if c["kind"] != "good" or c["id"] not in run: continue
+    r = run[c["id"]]
+    for x in r["fields"]:
+        v = x["value"]
+        if x["flagged"]:
+            if v in (None, ""):
+                # Asked to type in what was not read: real when the answer exists.
+                verdict = False if field_right(c, x["name"], "") is None else True
+                if field_right(c, x["name"], "") is None: flag_unjudged += 1; continue
+            else:
+                ok = field_right(c, x["name"], v)
+                if ok is None: flag_unjudged += 1; continue
+                verdict = not ok
+            if verdict: flag_real += 1
+            else: flag_noise += 1; noise.append(f"{c['id']}.{x['name']}={str(v)[:40]}")
+        elif v not in (None, "") and x["name"] in QTY and field_right(c, x["name"], v) is False and tenfold(c, v):
+            unflagged10.append(f"{c['id']}.{x['name']}={v}")
+    # A check inside the document (4F.1) is about the document as printed: real.
+    flag_real += len(r.get("checks") or [])
+judged = flag_real + flag_noise
+L += ["", "Flags worth reading (refocus 4F.5):", f"- of {judged} judged flags, {flag_real} were real problems ({100*flag_real/max(1,judged):.0f}%); {flag_unjudged} not judged",
+      f"- values wrong by ten times or more with no flag: {len(unflagged10)} {unflagged10}", f"- flags on values that were right: {noise}"]
 txt = "\n".join(L); Path(os.environ.get("SCORES_OUT") or H / "results/scores.md").write_text(txt + "\n"); print(txt)
 if os.environ.get("SUMMARY_OUT"):
     # Saved with no person: any case whose pipeline run itself wrote records.
     Path(os.environ["SUMMARY_OUT"]).write_text(json.dumps(dict(
         goodCases=n_good, oneSaveRight=one_ok, returned=A["got"], readRight=A["read"],
         savedWithoutPerson=sum(1 for r in run.values() if r.get("records")),
-        expected=A["exp"], stored=A["stored"], unread=unread), indent=2) + "\n")
+        expected=A["exp"], stored=A["stored"], unread=unread,
+        flagsJudged=judged, flagsReal=flag_real, wrongTenfoldUnflagged=len(unflagged10)), indent=2) + "\n")

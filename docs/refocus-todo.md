@@ -751,6 +751,12 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Free test set unchanged** (18 of 24, 254 of 254, stored 192).
 - [ ] **4F.5 Make flags worth reading** (S, after 4F.2). On the real set, count the flags that were real problems.
   - Done when: at least half are, and no value wrong by 10 times or more is unflagged.
+  - **Measured on the free test set (14 Dec 2026). The real set waits for O2**, so the box stays open until that measurement.
+    - **How it is scored.** `score.py` judges every flag a person is asked to check on the good cases against the expected answers, and counts each check inside the document (4F.1) as real.
+    - **17 of 27 judged flags were real problems (63%);** 38 were not judged.
+    - **Values wrong by ten times or more with no flag: 0.**
+    - **The flags on right values are deliberate.** A supplier name taken from the top of the page with no label is asked about (5 cases). Every value read from a picture is checked against it (4D.5).
+    - **Both measures are now in the CI floor** (`floor.json`: `flagsRealShare` 0.5, `wrongTenfoldUnflagged` 0), so neither can slip.
 
 **Gate 4F.**
 
