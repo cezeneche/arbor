@@ -665,8 +665,19 @@ Each item is its own pull request. First search for every import, route caller, 
     - two different bills for one month do not;
     - two simultaneous uploads cannot both slip through;
     - one organisation never learns another holds the same file.
-- [ ] **4E.10 Read a document again** (M). With a newer reader, keeping the earlier reading and who decided.
+- [x] **4E.10 Read a document again** (M). With a newer reader, keeping the earlier reading and who decided.
   - Done when: a photo uploaded before 4D can be read without a second upload, and confirmed records do not change.
+  - Evidence (14 Dec 2026):
+    - **The reader's stamp now says what changed.** `LABEL_RULES_VERSION` is `v2` (pictures 4D, lines 4E.1, recognised kinds 4E.6). Sheet readings are stamped too. `readByOlderReader` says when a reading was made by an earlier version, or has no stamp.
+    - **The review page offers "Read it again".** It shows only for a document not yet saved whose reading came from an older reader. It replaces the type question, which came from that older reading.
+    - **`POST /api/documents/[id]/read-again`** reads the document again from storage. The earlier reading is kept as its own job, marked `setAside` with who asked, when, and which reader made it. The review page then says "Read again on … at …'s request. The earlier reading is kept."
+    - **A saved document is refused**, so its confirmed records stay exactly as they are.
+    - Route tests:
+      - a photo from before 4D (`labels+v1`, nothing read) is read again with no upload, and the earlier job is marked with who asked;
+      - a failed reading can be read again;
+      - a saved document is refused, and nothing is written to its records;
+      - a removed document, one being read, another organisation's, and two requests at once are refused.
+    - Free test set unchanged (18 of 24, 254 of 254, stored 192).
 - [ ] **4E.11 Several documents in one PDF** (M, after 4E.6). At least detect it and ask.
   - Done when: two bills in one file never become one.
 - [ ] **4E.12 Email intake** (L, after 4E.7, 4B.3, needs O6).

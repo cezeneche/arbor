@@ -11,6 +11,8 @@ import { truncationNotice } from '@/lib/review/truncation-notice'
 import { isRecordProducingField } from '@/lib/review/confirm-split'
 import { SheetReview } from '@/components/SheetReview'
 import { TypeQuestion } from '@/components/TypeQuestion'
+import { ReadAgain } from '@/components/ReadAgain'
+import { readByOlderReader } from '@/lib/extraction/extractor-version'
 import type { SheetSummary } from '@/lib/sheets/read-sheet'
 import { mappableFields } from '@/lib/extraction/column-mapping'
 import type { DataDomain } from '@prisma/client'
@@ -41,6 +43,34 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   if (document.entityId !== entityId) redirect('/dashboard')
 
   const job = document.extractionJobs[0]
+
+  // Read by an earlier reader, and not saved yet (refocus 4E.10): offered first,
+  // since anything else on the page comes from that older reading.
+  const olderReading =
+    (document.status === 'REVIEW_REQUIRED' || document.status === 'REJECTED') &&
+    (job?.status === 'COMPLETE' || job?.status === 'FAILED') &&
+    readByOlderReader(job.extractorVersion)
+  // An earlier reading this one replaced: who set it aside, and when.
+  const setAside = job
+    ? await prisma.extractionJob.findFirst({
+        where: {
+          documentId: document.id,
+          id: { not: job.id },
+          startedAt: { lte: job.startedAt ?? undefined },
+        },
+        orderBy: { startedAt: 'desc' },
+        select: { rawOutput: true },
+      })
+    : null
+  const readAgainBy = (setAside?.rawOutput as { setAside?: { by?: string; at?: string } } | null)?.setAside
+  const readAgainName = readAgainBy?.by
+    ? (
+        await prisma.user.findFirst({
+          where: { id: readAgainBy.by, entityId },
+          select: { name: true },
+        })
+      )?.name
+    : null
 
   // The one question when it reads as another kind than chosen (refocus 4E.6).
   const typeCheck = (
@@ -225,7 +255,23 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
         </div>
       )}
 
-      {typeCheck?.question &&
+      {olderReading && <ReadAgain documentId={document.id} />}
+
+      {readAgainBy?.at && (
+        <p style={{ ...textStyles.caption, margin: `0 0 ${spacing[3]}` }}>
+          Read again on{' '}
+          {new Date(readAgainBy.at).toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            timeZone: 'UTC',
+          })}
+          {readAgainName ? ` at ${readAgainName}'s request` : ''}. The earlier reading is kept.
+        </p>
+      )}
+
+      {!olderReading &&
+        typeCheck?.question &&
         job?.status === 'COMPLETE' &&
         !['ACCEPTED', 'WITHDRAWN', 'PENDING', 'EXTRACTING'].includes(document.status) && (
           <TypeQuestion

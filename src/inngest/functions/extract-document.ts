@@ -152,10 +152,16 @@ export const extractDocumentFunction = inngest.createFunction(
           where: { id: job.id },
           data:
             'unreadable' in read
-              ? { status: 'FAILED', completedAt: new Date(), errorMessage: read.unreadable }
+              ? {
+                  status: 'FAILED',
+                  completedAt: new Date(),
+                  extractorVersion: LABEL_READER_VERSION,
+                  errorMessage: read.unreadable,
+                }
               : {
                   status: 'COMPLETE',
                   completedAt: new Date(),
+                  extractorVersion: LABEL_READER_VERSION,
                   rawOutput: {
                     ...read,
                     // Not chosen and not recognised for sure: asked on review (4E.8).
