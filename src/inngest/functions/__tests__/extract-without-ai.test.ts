@@ -301,13 +301,13 @@ it('notes two bills in one file, by page, and says nothing for one', async () =>
   expect(saved().rawOutput.severalDocuments).toBeUndefined()
 })
 
-<<<<<<< Updated upstream
 // refocus 4F.4: where each value was read is kept with the reading.
 it('keeps where on the page each value was read', async () => {
   pdf(['Account holder: Acme Ltd', 'Total consumption: 48,250 kWh'])
   await run('ELECTRICITY_BILL')
   expect(saved().rawOutput.places.total_consumption_kwh).toEqual({ kind: 'line', page: 1, line: 2 })
-=======
+})
+
 // refocus 4G.3: the document's journey, told to the organisation's own webhooks,
 // with ids, kinds and counts, never the values read.
 it('a document read tells "read" and "needs review", without its values', async () => {
@@ -346,5 +346,4 @@ it('a reading that gave up after every retry tells "failed"', async () => {
       data: { documentId: 'd', documentType: 'GAS_BILL', reason: 'gave_up' },
     },
   ])
->>>>>>> Stashed changes
 })

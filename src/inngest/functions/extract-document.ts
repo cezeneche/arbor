@@ -23,11 +23,8 @@ import { readAnyLabels, readByLabels } from '@/lib/extraction/label-reader'
 import { markPictureFields } from '@/lib/extraction/picture-fields'
 import { recogniseType, typeQuestion } from '@/lib/extraction/document-type'
 import { documentsInFile } from '@/lib/extraction/several-documents'
-<<<<<<< Updated upstream
 import { placesOf } from '@/lib/extraction/source-place'
-=======
 import { dispatchWebhook, type WebhookEvent } from '@/lib/webhooks/dispatch'
->>>>>>> Stashed changes
 import { readGoodsTable } from '@/lib/extraction/line-item-reader'
 import { lineText } from '@/lib/extraction/page-lines'
 import { checkMeterRows, checkTable } from '@/lib/validation/inside-document'
