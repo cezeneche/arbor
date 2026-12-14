@@ -11,8 +11,9 @@
 import * as XLSX from 'xlsx'
 import { couldBeRead, parseNumericValue } from '@/lib/parse-numeric'
 import { parseDocumentDate } from '@/lib/normalise/date'
+import { readStructured } from './structured-reader'
 
-export type TableKind = 'xlsx' | 'xls' | 'ods' | 'csv'
+export type TableKind = 'xlsx' | 'xls' | 'ods' | 'csv' | 'xml' | 'json'
 
 export interface TableCell {
   /** A1-style reference, as the person sees it in their spreadsheet. */
@@ -127,7 +128,8 @@ function readTextNumber(c: TableCell, decimal: '.' | ','): void {
   }
 }
 
-function finish(sheet: TableSheet, decimal: '.' | ','): TableSheet {
+/** Reads each text cell's number or date, column by column, with Arbor's own readers. */
+export function finish(sheet: TableSheet, decimal: '.' | ','): TableSheet {
   const width = Math.max(0, ...sheet.rows.map(r => r.length))
   for (let col = 0; col < width; col++) {
     const text = sheet.rows
@@ -149,7 +151,7 @@ function overLimit(rows: number, columns: number, name: string): string | null {
   return null
 }
 
-function readWorkbook(b: Uint8Array, kind: Exclude<TableKind, 'csv'>): TableReading {
+function readWorkbook(b: Uint8Array, kind: 'xlsx' | 'xls' | 'ods'): TableReading {
   if (kind !== 'xls') {
     const size = declaredUnpackedSize(b)
     if (size === null)
@@ -345,5 +347,7 @@ function readCsv(b: Uint8Array): TableReading {
 }
 
 export function readTable(bytes: Uint8Array, kind: TableKind): TableReading {
-  return kind === 'csv' ? readCsv(bytes) : readWorkbook(bytes, kind)
+  if (kind === 'csv') return readCsv(bytes)
+  if (kind === 'xml' || kind === 'json') return readStructured(bytes, kind)
+  return readWorkbook(bytes, kind)
 }

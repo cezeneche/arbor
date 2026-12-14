@@ -18,6 +18,8 @@ const TABLE_KINDS: Record<string, TableKind> = {
   [MIME.xls]: 'xls',
   [MIME.ods]: 'ods',
   [MIME.csv]: 'csv',
+  [MIME.xml]: 'xml',
+  [MIME.json]: 'json',
 }
 
 /** The table kind of a stored file's type, or null when it is not a table. */

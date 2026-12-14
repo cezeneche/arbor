@@ -17,6 +17,8 @@ const READ_AS: ReadonlySet<FileKind> = new Set<FileKind>([
   'xls',
   'ods',
   'csv',
+  'xml',
+  'json',
 ])
 
 export async function fetchDocumentAsBase64(storedPath: string): Promise<{
