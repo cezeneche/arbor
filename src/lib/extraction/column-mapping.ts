@@ -138,7 +138,8 @@ function score(header: string, words: readonly string[]): number {
   return best
 }
 
-function candidates(documentType: string): string[] {
+/** The fields a sheet of this type can map a column to. */
+export function mappableFields(documentType: string): string[] {
   const own = (DOCUMENT_FIELD_DEFINITIONS[documentType] ?? []).map(d => d.name)
   // A unit column and a CN code are common in any sheet of figures.
   const fields = new Set([...own, 'commodity_code', 'unit'])
@@ -160,7 +161,7 @@ export function suggestMapping(documentType: string, layout: SheetLayout): Mappi
   // Every (column, field) pair that fits, best first.
   const pairs: { column: number; field: string; score: number }[] = []
   for (const col of layout.columns) {
-    for (const field of candidates(documentType)) {
+    for (const field of mappableFields(documentType)) {
       const words = [...(FIELD_LABELS[field]?.labels ?? []), ...(SHEET_WORDS[field] ?? [])]
       const s = score(col.header, words)
       if (s === 0) continue

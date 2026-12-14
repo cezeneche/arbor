@@ -27,6 +27,7 @@ import { duplicateCandidates, prepareFields } from '@/lib/layer2/confirm/prepare
 import { documentIdentity, isCertificateIdentity } from '@/lib/layer2/confirm/identity'
 import { factsFromConfirmed } from '@/lib/layer2/confirm/facts'
 import { TypedRecordError } from '@/lib/layer2/typed-writer'
+import { tableKindOf } from '@/lib/sheets/read-sheet'
 import { AlreadyConfirmed, OverCapacity, writeConfirmation } from '@/lib/layer2/confirm/write'
 import { afterConfirm } from '@/lib/layer2/confirm/after-commit'
 
@@ -159,7 +160,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         ? request.fields.map(f => f.periodEnd)
         : [new Date().toISOString()],
     }) === 'A'
-  let trustTier: TrustTier = tierIsA ? TrustTier.A : TrustTier.B
+  // A spreadsheet or export is the company's own record, never a supporting
+  // document: nothing from one is Verified, by any route (O4; refocus 4B.8).
+  let trustTier: TrustTier = tierIsA && !tableKindOf(document.fileType) ? TrustTier.A : TrustTier.B
 
   const prepared = prepareFields(request.fields)
 

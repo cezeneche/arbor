@@ -16,6 +16,7 @@ import { documentIdentity, isCertificateIdentity } from '@/lib/layer2/confirm/id
 import { factsFromConfirmed } from '@/lib/layer2/confirm/facts'
 import { AlreadyOrganised, NotOrganisable, writeOrganisation } from '@/lib/layer2/confirm/organise'
 import { TypedRecordError } from '@/lib/layer2/typed-writer'
+import { tableKindOf } from '@/lib/sheets/read-sheet'
 
 const bodySchema = z.object({
   context: z.array(z.object({ fieldName: z.string(), confirmedValue: z.string() })).min(1),
@@ -52,8 +53,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // The document is as trusted as the figures it was saved with: Verified only
   // if every one of them is.
   const records = document.dataRecords
+  // Never Verified from a spreadsheet or export (O4; refocus 4B.8).
   let documentTier: TrustTier =
-    records.length > 0 && records.every(r => r.trustTier === 'A') ? TrustTier.A : TrustTier.B
+    records.length > 0 && records.every(r => r.trustTier === 'A') && !tableKindOf(document.fileType)
+      ? TrustTier.A
+      : TrustTier.B
 
   const own = documentPeriod(Object.fromEntries(confirmed), { documentType: document.documentType })
   const period = records.length

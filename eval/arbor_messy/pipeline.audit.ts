@@ -67,7 +67,8 @@ void nothing
 
 import { extractDocumentFunction } from '@/inngest/functions/extract-document'
 import { classifyFile, isAdmitted } from '@/lib/upload/file-kinds'
-import { confirmAsShown } from './confirm-as-shown'
+import { confirmAsShown, sheetAsShown } from './confirm-as-shown'
+import { tableKindOf } from '@/lib/sheets/read-sheet'
 
 const HERE = path.join(process.cwd(), 'eval/arbor_messy')
 const spec = JSON.parse(readFileSync(path.join(HERE, 'expected/cases.json'), 'utf8'))
@@ -97,7 +98,7 @@ test('pipeline', async () => {
     const job = [...store.jobs.values()].filter((j: Any) => j.documentId === docId).slice(-1)[0]
     const recs = store.records.filter((r: Any) => r.documentId === docId && r.isActive)
     let confirm: Any = null
-    try { confirm = job?.extractedFields?.length ? confirmAsShown(doc.documentType, job.extractedFields, store.records.filter((r: Any) => r.isActive && r.documentId !== doc.id), entity.legalName) : { outcome: 'refused', reason: 'nothing extracted' } } catch (e: Any) { confirm = { outcome: 'threw', reason: String(e) } }
+    try { confirm = job?.rawOutput?.sheets ? sheetAsShown(new Uint8Array(bytes), tableKindOf(type)!, doc.documentType, job.rawOutput.sheets) : job?.extractedFields?.length ? confirmAsShown(doc.documentType, job.extractedFields, store.records.filter((r: Any) => r.isActive && r.documentId !== doc.id), entity.legalName) : { outcome: 'refused', reason: 'nothing extracted' } } catch (e: Any) { confirm = { outcome: 'threw', reason: String(e) } }
     results.push({
       id: c.id, file: c.file, type: c.type, stage: 'done', started, ms: Date.now() - started, status: doc.status, autoAccepted: Boolean(doc.autoAcceptedAt) && recs.length > 0, ret, threw, jobError: job?.errorMessage ?? null,
       confirmedType: job?.rawOutput?.documentTypeConfirmed ?? job?.documentClass ?? null, truncated: job?.truncated ?? null, notes: job?.rawOutput?.extractionNotes ?? null, docFlags: job?.rawOutput?.flags ?? null,
