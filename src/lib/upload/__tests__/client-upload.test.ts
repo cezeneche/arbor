@@ -141,4 +141,44 @@ describe('uploadDocument', () => {
       note: 'Reading could not be started.',
     })
   })
+
+  // refocus 4E.9
+  it('says which earlier file this one repeats', async () => {
+    const out = await uploadDocument(
+      fileOfSize(1_000),
+      meta,
+      jest.fn(async () =>
+        json(409, {
+          error: 'This file was already uploaded.',
+          code: 'ASK_REPEAT',
+          earlier: { id: 'doc-0', fileName: 'march.pdf', submittedAt: '2026-12-01T09:00:00.000Z' },
+        }),
+      ),
+    )
+    expect(out).toEqual({
+      ok: false,
+      error: 'This file was already uploaded.',
+      repeatOf: { id: 'doc-0', fileName: 'march.pdf', submittedAt: '2026-12-01T09:00:00.000Z' },
+    })
+  })
+
+  it('sends "keep it anyway" with a small file', async () => {
+    const fetchImpl = jest.fn<Promise<Response>, [string, RequestInit?]>(async () =>
+      json(201, { documentId: 'doc-4', status: 'PENDING' }),
+    )
+    await uploadDocument(fileOfSize(1_000), { ...meta, allowRepeat: true }, fetchImpl)
+    expect((fetchImpl.mock.calls[0][1]!.body as FormData).get('allowRepeat')).toBe('true')
+  })
+
+  it('sends "keep it anyway" with a large file', async () => {
+    const fetchImpl = jest
+      .fn()
+      .mockResolvedValueOnce(
+        json(200, { path: 'e-1/abc.pdf', signedUrl: 'https://x.supabase.co/sign?token=t' }),
+      )
+      .mockResolvedValueOnce({ ok: true, status: 200 } as Response)
+      .mockResolvedValueOnce(json(201, { documentId: 'doc-5', status: 'PENDING' }))
+    await uploadDocument(fileOfSize(DIRECT_UPLOAD_FROM_BYTES + 1), { ...meta, allowRepeat: true }, fetchImpl)
+    expect(JSON.parse(fetchImpl.mock.calls[2][1].body).allowRepeat).toBe(true)
+  })
 })

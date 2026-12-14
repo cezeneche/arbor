@@ -659,12 +659,17 @@ Each item is its own pull request. First search for every import, route caller, 
 - [x] **4E.8 Upload without choosing a type** (M, after 4E.7). Many files at once, up to a stated limit (20 today), and whole folders.
   - Done when: the 34 test files go in at once with no typing, and each one ends as read, asked about, or refused with a reason.
   - Evidence (14 Dec 2026): upload defaults to "Let Arbor decide"; many files at once, up to a stated 20 ("Only N more can be added now (20 at a time)"), and whole folders, whose files of other kinds are left out and said so. Undecided, a document's kind is recognised (4E.6) from its text, or a sheet's cells, and used when sure; when not, review asks "What kind of document is this?", with a suggestion if there is one. The free test set uploaded with no type chosen (`CHOOSE=none eval/arbor_messy/run.sh --no-ai`): of 34 files, **28 recognised and read as the right kind (none wrong)**, **5 asked** (the German meter export, the deliveries sheet, the email, the text thread and the menu), and **1 refused with its reason** (the unreadable photo). Every file ends read, asked about, or refused with a reason.
-- [ ] **4E.9 Recognise a repeated file** (M). SHA-256 on every document, per organisation, from every route: upload, direct upload, email and API. Fill it in for existing files from storage. Ask; do not block, because a company may have a reason.
+- [x] **4E.9 Recognise a repeated file** (M). SHA-256 on every document, per organisation, from every route: upload, direct upload, email and API. Fill it in for existing files from storage. Ask; do not block, because a company may have a reason.
   - Done when:
     - case 33 says "already uploaded" before reading;
     - two different bills for one month do not;
     - two simultaneous uploads cannot both slip through;
     - one organisation never learns another holds the same file.
+  - Done 14 December 2026 (migration `20261216000000_document_content_hash`, held for the owner to apply). Each Document keeps its file's SHA-256 (`contentHash`) and, when it repeats an earlier one, `repeatOf`. The check runs inside the serializable write that counts the upload allowance (`createDocumentWithinQuota`, `src/lib/document-quota.ts`). Upload and direct upload answer 409 `ASK_REPEAT` with the earlier file's name and date, and remove the stored copy. The upload form says "Already uploaded on … as …", links to the earlier one, and offers "Upload anyway". Email and the API have nobody to ask, so they keep the file and mark it; the review page then says "This is the same file as …". An hourly job (`fill-content-hashes`) fills in older documents from storage, oldest first.
+  - Evidence:
+    - `src/lib/__dbtests__/repeated-files.dbtest.ts` runs against a real Postgres. Case 33 (the bytes of case 06) is refused until "Upload anyway". Two different bills are not repeats. Of two uploads at once, only one is kept without asking. Another organisation's copy is never compared, and a withdrawn copy is not a reason to ask.
+    - The free test set holds case 33 at upload (`ASKED_REPEAT_AT_UPLOAD`), before reading. Scores are unchanged: 18 of 24, 254 of 254, stored 192.
+    - Unit tests cover the routes, the client, the form and the fill job.
 - [x] **4E.10 Read a document again** (M). With a newer reader, keeping the earlier reading and who decided.
   - Done when: a photo uploaded before 4D can be read without a second upload, and confirmed records do not change.
   - Evidence (14 Dec 2026):

@@ -9,6 +9,7 @@ import { documentTypeSchema, DOCUMENT_MAX_BYTES } from '@/lib/constants'
 import { TOO_LARGE_MESSAGE } from '@/lib/upload/messages'
 import { assertUploadAllowed } from '@/lib/plan-guard'
 import { registerStoredDocument } from '@/lib/upload/register'
+import { sha256Hex } from '@/lib/upload/content-hash'
 import { REQUEST_ID_HEADER } from '@/lib/request-id'
 
 const bodySchema = z.object({
@@ -29,6 +30,7 @@ export async function POST(req: NextRequest) {
   let file: File | null = null
   let documentType: z.infer<typeof documentTypeSchema>
   let reportingPeriodEnd: string | undefined
+  let allowRepeat = false
 
   try {
     const formData = await req.formData()
@@ -40,6 +42,8 @@ export async function POST(req: NextRequest) {
     if (!meta.success) return err('Invalid metadata', 'VALIDATION_ERROR', 400)
     documentType = meta.data.documentType
     reportingPeriodEnd = meta.data.reportingPeriodEnd
+    // The person was told this file repeats an earlier one and chose to keep it (refocus 4E.9).
+    allowRepeat = formData.get('allowRepeat') === 'true'
   } catch {
     return err('Invalid request body', 'PARSE_ERROR', 400)
   }
@@ -47,7 +51,8 @@ export async function POST(req: NextRequest) {
   if (!file) return err('No file provided', 'NO_FILE', 400)
   if (file.size > DOCUMENT_MAX_BYTES) return err(TOO_LARGE_MESSAGE, 'FILE_TOO_LARGE', 413)
   // What the file is, from its bytes, never its name or declared type (refocus 4B.2).
-  const kind = classifyFile(new Uint8Array(await file.arrayBuffer()))
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  const kind = classifyFile(bytes)
   if ('refused' in kind) return err(kind.refused, 'UNSUPPORTED_FILE_TYPE', 415)
   if (!isAdmitted(kind.kind)) return err(NOT_READ_YET, 'UNSUPPORTED_FILE_TYPE', 415)
   const sniffedType = kind.mime
@@ -63,5 +68,7 @@ export async function POST(req: NextRequest) {
     documentType,
     reportingPeriodEnd,
     requestId: req.headers.get(REQUEST_ID_HEADER),
+    contentHash: sha256Hex(bytes),
+    allowRepeat,
   })
 }

@@ -143,6 +143,7 @@ import { confirmAsShown, sheetAsShown } from './confirm-as-shown'
 import { stopOcr } from '@/lib/extraction/ocr'
 import { tableKindOf } from '@/lib/sheets/read-sheet'
 import { severalUnanswered } from '@/lib/extraction/several-documents'
+import { sha256Hex } from '@/lib/upload/content-hash'
 
 const HERE = path.join(process.cwd(), 'eval/arbor_messy')
 const spec = JSON.parse(readFileSync(path.join(HERE, 'expected/cases.json'), 'utf8'))
@@ -153,6 +154,9 @@ afterAll(() => stopOcr())
 
 test('pipeline', async () => {
   const results: Any[] = []
+  // As the upload routes do (refocus 4E.9): the same bytes again are held at
+  // upload, and the person is asked, before anything is read.
+  const uploaded = new Map<string, string>()
   for (const c of spec.cases) {
     if (only && !only.includes(c.id)) continue
     const bytes = readFileSync(path.join(HERE, 'inputs', c.file))
@@ -173,6 +177,22 @@ test('pipeline', async () => {
       })
       continue
     }
+    const hash = sha256Hex(new Uint8Array(bytes))
+    if (uploaded.has(hash)) {
+      results.push({
+        id: c.id,
+        file: c.file,
+        stage: 'upload',
+        status: 'ASKED_REPEAT_AT_UPLOAD',
+        repeatOf: uploaded.get(hash),
+        ms: 0,
+        started,
+        fields: [],
+        records: [],
+      })
+      continue
+    }
+    uploaded.set(hash, c.file)
     const docId = `doc${c.id}`
     // CHOOSE=none (refocus 4E.8): every file uploaded with "Let Arbor decide".
     const chosen = process.env.CHOOSE === 'none' ? 'OTHER' : c.type
@@ -215,15 +235,15 @@ test('pipeline', async () => {
       confirm = several
         ? { outcome: 'asks: several documents', reason: JSON.stringify(several.parts) }
         : job?.rawOutput?.sheets
-        ? sheetAsShown(new Uint8Array(bytes), tableKindOf(type)!, doc.documentType, job.rawOutput.sheets)
-        : job?.extractedFields?.length
-          ? confirmAsShown(
-              doc.documentType,
-              job.extractedFields,
-              store.records.filter((r: Any) => r.isActive && r.documentId !== doc.id),
-              entity.legalName,
-            )
-          : { outcome: 'refused', reason: 'nothing extracted' }
+          ? sheetAsShown(new Uint8Array(bytes), tableKindOf(type)!, doc.documentType, job.rawOutput.sheets)
+          : job?.extractedFields?.length
+            ? confirmAsShown(
+                doc.documentType,
+                job.extractedFields,
+                store.records.filter((r: Any) => r.isActive && r.documentId !== doc.id),
+                entity.legalName,
+              )
+            : { outcome: 'refused', reason: 'nothing extracted' }
     } catch (e: Any) {
       confirm = { outcome: 'threw', reason: String(e) }
     }
@@ -240,7 +260,8 @@ test('pipeline', async () => {
       ret,
       threw,
       jobError: job?.errorMessage ?? null,
-      confirmedType: job?.rawOutput?.documentTypeConfirmed ?? job?.documentClass ?? null, typeCheck: job?.rawOutput?.typeCheck ?? null,
+      confirmedType: job?.rawOutput?.documentTypeConfirmed ?? job?.documentClass ?? null,
+      typeCheck: job?.rawOutput?.typeCheck ?? null,
       truncated: job?.truncated ?? null,
       notes: job?.rawOutput?.extractionNotes ?? null,
       docFlags: job?.rawOutput?.flags ?? null,

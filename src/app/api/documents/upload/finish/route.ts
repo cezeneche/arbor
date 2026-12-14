@@ -15,6 +15,7 @@ import { assertUploadAllowed } from '@/lib/plan-guard'
 import { readStoredDocument, removeStoredDocument } from '@/lib/storage'
 import { classifyFile, EXTENSION, isAdmitted, NOT_READ_YET } from '@/lib/upload/file-kinds'
 import { registerStoredDocument } from '@/lib/upload/register'
+import { sha256Hex } from '@/lib/upload/content-hash'
 import { documentTypeSchema, DOCUMENT_MAX_BYTES } from '@/lib/constants'
 import { TOO_LARGE_MESSAGE, MISMATCHED_CONTENT_MESSAGE } from '@/lib/upload/messages'
 import { REQUEST_ID_HEADER } from '@/lib/request-id'
@@ -25,6 +26,8 @@ const bodySchema = z.object({
   fileName: z.string().min(1).max(255),
   documentType: documentTypeSchema,
   reportingPeriodEnd: z.string().datetime().optional(),
+  /** Keep it though it repeats an earlier upload (refocus 4E.9). */
+  allowRepeat: z.boolean().optional(),
 })
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
@@ -94,5 +97,7 @@ export async function POST(req: NextRequest) {
     documentType: body.documentType,
     reportingPeriodEnd: body.reportingPeriodEnd,
     requestId: req.headers.get(REQUEST_ID_HEADER),
+    contentHash: sha256Hex(stored.bytes),
+    allowRepeat: body.allowRepeat,
   })
 }

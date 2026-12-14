@@ -8,6 +8,7 @@ import { syncIntegrationFunction, syncCdsDailyFunction } from '@/inngest/functio
 import { weeklyReviewDigestFunction } from '@/inngest/functions/weekly-review-digest'
 import { parseInboundRequestFunction } from '@/inngest/functions/parse-inbound-request'
 import { recoverStalledDocumentsFunction } from '@/inngest/functions/recover-stalled-documents'
+import { fillContentHashesFunction } from '@/inngest/functions/fill-content-hashes'
 import { reportFailuresFunction } from '@/inngest/functions/report-failures'
 import { saveSheetFunction } from '@/inngest/functions/save-sheet'
 import { servedFunctions } from '@/lib/switches'
@@ -27,6 +28,7 @@ export const { GET, POST, PUT } = serve({
     weeklyReviewDigestFunction,
     parseInboundRequestFunction,
     recoverStalledDocumentsFunction,
+    fillContentHashesFunction,
     reportFailuresFunction,
     saveSheetFunction,
   ]),

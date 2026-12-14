@@ -138,3 +138,34 @@ it('offers agricultural and environmental document types', () => {
   ])
     expect(values).toContain(type)
 })
+
+// refocus 4E.9: the same file twice is noticed, and the person decides.
+test('a repeated file says when it was uploaded and can be kept anyway', async () => {
+  const user = userEvent.setup()
+  uploadDocument
+    .mockResolvedValueOnce({
+      ok: false,
+      error: 'This file was already uploaded.',
+      repeatOf: { id: 'doc-0', fileName: 'march.pdf', submittedAt: '2026-12-01T09:00:00.000Z' },
+    })
+    .mockResolvedValueOnce({ ok: true, documentId: 'doc-a', status: 'PENDING' })
+  render(<UploadZone initialType="ELECTRICITY_BILL" />)
+  await choose(user, [pdf('a.pdf'), pdf('b.pdf')])
+  await user.click(screen.getByRole('button', { name: /upload 2/i }))
+
+  expect(await screen.findByText(/already uploaded on 1 Dec 2026 as march\.pdf/i)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /open the earlier one/i })).toHaveAttribute(
+    'href',
+    '/upload/doc-0/review',
+  )
+  // Not offered for a retry: it was not a failure.
+  expect(screen.queryByRole('list', { name: /selected files/i })).not.toBeInTheDocument()
+
+  uploadDocument.mockResolvedValueOnce({ ok: true, documentId: 'doc-c', status: 'PENDING' })
+  await user.click(screen.getByRole('button', { name: /upload a\.pdf anyway/i }))
+  expect(uploadDocument).toHaveBeenLastCalledWith(
+    expect.objectContaining({ name: 'a.pdf' }),
+    expect.objectContaining({ allowRepeat: true }),
+  )
+  expect(await screen.findAllByText(/uploaded, reading now/i)).toHaveLength(2)
+})

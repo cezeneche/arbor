@@ -3,7 +3,7 @@
 import { useState, useRef, DragEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { colours, typography, spacing, textStyles } from '@/lib/design-system'
-import { uploadDocument } from '@/lib/upload/client'
+import { uploadDocument, type EarlierUpload } from '@/lib/upload/client'
 
 const DOCUMENT_TYPES = [
   { value: 'ELECTRICITY_BILL', label: 'Electricity Bill' },
@@ -38,8 +38,10 @@ const DOCUMENT_TYPES = [
 // that it has been read: reading takes a minute or more after that.
 interface QueueItem {
   file: File
-  status: 'queued' | 'uploading' | 'saved' | 'error'
+  status: 'queued' | 'uploading' | 'saved' | 'error' | 'repeat'
   documentId?: string
+  /** For 'repeat': the organisation already has this file (refocus 4E.9). */
+  repeatOf?: EarlierUpload
   /** For 'saved': the file arrived but reading could not be started. */
   note?: string
   error?: string
@@ -60,6 +62,14 @@ const visuallyHidden = {
 }
 
 const MAX_BATCH = 20
+
+const onDay = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
 
 /** The kinds of file Arbor reads, by name: a folder's other files are left out, and said so. */
 const ACCEPT =
@@ -133,13 +143,24 @@ export function UploadZone({
     addFiles(e.target.files)
   }
 
-  async function uploadOne(file: File): Promise<QueueItem> {
+  async function uploadOne(file: File, allowRepeat = false): Promise<QueueItem> {
     const result = await uploadDocument(file, {
       documentType,
       reportingPeriodEnd: reportingPeriodEnd || undefined,
+      ...(allowRepeat ? { allowRepeat: true } : {}),
     })
+    if (!result.ok && result.repeatOf) return { file, status: 'repeat', repeatOf: result.repeatOf }
     if (!result.ok) return { file, status: 'error', error: result.error }
     return { file, status: 'saved', documentId: result.documentId, note: result.note }
+  }
+
+  // The person has seen that this file repeats an earlier one and keeps it anyway.
+  async function keepAnyway(index: number) {
+    const item = queue[index]
+    if (!item) return
+    setQueue(prev => prev.map((q, idx) => (idx === index ? { ...q, status: 'uploading' } : q)))
+    const result = await uploadOne(item.file, true)
+    setQueue(prev => prev.map((q, idx) => (idx === index ? result : q)))
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -486,17 +507,21 @@ export function UploadZone({
                   ? 'Uploading…'
                   : item.status === 'saved'
                     ? (item.note ?? 'Uploaded, reading now')
-                    : (item.error ?? 'Not uploaded')
+                    : item.status === 'repeat' && item.repeatOf
+                      ? `Already uploaded on ${onDay(item.repeatOf.submittedAt)} as ${item.repeatOf.fileName}`
+                      : (item.error ?? 'Not uploaded')
             const statusColour =
               item.status === 'saved'
                 ? item.note
                   ? colours.amber
                   : colours.green
-                : item.status === 'error'
-                  ? colours.red
-                  : item.status === 'uploading'
-                    ? colours.navy
-                    : colours.textTertiary
+                : item.status === 'repeat'
+                  ? colours.amber
+                  : item.status === 'error'
+                    ? colours.red
+                    : item.status === 'uploading'
+                      ? colours.navy
+                      : colours.textTertiary
             return (
               <div
                 key={i}
@@ -522,6 +547,37 @@ export function UploadZone({
                   {item.file.name}
                 </span>
                 <span style={{ display: 'flex', gap: spacing[2], alignItems: 'center' }}>
+                  {item.status === 'repeat' && item.repeatOf && (
+                    <>
+                      <a
+                        href={`/upload/${item.repeatOf.id}/review`}
+                        style={{
+                          fontSize: typography.sizes.xs,
+                          fontWeight: typography.weights.medium,
+                          color: colours.navy,
+                          textDecoration: 'none',
+                        }}
+                      >
+                        Open the earlier one
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => keepAnyway(i)}
+                        aria-label={`Upload ${item.file.name} anyway`}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          padding: 0,
+                          cursor: 'pointer',
+                          fontSize: typography.sizes.xs,
+                          fontWeight: typography.weights.medium,
+                          color: colours.navy,
+                        }}
+                      >
+                        Upload anyway
+                      </button>
+                    </>
+                  )}
                   {item.status === 'saved' && item.documentId && (
                     <a
                       href={`/upload/${item.documentId}/review`}

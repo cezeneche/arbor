@@ -46,6 +46,14 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
 
   const job = document.extractionJobs[0]
 
+  // The same file was uploaded before (refocus 4E.9): said once, with a way to it.
+  const earlier = document.repeatOf
+    ? await prisma.document.findFirst({
+        where: { id: document.repeatOf, entityId },
+        select: { id: true, fileName: true, submittedAt: true },
+      })
+    : null
+
   // Read by an earlier reader, and not saved yet (refocus 4E.10): offered first,
   // since anything else on the page comes from that older reading.
   const olderReading =
@@ -190,6 +198,37 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
           {document.fileName} · {document.documentType.replace(/_/g, ' ')}
         </p>
       </div>
+
+      {earlier && (
+        <div
+          style={{
+            backgroundColor: colours.amberBg,
+            border: `1px solid ${colours.amber}`,
+            borderRadius: '6px',
+            padding: spacing[2],
+            marginBottom: spacing[3],
+            fontSize: typography.sizes.sm,
+            fontWeight: typography.weights.light,
+            color: colours.amber,
+          }}
+        >
+          This is the same file as{' '}
+          <a
+            href={`/upload/${earlier.id}/review`}
+            style={{ color: colours.navy, fontWeight: typography.weights.medium }}
+          >
+            {earlier.fileName}
+          </a>
+          , uploaded on{' '}
+          {earlier.submittedAt.toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            timeZone: 'UTC',
+          })}
+          . Confirming it again keeps its figures twice.
+        </div>
+      )}
 
       {insideChecks.length > 0 && (
         <div
