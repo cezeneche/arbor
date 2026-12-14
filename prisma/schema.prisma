@@ -1623,6 +1623,9 @@ model SharedExport {
   // The records the share was issued with — exactly the set packageHash covers.
   // A share shows these, marking any since corrected.
   recordIds   String[]    @default([])
+  // The typed facts that went out with those records (refocus 4G.1), frozen
+  // likewise. Empty on shares issued before facts were frozen: they show none.
+  factIds     String[]    @default([])
   // False only for shares issued before snapshots, which keep their live scope.
   // Explicit because an empty recordIds is also a snapshot of an empty scope,
   // and reading that as legacy exposed records added after the share was issued.

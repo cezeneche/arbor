@@ -778,9 +778,9 @@ Each item is its own pull request. First search for every import, route caller, 
 
 ### 4G. Get it out (sprints 17–18)
 
-- [ ] **4G.1 Carry typed records out of Arbor** (L, after 4E.5). Organisation and buyer exports, share links, the audit package and the access log. Version the audit-package format so old packages still verify.
+- [x] **4G.1 Carry typed records out of Arbor** (L, after 4E.5). Organisation and buyer exports, share links, the audit package and the access log. Version the audit-package format so old packages still verify.
   - Done when: grant tests prove no path shows more than was granted, and old shares still show exactly what they froze.
-  - Part 1 done (14 Dec 2026). The box stays open for part 2: share links that freeze their facts, which needs a migration.
+  - Done 14 Dec 2026, in two parts. Part 2 adds migration `20261218000000_share_fact_ids`, held for the owner.
     - **One rule for every way out** (`src/lib/layer3/typed-out.ts`). A line's facts go with that line's figures, and a document's facts with any of its figures. So no path shows a fact about something it does not also show.
     - **The organisation's export** gives facts and events in JSON, and facts as a spreadsheet (`what=facts`), with plain trust labels.
     - **The buyer export** gives a supplier's facts only with granted figures. A grant that names its fields gives facts of those names only. Each exported figure is now written to the access log; before, the export logged nothing.
@@ -790,6 +790,7 @@ Each item is its own pull request. First search for every import, route caller, 
       - a grant to everything shows the invoice line's description;
       - only the exported figures are logged.
     - **Against a real Postgres:** a package carries the line's description and the note's reference, every hash is in the chain, and it verifies.
+    - **Part 2, share links.** A share freezes the facts that went out with its records (`SharedExport.factIds`), as it freezes its records, and its page shows them with their trust labels. A fact corrected since is marked. A share issued before this has an empty list and shows no facts, exactly what it froze. Against a real Postgres, a share created without fact ids, as old shares were, gets none and shows none.
 - [x] **4G.2 The API** (M, after 4G.1). Typed records, figures, sources and trust labels through API keys. Document it.
   - Done when: everything the export gives is available through the API, with a test per scope.
   - Evidence (14 Dec 2026):

@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { isFrozenShare, shareRecordWhere } from '@/lib/shares/share-records'
+import { isFrozenShare, shareFactWhere, shareRecordWhere } from '@/lib/shares/share-records'
 import { fieldLabel } from '@/lib/layer3/field-label'
 import { DOMAIN_LABELS } from '@/lib/domain-labels'
 import { colours, typography, spacing, textStyles } from '@/lib/design-system'
@@ -83,6 +83,28 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
     },
   })
   const correctedSince = records.filter(r => !r.isActive).length
+
+  // The typed facts the share was issued with (refocus 4G.1); none on a share
+  // issued before facts were frozen, which is what it froze.
+  const factWhere = shareFactWhere(share)
+  const facts = factWhere
+    ? await prisma.fact.findMany({
+        where: factWhere,
+        orderBy: [{ documentId: 'asc' }, { name: 'asc' }],
+        select: {
+          id: true,
+          name: true,
+          valueType: true,
+          valueText: true,
+          valueDate: true,
+          valueAmount: true,
+          currency: true,
+          valueBoolean: true,
+          trustTier: true,
+          isActive: true,
+        },
+      })
+    : []
 
   // Log each open — one RecordAccessLog row per record disclosed (method EXPORT).
   // Throttled per token so a refresh loop can't amplify writes: at most one log
@@ -284,7 +306,80 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
             </table>
           </div>
         )}
+
+        {facts.length > 0 && (
+          <div
+            style={{
+              backgroundColor: colours.surface,
+              border: `1px solid ${colours.border}`,
+              borderRadius: '8px',
+              overflow: 'hidden',
+              marginTop: spacing[4],
+            }}
+          >
+            <p style={{ ...textStyles.sectionTitle, margin: 0, padding: spacing[3] }}>
+              What the documents say about these figures
+            </p>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <tbody>
+                {facts.map(f => (
+                  <tr key={f.id} style={{ borderTop: `1px solid ${colours.border}` }}>
+                    <td
+                      style={{
+                        padding: '10px 16px',
+                        fontSize: typography.sizes.sm,
+                        color: colours.textSecondary,
+                      }}
+                    >
+                      {fieldLabel(f.name)}
+                    </td>
+                    <td
+                      style={{
+                        padding: '10px 16px',
+                        fontSize: typography.sizes.sm,
+                        color: colours.textPrimary,
+                      }}
+                    >
+                      {factText(f)}
+                      {!f.isActive && (
+                        <span style={{ ...textStyles.caption, marginLeft: spacing[1] }}>
+                          Corrected since this share was issued
+                        </span>
+                      )}
+                    </td>
+                    <td style={{ padding: '10px 16px' }}>
+                      <TierBadge tier={f.trustTier} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   )
+}
+
+/** A fact's value as a person reads it. */
+function factText(f: {
+  valueType: string
+  valueText: string | null
+  valueDate: Date | null
+  valueAmount: { toString(): string } | null
+  currency: string | null
+  valueBoolean: boolean | null
+}): string {
+  if (f.valueType === 'DATE' && f.valueDate) {
+    return f.valueDate.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    })
+  }
+  if (f.valueType === 'MONEY' && f.valueAmount)
+    return `${f.currency ?? ''} ${f.valueAmount.toString()}`.trim()
+  if (f.valueType === 'BOOLEAN' && f.valueBoolean !== null) return f.valueBoolean ? 'Yes' : 'No'
+  return f.valueText ?? ''
 }
