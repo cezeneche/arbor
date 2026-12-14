@@ -10,6 +10,7 @@ import { getSessionUser } from '@/lib/session'
 import { prisma } from '@/lib/prisma'
 import { formatRecordsAsCSV, trustLabelOf, type ExportRecord } from '@/lib/export/csv-formatter'
 import { ownRecordsWhere } from '@/lib/layer3/own-records'
+import { recordScopes } from '@/lib/layer3/record-scope'
 
 const BATCH = 1000
 
@@ -43,12 +44,18 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Choose csv or json.', code: 'VALIDATION_ERROR' }, { status: 400 })
   }
 
-  const where = ownRecordsWhere(entityId, {
-    domain: q.get('domain'),
-    tier: q.get('tier'),
-    from: q.get('from'),
-    to: q.get('to'),
+  // The same filters as the Records screen, supplier, product, site and reference included (4E.5).
+  const scopes = await recordScopes(prisma, entityId, {
+    supplier: q.get('supplier'),
+    product: q.get('product'),
+    site: q.get('site'),
+    reference: q.get('reference'),
   })
+  const where = ownRecordsWhere(
+    entityId,
+    { domain: q.get('domain'), tier: q.get('tier'), from: q.get('from'), to: q.get('to') },
+    scopes,
+  )
 
   const records: ExportRecord[] = []
   let cursor: string | null = null

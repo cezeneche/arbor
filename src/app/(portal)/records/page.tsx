@@ -14,6 +14,7 @@ import { Pagination, PAGE_SIZE } from '@/components/Pagination'
 import { RecordsQueryPanel } from '@/components/RecordsQueryPanel'
 import { parkedFor } from '@/lib/switches'
 import { isoDay, ownRecordsWhere } from '@/lib/layer3/own-records'
+import { recordScopes } from '@/lib/layer3/record-scope'
 import { RecordQualitySummary } from '@/components/RecordQualitySummary'
 import { RecordTrends } from '@/components/RecordTrends'
 import { BenchmarksView } from '@/components/BenchmarksView'
@@ -68,20 +69,46 @@ export default async function RecordsPage({
   const domain = domainSchema.safeParse(domainFilter)
   const tier = z.nativeEnum(TrustTier).safeParse(tierFilter)
 
+  // Supplier, product, site and reference (refocus 4E.5), from this
+  // organisation's own lists only.
+  const find = {
+    supplier: typeof sp.supplier === 'string' && sp.supplier ? sp.supplier : null,
+    product: typeof sp.product === 'string' && sp.product ? sp.product : null,
+    site: typeof sp.site === 'string' && sp.site ? sp.site : null,
+    reference: typeof sp.reference === 'string' && sp.reference.trim() ? sp.reference.trim() : null,
+  }
+  const [scopes, suppliers, products, sites] = await Promise.all([
+    recordScopes(prisma, entityId, find),
+    prisma.party.findMany({
+      where: { ownerEntityId: entityId, isActive: true },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    }),
+    prisma.product.findMany({
+      where: { ownerEntityId: entityId, isActive: true },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    }),
+    prisma.site.findMany({
+      where: { ownerEntityId: entityId, isActive: true },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    }),
+  ])
+
   // The same filters the download uses (refocus 4A.2).
-  const where = ownRecordsWhere(entityId, {
-    domain: domainFilter,
-    tier: tierFilter,
-    from,
-    to,
-    record: recordFilter,
-  })
+  const where = ownRecordsWhere(
+    entityId,
+    { domain: domainFilter, tier: tierFilter, from, to, record: recordFilter },
+    scopes,
+  )
   const downloadQuery = new URLSearchParams({
     format: 'csv',
     ...(domainFilter ? { domain: domainFilter } : {}),
     ...(tierFilter ? { tier: tierFilter } : {}),
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
+    ...Object.fromEntries(Object.entries(find).filter((e): e is [string, string] => Boolean(e[1]))),
   }).toString()
 
   const [records, total, summaryRecords, entity, suggestionRows] = await Promise.all([
@@ -378,6 +405,77 @@ export default async function RecordsPage({
               <form action="/records" method="get">
                 {domainFilter && <input type="hidden" name="domain" value={domainFilter} />}
                 {tierFilter && <input type="hidden" name="tier" value={tierFilter} />}
+                <p
+                  style={{
+                    fontSize: typography.sizes.xs,
+                    fontWeight: typography.weights.medium,
+                    color: colours.textTertiary,
+                    letterSpacing: typography.tracking.wider,
+                    textTransform: 'uppercase',
+                    margin: `0 0 6px`,
+                  }}
+                >
+                  Find
+                </p>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: '6px',
+                    marginBottom: '8px',
+                  }}
+                >
+                  {(
+                    [
+                      ['supplier', 'Any supplier', suppliers, find.supplier],
+                      ['product', 'Any product', products, find.product],
+                      ['site', 'Any site', sites, find.site],
+                    ] as const
+                  ).map(([name, any, options, value]) =>
+                    options.length > 0 ? (
+                      <select
+                        key={name}
+                        name={name}
+                        aria-label={any}
+                        defaultValue={value ?? ''}
+                        style={{
+                          padding: '5px 8px',
+                          fontSize: typography.sizes.sm,
+                          fontWeight: typography.weights.light,
+                          color: colours.textPrimary,
+                          backgroundColor: colours.surface,
+                          border: `1px solid ${colours.border}`,
+                          borderRadius: '4px',
+                        }}
+                      >
+                        <option value="">{any}</option>
+                        {options.map(o => (
+                          <option key={o.id} value={o.id}>
+                            {o.name}
+                          </option>
+                        ))}
+                      </select>
+                    ) : null,
+                  )}
+                  <input
+                    type="search"
+                    name="reference"
+                    aria-label="Reference"
+                    placeholder="Invoice, delivery note or order number"
+                    defaultValue={find.reference ?? ''}
+                    style={{
+                      padding: '5px 8px',
+                      minWidth: '16rem',
+                      fontSize: typography.sizes.sm,
+                      fontWeight: typography.weights.light,
+                      color: colours.textPrimary,
+                      backgroundColor: colours.surface,
+                      border: `1px solid ${colours.border}`,
+                      borderRadius: '4px',
+                    }}
+                  />
+                </div>
                 <p
                   style={{
                     fontSize: typography.sizes.xs,

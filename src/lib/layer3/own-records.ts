@@ -3,7 +3,7 @@
 // Read-only. Pure: builds the query, runs nothing.
 
 import { z } from 'zod'
-import { TrustTier } from '@prisma/client'
+import { TrustTier, type Prisma } from '@prisma/client'
 import { domainSchema } from '@/lib/constants'
 import { periodOverlapWhere } from './period-filter'
 
@@ -24,7 +24,12 @@ export const isoDay = (raw: string | null | undefined) =>
  * asks for. An unrecognised domain or tier means "no filter", which is what an
  * unreadable address should do; it is never handed to the database as is.
  */
-export function ownRecordsWhere(entityId: string, params: OwnRecordsParams) {
+export function ownRecordsWhere(
+  entityId: string,
+  params: OwnRecordsParams,
+  /** Narrowings by supplier, product, site or reference (refocus 4E.5, record-scope.ts). */
+  scopes: readonly Prisma.DataRecordWhereInput[] = [],
+) {
   const domain = domainSchema.safeParse(params.domain)
   const tier = z.nativeEnum(TrustTier).safeParse(params.tier)
   return {
@@ -34,5 +39,6 @@ export function ownRecordsWhere(entityId: string, params: OwnRecordsParams) {
     ...(domain.success ? { domain: domain.data } : {}),
     ...(tier.success ? { trustTier: tier.data } : {}),
     ...periodOverlapWhere(isoDay(params.from), isoDay(params.to)),
+    ...(scopes.length ? { AND: [...scopes] } : {}),
   }
 }
