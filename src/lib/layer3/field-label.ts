@@ -8,7 +8,7 @@
 // carries a plain English label, a definition and a boundary for every field —
 // this resolves them, and is the single place that decides.
 
-import { SEED_DEFINITIONS } from '@/lib/definitions/catalogue'
+import { FACT_DEFINITIONS, SEED_DEFINITIONS } from '@/lib/definitions/catalogue'
 
 /** Readable form of a raw identifier, for fields the catalogue does not know. */
 function prettify(fieldName: string): string {
@@ -39,14 +39,17 @@ function lookup(fieldName: string, domain?: string | null) {
   return candidates.length === 1 ? candidates[0] : null
 }
 
+// Values that are not figures (refocus 4C.8): one name each, whatever the domain.
+const factByName = new Map(FACT_DEFINITIONS.map(d => [d.fieldName, d]))
+
 /** The plain English name. Falls back to the readable identifier. */
 export function fieldLabel(fieldName: string, domain?: string | null): string {
-  return lookup(fieldName, domain)?.label ?? prettify(fieldName)
+  return lookup(fieldName, domain)?.label ?? factByName.get(fieldName)?.label ?? prettify(fieldName)
 }
 
 /** What the figure counts and what it leaves out — for a tooltip, not a table cell. */
 export function fieldMeaning(fieldName: string, domain?: string | null): string | null {
   const entry = lookup(fieldName, domain)
-  if (!entry) return null
-  return `${entry.definition}\n\n${entry.boundary}`
+  if (entry) return `${entry.definition}\n\n${entry.boundary}`
+  return factByName.get(fieldName)?.definition ?? null
 }
