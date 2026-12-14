@@ -642,9 +642,7 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
                   padding: '6px 10px',
                 }}
               >
-                <span style={{ fontWeight: typography.weights.medium }}>
-                  {c.fieldName.replace(/_/g, ' ')}
-                </span>
+                <span style={{ fontWeight: typography.weights.medium }}>{fieldLabel(c.fieldName)}</span>
                 <span style={{ color: colours.textSecondary }}>
                   {c.value.toLocaleString('en-GB', { maximumFractionDigits: 3 })} {c.unit}
                   {' · '}
