@@ -17,7 +17,11 @@ import { MAX_FACT_TEXT, type FactValue, type GroupFact } from '../typed-writer'
 type StoredType = 'TEXT' | 'DATE' | 'IDENTIFIER' | 'CODE'
 
 export type HowStored =
-  { as: 'figure' } | { as: 'fact'; valueType: StoredType } | { as: 'not stored'; reason: string }
+  | { as: 'figure' }
+  /** Each line its own event, with its description and quantity (4E.1). */
+  | { as: 'lines' }
+  | { as: 'fact'; valueType: StoredType }
+  | { as: 'not stored'; reason: string }
 
 const FIELD_NAME = /^[a-z][a-z0-9_]{0,99}$/
 
@@ -32,6 +36,7 @@ const DATE = /(_date|^period_start|^period_end|_period_start|_period_end)$/
 
 export function howStored(fieldName: string): HowStored {
   if (isRecordProducingField(fieldName)) return { as: 'figure' }
+  if (fieldName === 'line_items') return { as: 'lines' }
   if (!FIELD_NAME.test(fieldName)) {
     return {
       as: 'not stored',
@@ -79,7 +84,7 @@ export function factsFromConfirmed(input: {
     // Cleared by the person: the document does not state it.
     if (!text) continue
     const how = howStored(name)
-    if (how.as === 'figure') continue
+    if (how.as === 'figure' || how.as === 'lines') continue
     if (how.as === 'not stored') {
       notStored.push({ name, reason: how.reason })
       continue

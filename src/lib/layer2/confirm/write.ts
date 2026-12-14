@@ -10,7 +10,13 @@ import { computeStaleAfterDate } from '../staleness'
 import { enqueueCbamHandoff, type CbamHandoffInput } from '../cbam-handoff'
 import { assertRecordCapacity } from '@/lib/plan-guard'
 import { isPositionalField, type PreparedField } from './prepare'
-import { writeEventWithAuditEntry, writeFactWithAuditEntry, type GroupFact } from '../typed-writer'
+import {
+  writeEventGroup,
+  writeEventWithAuditEntry,
+  writeFactWithAuditEntry,
+  type GroupFact,
+} from '../typed-writer'
+import type { PlannedLine } from './lines'
 import type { DocumentIdentity } from './identity'
 
 export type SupersededScope = { domain: string; periodStart: Date; periodEnd: Date }
@@ -51,6 +57,8 @@ export interface ConfirmationWrite {
   facts?: readonly GroupFact[]
   /** The document's own period, for an event with no figures to take one from. */
   period?: { start: Date; end: Date } | null
+  /** Each line of the document, as its own event (refocus 4E.1). */
+  lines?: readonly PlannedLine[]
 }
 
 /**
@@ -68,7 +76,8 @@ export async function writeConfirmation(
   // The interactive confirm path wrote records without ever consulting the
   // plan cap. Counted inside the transaction that writes, so concurrent
   // confirmations cannot both take the last of the allowance.
-  const capacity = await assertRecordCapacity(w.entityId, w.prepared.length, tx)
+  const lineRecords = (w.lines ?? []).reduce((n, l) => n + l.records.length, 0)
+  const capacity = await assertRecordCapacity(w.entityId, w.prepared.length + lineRecords, tx)
   if (!capacity.allowed) throw new OverCapacity(capacity.reason!)
 
   // Claim the document inside the transaction. The route's status check is a
@@ -212,6 +221,43 @@ export async function writeConfirmation(
       payload: buildWithdrawalPayload(ownById.get(recordId)!, { at: new Date(), byId: w.userId }),
     })
     await tx.dataRecord.update({ where: { id: recordId }, data: { isActive: false } })
+  }
+
+  // Each line, as its own event with its facts and figure (refocus 4E.1). The
+  // same document read again replaces its lines one for one.
+  for (const line of w.lines ?? []) {
+    const written = await writeEventGroup(tx, {
+      event: { ...line.event, entityId: w.entityId, documentId: w.documentId, submittedById: w.userId },
+      facts: line.facts,
+      records: line.records,
+    })
+    recordIds.push(...written.recordIds)
+    if (w.identity && w.onDuplicate === 'replace') {
+      const old = await tx.event.findMany({
+        where: {
+          entityId: w.entityId,
+          isActive: true,
+          identity: line.event.identity,
+          id: { not: written.eventId },
+        },
+        select: { id: true },
+      })
+      if (old.length > 0) {
+        const ids = old.map(e => e.id)
+        await tx.event.updateMany({
+          where: { id: { in: ids } },
+          data: { isActive: false, supersededById: written.eventId },
+        })
+        await tx.dataRecord.updateMany({
+          where: { eventId: { in: ids }, isActive: true },
+          data: { isActive: false, supersededById: written.recordIds[0] ?? null },
+        })
+        await tx.fact.updateMany({
+          where: { eventId: { in: ids }, isActive: true },
+          data: { isActive: false },
+        })
+      }
+    }
   }
 
   if (w.cbamHandoff) await enqueueCbamHandoff(tx, w.cbamHandoff)

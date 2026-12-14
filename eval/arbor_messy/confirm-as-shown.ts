@@ -7,6 +7,7 @@ import { duplicateCandidates, prepareFields } from '@/lib/layer2/confirm/prepare
 import { findDuplicates } from '@/lib/layer2/duplicate-check'
 import { documentIdentity } from '@/lib/layer2/confirm/identity'
 import { factsFromConfirmed } from '@/lib/layer2/confirm/facts'
+import { parseLineItems, planLineItems } from '@/lib/layer2/confirm/lines'
 import { planSheetRows } from '@/lib/layer2/sheet-save'
 import { sheetRowsFor, type SheetSummary } from '@/lib/sheets/read-sheet'
 import type { TableKind } from '@/lib/extraction/table-reader'
@@ -54,6 +55,11 @@ export function confirmAsShown(documentType: string, extracted: Any[], priors: A
   // As the confirm route does (refocus 4C.5, 4C.6): every other value is kept as a typed fact.
   const facts = factsFromConfirmed({ confirmed, extracted: new Map(extracted.map((f: Any) => [f.fieldName, { rawValue: f.rawValue, sourceText: f.sourceText, confidenceScore: f.confidenceScore }])), documentTier: tier }).facts.map((f: Any) => ({ name: f.name, value: f.value.text ?? f.value.date?.toISOString() ?? null, tier: f.trustTier }))
   const records = prepared.map((p: Any) => { const c = canonicaliseMeasurement(p.siValue, p.siUnit); return { fieldName: p.field.fieldName, value: c.value, unit: c.unit, periodStart: p.periodStart, periodEnd: p.periodEnd } })
+  // As the confirm route does (refocus 4E.1): each line of a goods document is saved as its own figure.
+  const lineField = extracted.find((f: Any) => f.fieldName === 'line_items')
+  const lines = planLineItems({ documentType, documentId: 'eval', identity: identity?.identity ?? null, lines: parseLineItems(values.line_items), readLines: parseLineItems(lineField?.rawValue), source: lineField?.sourceText ?? null, period: period ? { start: period.periodStart, end: period.periodEnd } : null, documentTier: tier })
+  if (lines.problems.length) return { outcome: 'refused', reason: lines.problems.map((p: Any) => p.why).join(' ') }
+  for (const g of lines.groups) for (const r of g.records) { const c = canonicaliseMeasurement(r.value, r.unit); records.push({ fieldName: r.fieldName, value: c.value, unit: c.unit, periodStart: r.periodStart, periodEnd: r.periodEnd }) }
   // As the confirm route does: no case while CBAM is switched off (refocus 2.3).
   const casePayload = cbam && cbamSwitchedOn() ? buildCasePayload({ confirmed, jurisdiction: 'UK' as Any, reportingPeriodEnd: documentPeriod(values, { documentType: documentType })!.periodEnd }) : null
   return { outcome: duplicates.length ? 'asks about duplicates' : 'saved', tier, duplicates: duplicates.map((d: Any) => d.priorSummary), records, facts, casePayload }

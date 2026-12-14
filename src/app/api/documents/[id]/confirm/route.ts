@@ -26,6 +26,7 @@ import {
 import { duplicateCandidates, prepareFields } from '@/lib/layer2/confirm/prepare'
 import { documentIdentity, isCertificateIdentity } from '@/lib/layer2/confirm/identity'
 import { factsFromConfirmed } from '@/lib/layer2/confirm/facts'
+import { parseLineItems, planLineItems } from '@/lib/layer2/confirm/lines'
 import { TypedRecordError } from '@/lib/layer2/typed-writer'
 import { tableKindOf } from '@/lib/sheets/read-sheet'
 import { AlreadyConfirmed, OverCapacity, writeConfirmation } from '@/lib/layer2/confirm/write'
@@ -294,6 +295,30 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         }
       : null
 
+  // Each line of the document as its own event (refocus 4E.1). A line with a
+  // problem is for the person to fix before saving; nothing is half-saved.
+  const readLineField = (job?.extractedFields ?? []).find(f => f.fieldName === 'line_items')
+  const lines = planLineItems({
+    documentType: document.documentType,
+    documentId,
+    identity: identity?.identity ?? null,
+    lines: parseLineItems(confirmedValues.get('line_items')),
+    readLines: parseLineItems(readLineField?.rawValue),
+    source: readLineField?.sourceText ?? null,
+    period: ownPeriod ? { start: ownPeriod.periodStart, end: ownPeriod.periodEnd } : null,
+    documentTier: trustTier,
+  })
+  if (lines.problems.length > 0) {
+    return NextResponse.json(
+      {
+        error: lines.problems.map(p => p.why).join(' '),
+        code: 'FIELD_VALIDATION_ERROR',
+        fields: [{ fieldName: 'line_items', message: lines.problems.map(p => p.why).join(' ') }],
+      },
+      { status: 400 },
+    )
+  }
+
   let written: Awaited<ReturnType<typeof writeConfirmation>>
   try {
     written = await runSerializable(tx =>
@@ -321,6 +346,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           documentTier: trustTier,
         }).facts,
         period,
+        lines: lines.groups,
       }),
     )
   } catch (e) {

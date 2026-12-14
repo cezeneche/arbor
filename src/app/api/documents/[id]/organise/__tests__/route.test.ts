@@ -112,3 +112,32 @@ it('never organises a spreadsheet’s values as Verified (refocus 4B.8)', async 
   await organise({ context })
   expect((calls.organised[0] as { facts: Row[] }).facts.every(f => f.trustTier === 'B')).toBe(true)
 })
+
+it('gives an old delivery note its lines too (refocus 4E.1)', async () => {
+  const lines = [{ description: 'Tube 76.1x3.2', quantity: '3.9', unit: 'tonnes' }]
+  state.document = doc({
+    documentType: 'DELIVERY_NOTE',
+    extractionJobs: [
+      {
+        extractedFields: [
+          {
+            fieldName: 'line_items',
+            rawValue: JSON.stringify(lines),
+            sourceText: 'Item | Qty | Unit\nTube 76.1x3.2 | 3.9 | tonnes',
+            confidenceScore: 0.9,
+          },
+        ],
+      },
+    ],
+    dataRecords: [],
+  })
+  await organise({
+    context: [
+      { fieldName: 'delivery_date', confirmedValue: '02 Apr 2026' },
+      { fieldName: 'line_items', confirmedValue: JSON.stringify(lines) },
+    ],
+  })
+  const o = calls.organised[0] as { lines: { records: Row[] }[] }
+  expect(o.lines).toHaveLength(1)
+  expect(o.lines[0].records[0]).toMatchObject({ fieldName: 'quantity', value: 3.9, unit: 'tonnes' })
+})

@@ -7,7 +7,8 @@
 // hashes; linking them to the new event would change a row under an entry that
 // says it has none.
 import type { Prisma } from '@prisma/client'
-import type { GroupFact } from '../typed-writer'
+import { writeEventGroup, type GroupFact } from '../typed-writer'
+import type { PlannedLine } from './lines'
 import type { DocumentIdentity } from './identity'
 import { writeDocumentEvent } from './write'
 
@@ -25,6 +26,8 @@ export async function writeOrganisation(
     identity: DocumentIdentity | null
     facts: readonly GroupFact[]
     period: { start: Date; end: Date } | null
+    /** Its lines, each as its own event (refocus 4E.1). */
+    lines?: readonly PlannedLine[]
   },
 ): Promise<{ eventId: string }> {
   const document = await tx.document.findFirst({
@@ -46,5 +49,12 @@ export async function writeOrganisation(
     replaceSameIdentity: false,
   })
   if (!eventId) throw new NotOrganisable()
+  for (const line of o.lines ?? []) {
+    await writeEventGroup(tx, {
+      event: { ...line.event, entityId: o.entityId, documentId: o.documentId, submittedById: o.userId },
+      facts: line.facts,
+      records: line.records,
+    })
+  }
   return { eventId }
 }
