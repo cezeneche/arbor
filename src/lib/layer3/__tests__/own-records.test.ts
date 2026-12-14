@@ -28,6 +28,6 @@ describe('ownRecordsWhere', () => {
 
 it('is what the Records screen filters with, and its download link carries the same filters', () => {
   const page = readFileSync('src/app/(portal)/records/page.tsx', 'utf8')
-  expect(page).toMatch(/const where = ownRecordsWhere\(entityId,/)
+  expect(page).toMatch(/const where = ownRecordsWhere\(\s*entityId,/)
   expect(page).toMatch(/href=\{`\/api\/records\/export\?\$\{downloadQuery\}`\}/)
 })
