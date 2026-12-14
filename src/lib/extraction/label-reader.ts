@@ -347,7 +347,9 @@ const PERIOD_FIELDS: Record<string, 'start' | 'end'> = {
   reporting_period_end: 'end',
 }
 
-const NOT_A_PARTY = /@|^>|\?$/
+// Not a name: an address, a quoted reply, a question, or a fragment that
+// starts with punctuation (a picture's line cut mid-name, refocus 4D).
+const NOT_A_PARTY = /@|^>|\?$|^[^\p{L}\p{N}]/u
 
 // "Acme Ltd, North Works, Bilston" names a company and then says where it is.
 const PARTY = /(?:_name|_entity|holder|_body)$/

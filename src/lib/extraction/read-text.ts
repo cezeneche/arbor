@@ -3,15 +3,16 @@
 
 import type { ExtractionInput } from './types'
 import type { DocumentText } from './document-text'
-import { isReadable, lineText, toLines, type Line } from './page-lines'
-import { readPdfItems, UnreadablePdfError, type PdfItems } from './pdf-text'
+import { isReadable, lineText, oneLine, toLines, type Line } from './page-lines'
+import { readPdfItems, readPdfPageImages, UnreadablePdfError, type PdfItems } from './pdf-text'
+import { judgePicture, ocrImage, type OcrResult } from './ocr'
 import { readTextDocument, type TextKind } from './text-documents'
 import { MIME } from '@/lib/upload/file-kinds'
 
 /** Pages read from one document; a longer one is marked as partly read. */
 export const MAX_READ_PAGES = 30
 
-export type Unreadable = 'picture' | 'locked' | 'broken'
+export type Unreadable = 'picture' | 'unfinished' | 'locked' | 'broken'
 
 export interface DocumentReading {
   pages: { pageNumber: number; lines: Line[] }[]
@@ -21,11 +22,16 @@ export interface DocumentReading {
   unreadable: Unreadable | null
   /** Files attached to a saved email, which are not read as part of it (refocus 4B.11). */
   attachments?: string[]
+  /** Pages read from a picture rather than from text the file carries (refocus 4D.2). */
+  picturePages?: number[]
+  /** Each line read from a picture, by its text, with how sure the engine was of it (0 to 1). */
+  pictureLines?: Record<string, number>
 }
 
 /** What the person is told, for each way a document has no text. */
 export const UNREADABLE_MESSAGE: Record<Unreadable, string> = {
-  picture: 'This is a photo or a scan, and Arbor cannot read pictures of text yet.',
+  picture: 'Arbor could not read this photo or scan: it is too blurred, faint or dark.',
+  unfinished: 'Arbor could not finish reading this picture in time.',
   locked: 'This PDF is password protected. Save a copy without the password and upload that.',
   broken: 'This PDF could not be opened. Save it again as a PDF and upload that.',
 }
@@ -47,10 +53,43 @@ const TEXT_KINDS: Record<string, TextKind> = {
   [MIME.eml]: 'eml',
 }
 
+/** How a picture is read: injectable, so tests of the rest need no engine. */
+export interface PictureReader {
+  ocr: (bytes: Uint8Array) => Promise<OcrResult>
+  pageImages: (bytes: Uint8Array, pages: readonly number[]) => Promise<Map<number, Uint8Array>>
+}
+
+const PICTURES: PictureReader = { ocr: b => ocrImage(b), pageImages: readPdfPageImages }
+
+/** OCR that ran out of time, or failed, is "not read yet": never a reading, never a rejection (4D.8). */
+async function tryOcr(pictures: PictureReader, bytes: Uint8Array): Promise<OcrResult | 'unfinished'> {
+  try {
+    return await pictures.ocr(bytes)
+  } catch {
+    return 'unfinished'
+  }
+}
+
+/** A picture's lines, and each line's confidence by its text; null when it cannot be read. */
+function pictureLinesOf(result: OcrResult): { lines: Line[]; confidence: Record<string, number> } | null {
+  if (!judgePicture(result).readable) return null
+  const lines: Line[] = []
+  const confidence: Record<string, number> = {}
+  for (const l of result.lines) {
+    const line = oneLine(l.words.map(w => w.item))
+    if (line.length === 0) continue
+    lines.push(line)
+    const text = lineText(line)
+    confidence[text] = Math.min(confidence[text] ?? 1, l.confidence)
+  }
+  return { lines, confidence }
+}
+
 export async function readDocument(
   base64: string,
   mediaType: ExtractionInput['mediaType'] | string,
   readItems: (bytes: Uint8Array, maxPages: number) => Promise<PdfItems> = readPdfItems,
+  pictures: PictureReader = PICTURES,
 ): Promise<DocumentReading> {
   const none = (unreadable: Unreadable): DocumentReading => ({ pages: [], partlyRead: null, unreadable })
   // Word, text and email (refocus 4B.10, 4B.11): read as lines, like a PDF's text.
@@ -61,6 +100,20 @@ export async function readDocument(
       textKind,
     )
     return { pages, partlyRead, unreadable, ...(attachments.length ? { attachments } : {}) }
+  }
+  // A photo (refocus 4D.5): read by OCR, self-run, or judged unreadable (4D.4).
+  if (mediaType === 'image/jpeg' || mediaType === 'image/png') {
+    const result = await tryOcr(pictures, Buffer.from(base64, 'base64'))
+    if (result === 'unfinished') return none('unfinished')
+    const read = pictureLinesOf(result)
+    if (!read) return none('picture')
+    return {
+      pages: [{ pageNumber: 1, lines: read.lines }],
+      partlyRead: null,
+      unreadable: null,
+      picturePages: [1],
+      pictureLines: read.confidence,
+    }
   }
   if (mediaType !== 'application/pdf') return none('picture')
 
@@ -73,16 +126,54 @@ export async function readDocument(
   }
 
   const all = items.pages.map((page, i) => ({ pageNumber: i + 1, lines: toLines(page) }))
-  const pages = all.filter(p => isReadable(p.lines))
-  if (pages.length === 0) return none('picture')
+  const textPages = all.filter(p => isReadable(p.lines))
+
+  // Pages with no text of their own are scans (refocus 4D.2): their picture is
+  // read by OCR. The true text of every other page is kept as it is.
+  const scanned = all.filter(p => !isReadable(p.lines)).map(p => p.pageNumber)
+  // A page whose picture cannot be taken out is a page not read, not a failed document.
+  const images =
+    scanned.length > 0
+      ? await pictures
+          .pageImages(Buffer.from(base64, 'base64'), scanned)
+          .catch(() => new Map<number, Uint8Array>())
+      : new Map<number, Uint8Array>()
+  const pictureLines: Record<string, number> = {}
+  const picturePages: number[] = []
+  const unfinished: number[] = []
+  const pagesFromPictures: DocumentReading['pages'] = []
+  for (const n of scanned) {
+    const image = images.get(n)
+    const result = image ? await tryOcr(pictures, image) : null
+    if (result === 'unfinished') {
+      unfinished.push(n)
+      continue
+    }
+    const read = result ? pictureLinesOf(result) : null
+    if (!read) continue
+    pagesFromPictures.push({ pageNumber: n, lines: read.lines })
+    picturePages.push(n)
+    Object.assign(pictureLines, read.confidence)
+  }
+  const pages = [...textPages, ...pagesFromPictures].sort((a, b) => a.pageNumber - b.pageNumber)
+  if (pages.length === 0) return none(unfinished.length > 0 ? 'unfinished' : 'picture')
 
   const problems: string[] = []
   if (items.pageCount > items.pages.length)
     problems.push(`Only the first ${items.pages.length} of ${items.pageCount} pages were read`)
-  const pictures = all.filter(p => !isReadable(p.lines)).map(p => p.pageNumber)
-  if (pictures.length > 0)
-    problems.push(`${listed(pictures)} ${pictures.length === 1 ? 'has' : 'have'} no text that can be read`)
-  return { pages, partlyRead: problems.length ? `${problems.join('. ')}.` : null, unreadable: null }
+  if (picturePages.length > 0)
+    problems.push(
+      `${listed(picturePages)} ${picturePages.length === 1 ? 'was' : 'were'} read from a picture: check ${picturePages.length === 1 ? 'its' : 'their'} figures against it`,
+    )
+  if (unfinished.length > 0) problems.push(`${listed(unfinished)} could not be read in time`)
+  const unread = scanned.filter(n => !picturePages.includes(n) && !unfinished.includes(n))
+  if (unread.length > 0) problems.push(`${listed(unread)} could not be read`)
+  return {
+    pages,
+    partlyRead: problems.length ? `${problems.join('. ')}.` : null,
+    unreadable: null,
+    ...(picturePages.length ? { picturePages, pictureLines } : {}),
+  }
 }
 
 /** The same reading as the text Nucleos takes. */

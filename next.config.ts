@@ -47,6 +47,19 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
   },
+  // Tesseract (refocus 4D) runs its engine in a worker thread from its own
+  // files, and reads its English model from the package that ships it. Left
+  // unbundled, with those files traced into the function that reads documents,
+  // so nothing is fetched at run time.
+  serverExternalPackages: ['tesseract.js', 'tesseract.js-core'],
+  outputFileTracingIncludes: {
+    '/api/inngest': [
+      './node_modules/tesseract.js/src/**/*',
+      './node_modules/tesseract.js-core/*.{js,wasm}',
+      './node_modules/@tesseract.js-data/eng/4.0.0_best_int/*',
+      './node_modules/@tesseract.js-data/eng/package.json',
+    ],
+  },
 }
 
 // Sentry: source maps uploaded at build time (SENTRY_AUTH_TOKEN), and browser

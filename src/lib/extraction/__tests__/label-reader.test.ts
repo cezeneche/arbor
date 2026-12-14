@@ -252,4 +252,19 @@ describe('names that cannot be a party', () => {
     )
     expect(rows.find(r => r.fieldName === 'receiving_entity')?.rawValue ?? null).toBeNull()
   })
+  // Refocus 4D: a picture's line can be cut mid-name. "Midland Precision / North
+  // Works" read from a handwritten log gave the fragment "/ North works".
+  it('does not take a fragment that starts with punctuation as a name', () => {
+    const rows = readByLabels('PRODUCTION_LOG', [
+      {
+        lines: [
+          [
+            { text: 'Midland Precision', x: 0, right: 120 },
+            { text: '/ North works', x: 200, right: 300 },
+          ],
+        ],
+      },
+    ])
+    expect(rows.find(r => r.fieldName === 'entity_name')?.rawValue ?? null).toBeNull()
+  })
 })
