@@ -6,6 +6,7 @@ import { confirmFieldErrors, missingDocumentDateError, netAboveGrossErrors, owne
 import { duplicateCandidates, prepareFields } from '@/lib/layer2/confirm/prepare'
 import { findDuplicates } from '@/lib/layer2/duplicate-check'
 import { documentIdentity } from '@/lib/layer2/confirm/identity'
+import { factsFromConfirmed } from '@/lib/layer2/confirm/facts'
 import { canonicaliseMeasurement } from '@/lib/layer2/canonical-measurement'
 import { reviewTier } from '@/lib/layer2/review-tier'
 import { cbamSwitchedOn, isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
@@ -21,13 +22,16 @@ export function confirmAsShown(documentType: string, extracted: Any[], priors: A
   for (const f of extracted) if (f.rawValue !== null && f.rawValue !== '') values[f.fieldName] = f.rawValue
   const cbam = isCbamRelevant(documentType)
   const period = documentPeriod(values, { documentType: documentType })
-  if (!period) return { outcome: 'asks for the dates', reason: 'the document states none that can be read' }
-  const { periodStart, periodEnd } = period
+  const hasFigures = extracted.some((f: Any) => values[f.fieldName] && isRecordProducingField(f.fieldName))
+  // As ExtractionReview does (refocus 4C.5): only figures need the dates they cover.
+  if (hasFigures && !period) return { outcome: 'asks for the dates', reason: 'the document states none that can be read' }
+  const periodStart = period?.periodStart ?? new Date()
+  const periodEnd = period?.periodEnd ?? new Date()
   const domain: Any = DOMAIN_BY_DOCUMENT_TYPE[documentType]
   const fields: Any[] = extracted
     .filter((f: Any) => values[f.fieldName] && isRecordProducingField(f.fieldName))
     .map((f: Any) => ({ fieldName: f.fieldName, confirmedValue: values[f.fieldName], confirmedUnit: recordUnit(f.fieldName, f.rawUnit, values) ?? undefined, domain, periodStart: periodStart.toISOString(), periodEnd: periodEnd.toISOString(), sourceText: f.sourceText || undefined, confidenceScore: f.confidenceScore }))
-  if (fields.length === 0) return { outcome: 'refused', reason: 'No numeric fields with values to confirm. At least one numeric field is required.' }
+  if (fields.length === 0 && Object.keys(values).length === 0) return { outcome: 'refused', reason: 'There is nothing to save yet.' }
   const errors = confirmFieldErrors(documentType, cbam, fields)
   if (errors.length) return { outcome: 'refused', reason: errors.map((e: Any) => `${e.fieldName}: ${e.message}`).join(' | ') }
   const confirmed = new Map(Object.entries(values))
@@ -43,10 +47,12 @@ export function confirmAsShown(documentType: string, extracted: Any[], priors: A
   // As the confirm route does (refocus 4C.4).
   const identity = documentIdentity(documentType, confirmed, { start: periodStart, end: periodEnd })
   const duplicates = findDuplicates(duplicateCandidates(prepared, cbam).map((c: Any) => ({ ...c, identity: identity?.identity ?? null })), priors)
-  const tier = reviewTier({ documentType: documentType, cbam, hasExtraction: true, extracted: new Map(extracted.map((f: Any) => [f.fieldName, f.rawValue])), confirmed, sourceText: new Map(extracted.map((f: Any) => [f.fieldName, f.sourceText])), entityName: entityName, recordPeriodEnds: fields.map(f => f.periodEnd) })
+  const tier = reviewTier({ documentType: documentType, cbam, hasExtraction: true, extracted: new Map(extracted.map((f: Any) => [f.fieldName, f.rawValue])), confirmed, sourceText: new Map(extracted.map((f: Any) => [f.fieldName, f.sourceText])), entityName: entityName, recordPeriodEnds: fields.length ? fields.map(f => f.periodEnd) : [new Date().toISOString()] })
+  // As the confirm route does (refocus 4C.5, 4C.6): every other value is kept as a typed fact.
+  const facts = factsFromConfirmed({ confirmed, extracted: new Map(extracted.map((f: Any) => [f.fieldName, { rawValue: f.rawValue, sourceText: f.sourceText, confidenceScore: f.confidenceScore }])), documentTier: tier }).facts.map((f: Any) => ({ name: f.name, value: f.value.text ?? f.value.date?.toISOString() ?? null, tier: f.trustTier }))
   const records = prepared.map((p: Any) => { const c = canonicaliseMeasurement(p.siValue, p.siUnit); return { fieldName: p.field.fieldName, value: c.value, unit: c.unit, periodStart: p.periodStart, periodEnd: p.periodEnd } })
   // As the confirm route does: no case while CBAM is switched off (refocus 2.3).
   const casePayload = cbam && cbamSwitchedOn() ? buildCasePayload({ confirmed, jurisdiction: 'UK' as Any, reportingPeriodEnd: documentPeriod(values, { documentType: documentType })!.periodEnd }) : null
-  return { outcome: duplicates.length ? 'asks about duplicates' : 'saved', tier, duplicates: duplicates.map((d: Any) => d.priorSummary), records, casePayload }
+  return { outcome: duplicates.length ? 'asks about duplicates' : 'saved', tier, duplicates: duplicates.map((d: Any) => d.priorSummary), records, facts, casePayload }
 }
 

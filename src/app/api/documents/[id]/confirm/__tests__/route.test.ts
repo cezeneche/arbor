@@ -17,6 +17,7 @@ const state = {
   matching: [] as Row[], // what the supersede query inside the transaction finds
   claimCount: 1,
   capacity: { allowed: true } as { allowed: boolean; reason?: string },
+  sameIdentity: [] as Row[], // other documents' active events with this document's identity
 }
 
 const calls = {
@@ -30,6 +31,8 @@ const calls = {
   noticeScopes: [] as unknown[],
   webhooks: [] as unknown[][],
   tierInput: null as Row | null,
+  events: [] as Row[],
+  facts: [] as Row[],
 }
 
 let tier: 'A' | 'B' = 'B'
@@ -64,6 +67,18 @@ jest.mock('@/lib/layer2/record-writer', () => ({
     return { recordId: `new-${calls.written.length}` }
   },
 }))
+// Events and typed facts (refocus 4C.4, 4C.5): recorded, not written.
+jest.mock('@/lib/layer2/typed-writer', () => ({
+  ...jest.requireActual('@/lib/layer2/typed-writer'),
+  writeEventWithAuditEntry: async (_tx: unknown, event: Row) => {
+    calls.events.push(event)
+    return { eventId: `evt-${calls.events.length}`, hash: 'h' }
+  },
+  writeFactWithAuditEntry: async (_tx: unknown, fact: Row) => {
+    calls.facts.push(fact)
+    return { factId: `fct-${calls.facts.length}`, hash: 'h' }
+  },
+}))
 jest.mock('@/lib/layer2/audit-append', () => ({
   appendAuditEntry: async (_tx: unknown, entry: Row) => {
     calls.withdrawn.push(entry)
@@ -93,6 +108,8 @@ const tx = {
     },
     update: async () => ({}),
   },
+  event: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+  fact: { findMany: async () => [], update: async () => ({}) },
 }
 
 jest.mock('@/lib/prisma', () => ({
@@ -100,6 +117,7 @@ jest.mock('@/lib/prisma', () => ({
     document: { findUnique: async () => state.document },
     entity: { findUnique: async () => ({ legalName: 'Acme Steel Ltd', cbamJurisdiction: 'UK' }) },
     dataRecord: { findMany: async () => state.priors },
+    event: { findMany: async () => state.sameIdentity },
     groundTruthLabel: {
       createMany: async (args: { data: Row[] }) => {
         calls.labels.push(...args.data)
@@ -154,6 +172,9 @@ beforeEach(() => {
   for (const list of Object.values(calls)) if (Array.isArray(list)) list.length = 0
   calls.supersedeQueries = 0
   calls.tierInput = null
+  calls.events = []
+  calls.facts = []
+  state.sameIdentity = []
   tier = 'B'
 })
 
@@ -547,5 +568,105 @@ describe('a document addressed to someone else', () => {
       context: [{ fieldName: 'account_holder_name', confirmedValue: 'ACME STEEL LIMITED' }],
     })
     expect(status).toBe(200)
+  })
+})
+
+// Refocus 4C.5 and 4C.6: documents with no figure, and every other value kept.
+describe('documents that hold no figure', () => {
+  const certificate = (overrides: Row = {}) =>
+    electricityBill({
+      documentType: 'RENEWABLE_CERTIFICATE',
+      extractionJobs: [
+        {
+          completedAt: new Date(),
+          extractedFields: [
+            {
+              fieldName: 'certificate_number',
+              rawValue: 'REGO-R0001',
+              sourceText: 'No. REGO-R0001',
+              confidenceScore: 0.97,
+            },
+            {
+              fieldName: 'expiry_date',
+              rawValue: '31/12/2027',
+              sourceText: 'Valid to 31/12/2027',
+              confidenceScore: 0.95,
+            },
+          ],
+        },
+      ],
+      ...overrides,
+    })
+  const context = [
+    { fieldName: 'certificate_number', confirmedValue: 'REGO-R0001' },
+    { fieldName: 'expiry_date', confirmedValue: '31/12/2027' },
+  ]
+
+  it('saves a certificate by its values alone, as typed facts under one event', async () => {
+    state.document = certificate()
+    tier = 'A'
+    const { status } = await confirm({ fields: [], context })
+    expect(status).toBe(200)
+    expect(calls.written).toEqual([])
+    expect(calls.events).toEqual([
+      expect.objectContaining({ kind: 'OTHER', identity: 'certificate:REGOR0001' }),
+    ])
+    expect(calls.facts.map(f => [f.name, f.trustTier, f.sourceText])).toEqual([
+      ['certificate_number', 'A', 'No. REGO-R0001'],
+      ['expiry_date', 'A', 'Valid to 31/12/2027'],
+    ])
+  })
+
+  it('judges a certificate with no figure as of today, so an expired one is not Verified', async () => {
+    state.document = certificate()
+    const before = Date.now()
+    await confirm({ fields: [], context })
+    const ends = (calls.tierInput!.recordPeriodEnds as string[]).map(Date.parse)
+    expect(ends).toHaveLength(1)
+    expect(ends[0]).toBeGreaterThanOrEqual(before - 1000)
+  })
+
+  it('asks before saving a certificate number already saved, and keeping both makes it Declared', async () => {
+    state.document = certificate()
+    state.sameIdentity = [{ document: { fileName: 'rego-march.pdf' } }]
+    tier = 'A'
+    const asked = await confirm({ fields: [], context })
+    expect(asked.status).toBe(409)
+    expect(asked.body.code).toBe('DUPLICATE_RECORDS')
+    expect(asked.body.duplicates).toEqual([
+      expect.objectContaining({
+        kind: 'document',
+        fieldName: 'certificate_number',
+        priorSummary: 'in rego-march.pdf',
+      }),
+    ])
+    expect(calls.facts).toEqual([])
+
+    const kept = await confirm({ fields: [], context, onDuplicate: 'keep_both' })
+    expect(kept.status).toBe(200)
+    expect(calls.facts.every(f => f.trustTier === 'B')).toBe(true)
+  })
+
+  it('refuses a confirmation with nothing in it', async () => {
+    state.document = certificate()
+    const { status } = await confirm({
+      fields: [],
+      context: [{ fieldName: 'certificate_number', confirmedValue: ' ' }],
+    })
+    expect(status).toBe(400)
+  })
+
+  it('keeps a bill’s meter and invoice number beside its figure, under its identified event', async () => {
+    state.document = electricityBill()
+    await confirm({
+      fields: [kwh()],
+      context: [
+        { fieldName: 'meter_reference', confirmedValue: 'MPAN 1200000000001' },
+        { fieldName: 'invoice_number', confirmedValue: 'SVE-778120' },
+      ],
+    })
+    expect(calls.events[0]).toMatchObject({ kind: 'METER_PERIOD' })
+    expect(calls.facts.map(f => f.name)).toEqual(['meter_reference', 'invoice_number'])
+    expect(calls.written[0]).toMatchObject({ eventId: 'evt-1' })
   })
 })

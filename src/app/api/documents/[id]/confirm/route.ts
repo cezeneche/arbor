@@ -24,7 +24,9 @@ import {
   ownershipQuestion,
 } from '@/lib/layer2/confirm/check'
 import { duplicateCandidates, prepareFields } from '@/lib/layer2/confirm/prepare'
-import { documentIdentity } from '@/lib/layer2/confirm/identity'
+import { documentIdentity, isCertificateIdentity } from '@/lib/layer2/confirm/identity'
+import { factsFromConfirmed } from '@/lib/layer2/confirm/facts'
+import { TypedRecordError } from '@/lib/layer2/typed-writer'
 import { AlreadyConfirmed, OverCapacity, writeConfirmation } from '@/lib/layer2/confirm/write'
 import { afterConfirm } from '@/lib/layer2/confirm/after-commit'
 
@@ -151,19 +153,35 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         (job?.extractedFields ?? []).map(f => [f.fieldName, f.sourceText]),
       ),
       entityName: entity?.legalName ?? '',
-      recordPeriodEnds: request.fields.map(f => f.periodEnd),
+      // A document with no figure is judged as of today: an expired
+      // certificate is not Verified (refocus 4C.5).
+      recordPeriodEnds: request.fields.length
+        ? request.fields.map(f => f.periodEnd)
+        : [new Date().toISOString()],
     }) === 'A'
-  const trustTier: TrustTier = tierIsA ? TrustTier.A : TrustTier.B
+  let trustTier: TrustTier = tierIsA ? TrustTier.A : TrustTier.B
 
   const prepared = prepareFields(request.fields)
 
   // Always ask before duplicating.
   // What the document is of (refocus 4C.4): two documents with different
   // identities are never asked about or replaced as the same thing.
-  const identity = documentIdentity(document.documentType, confirmedValues, {
-    start: new Date(Math.min(...prepared.map(p => p.periodStart.getTime()))),
-    end: new Date(Math.max(...prepared.map(p => p.periodEnd.getTime()))),
+  const ownPeriod = documentPeriod(Object.fromEntries(confirmedValues), {
+    documentType: document.documentType,
   })
+  const period = prepared.length
+    ? {
+        start: new Date(Math.min(...prepared.map(p => p.periodStart.getTime()))),
+        end: new Date(Math.max(...prepared.map(p => p.periodEnd.getTime()))),
+      }
+    : ownPeriod
+      ? { start: ownPeriod.periodStart, end: ownPeriod.periodEnd }
+      : null
+  const identity = documentIdentity(
+    document.documentType,
+    confirmedValues,
+    period ?? { start: new Date(), end: new Date() },
+  )
   const candidates = duplicateCandidates(prepared, cbamDocument).map(c => ({
     ...c,
     identity: identity?.identity ?? null,
@@ -188,6 +206,38 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   })
   const priors = priorRows.map(({ event, ...r }) => ({ ...r, identity: event?.identity ?? null }))
   const duplicates = findDuplicates(candidates, priors)
+
+  // The whole document already saved under the same identity (refocus 4C.5):
+  // a certificate saved twice has no figure to compare, so it is caught here.
+  const sameIdentity = identity
+    ? await prisma.event.findMany({
+        where: {
+          entityId,
+          isActive: true,
+          identity: identity.identity,
+          documentId: { not: documentId },
+        },
+        select: { document: { select: { fileName: true } } },
+      })
+    : []
+  if (sameIdentity.length > 0 && duplicates.length === 0) {
+    const files = sameIdentity.map(e => e.document?.fileName).filter(Boolean)
+    duplicates.push({
+      kind: 'document',
+      fieldName: identityField(document.documentType),
+      priorIds: [],
+      priorSummary: files.length ? `in ${files.join(', ')}` : 'in an earlier document',
+    })
+  }
+  // Keeping both of one certificate counts it twice: the second is Declared.
+  if (
+    sameIdentity.length > 0 &&
+    request.onDuplicate === 'keep_both' &&
+    isCertificateIdentity(identity?.identity)
+  ) {
+    trustTier = TrustTier.B
+  }
+
   if (duplicates.length > 0 && !request.onDuplicate) {
     // The list travels with the refusal so the prompt can quote what already
     // exists rather than asking the user to go and look.
@@ -257,9 +307,21 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         cbamHandoff,
         ownershipAnswer,
         identity,
+        facts: factsFromConfirmed({
+          confirmed: confirmedValues,
+          extracted: new Map(
+            (job?.extractedFields ?? []).map(f => [
+              f.fieldName,
+              { rawValue: f.rawValue, sourceText: f.sourceText, confidenceScore: f.confidenceScore },
+            ]),
+          ),
+          documentTier: trustTier,
+        }).facts,
+        period,
       }),
     )
   } catch (e) {
+    if (e instanceof TypedRecordError) return err(e.message, 'FIELD_VALIDATION_ERROR', 400)
     if (e instanceof AlreadyConfirmed) return err('Document already confirmed', 'ALREADY_CONFIRMED', 409)
     if (e instanceof OverCapacity) return err(e.detail, 'PLAN_LIMIT', 402)
     throw e
@@ -293,4 +355,17 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         }
       : {}),
   })
+}
+
+/** The field a document's identity is read from, to name it in the duplicate question. */
+function identityField(documentType: string): string {
+  if (documentType.endsWith('_CERTIFICATE')) return 'certificate_number'
+  if (documentType === 'CHAIN_OF_CUSTODY') return 'document_reference'
+  if (documentType === 'BILL_OF_LADING') return 'bill_of_lading_number'
+  if (documentType === 'AUDIT_REPORT') return 'report_reference'
+  if (documentType === 'PURCHASE_ORDER') return 'po_number'
+  if (documentType === 'DELIVERY_NOTE' || documentType === 'MATERIAL_INTAKE') return 'delivery_note_reference'
+  if (documentType === 'FUEL_RECEIPT') return 'receipt_or_invoice_number'
+  if (documentType.endsWith('_BILL')) return 'meter_reference'
+  return 'invoice_number'
 }

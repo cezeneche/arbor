@@ -33,17 +33,24 @@ const contextSchema = z.object({
   confirmedValue: z.string(),
 })
 
-export const confirmRequestSchema = z.object({
-  fields: z.array(fieldSchema).min(1),
-  context: z.array(contextSchema).optional(),
-  // Absent means the client has not been asked yet. When a confirm would
-  // duplicate something already stored, the request is refused with the list so
-  // the user can decide — the write path never picks for them.
-  onDuplicate: z.enum(['replace', 'keep_both']).optional(),
-  // Absent means not asked. Sent after the person says a document addressed to
-  // another name is their organisation's own (refocus 4A.3).
-  ownership: z.literal('ours').optional(),
-})
+// A document with no figure (a delivery note, a certificate, a purchase order)
+// is saved by its other values alone (refocus 4C.5): `fields` may be empty when
+// `context` holds at least one value.
+export const confirmRequestSchema = z
+  .object({
+    fields: z.array(fieldSchema),
+    context: z.array(contextSchema).optional(),
+    // Absent means the client has not been asked yet. When a confirm would
+    // duplicate something already stored, the request is refused with the list so
+    // the user can decide — the write path never picks for them.
+    onDuplicate: z.enum(['replace', 'keep_both']).optional(),
+    // Absent means not asked. Sent after the person says a document addressed to
+    // another name is their organisation's own (refocus 4A.3).
+    ownership: z.literal('ours').optional(),
+  })
+  .refine(r => r.fields.length > 0 || (r.context ?? []).some(c => c.confirmedValue.trim() !== ''), {
+    message: 'There is nothing to save.',
+  })
 
 export type ConfirmRequest = z.infer<typeof confirmRequestSchema>
 export type ConfirmRequestField = ConfirmRequest['fields'][number]
