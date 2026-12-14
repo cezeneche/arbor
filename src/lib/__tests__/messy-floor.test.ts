@@ -91,10 +91,10 @@ it('scores the committed 7 December baseline as at the floor it set then', () =>
   expect(check(summary, floor)).toEqual([])
 })
 
-it('scores the committed 4B run as exactly the current floor', () => {
+it('scores the committed Gate 4D run as exactly the current floor', () => {
   const dir = mkdtempSync(join(tmpdir(), 'messy-floor-'))
   const summaryPath = join(dir, 'summary.json')
-  execFileSync('python3', ['eval/arbor_messy/score.py', '4b-2026-12-14.json'], {
+  execFileSync('python3', ['eval/arbor_messy/score.py', 'gate-4d-2026-12-14.json'], {
     env: { ...process.env, SCORES_OUT: join(dir, 'scores.md'), SUMMARY_OUT: summaryPath },
     encoding: 'utf8',
   })

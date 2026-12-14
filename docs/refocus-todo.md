@@ -610,7 +610,16 @@ Each item is its own pull request. First search for every import, route caller, 
   - Done when: nothing says scans cannot be read, and nothing claims more than 4D.5 and 4D.6 measured.
   - Evidence (14 Dec 2026): `UNREADABLE_MESSAGE` says a picture was too blurred, faint or dark, or not finished in time, never that pictures cannot be read; the upload page says photos and scans are read and to check every figure; the review page no longer says to type in any photo. The public site says nothing about photos either way, because none has passed on a real file (rule 13, `src/lib/formats.ts`): a test holds it. The privacy text says nothing about pictures.
 
-**Gate 4D.**
+**Gate 4D. Passed 14 December 2026** (reviewed by Claude):
+
+1. Items 4D.1–4D.9 are ticked, each with evidence.
+2. PRs #303, #304 and #305 are merged. Production runs `main` at `39e0c7c`, which includes them; Vercel built it, with the OCR engine, its model and the HEIC decoder traced into the function that reads documents.
+3. Every CI job on `main` passed. `/api/health/ready` returns 200. The dependency audit is clean.
+4. The free test set: 15 of 24 right after one Save, values returned 241 → 251, all right, 0 saved without a person, stored 166. The floor rises to 166 stored (`results/scores-gate-4d-2026-12-14.md`). Case 16 is refused as unreadable; the photos and the scan are read, every value flagged for a person.
+5. The purpose rule holds: everything gets a source in that could not be read before (a) or recovers more of it correctly (b), and every value from a picture is checked by a person (d). Nothing is sent to another company, and nothing is guessed: a value the engine barely made out is left empty (rule 12).
+6. Provisional until O2: the engine was chosen and the clean-up tuned on the free test set's pictures and a faded copy of one; real faded and handwritten photos may move the choice to RapidOCR (`docs/design/ocr-comparison.md`). Photos are not promised publicly until then (rule 13).
+7. Open owner items: #297 (4B.5) and #289 wait for their migrations; O2, O3, O6, O7, O8, O9; counsel may want to see the LGPL-3.0 note on `libheif-js` (#305).
+8. Owner sign-off: given by merging the pull request that records this gate (merged by Claude once CI passes, as the owner asked).
 
 ### 4E. Organise and sort (sprints 13–15)
 
