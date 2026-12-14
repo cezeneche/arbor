@@ -95,8 +95,8 @@ describe('POST /api/documents/upload/start', () => {
 
   it('refuses a type Arbor does not read', async () => {
     const res = await start(
-      // XML is read from 4B.9; until then it is refused.
-      post({ fileName: 'export.xml', size: 6_000_000, contentType: 'application/xml' }),
+      // dBase files are read from 4B.12; until then they are refused.
+      post({ fileName: 'stock.dbf', size: 6_000_000, contentType: 'application/x-dbase' }),
     )
     expect(res.status).toBe(415)
     expect(createDocumentUploadUrl).not.toHaveBeenCalled()

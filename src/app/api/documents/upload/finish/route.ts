@@ -32,7 +32,7 @@ const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 /** Only the shape createDocumentUploadUrl signs, inside this organisation's folder. */
 export function isSignablePath(path: string, entityId: string): boolean {
   const escaped = entityId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`^${escaped}/${UUID}\\.(pdf|jpg|png|docx|txt|eml|xlsx|xls|ods|csv)$`).test(path)
+  return new RegExp(`^${escaped}/${UUID}\\.(pdf|jpg|png|docx|txt|eml|xlsx|xls|ods|csv|xml|json)$`).test(path)
 }
 
 export async function POST(req: NextRequest) {

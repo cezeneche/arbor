@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GoodsReceipts exportedBy="ERP" exportedAt="2026-04-30T18:00:00">
+  <Receipt id="GR-2026-0412">
+    <DeliveryNote>DN-1101</DeliveryNote>
+    <DeliveryDate>2026-04-14</DeliveryDate>
+    <Supplier><Name>Borusan Mannesmann</Name><Code>S014</Code></Supplier>
+    <Material>Welded tube 48.3 x 3.2</Material>
+    <Quantity unit="kg">4120</Quantity>
+  </Receipt>
+  <Receipt id="GR-2026-0413">
+    <DeliveryNote>DN-1102</DeliveryNote>
+    <DeliveryDate>2026-04-15</DeliveryDate>
+    <Supplier><Name>Icdas Celik &amp; Co</Name><Code>S022</Code></Supplier>
+    <Material>Rebar B500C</Material>
+    <Quantity unit="t">18.64</Quantity>
+  </Receipt>
+  <Receipt id="GR-2026-0414">
+    <DeliveryNote>DN-1103</DeliveryNote>
+    <DeliveryDate>2026-04-16</DeliveryDate>
+    <Supplier><Name>Borusan Mannesmann</Name><Code>S014</Code></Supplier>
+    <Material>Welded tube 60.3 x 3.6</Material>
+    <Quantity unit="kg">6750</Quantity>
+  </Receipt>
+</GoodsReceipts>

@@ -480,13 +480,14 @@ Each item is its own pull request. First search for every import, route caller, 
 - [x] **4B.8 Label self-made spreadsheets and exports correctly** (S, needs O4).
   - Done when: a home-made spreadsheet cannot produce Verified by any route, including review.
   - Evidence (14 Dec 2026): the owner decided O4 on 13 December: always Declared. Every value a sheet saves is Declared (`planSheetRows`), and the confirm and organise routes refuse Verified for a document whose stored file is a spreadsheet or CSV, whatever review would say (route tests for both). The review screen says why: "a spreadsheet is your own record, not a supplier's document".
-- [ ] **4B.9 XML and JSON** (M, after 4B.5). Safe parsing:
+- [x] **4B.9 XML and JSON** (M, after 4B.5). Safe parsing:
   - no external entities;
   - no entity expansion;
   - depth and size limits.
 
   Then the same mapping, preview and source path as spreadsheets.
   - Done when: an XXE file and a billion-laughs file are refused cleanly, and a real XML export maps and saves with its paths.
+  - Evidence (14 Dec 2026): `src/lib/extraction/structured-reader.ts` with `fast-xml-parser` 5.12.1 (audit clean). Before parsing: over 25 MB refused; any DOCTYPE or entity declaration refused (no external entities, no expansion), and the parser never expands entities; nesting deeper than 32 levels refused; JSON that is not whole refused. The longest list of records becomes the rows and each value's path the column ("Supplier Name" for Supplier/Name); every cell's place is its full path. Then the same mapping, preview and batched save as spreadsheets, Declared. Tests: an XXE file and a billion-laughs file are refused cleanly; an ERP goods-receipt XML export maps (delivery note, date, supplier, material, quantity, unit) and saves three deliveries with source text such as `XML!/GoodsReceipts/Receipt[1]/Quantity: 4120`; a nested JSON export reads with its paths. Real-sample measurement waits for O2 (rule 13).
 - [ ] **4B.10 Word documents** (M, after 4B.2). Text and tables from `.docx`, sent to the existing readers, with tables treated as tables. `.doc` only if 4B.1 found a safe free reader.
   - Done when: a Word invoice and a Word table read with their source places.
 - [ ] **4B.11 Plain text and saved emails** (S, after 4B.2). `.txt` and `.eml`; attachments become their own documents.
