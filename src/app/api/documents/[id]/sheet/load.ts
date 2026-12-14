@@ -2,7 +2,8 @@
 // sheet preview and save routes.
 import { prisma } from '@/lib/prisma'
 import { fetchDocumentAsBase64 } from '@/lib/storage-retrieval'
-import { tableKindOf } from '@/lib/sheets/read-sheet'
+import { tableKindOf, tableKindOfFile } from '@/lib/sheets/read-sheet'
+import { MIME } from '@/lib/upload/file-kinds'
 import type { TableKind } from '@/lib/extraction/table-reader'
 
 export type LoadedSheet =
@@ -20,14 +21,18 @@ export async function loadSheetDocument(documentId: string, entityId: string): P
   })
   if (!document) return { error: 'Document not found', code: 'NOT_FOUND', status: 404 }
   if (document.entityId !== entityId) return { error: 'Access denied', code: 'FORBIDDEN', status: 403 }
-  const kind = tableKindOf(document.fileType)
-  if (!kind) return { error: 'This document is not a spreadsheet.', code: 'NOT_A_SHEET', status: 400 }
-  return {
-    document,
-    kind,
-    bytes: async () => {
+  let cached: Uint8Array | null = null
+  const bytes = async () => {
+    if (!cached) {
       const { base64 } = await fetchDocumentAsBase64(document.blobUrl)
-      return new Uint8Array(Buffer.from(base64, 'base64'))
-    },
+      cached = new Uint8Array(Buffer.from(base64, 'base64'))
+    }
+    return cached
   }
+  // Plain text is a table only when it is fixed-width: that needs its contents.
+  const kind =
+    tableKindOf(document.fileType) ??
+    (document.fileType === MIME.txt ? tableKindOfFile(MIME.txt, await bytes()) : null)
+  if (!kind) return { error: 'This document is not a spreadsheet.', code: 'NOT_A_SHEET', status: 400 }
+  return { document, kind, bytes }
 }

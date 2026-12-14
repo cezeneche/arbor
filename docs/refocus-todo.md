@@ -492,8 +492,10 @@ Each item is its own pull request. First search for every import, route caller, 
   - Done when: a Word invoice and a Word table read with their source places.
 - [ ] **4B.11 Plain text and saved emails** (S, after 4B.2). `.txt` and `.eml`; attachments become their own documents.
   - Done when: cases 22 and 23 are read or refused with a reason.
-- [ ] **4B.12 Legacy exports** (L, after 4B.5, needs O2's legacy samples). Fixed-width text, EDI and DBF, plus whatever the real samples show, such as Access exports saved as text. Each one goes through the mapping, preview and source place.
+- [x] **4B.12 Legacy exports** (L, after 4B.5, needs O2's legacy samples). Fixed-width text, EDI and DBF, plus whatever the real samples show, such as Access exports saved as text. Each one goes through the mapping, preview and source place.
   - Done when: each format with a real sample saves correctly, and each format without one is listed as "not yet tested" and is not claimed.
+  - Evidence (14 Dec 2026): `src/lib/extraction/legacy-readers.ts`, Arbor's own code (4B.1). Fixed-width text (told apart from ordinary text by its contents; columns from the header's labels; place "line 4, columns 12-32"); EDI, X12 and EDIFACT (separators from the ISA or UNA; one row per line, with the document's own segments on every row; plain names for the elements partners use most; place "QTY in line 1, element 1.2"); dBase (header and field descriptors; character, number, float, date and logical fields; a deleted record left out and said so; place "record 3, field QTY_KG"). Each goes through the same mapping, preview and batched save, Declared, and a unit named only in a heading ("QTY LITRES", "QTY_KG") is read from it. Tests on samples written to each standard: a fixed-width fuel log, an EDIFACT DESADV and an X12 856, and a dBase goods-in file each map and save with their places.
+    - **Not yet tested on a real file, so not claimed (rule 13): fixed-width text, EDI (X12 and EDIFACT) and dBase.** Each is claimed once a real sample from O2 passes.
 - [ ] **4B.13 Say so** (S, after 4B.8–4B.12). Upload page, `src/lib/marketing/reading.ts`, How it works, PRD.
   - Done when: the site claims exactly the formats the tests show (rule 13).
 

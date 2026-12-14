@@ -33,7 +33,7 @@ import { extractCbamFields } from '@/lib/nucleos/extraction-client'
 import { toExtractedFieldRows } from '@/lib/nucleos/field-mapper'
 import { extractionJurisdiction, resolveJurisdiction } from '@/lib/nucleos/jurisdiction'
 import { logError } from '@/lib/log'
-import { readSheets, tableKindOf } from '@/lib/sheets/read-sheet'
+import { readSheets, tableKindOfFile } from '@/lib/sheets/read-sheet'
 import type { Prisma } from '@prisma/client'
 
 // A document read by its labels. One with no readable text is not a failure: its
@@ -108,7 +108,7 @@ export const extractDocumentFunction = inngest.createFunction(
     // Spreadsheets and CSV (refocus 4B.6): read cell by cell, never by a model.
     // The layout and the suggested columns are kept on the job; the person
     // confirms the columns and checks the rows on review before anything is saved.
-    const tableKind = tableKindOf(mediaType)
+    const tableKind = tableKindOfFile(mediaType, new Uint8Array(Buffer.from(base64, 'base64')))
     if (tableKind) {
       await step.run('read-sheet', async () => {
         const read = readSheets(new Uint8Array(Buffer.from(base64, 'base64')), tableKind, documentType)

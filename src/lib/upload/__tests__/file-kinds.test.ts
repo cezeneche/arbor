@@ -77,8 +77,23 @@ describe('what is refused, and why', () => {
 })
 
 describe('what is admitted today', () => {
-  it('admits PDF, JPEG and PNG; each new kind only once its reader arrives', () => {
-    expect(['pdf', 'jpeg', 'png'].every(k => isAdmitted(k as never))).toBe(true)
-    expect(isAdmitted('dbf')).toBe(false)
+  it('admits each kind once its reader has arrived: since 4B.12, every kind it classifies', () => {
+    const kinds = [
+      'pdf',
+      'jpeg',
+      'png',
+      'xlsx',
+      'xls',
+      'ods',
+      'csv',
+      'xml',
+      'json',
+      'docx',
+      'txt',
+      'eml',
+      'edi',
+      'dbf',
+    ]
+    expect(kinds.filter(k => !isAdmitted(k as never))).toEqual([])
   })
 })

@@ -224,6 +224,16 @@ function unitInCell(text: string): string | null {
   return m ? m[1] : null
 }
 
+/** A unit a heading names: "QTY LITRES", "Weight (kg)", "QTY_KG". */
+function unitInHeader(header: string): string | null {
+  for (const word of header.split(/[\s()[\]_/,-]+/).reverse()) {
+    if (!word) continue
+    const resolved = resolveUnit(word)
+    if (resolved?.kind === 'measured') return resolved.unit
+  }
+  return null
+}
+
 function unitSpelling(raw: string): string {
   const resolved = resolveUnit(raw)
   return resolved?.kind === 'measured' ? resolved.unit : raw.trim()
@@ -282,8 +292,13 @@ export function rowValues(layout: SheetLayout, mapping: MappingSuggestion): RowV
       if (isNumberField(field) && cell.number !== null) {
         v.number = cell.number
         const unitCell = unitColumn !== undefined ? r.cells[unitColumn] : null
+        // The cell, then the unit column, then the rest of the column, then the heading.
         const unit =
-          unitInCell(cell.text) ?? (unitCell?.text.trim() || null) ?? usualUnit.get(col.index) ?? null
+          unitInCell(cell.text) ??
+          (unitCell?.text.trim() || null) ??
+          usualUnit.get(col.index) ??
+          unitInHeader(col.header) ??
+          null
         if (unit) v.unit = unitSpelling(unit)
       }
       values[field] = v

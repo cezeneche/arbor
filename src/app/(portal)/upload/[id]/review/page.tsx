@@ -10,7 +10,7 @@ import { DOMAIN_BY_DOCUMENT_TYPE } from '@/lib/constants'
 import { truncationNotice } from '@/lib/review/truncation-notice'
 import { isRecordProducingField } from '@/lib/review/confirm-split'
 import { SheetReview } from '@/components/SheetReview'
-import { tableKindOf, type SheetSummary } from '@/lib/sheets/read-sheet'
+import type { SheetSummary } from '@/lib/sheets/read-sheet'
 import { mappableFields } from '@/lib/extraction/column-mapping'
 import type { DataDomain } from '@prisma/client'
 
@@ -43,7 +43,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
 
   // A spreadsheet or CSV file (refocus 4B.6): its own review, by columns and rows.
   const sheets =
-    tableKindOf(document.fileType) && job?.status === 'COMPLETE'
+    job?.status === 'COMPLETE'
       ? ((job.rawOutput as { sheets?: SheetSummary[] } | null)?.sheets ?? null)
       : null
   const savedRows = sheets

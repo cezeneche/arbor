@@ -13,7 +13,7 @@ import { prisma } from '@/lib/prisma'
 import { fetchDocumentAsBase64 } from '@/lib/storage-retrieval'
 import { runSerializable } from '@/lib/layer2/serializable'
 import { planSheetRows, SheetOverCapacity, writeSheetBatch } from '@/lib/layer2/sheet-save'
-import { sheetRowsFor, tableKindOf, type ConfirmedMapping } from '@/lib/sheets/read-sheet'
+import { sheetRowsFor, tableKindOfFile, type ConfirmedMapping } from '@/lib/sheets/read-sheet'
 import { logError } from '@/lib/log'
 
 export const SAVE_BATCH = 200
@@ -31,15 +31,10 @@ export interface SaveSheetRequest {
 async function plannedRows(d: SaveSheetRequest) {
   const doc = await prisma.document.findUniqueOrThrow({ where: { id: d.documentId } })
   const { base64, mediaType } = await fetchDocumentAsBase64(doc.blobUrl)
-  const kind = tableKindOf(mediaType)
+  const bytes = new Uint8Array(Buffer.from(base64, 'base64'))
+  const kind = tableKindOfFile(mediaType, bytes)
   if (!kind) throw new NonRetriableError('This document is not a spreadsheet.')
-  const rows = sheetRowsFor(
-    new Uint8Array(Buffer.from(base64, 'base64')),
-    kind,
-    d.sheet,
-    { columns: d.mapping },
-    d.keepRepeats,
-  )
+  const rows = sheetRowsFor(bytes, kind, d.sheet, { columns: d.mapping }, d.keepRepeats)
   if ('unreadable' in rows) throw new NonRetriableError(rows.unreadable)
   return planSheetRows({
     documentType: doc.documentType,

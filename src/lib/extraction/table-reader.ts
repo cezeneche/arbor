@@ -12,8 +12,9 @@ import * as XLSX from 'xlsx'
 import { couldBeRead, parseNumericValue } from '@/lib/parse-numeric'
 import { parseDocumentDate } from '@/lib/normalise/date'
 import { readStructured } from './structured-reader'
+import { readLegacy } from './legacy-readers'
 
-export type TableKind = 'xlsx' | 'xls' | 'ods' | 'csv' | 'xml' | 'json'
+export type TableKind = 'xlsx' | 'xls' | 'ods' | 'csv' | 'xml' | 'json' | 'fixed' | 'edi' | 'dbf'
 
 export interface TableCell {
   /** A1-style reference, as the person sees it in their spreadsheet. */
@@ -349,5 +350,6 @@ function readCsv(b: Uint8Array): TableReading {
 export function readTable(bytes: Uint8Array, kind: TableKind): TableReading {
   if (kind === 'csv') return readCsv(bytes)
   if (kind === 'xml' || kind === 'json') return readStructured(bytes, kind)
+  if (kind === 'fixed' || kind === 'edi' || kind === 'dbf') return readLegacy(bytes, kind)
   return readWorkbook(bytes, kind)
 }
