@@ -155,7 +155,7 @@ for c in spec["cases"]:
         add("quantity", 1, l.get("qty") is not None, read, parsed, stored)
         add("unit", 1, bool(l.get("unit")), unit(l.get("unit")) in (e["unit"], "kg" if sidim == "kg" and l.get("cbam") else e["unit"]), None, stored)
         if e.get("direct_kg"):
-            add("emissions", 1, bool(l.get("direct")), l.get("direct") and any(close(n, e["direct_kg"]) for n in numbers(l["direct"])), None, any(x.get("emissions") and close(x["emissions"]["direct_emissions_kgco2e"], e["direct_kg"]) for x in cplines))
+            add("emissions", 1, bool(l.get("direct")), l.get("direct") and any(close(n, e["direct_kg"]) for n in numbers(l["direct"])), None, any(x.get("emissions") and close(x["emissions"]["direct_emissions_kgco2e"], e["direct_kg"]) for x in cplines) or any(x["fieldName"] == "embedded_emissions_tco2e" and close(x["value"], e["direct_kg"]) for x in recs))
     # values Arbor gave for goods lines that do not exist on the page
     for i, l in enumerate(cand):
         if i in used: continue
