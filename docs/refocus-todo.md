@@ -425,7 +425,7 @@ Each item is its own pull request. First search for every import, route caller, 
     | DBF (dBase) | Arbor's own code | A small reader of the header and records (character, number, float, date, logical fields) on a buffer; `dbffile` reads only from file paths. |
 
     Rejected: `exceljs` (no release since December 2024; `.xlsx` only), `read-excel-file` (sound, but `.xlsx` only), `@xmldom/xmldom` (a DOM is not needed). Real-sample measurement waits for O2: each format is claimed only once it passes on a real sample (rule 13).
-- [ ] **4B.2 Let the files in safely** (M, after 4B.1, needs O8). Change every place that assumes PDF, JPEG or PNG:
+- [x] **4B.2 Let the files in safely** (M, after 4B.1, needs O8). Change every place that assumes PDF, JPEG or PNG:
   - `src/lib/upload/sniff.ts`;
   - `ALLOWED_MIME_TYPES` in `src/lib/constants.ts`;
   - the path rule in `src/app/api/documents/upload/finish/route.ts`;
@@ -445,20 +445,23 @@ Each item is its own pull request. First search for every import, route caller, 
 
   Macro-enabled workbooks are read for values only. Macros are never run.
   - Done when: each type and each refusal has a test, including a renamed program and an HTML file named `.csv`.
-- [ ] **4B.3 Read cells exactly** (L, after 4B.2).
+  - Evidence (9–14 Dec 2026): PR #283 and each reader's PR. `src/lib/upload/file-kinds.ts` decides every upload by its bytes, on every path (upload, direct upload, email, the picker), and a stored file's type is read from its bytes too (`storage-retrieval.ts` no longer treats an unknown type as a JPEG). CSV and fixed-width text are decided by content, never by name. Refused in plain words, each with a test: a password-protected workbook, an old Word file ("Save it as .docx"), a web page named `.csv`, a program renamed `.csv`, a Linux program, and unknown binary. A macro workbook is read for values only. Each kind is admitted only as its reader lands (4B.6, 4B.9, 4B.10–4B.12). Still open with the owner: the >4.5 MB upload on a preview (O8).
+- [x] **4B.3 Read cells exactly** (L, after 4B.2).
   - Limits on unpacked size, sheets, rows and columns.
   - Never run a formula: use the stored result and mark it.
   - Ignore links to other files.
   - Handle both Excel date systems, merged cells, hidden sheets and rows, separators, text encodings (including old code pages) and European decimals.
   - Reuse the existing number, unit and date readers, so there is one set of rules. Ambiguous dates and numbers are asked about.
   - Done when: an over-limit or zip-bomb file is refused quickly and cleanly, and nothing is cut off without saying so.
-- [ ] **4B.4 Keep where each value came from** (M, after 4B.3). Stored with the value, shown in review, and written into the source text so it is inside the audit entry:
+  - Evidence (9 Dec 2026): PR #284, `src/lib/extraction/table-reader.ts`. A zip bomb is refused before it is unpacked (its declared size, read from the central directory); a sheet over the row, column or sheet limit is refused, not cut short; formulas are read by their stored result and marked; links to other files are never followed; both Excel date systems, merged cells, hidden sheets and rows, separators, Windows-1252 and decimal commas are read, with Arbor's own number and date readers; an ambiguous date or number is marked to be asked about (tests on files 19–21 and built workbooks).
+- [x] **4B.4 Keep where each value came from** (M, after 4B.3). Stored with the value, shown in review, and written into the source text so it is inside the audit entry:
   - sheet and cell;
   - XML or JSON path;
   - line and columns for fixed-width text;
   - segment and element for EDI;
   - record and field for DBF.
   - Done when: every stored value from these formats names its place.
+  - Evidence (14 Dec 2026): every value from these formats is stored with its place, in the source text the audit entry covers and, for facts, as a structured `sourceRef`: sheet and cell (`Deliveries Q1!E5`), XML or JSON path (`XML!/GoodsReceipts/Receipt[1]/Quantity`), line and columns for fixed-width text (`line 2, columns 49-53`), segment and element for EDI (`QTY in line 1, element 1.2`), record and field for DBF (`record 3, field QTY_KG`). The preview shows each value with its place. Tests in #296, #298 and #300.
 - [ ] **4B.5 Reusable mappings for unfamiliar layouts** (L, after 4B.3). This rebuilds the schema-discovery capability. Code suggests a mapping from columns or elements to fields, and a person confirms it.
   - The mapping is saved per organisation and source layout.
   - If unsure, ask one plain question. Never ask for a domain.
@@ -488,10 +491,12 @@ Each item is its own pull request. First search for every import, route caller, 
   Then the same mapping, preview and source path as spreadsheets.
   - Done when: an XXE file and a billion-laughs file are refused cleanly, and a real XML export maps and saves with its paths.
   - Evidence (14 Dec 2026): `src/lib/extraction/structured-reader.ts` with `fast-xml-parser` 5.12.1 (audit clean). Before parsing: over 25 MB refused; any DOCTYPE or entity declaration refused (no external entities, no expansion), and the parser never expands entities; nesting deeper than 32 levels refused; JSON that is not whole refused. The longest list of records becomes the rows and each value's path the column ("Supplier Name" for Supplier/Name); every cell's place is its full path. Then the same mapping, preview and batched save as spreadsheets, Declared. Tests: an XXE file and a billion-laughs file are refused cleanly; an ERP goods-receipt XML export maps (delivery note, date, supplier, material, quantity, unit) and saves three deliveries with source text such as `XML!/GoodsReceipts/Receipt[1]/Quantity: 4120`; a nested JSON export reads with its paths. Real-sample measurement waits for O2 (rule 13).
-- [ ] **4B.10 Word documents** (M, after 4B.2). Text and tables from `.docx`, sent to the existing readers, with tables treated as tables. `.doc` only if 4B.1 found a safe free reader.
+- [x] **4B.10 Word documents** (M, after 4B.2). Text and tables from `.docx`, sent to the existing readers, with tables treated as tables. `.doc` only if 4B.1 found a safe free reader.
   - Done when: a Word invoice and a Word table read with their source places.
-- [ ] **4B.11 Plain text and saved emails** (S, after 4B.2). `.txt` and `.eml`; attachments become their own documents.
+  - Evidence (9 Dec 2026): PR #286. `.docx` is read with `mammoth` into the same lines a PDF gives, a table row kept as one line of cells, so the label and goods-line readers read it unchanged; a Word invoice reads exactly as the PDF one (cn 73063077, 4120 kg, BMB-26-1101, 2026-04-14), each value with the line it was read from; a damaged file is reported, not read as empty. Old `.doc` stays refused in plain words (4B.1).
+- [x] **4B.11 Plain text and saved emails** (S, after 4B.2). `.txt` and `.eml`; attachments become their own documents.
   - Done when: cases 22 and 23 are read or refused with a reason.
+  - Evidence (9 Dec 2026): PR #286. `.txt` and `.eml` (`postal-mime`) are read into lines; an email's subject, sender and date come first; its attachments are named in review, to be uploaded on their own (making them documents is email intake, 4E.12). Free test set: cases 22 and 23 are read and opened for review instead of refused at upload. A party's name is never an email address, a quoted reply or a question.
 - [x] **4B.12 Legacy exports** (L, after 4B.5, needs O2's legacy samples). Fixed-width text, EDI and DBF, plus whatever the real samples show, such as Access exports saved as text. Each one goes through the mapping, preview and source place.
   - Done when: each format with a real sample saves correctly, and each format without one is listed as "not yet tested" and is not claimed.
   - Evidence (14 Dec 2026): `src/lib/extraction/legacy-readers.ts`, Arbor's own code (4B.1). Fixed-width text (told apart from ordinary text by its contents; columns from the header's labels; place "line 4, columns 12-32"); EDI, X12 and EDIFACT (separators from the ISA or UNA; one row per line, with the document's own segments on every row; plain names for the elements partners use most; place "QTY in line 1, element 1.2"); dBase (header and field descriptors; character, number, float, date and logical fields; a deleted record left out and said so; place "record 3, field QTY_KG"). Each goes through the same mapping, preview and batched save, Declared, and a unit named only in a heading ("QTY LITRES", "QTY_KG") is read from it. Tests on samples written to each standard: a fixed-width fuel log, an EDIFACT DESADV and an X12 856, and a dBase goods-in file each map and save with their places.

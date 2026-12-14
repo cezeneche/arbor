@@ -91,10 +91,10 @@ it('scores the committed 7 December baseline as at the floor it set then', () =>
   expect(check(summary, floor)).toEqual([])
 })
 
-it('scores the committed Gate 4C run as exactly the current floor', () => {
+it('scores the committed 4B run as exactly the current floor', () => {
   const dir = mkdtempSync(join(tmpdir(), 'messy-floor-'))
   const summaryPath = join(dir, 'summary.json')
-  execFileSync('python3', ['eval/arbor_messy/score.py', 'gate-4c-2026-12-14.json'], {
+  execFileSync('python3', ['eval/arbor_messy/score.py', '4b-2026-12-14.json'], {
     env: { ...process.env, SCORES_OUT: join(dir, 'scores.md'), SUMMARY_OUT: summaryPath },
     encoding: 'utf8',
   })
@@ -102,6 +102,7 @@ it('scores the committed Gate 4C run as exactly the current floor', () => {
   const committedFloor = JSON.parse(readFileSync('eval/arbor_messy/floor.json', 'utf8'))
   expect(check(summary, committedFloor)).toEqual([])
   expect(summary.stored).toBe(committedFloor.stored)
+  expect(summary.oneSaveRight).toBe(committedFloor.oneSaveRight)
 })
 
 it('leaves the paid-run scores file alone when given an output name', () => {
