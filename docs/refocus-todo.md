@@ -738,8 +738,17 @@ Each item is its own pull request. First search for every import, route caller, 
     - **The brain's "complete what is missing" is not ported:** a value a source does not hold is never filled in.
     - **Same answers.** The parity fixture holds the brain's own answers on 30 inputs, covering every rule on both sides, unknown and built-in sector names, and number formats; it is written by `scripts/constraints/brain-parity.py`. The TypeScript gives the same answers on all 30. A brain test fails if the brain's answers ever move away from the fixture.
     - **With the brain off,** a saved negative consumption and an implausible intensity are flagged, and no call is made.
-- [ ] **4F.4 Highlight the source** (L, after 4B.4, 4D.5). Page and box, sheet and cell, path, or line, shown in review.
+- [x] **4F.4 Highlight the source** (L, after 4B.4, 4D.5). Page and box, sheet and cell, path, or line, shown in review.
   - Done when: every stored value from 4B onwards can be shown in place, and older records say that only their text was kept.
+  - Evidence (14 Dec 2026):
+    - **Places are found when a document is read.** `src/lib/extraction/source-place.ts` finds each value's text again among the document's lines. On a PDF page with text of its own it gives a box, as parts of the page, so it can be drawn at any size. On a page read from a picture, or in a text file or an email, it gives a line. A picture's words are placed on the cleaned, perhaps turned, copy the engine read, so a box there would not sit on the original. The reading keeps each field's place (`rawOutput.places`), with no migration.
+    - **Sheets and lines already keep their places.** A sheet value keeps its sheet and cell or row (4B). A line keeps its row of the table (4E.1).
+    - **Showing it.** "Show where" on each value in review, and "Where" on each record on the records page, open `/upload/[id]/source`. A PDF page is drawn in the browser, with pdf.js loaded only then, with the box over the words. A photo is shown whole, with the line named. A sheet value names its sheet and cell, and a table line its row.
+    - **The original file** is served only to its own organisation (`GET /api/documents/[id]/file`), typed by its bytes and never cached. Only a PDF or a picture is shown inline.
+    - **Values saved before places were kept** are placed by reading the file's text again; pictures are not read again. Where the text cannot be found, the page says only the text the value was read from was kept, and quotes it.
+    - **Tests** cover places (box, joined table cells, two lines, picture line, text line, not found), reading again, the file route (ownership, type, download for other kinds) and the view in each case.
+    - **On the real files,** case 06's values get boxes where the generator drew them (MPAN at x = 50 of 595 points). Case 14's scan and case 13's photo get lines.
+    - **Free test set unchanged** (18 of 24, 254 of 254, stored 192).
 - [ ] **4F.5 Make flags worth reading** (S, after 4F.2). On the real set, count the flags that were real problems.
   - Done when: at least half are, and no value wrong by 10 times or more is unflagged.
 

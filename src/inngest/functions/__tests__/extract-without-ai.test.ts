@@ -293,3 +293,10 @@ it('notes two bills in one file, by page, and says nothing for one', async () =>
   await run('ELECTRICITY_BILL')
   expect(saved().rawOutput.severalDocuments).toBeUndefined()
 })
+
+// refocus 4F.4: where each value was read is kept with the reading.
+it('keeps where on the page each value was read', async () => {
+  pdf(['Account holder: Acme Ltd', 'Total consumption: 48,250 kWh'])
+  await run('ELECTRICITY_BILL')
+  expect(saved().rawOutput.places.total_consumption_kwh).toEqual({ kind: 'line', page: 1, line: 2 })
+})

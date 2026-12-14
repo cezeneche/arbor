@@ -750,6 +750,20 @@ export default async function RecordsPage({
                                 >
                                   {record.document.fileName}
                                 </Link>
+                              ) : null}
+                              {record.document ? (
+                                // Where in the document this value was read (refocus 4F.4).
+                                <Link
+                                  href={`/upload/${record.document.id}/source?record=${record.id}`}
+                                  style={{
+                                    fontSize: typography.sizes.xs,
+                                    fontWeight: typography.weights.light,
+                                    color: colours.textSecondary,
+                                    textDecoration: 'none',
+                                  }}
+                                >
+                                  Where
+                                </Link>
                               ) : (
                                 <span
                                   style={{

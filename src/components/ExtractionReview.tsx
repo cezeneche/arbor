@@ -558,7 +558,17 @@ export function ExtractionReview({
           </span>
         )}
         {field.sourceText && !isMissing && (
-          <p style={{ ...textStyles.caption, margin: '6px 0 0' }}>Read from “{field.sourceText}”</p>
+          <p style={{ ...textStyles.caption, margin: '6px 0 0' }}>
+            Read from “{field.sourceText}” {/* Where on the page (refocus 4F.4). */}
+            <a
+              href={`/upload/${document.id}/source?field=${encodeURIComponent(field.fieldName)}`}
+              target="_blank"
+              rel="noopener"
+              style={{ color: colours.navy, textDecoration: 'none' }}
+            >
+              Show where
+            </a>
+          </p>
         )}
         {/* Pushes the optional notes to the bottom so every card in a row ends
             level, whatever it happens to carry. */}

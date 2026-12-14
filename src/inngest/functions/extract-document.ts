@@ -23,6 +23,7 @@ import { readAnyLabels, readByLabels } from '@/lib/extraction/label-reader'
 import { markPictureFields } from '@/lib/extraction/picture-fields'
 import { recogniseType, typeQuestion } from '@/lib/extraction/document-type'
 import { documentsInFile } from '@/lib/extraction/several-documents'
+import { placesOf } from '@/lib/extraction/source-place'
 import { readGoodsTable } from '@/lib/extraction/line-item-reader'
 import { lineText } from '@/lib/extraction/page-lines'
 import { checkMeterRows, checkTable } from '@/lib/validation/inside-document'
@@ -51,6 +52,15 @@ function checksOf(reading: DocumentReading) {
   const table = readGoodsTable(lines)
   const flags = [...(table ? checkTable(table) : []), ...checkMeterRows(lines.map(lineText))]
   return flags.length ? { checks: flags } : {}
+}
+
+// Where each value was read, to show it in place (refocus 4F.4).
+function placesFor(
+  reading: DocumentReading,
+  fields: readonly { fieldName: string; sourceText?: string | null }[],
+) {
+  const places = placesOf(reading, fields)
+  return Object.keys(places).length ? { places } : {}
 }
 
 // Several documents in one file (refocus 4E.11): kept only when there are.
@@ -273,6 +283,7 @@ export const extractDocumentFunction = inngest.createFunction(
               typeCheck: typeCheckOf(documentType, text),
               ...severalOf(text),
               ...checksOf(text),
+              ...placesFor(text, fields),
             } as unknown as Prisma.InputJsonValue,
             extractedFields: {
               create: fields.map(f => ({
@@ -457,7 +468,12 @@ export const extractDocumentFunction = inngest.createFunction(
           rawOutput: {
             ...extractionResult,
             ...(reading
-              ? { typeCheck: typeCheckOf(documentType, reading), ...severalOf(reading), ...checksOf(reading) }
+              ? {
+                  typeCheck: typeCheckOf(documentType, reading),
+                  ...severalOf(reading),
+                  ...checksOf(reading),
+                  ...placesFor(reading, fields),
+                }
               : {}),
           } as unknown as Prisma.InputJsonValue,
           extractedFields: {
