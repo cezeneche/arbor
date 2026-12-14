@@ -96,3 +96,40 @@ describe('documentIdentity', () => {
     expect(documentIdentity('CBAM_DECLARATION', values({ supporting_data_reference: 'X' }), march)).toBeNull()
   })
 })
+
+// Refocus 4C.5: documents with no figure are identified too, so a certificate
+// saved twice is caught (the admissibility rule: a repeated certificate number
+// is double counting).
+describe('documentIdentity for documents with no figure', () => {
+  it.each([
+    'RENEWABLE_CERTIFICATE',
+    'ENVIRONMENTAL_CERTIFICATE',
+    'PRODUCT_CERTIFICATE',
+    'LAND_USE_CERTIFICATE',
+  ])('identifies a %s by its number alone, whatever the type', type => {
+    expect(documentIdentity(type, values({ certificate_number: 'rego r0001-2026' }), march)).toEqual({
+      kind: 'OTHER',
+      identity: 'certificate:REGOR00012026',
+    })
+  })
+
+  it('identifies a chain of custody, a bill of lading and an audit report by their references', () => {
+    expect(
+      documentIdentity('CHAIN_OF_CUSTODY', values({ document_reference: 'COC-1' }), march)?.identity,
+    ).toBe('custody:COC1')
+    expect(
+      documentIdentity('BILL_OF_LADING', values({ bill_of_lading_number: 'BL 9' }), march)?.identity,
+    ).toBe('lading:BL9')
+    expect(documentIdentity('AUDIT_REPORT', values({ report_reference: 'AR-2' }), march)?.identity).toBe(
+      'audit:AR2',
+    )
+  })
+
+  it('identifies a bill of materials by its product and version, and needs both', () => {
+    expect(
+      documentIdentity('BILL_OF_MATERIALS', values({ product_type: 'Pipe 60mm', bom_version: 'v3' }), march)
+        ?.identity,
+    ).toBe('bom:PIPE60MM|V3')
+    expect(documentIdentity('BILL_OF_MATERIALS', values({ product_type: 'Pipe 60mm' }), march)).toBeNull()
+  })
+})

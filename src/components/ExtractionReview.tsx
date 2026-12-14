@@ -86,7 +86,9 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
   const [confirmed, setConfirmed] = useState(false)
   // Set when the server refuses because these figures already exist. The choice
   // is always the user's — the write path never picks for them.
-  const [duplicates, setDuplicates] = useState<{ fieldName: string; priorSummary: string }[] | null>(null)
+  const [duplicates, setDuplicates] = useState<
+    { kind?: 'figure' | 'document'; fieldName: string; priorSummary: string }[] | null
+  >(null)
   // Refocus 4A.3: addressed to another name, the person is asked whose it is.
   const [ownershipAsk, setOwnershipAsk] = useState<string | null>(null)
   const [saidOurs, setSaidOurs] = useState(false)
@@ -144,9 +146,11 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
   // asked; nothing is assumed, because an assumed period files a figure under
   // months it does not cover.
   const derived = documentPeriod(values, { documentType: document.documentType })
-  const recordPeriodEnds = fields
+  const figurePeriodEnds = fields
     .filter(f => values[f.fieldName] && isRecordProducingField(f.fieldName))
     .map(() => derived?.periodEnd.toISOString() ?? '')
+  // As the save does: a document with no figure is judged as of today (4C.5).
+  const recordPeriodEnds = figurePeriodEnds.length ? figurePeriodEnds : [new Date().toISOString()]
   const trustTier = reviewTier({
     documentType: document.documentType,
     cbam: isCbamRelevant(document.documentType),
@@ -184,14 +188,17 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
       )
       return
     }
-    if (!derived) {
+    const withValues = fields.filter(f => values[f.fieldName])
+    const hasFigures = withValues.some(f => isRecordProducingField(f.fieldName))
+
+    // Figures need the dates they cover. A document with none (a certificate,
+    // a delivery note) is saved by its other values (refocus 4C.5).
+    if (hasFigures && !derived) {
       setError('Add the dates these figures cover before saving.')
       return
     }
-    const periodStart = derived.periodStart.toISOString()
-    const periodEnd = derived.periodEnd.toISOString()
-
-    const withValues = fields.filter(f => values[f.fieldName])
+    const periodStart = derived?.periodStart.toISOString() ?? ''
+    const periodEnd = derived?.periodEnd.toISOString() ?? ''
 
     const numericFieldEntries = withValues
       .filter(f => isRecordProducingField(f.fieldName))
@@ -224,8 +231,8 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
         : []),
     ]
 
-    if (numericFieldEntries.length === 0) {
-      setError('No numeric fields with values to confirm. At least one numeric field is required.')
+    if (numericFieldEntries.length === 0 && !contextEntries.some(c => c.confirmedValue.trim() !== '')) {
+      setError('There is nothing to save yet. Fill in at least one value from the document.')
       return
     }
 
@@ -957,7 +964,11 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
             marginBottom: spacing[3],
           }}
         >
-          <p style={{ ...textStyles.rowTitle, margin: 0 }}>These figures already exist for this period</p>
+          <p style={{ ...textStyles.rowTitle, margin: 0 }}>
+            {duplicates.some(d => d.kind === 'document')
+              ? 'This looks already saved'
+              : 'These figures already exist for this period'}
+          </p>
           <ul
             style={{
               margin: `${spacing[1]} 0 0`,
@@ -969,7 +980,8 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
           >
             {duplicates.map(d => (
               <li key={d.fieldName}>
-                {fieldLabel(d.fieldName)} — already recorded as {d.priorSummary}
+                {fieldLabel(d.fieldName)} — already {d.kind === 'document' ? 'saved' : 'recorded as'}{' '}
+                {d.priorSummary}
               </li>
             ))}
           </ul>

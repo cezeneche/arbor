@@ -35,6 +35,8 @@ export interface PriorRecord {
 }
 
 export interface DuplicateMatch {
+  /** 'document': the whole document looks already saved (same identity, refocus 4C.5). */
+  kind?: 'figure' | 'document'
   fieldName: string
   priorIds: string[]
   /** Quotable in the prompt, e.g. "24,500 kg for Jul 2025 – Jul 2026". */

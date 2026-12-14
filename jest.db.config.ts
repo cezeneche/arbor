@@ -17,6 +17,9 @@ const config: Config = {
     '^.+\\.tsx?$': ['ts-jest', { tsconfig: { strict: true, rootDir: '.' } }],
   },
   testTimeout: 60_000,
+  // One file at a time: parallel files contend for the small connection pool
+  // (DB_POOL_MAX) and time out transactions, which is noise, not a finding.
+  maxWorkers: 1,
 }
 
 export default config

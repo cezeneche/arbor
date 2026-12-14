@@ -10,7 +10,7 @@ import { computeStaleAfterDate } from '../staleness'
 import { enqueueCbamHandoff, type CbamHandoffInput } from '../cbam-handoff'
 import { assertRecordCapacity } from '@/lib/plan-guard'
 import { isPositionalField, type PreparedField } from './prepare'
-import { writeEventWithAuditEntry } from '../typed-writer'
+import { writeEventWithAuditEntry, writeFactWithAuditEntry, type GroupFact } from '../typed-writer'
 import type { DocumentIdentity } from './identity'
 
 export type SupersededScope = { domain: string; periodStart: Date; periodEnd: Date }
@@ -47,6 +47,10 @@ export interface ConfirmationWrite {
    * save is replaced. Without one, today's rule applies unchanged.
    */
   identity?: DocumentIdentity | null
+  /** The confirmed values that are not figures, as typed facts (refocus 4C.5, 4C.6). */
+  facts?: readonly GroupFact[]
+  /** The document's own period, for an event with no figures to take one from. */
+  period?: { start: Date; end: Date } | null
 }
 
 /**
@@ -112,36 +116,76 @@ export async function writeConfirmation(
     w.prepared.map(p => p.field.fieldName),
   )
 
-  // The event the figures were read from (refocus 4C.4). It replaces this
-  // document's own earlier event and, when the person chose "replace", an
-  // earlier event with the same identity: that is the same bill read again.
+  // The event the document's figures and facts belong to (refocus 4C.4, 4C.5).
+  // It replaces this document's own earlier event and, when the person chose
+  // "replace", an earlier event with the same identity: the same thing read
+  // again. A document nothing identifies still gets an event to hold its facts,
+  // named after the document; its figures keep today's rule.
+  const facts = w.facts ?? []
   let eventId: string | null = null
-  if (w.identity && w.prepared.length > 0) {
+  let documentEventId: string | null = null
+  if (w.identity || facts.length > 0) {
     const starts = w.prepared.map(p => p.periodStart.getTime())
     const ends = w.prepared.map(p => p.periodEnd.getTime())
-    eventId = (
+    const identity = w.identity ?? { kind: 'OTHER' as const, identity: `document:${w.documentId}` }
+    documentEventId = (
       await writeEventWithAuditEntry(tx, {
         entityId: w.entityId,
         documentId: w.documentId,
-        kind: w.identity.kind,
-        identity: w.identity.identity,
-        periodStart: new Date(Math.min(...starts)),
-        periodEnd: new Date(Math.max(...ends)),
+        kind: identity.kind,
+        identity: identity.identity,
+        periodStart: starts.length ? new Date(Math.min(...starts)) : (w.period?.start ?? null),
+        periodEnd: ends.length ? new Date(Math.max(...ends)) : (w.period?.end ?? null),
         submittedById: w.userId,
       })
     ).eventId
-    await tx.event.updateMany({
+    if (w.identity) eventId = documentEventId
+
+    const replaced = await tx.event.findMany({
       where: {
         entityId: w.entityId,
         isActive: true,
-        id: { not: eventId },
+        id: { not: documentEventId },
         OR: [
           { documentId: w.documentId },
-          ...(w.onDuplicate === 'replace' ? [{ identity: w.identity.identity }] : []),
+          ...(w.identity && w.onDuplicate === 'replace' ? [{ identity: w.identity.identity }] : []),
         ],
       },
-      data: { isActive: false, supersededById: eventId },
+      select: { id: true },
     })
+    if (replaced.length > 0) {
+      await tx.event.updateMany({
+        where: { id: { in: replaced.map(e => e.id) } },
+        data: { isActive: false, supersededById: documentEventId },
+      })
+    }
+
+    // Facts, each with its chain entry. Each one replaces the same-named fact
+    // of a replaced event; a replaced event's other facts leave the active set
+    // with it, since the document that stated them was replaced.
+    const newFactByName = new Map<string, string>()
+    for (const f of facts) {
+      const { factId } = await writeFactWithAuditEntry(tx, {
+        ...f,
+        entityId: w.entityId,
+        documentId: w.documentId,
+        eventId: documentEventId,
+        submittedById: w.userId,
+      })
+      newFactByName.set(f.name, factId)
+    }
+    if (replaced.length > 0) {
+      const old = await tx.fact.findMany({
+        where: { eventId: { in: replaced.map(e => e.id) }, isActive: true },
+        select: { id: true, name: true },
+      })
+      for (const f of old) {
+        await tx.fact.update({
+          where: { id: f.id },
+          data: { isActive: false, supersededById: newFactByName.get(f.name) ?? null },
+        })
+      }
+    }
   }
 
   for (const { field, rawNum, siValue, siUnit, periodStart, periodEnd } of w.prepared) {

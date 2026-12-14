@@ -75,7 +75,8 @@ export interface FactInput {
 const FIELD_NAME = /^[a-z][a-z0-9_]{0,99}$/
 const MONEY = /^-?\d{1,16}(\.\d{1,4})?$/
 const CURRENCY = /^[A-Z]{3}$/
-const MAX_TEXT = 10_000
+/** Generous: a list of lines kept as written until 4E.1 can be long. */
+export const MAX_FACT_TEXT = 200_000
 
 function checkEvent(input: EventInput): void {
   if (!input.identity.trim()) throw new TypedRecordError('An event needs an identity.')
@@ -113,7 +114,7 @@ function checkFact(input: FactInput): void {
     case 'IDENTIFIER':
     case 'CODE':
       if (!v.text.trim()) throw new TypedRecordError(`${input.name} is empty.`)
-      if (v.text.length > MAX_TEXT) throw new TypedRecordError(`${input.name} is too long.`)
+      if (v.text.length > MAX_FACT_TEXT) throw new TypedRecordError(`${input.name} is too long.`)
       break
     case 'DATE':
       if (Number.isNaN(v.date.getTime())) throw new TypedRecordError(`${input.name} is not a date.`)

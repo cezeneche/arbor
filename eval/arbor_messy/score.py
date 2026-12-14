@@ -102,6 +102,9 @@ for c in spec["cases"]:
     f = {x["name"]: x["value"] for x in r["fields"] if x["value"] not in (None, "")}
     conf = r.get("confirm") or {}
     recs = r["records"] or (conf.get("records") or [] if conf.get("outcome") in ("saved", "asks about duplicates") else [])
+    # Typed facts the save would write (refocus 4C.5, 4C.6): a supplier or a reference is stored when one holds it.
+    facts = conf.get("facts") or [] if conf.get("outcome") in ("saved", "asks about duplicates") else []
+    fact_holds = lambda names, want: any(x["name"] in names and x.get("value") and want(x["value"]) for x in facts)
     cp = conf.get("casePayload") or {}; payload = cp.get("payload") or {}
     cplines = payload.get("lines") or []
     def add(k, exp, got, read, parsed=None, stored=False):
@@ -109,10 +112,12 @@ for c in spec["cases"]:
     # document-level
     if c.get("supplier"):
         v = next((f[k] for k in PREF.get(t, []) + SUP if k in f), None)
-        ok = v and any(norm(a) in norm(v) or norm(v) in norm(a) for a in c["supplier"]); add("supplier", 1, bool(v), ok)
+        ok = v and any(norm(a) in norm(v) or norm(v) in norm(a) for a in c["supplier"])
+        st = ok and fact_holds(PREF.get(t, []) + SUP, lambda x: any(norm(a) in norm(x) or norm(x) in norm(a) for a in c["supplier"]))
+        add("supplier", 1, bool(v), ok, None, st)
     if c.get("ref"):
         v = next((f[k] for k in REF if k in f), None)
-        st = v and payload.get("shipment", {}).get("entry_reference") and norm(payload["shipment"]["entry_reference"]) == norm(c["ref"])
+        st = (v and payload.get("shipment", {}).get("entry_reference") and norm(payload["shipment"]["entry_reference"]) == norm(c["ref"])) or fact_holds(REF, lambda x: norm(x) == norm(c["ref"]) or norm(x).endswith(norm(c["ref"])))
         add("document_ref", 1, bool(v), v and (norm(v) == norm(c["ref"]) or norm(v).endswith(norm(c["ref"]))), None, st)
     want = c.get("period") or ([c["date"]] if c.get("date") else None)
     if want:
