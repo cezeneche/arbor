@@ -10,6 +10,8 @@ import { computeStaleAfterDate } from '../staleness'
 import { enqueueCbamHandoff, type CbamHandoffInput } from '../cbam-handoff'
 import { assertRecordCapacity } from '@/lib/plan-guard'
 import { isPositionalField, type PreparedField } from './prepare'
+import { writeEventWithAuditEntry } from '../typed-writer'
+import type { DocumentIdentity } from './identity'
 
 export type SupersededScope = { domain: string; periodStart: Date; periodEnd: Date }
 
@@ -38,6 +40,13 @@ export interface ConfirmationWrite {
   cbamHandoff: CbamHandoffInput | null
   /** A document addressed to another name the person said is theirs (refocus 4A.3). */
   ownershipAnswer?: { fieldName: string; addressedTo: string } | null
+  /**
+   * What the document is of (refocus 4C.4, ./identity.ts). With one, the
+   * document's figures are written under an event that carries it, and only
+   * the same identity, chosen by the person, or this document's own earlier
+   * save is replaced. Without one, today's rule applies unchanged.
+   */
+  identity?: DocumentIdentity | null
 }
 
 /**
@@ -103,6 +112,38 @@ export async function writeConfirmation(
     w.prepared.map(p => p.field.fieldName),
   )
 
+  // The event the figures were read from (refocus 4C.4). It replaces this
+  // document's own earlier event and, when the person chose "replace", an
+  // earlier event with the same identity: that is the same bill read again.
+  let eventId: string | null = null
+  if (w.identity && w.prepared.length > 0) {
+    const starts = w.prepared.map(p => p.periodStart.getTime())
+    const ends = w.prepared.map(p => p.periodEnd.getTime())
+    eventId = (
+      await writeEventWithAuditEntry(tx, {
+        entityId: w.entityId,
+        documentId: w.documentId,
+        kind: w.identity.kind,
+        identity: w.identity.identity,
+        periodStart: new Date(Math.min(...starts)),
+        periodEnd: new Date(Math.max(...ends)),
+        submittedById: w.userId,
+      })
+    ).eventId
+    await tx.event.updateMany({
+      where: {
+        entityId: w.entityId,
+        isActive: true,
+        id: { not: eventId },
+        OR: [
+          { documentId: w.documentId },
+          ...(w.onDuplicate === 'replace' ? [{ identity: w.identity.identity }] : []),
+        ],
+      },
+      data: { isActive: false, supersededById: eventId },
+    })
+  }
+
   for (const { field, rawNum, siValue, siUnit, periodStart, periodEnd } of w.prepared) {
     // Supersede any existing active records for the same entity+domain+fieldName+period.
     // keep_both means exactly that: write alongside, supersede nothing.
@@ -111,6 +152,10 @@ export async function writeConfirmation(
     // reason it is not a duplicate candidate: matching on `lines[0].*` would
     // retire another shipment's first goods line because this document also
     // has one.
+    //
+    // An identified document drops the field-and-period match: two sites' bills
+    // for one month match on it and are not the same thing (refocus 4C.4). It
+    // replaces only what the person chose to replace, and its own records.
     const ownIds = ownPlan.supersedeByField.get(field.fieldName) ?? []
     const prior =
       w.onDuplicate === 'keep_both' || isPositionalField(w.cbamDocument, field.fieldName)
@@ -120,7 +165,9 @@ export async function writeConfirmation(
               entityId: w.entityId,
               isActive: true,
               OR: [
-                { domain: field.domain, fieldName: field.fieldName, periodStart, periodEnd },
+                ...(eventId
+                  ? []
+                  : [{ domain: field.domain, fieldName: field.fieldName, periodStart, periodEnd }]),
                 { id: { in: w.replacePriorIds.get(field.fieldName) ?? [] } },
                 { id: { in: ownIds } },
               ],
@@ -147,6 +194,7 @@ export async function writeConfirmation(
         sourceText: field.sourceText,
         confidenceScore: field.confidenceScore,
         staleAfterDate: computeStaleAfterDate(w.documentType, periodEnd),
+        eventId,
       },
       'CREATED',
     )
