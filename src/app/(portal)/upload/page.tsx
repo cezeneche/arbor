@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { acceptedFormatsLine } from '@/lib/formats'
 import { getSessionUser } from '@/lib/session'
 import { requirePageSession } from '@/lib/page-auth'
 import { prisma } from '@/lib/prisma'
@@ -43,8 +44,8 @@ export default async function UploadPage({
           Upload document
         </h2>
         <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 0` }}>
-          Upload a bill, invoice or record. Arbor reads the figures in it and asks you to check anything it is
-          not sure about before saving.
+          Upload a bill, invoice, record, spreadsheet or export. Arbor reads it and asks you to check anything
+          it is not sure about before saving.
           {!aiEnabled() && ' A photo or a scan cannot be read yet: you type in its figures.'}
         </p>
 
@@ -113,8 +114,9 @@ export default async function UploadPage({
             margin: 0,
           }}
         >
-          Accepted formats: PDF, JPEG, PNG. Maximum file size: 50 MB. Documents are stored securely and only
-          accessible to your organisation and buyers you have granted access.
+          Accepted: {acceptedFormatsLine()}. Maximum file size: 50 MB. A spreadsheet or export is saved as
+          Declared: it is your own record. Documents are stored securely and only accessible to your
+          organisation and buyers you have granted access.
         </p>
         {uploadEmail && (
           <p

@@ -391,7 +391,7 @@ On demand for any entity and period, the platform generates a structured audit p
 Every operation in the platform belongs to exactly one layer. Layers do not mix.
 
 ### Layer 1 — Ingestion
-**Input:** Raw documents (PDF, image, CSV, XML, spreadsheet)
+**Input:** Raw documents and exports: PDF, photos, spreadsheets (Excel, OpenDocument, CSV), XML, JSON, EDI, dBase, Word, plain text and saved emails. How each is read, what it has been tested on, and which are promised publicly is kept in one register, `src/lib/formats.ts`: a format is promised only once it passes tests on real files (refocus rule 13).
 **Output:** Structured data fields with confidence scores, source text, and domain assignment
 
 Rules:
