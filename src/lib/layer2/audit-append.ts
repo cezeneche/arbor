@@ -10,7 +10,7 @@
 //
 // Callers must run inside runSerializable(). Appending outside a serializable
 // transaction can read a tail another transaction is about to claim.
-import { computeRecordHash, type AuditPayload } from './audit-chain'
+import { computeRecordHash, type ChainPayload } from './audit-chain'
 import type { Prisma } from '@prisma/client'
 
 /** The narrowest client this needs: the tail lookup and the insert. Structural so
@@ -40,7 +40,7 @@ export interface AuditAppendInput {
   entityId: string
   recordId: string
   eventType: string
-  payload: AuditPayload
+  payload: ChainPayload
 }
 
 export interface AuditAppendResult {

@@ -70,6 +70,14 @@ describe('recordHashProblems', () => {
       'record r1: its audit hash is on none of its entries',
     ])
   })
+
+  // Refocus 4C.3: events and facts carry an audit hash too.
+  it('names the kind of row it checked', () => {
+    const facts = [{ id: 'f1', auditHash: 'h1' }]
+    expect(check('recordHashProblems', facts, [], 'fact')).toEqual([
+      'fact f1: its audit hash is on none of its entries',
+    ])
+  })
 })
 
 describe('tailProblems', () => {

@@ -76,6 +76,12 @@ try {
     const { rows: records } = await restored.query(`SELECT id, "auditHash" FROM "DataRecord"`)
     problems.push(...recordHashProblems(records, entries))
 
+    // Typed records (refocus 4C) are chain links too.
+    const { rows: events } = await restored.query(`SELECT id, "auditHash" FROM "Event"`)
+    problems.push(...recordHashProblems(events, entries, 'event'))
+    const { rows: facts } = await restored.query(`SELECT id, "auditHash" FROM "Fact"`)
+    problems.push(...recordHashProblems(facts, entries, 'fact'))
+
     const { rows: tails } = await restored.query(
       `SELECT DISTINCT ON ("entityId") "entityId", sequence, hash FROM "AuditEntry"
        ORDER BY "entityId", sequence DESC`,
@@ -93,6 +99,8 @@ try {
     summary.entities = tails.length
     summary.auditEntries = entries.length
     summary.records = records.length
+    summary.events = events.length
+    summary.facts = facts.length
   }
 } finally {
   await Promise.allSettled([restored.end(), source.end()])

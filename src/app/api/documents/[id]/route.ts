@@ -4,6 +4,7 @@ import { requireAuth, requireWriteAccess } from '@/lib/auth-helpers'
 import { ok, err } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { runSerializable } from '@/lib/layer2/serializable'
+import { withdrawTypedRecord } from '@/lib/layer2/typed-writer'
 import { appendAuditEntry } from '@/lib/layer2/audit-append'
 import { planDocumentRemoval, buildWithdrawalPayload } from '@/lib/layer2/document-removal'
 
@@ -76,9 +77,12 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
           extractionMethod: true,
         },
       },
-      // Inactive records too: superseded or withdrawn, they are still chain
-      // links that name this document.
-      _count: { select: { dataRecords: true } },
+      // Its events and facts (refocus 4C) leave with it.
+      events: { where: { isActive: true }, select: { id: true } },
+      facts: { where: { isActive: true }, select: { id: true } },
+      // Inactive rows too: superseded or withdrawn, they are still chain links
+      // that name this document.
+      _count: { select: { dataRecords: true, events: true, facts: true } },
     },
   })
 
@@ -88,7 +92,8 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const plan = planDocumentRemoval({
     status: document.status,
     records: document.dataRecords,
-    hasRecordHistory: document._count.dataRecords > 0,
+    hasRecordHistory:
+      document._count.dataRecords > 0 || document._count.events > 0 || document._count.facts > 0,
   })
 
   if (plan.mode === 'HARD_DELETE') {
@@ -135,8 +140,28 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
       })
     }
 
+    // Facts first, then the events they belong to: each with its own chain
+    // entry, nothing deleted (docs/design/typed-records.md, section 4).
+    for (const target of ['fact', 'event'] as const) {
+      const ids = (target === 'fact' ? document.facts : document.events).map(r => r.id)
+      for (const typedId of ids) {
+        await withdrawTypedRecord(tx, {
+          target,
+          id: typedId,
+          entityId,
+          documentId: id,
+          at: withdrawnAt,
+          byId: withdrawnById,
+          reason: 'The document was withdrawn.',
+        })
+      }
+    }
+
     await tx.document.update({ where: { id }, data: { status: 'WITHDRAWN' } })
   })
 
-  return ok({ deleted: true, withdrawn: plan.recordIds.length })
+  return ok({
+    deleted: true,
+    withdrawn: plan.recordIds.length + document.facts.length + document.events.length,
+  })
 }
