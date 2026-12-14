@@ -21,6 +21,7 @@ import {
 } from '@/lib/extraction/read-text'
 import { readAnyLabels, readByLabels } from '@/lib/extraction/label-reader'
 import { markPictureFields } from '@/lib/extraction/picture-fields'
+import { readEmissionsStatement } from '@/lib/extraction/emissions-statement'
 import { detectTextLanguage } from '@/lib/extraction/detect-language'
 import { isGenericExtraction } from '@/lib/extraction/generic'
 import { aiEnabled } from '@/lib/ai/switch'
@@ -185,7 +186,14 @@ export const extractDocumentFunction = inngest.createFunction(
         // the picture flagged with any thousand-fold slip named (4D.7).
         const fields = text.unreadable
           ? goodsLineSkeleton(documentType)
-          : markPictureFields(readGoodsLines(documentType, text.pages), text)
+          : markPictureFields(
+              [
+                ...readGoodsLines(documentType, text.pages),
+                // A supplier's emissions statement: its declared emissions, as printed (4E.2).
+                ...readEmissionsStatement(documentType, text.pages),
+              ].filter((f, i, all) => all.findIndex(g => g.fieldName === f.fieldName) === i),
+              text,
+            )
         await prisma.extractionJob.update({
           where: { id: job.id },
           data: {

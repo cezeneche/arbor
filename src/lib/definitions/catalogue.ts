@@ -750,6 +750,22 @@ export const FACT_DEFINITIONS: FactDefinition[] = [
     definition: 'Any limits on the work the report says it had.',
   },
   {
+    fieldName: 'indirect_emissions_per_tonne',
+    label: 'Indirect emissions per tonne, as declared',
+    definition:
+      'The emissions from the electricity used to make each tonne, as the supplier declares them. Not calculated by Arbor.',
+  },
+  {
+    fieldName: 'installation_name',
+    label: 'Installation',
+    definition: 'The plant or works where the goods were made, as the supplier names it.',
+  },
+  {
+    fieldName: 'operator_name',
+    label: 'Operator',
+    definition: 'The company that runs the installation where the goods were made.',
+  },
+  {
     fieldName: 'line_description',
     label: 'Line',
     definition: 'What one line of the document is for, as the document describes it.',
