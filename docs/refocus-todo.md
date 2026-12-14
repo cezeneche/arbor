@@ -632,7 +632,7 @@ Each item is its own pull request. First search for every import, route caller, 
 - [x] **4E.2 Supplier emissions statements** (S, after 4C.6). This is reading a document type, not calculating.
   - Done when: case 05 stores its emissions as declared figures, never as calculated ones.
   - Evidence (14 Dec 2026): `src/lib/extraction/emissions-statement.ts` reads a supplier's statement beside its goods line: the operator, the installation, the production period, the reference, the method, and the emissions as printed, each with its unit and source line. Case 05 now saves, storing total direct emissions of 169.99 tCO2e and 0.412 tCO2e per tonne as declared figures (the indirect 0.291 tCO2e/t kept as written); a test checks that no figure is stored that is not printed on the page, so nothing is multiplied or derived. The goods-line reader still produces no CBAM calculation fields. Free test set: emissions stored 0 → 1 of 6, stored values 187 → 192, every returned value right. Note: the test set gives case 05 a single date (30 June 2026) where the statement gives its production period (1 January to 30 June 2026), which is what is stored; the expected answer is left as it is.
-- [ ] **4E.3 Match supplier names inside documents** (M, after 4C.6). Use the existing entity resolution, in this order:
+- [x] **4E.3 Match supplier names inside documents** (M, after 4C.6). Use the existing entity resolution, in this order:
   1. exact identifier;
   2. a confirmed alias;
   3. a name score;
@@ -643,6 +643,7 @@ Each item is its own pull request. First search for every import, route caller, 
     - the four Borusan spellings propose one supplier;
     - a wrong match refused once stays refused;
     - any merge can be undone.
+  - Evidence (14 Dec 2026): `src/lib/parties/match.ts` proposes, in order, an exact identifier, a confirmed alias (or the supplier's own name), a name score, then nothing; names are compared without case, accents, legal forms or brackets, allowing one slip in a long word. Only a person joins: on saving, a look-alike name asks "Is X the same supplier as Y?" (`ASK_SUPPLIER`), and the answer is kept as an alias, or a refusal, with its own chain entry (`src/lib/parties/write.ts`, version-2 kinds `party` and `alias`). The link lives only in the alias, so undoing a match (`POST /api/suppliers/aliases/[id]/undo`) withdraws it and no certified record changes. Only the organisation's own suppliers are compared. Against a real Postgres: the four Borusan spellings end as one supplier (two look-alikes asked about), "Borusan Boru" refused stays refused, an undone match is never proposed again, another organisation can neither see nor undo them, and the chain verifies. Chain verification and the restore drill now cover suppliers and aliases. Found on the way: a large sheet's batch could pass Prisma's 5-second transaction limit; batches now have two minutes.
 - [ ] **4E.4 Products and sites the same way** (M, after 4E.3). Meter references identify sites.
   - Done when: two meters give two sites, and a person can join one product with two names.
 - [ ] **4E.5 Make it findable** (M, after 4E.1, 4E.3). Filter and search by supplier, product, site, reference and date. A trust label on every result.

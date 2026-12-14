@@ -103,6 +103,9 @@ export function ExtractionReview({
   >(null)
   // Refocus 4A.3: addressed to another name, the person is asked whose it is.
   const [ownershipAsk, setOwnershipAsk] = useState<string | null>(null)
+  // Refocus 4E.3: a supplier name that looks like one already known is asked about.
+  const [supplierAsk, setSupplierAsk] = useState<{ name: string; candidate: string } | null>(null)
+  const [supplierAnswer, setSupplierAnswer] = useState<'same' | 'different' | null>(null)
   const [saidOurs, setSaidOurs] = useState(false)
   const [notOurs, setNotOurs] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -223,11 +226,17 @@ export function ExtractionReview({
   )
   const fieldByName = new Map(fields.map(f => [f.fieldName, f]))
 
-  async function handleConfirm(onDuplicate?: 'replace' | 'keep_both', ownership?: 'ours') {
+  async function handleConfirm(
+    onDuplicate?: 'replace' | 'keep_both',
+    ownership?: 'ours',
+    supplierMatch?: 'same' | 'different',
+  ) {
     setError(null)
     setDuplicates(null)
     setOwnershipAsk(null)
+    setSupplierAsk(null)
     const ours = ownership === 'ours' || saidOurs
+    const supplier = supplierMatch ?? supplierAnswer
 
     if (missingDate) {
       setError(
@@ -297,12 +306,18 @@ export function ExtractionReview({
           ...(contextEntries.length > 0 ? { context: contextEntries } : {}),
           ...(onDuplicate ? { onDuplicate } : {}),
           ...(ours ? { ownership: 'ours' } : {}),
+          ...(supplier ? { supplierMatch: supplier } : {}),
         }),
       })
 
       const data = await res.json()
 
       if (!res.ok) {
+        if (res.status === 409 && data.code === 'ASK_SUPPLIER') {
+          setSupplierAsk({ name: data.name ?? '', candidate: data.candidate?.name ?? '' })
+          setSubmitting(false)
+          return
+        }
         if (res.status === 409 && data.code === 'ASK_OWNERSHIP') {
           setOwnershipAsk(data.addressedTo ?? '')
           setSubmitting(false)
@@ -925,6 +940,57 @@ export function ExtractionReview({
             >
               See the saved figures
             </a>
+          </div>
+        </div>
+      )}
+
+      {supplierAsk && (
+        <div
+          style={{
+            border: `1px solid ${colours.border}`,
+            borderLeft: `3px solid ${colours.textPrimary}`,
+            borderRadius: '6px',
+            padding: spacing[3],
+            marginBottom: spacing[3],
+          }}
+        >
+          <p style={{ ...textStyles.rowTitle, margin: 0 }}>
+            Is {supplierAsk.name} the same supplier as {supplierAsk.candidate}?
+          </p>
+          <p
+            style={{
+              fontSize: typography.sizes.xs,
+              fontWeight: typography.weights.light,
+              color: colours.textTertiary,
+              margin: `${spacing[1]} 0 ${spacing[2]}`,
+              lineHeight: typography.lineHeight.body,
+            }}
+          >
+            The names look alike. Arbor only joins them if you say so, and you can undo it later.
+          </p>
+          <div style={{ display: 'flex', gap: spacing[1], flexWrap: 'wrap' }}>
+            {(['same', 'different'] as const).map(answer => (
+              <button
+                key={answer}
+                onClick={() => {
+                  setSupplierAnswer(answer)
+                  handleConfirm(undefined, undefined, answer)
+                }}
+                disabled={submitting}
+                style={{
+                  padding: '8px 16px',
+                  backgroundColor: answer === 'same' ? colours.navy : 'transparent',
+                  color: answer === 'same' ? colours.surface : colours.textSecondary,
+                  fontSize: typography.sizes.sm,
+                  fontWeight: answer === 'same' ? typography.weights.medium : typography.weights.light,
+                  border: answer === 'same' ? 'none' : `1px solid ${colours.border}`,
+                  borderRadius: '4px',
+                  cursor: submitting ? 'not-allowed' : 'pointer',
+                }}
+              >
+                {answer === 'same' ? 'Yes, the same supplier' : 'No, another supplier'}
+              </button>
+            ))}
           </div>
         </div>
       )}

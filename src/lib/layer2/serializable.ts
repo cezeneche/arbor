@@ -25,6 +25,11 @@ export interface RunSerializableOptions {
   client?: Pick<PrismaClient, '$transaction'>
   /** Injectable sleep, for tests. */
   sleep?: (ms: number) => Promise<void>
+  /**
+   * How long the transaction may run. Prisma's default is 5 seconds, which a
+   * batch of a large sheet can pass on a slow database (refocus 4B.7).
+   */
+  timeoutMs?: number
 }
 
 const defaultSleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
@@ -46,7 +51,10 @@ export async function runSerializable<T>(
   let lastErr: unknown
   for (let attempt = 0; attempt < retries; attempt++) {
     try {
-      return await client.$transaction(fn, { isolationLevel: 'Serializable' })
+      return await client.$transaction(fn, {
+        isolationLevel: 'Serializable',
+        ...(opts.timeoutMs ? { timeout: opts.timeoutMs, maxWait: Math.min(opts.timeoutMs, 30_000) } : {}),
+      })
     } catch (err) {
       if (!isWriteConflict(err)) throw err
       lastErr = err

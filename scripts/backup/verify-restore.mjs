@@ -81,6 +81,11 @@ try {
     problems.push(...recordHashProblems(events, entries, 'event'))
     const { rows: facts } = await restored.query(`SELECT id, "auditHash" FROM "Fact"`)
     problems.push(...recordHashProblems(facts, entries, 'fact'))
+    // Suppliers and the names matched to them (refocus 4E.3).
+    const { rows: parties } = await restored.query(`SELECT id, "auditHash" FROM "Party"`)
+    problems.push(...recordHashProblems(parties, entries, 'party'))
+    const { rows: aliases } = await restored.query(`SELECT id, "auditHash" FROM "Alias"`)
+    problems.push(...recordHashProblems(aliases, entries, 'alias'))
 
     const { rows: tails } = await restored.query(
       `SELECT DISTINCT ON ("entityId") "entityId", sequence, hash FROM "AuditEntry"

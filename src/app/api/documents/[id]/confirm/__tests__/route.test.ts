@@ -18,6 +18,8 @@ const state = {
   claimCount: 1,
   capacity: { allowed: true } as { allowed: boolean; reason?: string },
   sameIdentity: [] as Row[], // other documents' active events with this document's identity
+  parties: [] as Row[], // the organisation's own suppliers
+  aliases: [] as Row[],
 }
 
 const calls = {
@@ -34,6 +36,8 @@ const calls = {
   events: [] as Row[],
   facts: [] as Row[],
   lines: [] as Row[],
+  parties: [] as Row[],
+  aliases: [] as Row[],
 }
 
 let tier: 'A' | 'B' = 'B'
@@ -88,6 +92,16 @@ jest.mock('@/lib/layer2/typed-writer', () => ({
     }
   },
 }))
+jest.mock('@/lib/parties/write', () => ({
+  createParty: async (_tx: unknown, p: Row) => {
+    calls.parties.push(p)
+    return `party-${calls.parties.length}`
+  },
+  recordAlias: async (_tx: unknown, a: Row) => {
+    calls.aliases.push(a)
+    return `alias-${calls.aliases.length}`
+  },
+}))
 jest.mock('@/lib/layer2/audit-append', () => ({
   appendAuditEntry: async (_tx: unknown, entry: Row) => {
     calls.withdrawn.push(entry)
@@ -127,6 +141,8 @@ jest.mock('@/lib/prisma', () => ({
     entity: { findUnique: async () => ({ legalName: 'Acme Steel Ltd', cbamJurisdiction: 'UK' }) },
     dataRecord: { findMany: async () => state.priors },
     event: { findMany: async () => state.sameIdentity },
+    party: { findMany: async () => state.parties },
+    alias: { findMany: async () => state.aliases },
     groundTruthLabel: {
       createMany: async (args: { data: Row[] }) => {
         calls.labels.push(...args.data)
@@ -184,6 +200,10 @@ beforeEach(() => {
   calls.events = []
   calls.facts = []
   calls.lines = []
+  calls.parties = []
+  calls.aliases = []
+  state.parties = []
+  state.aliases = []
   state.sameIdentity = []
   tier = 'B'
 })
@@ -742,5 +762,52 @@ describe('line items', () => {
     expect(status).toBe(400)
     expect(body.error).toBe('Line 1: the quantity "lots" is not a number.')
     expect(calls.lines).toEqual([])
+  })
+})
+
+// Refocus 4E.3: the supplier named on a document, matched against the
+// organisation's own suppliers. Nothing is merged without a person.
+describe('the supplier', () => {
+  const withSupplier = (name: string) => ({
+    fields: [kwh()],
+    context: [{ fieldName: 'supplier_name', confirmedValue: name }],
+  })
+
+  it('makes a supplier it has not seen one of the organisation’s own', async () => {
+    await confirm(withSupplier('Severn Valley Energy'))
+    expect(calls.parties).toEqual([
+      expect.objectContaining({ ownerEntityId: 'entity-1', name: 'Severn Valley Energy' }),
+    ])
+    expect(calls.aliases).toEqual([])
+  })
+
+  it('asks before taking a look-alike name as a known supplier', async () => {
+    state.parties = [{ id: 'p-1', name: 'Severn Valley Energy Ltd', identifiers: {} }]
+    const asked = await confirm(withSupplier('Severn Valey Energy'))
+    expect(asked.status).toBe(409)
+    expect(asked.body).toMatchObject({
+      code: 'ASK_SUPPLIER',
+      candidate: { id: 'p-1', name: 'Severn Valley Energy Ltd' },
+    })
+    expect(calls.written).toEqual([])
+  })
+
+  it('records "the same" as a match, and "another" as a refusal and a new supplier', async () => {
+    state.parties = [{ id: 'p-1', name: 'Severn Valley Energy Ltd', identifiers: {} }]
+    await confirm({ ...withSupplier('Severn Valey Energy'), supplierMatch: 'same' })
+    expect(calls.aliases).toEqual([
+      expect.objectContaining({ partyId: 'p-1', text: 'Severn Valey Energy', same: true }),
+    ])
+    expect(calls.parties).toEqual([])
+    calls.aliases = []
+    await confirm({ ...withSupplier('Severn Valey Energy'), supplierMatch: 'different' })
+    expect(calls.aliases).toEqual([expect.objectContaining({ partyId: 'p-1', same: false })])
+    expect(calls.parties).toEqual([expect.objectContaining({ name: 'Severn Valey Energy' })])
+  })
+
+  it('asks nothing for a supplier it already knows by its name or a confirmed alias', async () => {
+    state.parties = [{ id: 'p-1', name: 'Severn Valley Energy Ltd', identifiers: {} }]
+    expect((await confirm(withSupplier('SEVERN VALLEY ENERGY LIMITED'))).status).toBe(200)
+    expect(calls.parties).toEqual([])
   })
 })

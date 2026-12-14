@@ -29,7 +29,14 @@ import { factsFromConfirmed } from '@/lib/layer2/confirm/facts'
 import { parseLineItems, planLineItems } from '@/lib/layer2/confirm/lines'
 import { TypedRecordError } from '@/lib/layer2/typed-writer'
 import { tableKindOf } from '@/lib/sheets/read-sheet'
-import { AlreadyConfirmed, OverCapacity, writeConfirmation } from '@/lib/layer2/confirm/write'
+import {
+  AlreadyConfirmed,
+  OverCapacity,
+  writeConfirmation,
+  type SupplierDecision,
+} from '@/lib/layer2/confirm/write'
+import { proposeParty } from '@/lib/parties/match'
+import { supplierField } from '@/lib/parties/supplier-field'
 import { afterConfirm } from '@/lib/layer2/confirm/after-commit'
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -295,6 +302,53 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         }
       : null
 
+  // The supplier named on the document (refocus 4E.3): matched against this
+  // organisation's own suppliers only. A name that only looks like one of them
+  // is asked about; nothing is merged without a person.
+  const supplierName = (() => {
+    const field = supplierField(document.documentType)
+    return field ? (confirmedValues.get(field) ?? '').trim() : ''
+  })()
+  let supplier: SupplierDecision | null = null
+  if (supplierName) {
+    const [parties, aliases] = await Promise.all([
+      prisma.party.findMany({
+        where: { ownerEntityId: entityId, isActive: true },
+        select: { id: true, name: true, identifiers: true },
+      }),
+      prisma.alias.findMany({
+        where: { ownerEntityId: entityId, kind: 'PARTY' },
+        select: { targetId: true, text: true, isActive: true },
+      }),
+    ])
+    const proposal = proposeParty(
+      { name: supplierName },
+      parties.map(p => ({
+        id: p.id,
+        name: p.name,
+        identifiers: (p.identifiers ?? {}) as Record<string, string>,
+      })),
+      aliases.map(a => ({ partyId: a.targetId, text: a.text, active: a.isActive })),
+    )
+    if (proposal.how === 'name') {
+      const candidate = parties.find(p => p.id === proposal.partyId)!
+      if (!request.supplierMatch) {
+        return NextResponse.json(
+          {
+            error: `Is ${supplierName} the same supplier as ${candidate.name}?`,
+            code: 'ASK_SUPPLIER',
+            name: supplierName,
+            candidate: { id: candidate.id, name: candidate.name },
+          },
+          { status: 409 },
+        )
+      }
+      supplier = { name: supplierName, action: request.supplierMatch, partyId: candidate.id }
+    } else {
+      supplier = { name: supplierName, action: proposal.how === 'none' ? 'new' : 'known' }
+    }
+  }
+
   // Each line of the document as its own event (refocus 4E.1). A line with a
   // problem is for the person to fix before saving; nothing is half-saved.
   const readLineField = (job?.extractedFields ?? []).find(f => f.fieldName === 'line_items')
@@ -347,6 +401,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         }).facts,
         period,
         lines: lines.groups,
+        supplier,
       }),
     )
   } catch (e) {
