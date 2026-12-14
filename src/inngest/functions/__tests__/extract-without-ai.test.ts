@@ -17,6 +17,12 @@ jest.mock('@/lib/extraction/pdf-text', () => ({
   ...jest.requireActual('@/lib/extraction/pdf-text'),
   readPdfItems: (...a: unknown[]) => items(...a),
 }))
+// The picture engine is tested on real pictures in src/lib/extraction; here a
+// picture is one it finds nothing in (refocus 4D).
+jest.mock('@/lib/extraction/ocr', () => ({
+  ...jest.requireActual('@/lib/extraction/ocr'),
+  ocrImage: async () => ({ words: [], lines: [], width: 0, height: 0 }),
+}))
 const nucleos = jest.fn()
 jest.mock('@/lib/nucleos/extraction-client', () => ({
   extractCbamFields: (...a: unknown[]) => nucleos(...a),
@@ -135,12 +141,12 @@ it('says which pages of a customs declaration it could not read', async () => {
   await run('CUSTOMS_DECLARATION')
   expect(nucleos.mock.calls[0][0].ocr_quality).toMatchObject({
     truncated: true,
-    truncation_reason: 'Page 2 has no text that can be read.',
+    truncation_reason: 'Page 2 could not be read.',
   })
 })
 
 it.each([
-  ['a scan', () => pdf([]), /photo or a scan/],
+  ['a scan', () => pdf([]), /photo or scan/],
   ['a locked PDF', () => items.mockRejectedValue(new UnreadablePdfError(true)), /password/],
   ['a broken PDF', () => items.mockRejectedValue(new UnreadablePdfError(false)), /could not be opened/],
 ])('does not present %s of a customs declaration as an empty one', async (_, given, message) => {
@@ -215,7 +221,7 @@ describe('a document Arbor cannot read', () => {
     expect(nucleos).not.toHaveBeenCalled()
     expect(saved()).toMatchObject({
       status: 'COMPLETE',
-      errorMessage: expect.stringMatching(/photo or a scan.*Type the figures in from the document/),
+      errorMessage: expect.stringMatching(/photo or scan.*Type the figures in from the document/),
     })
     expect(field('lines[0].net_mass_kg')).toMatchObject({ rawValue: null, rawUnit: 'kg' })
     expect(field('lines[0].cn_code')).toMatchObject({ rawValue: null })
@@ -227,7 +233,7 @@ describe('a document Arbor cannot read', () => {
     expect((await run('ELECTRICITY_BILL')).success).toBe(true)
     expect(saved()).toMatchObject({
       status: 'COMPLETE',
-      errorMessage: expect.stringMatching(/photo or a scan.*Type the figures in from the document/),
+      errorMessage: expect.stringMatching(/photo or scan.*Type the figures in from the document/),
     })
     expect(field('total_consumption_kwh')).toMatchObject({ rawValue: null })
   })

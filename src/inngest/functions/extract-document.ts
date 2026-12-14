@@ -20,6 +20,7 @@ import {
   type DocumentReading,
 } from '@/lib/extraction/read-text'
 import { readAnyLabels, readByLabels } from '@/lib/extraction/label-reader'
+import { markPictureFields } from '@/lib/extraction/picture-fields'
 import { detectTextLanguage } from '@/lib/extraction/detect-language'
 import { isGenericExtraction } from '@/lib/extraction/generic'
 import { aiEnabled } from '@/lib/ai/switch'
@@ -42,7 +43,11 @@ function readingResult(documentType: string, reading: DocumentReading, language:
   const generic = isGenericExtraction(documentType)
   return {
     success: true,
-    fields: generic ? readAnyLabels(reading.pages) : readByLabels(documentType, reading.pages),
+    // Every value from a picture is flagged to be checked against it (refocus 4D.5).
+    fields: markPictureFields(
+      generic ? readAnyLabels(reading.pages) : readByLabels(documentType, reading.pages),
+      reading,
+    ),
     documentTypeConfirmed: documentType,
     extractionNotes: reading.unreadable ? UNREADABLE_MESSAGE[reading.unreadable] : '',
     rawResponse: '',
@@ -176,9 +181,11 @@ export const extractDocumentFunction = inngest.createFunction(
         reading ?? (await step.run('read-text-for-goods', async () => readDocument(base64, mediaType)))
       await step.run('store-goods-lines', async () => {
         // Unreadable is not a dead end (refocus 4A.5): empty fields to type into.
+        // A scanned declaration or invoice is read the same way, its values from
+        // the picture flagged with any thousand-fold slip named (4D.7).
         const fields = text.unreadable
           ? goodsLineSkeleton(documentType)
-          : readGoodsLines(documentType, text.pages)
+          : markPictureFields(readGoodsLines(documentType, text.pages), text)
         await prisma.extractionJob.update({
           where: { id: job.id },
           data: {

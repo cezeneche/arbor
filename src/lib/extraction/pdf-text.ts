@@ -80,3 +80,35 @@ export async function readPdfItems(bytes: Uint8Array, maxPages: number): Promise
     await pdf.loadingTask?.destroy()
   }
 }
+
+/**
+ * Each listed page's picture, as a PNG: the largest image on the page, which on
+ * a scanned page is the scan itself (refocus 4D.2). Pages with no image are
+ * left out. Only pages with no text of their own are asked for, so the true
+ * text of every other page is kept.
+ */
+export async function readPdfPageImages(
+  bytes: Uint8Array,
+  pageNumbers: readonly number[],
+): Promise<Map<number, Uint8Array>> {
+  const { getDocumentProxy, extractImages } = await import('unpdf')
+  const out = new Map<number, Uint8Array>()
+  if (pageNumbers.length === 0) return out
+  let pdf: Awaited<ReturnType<typeof getDocumentProxy>>
+  try {
+    pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 })
+  } catch (err) {
+    throw new UnreadablePdfError((err as Error)?.name === 'PasswordException')
+  }
+  try {
+    for (const n of pageNumbers) {
+      if (n < 1 || n > pdf.numPages) continue
+      const images = await extractImages(pdf, n, { format: 'png' })
+      const largest = images.sort((a, b) => b.width * b.height - a.width * a.height)[0]
+      if (largest) out.set(n, largest.data)
+    }
+    return out
+  } finally {
+    await pdf.loadingTask?.destroy()
+  }
+}

@@ -27,9 +27,9 @@ const WITH_AI: ReadingCopy = {
 const WITHOUT_AI: ReadingCopy = {
   reads: 'Arbor reads the figures in your PDFs',
   method:
-    'No AI reads your documents: Arbor finds each figure by the label printed beside it, and leaves a figure it cannot find for you to fill in. Figures from a photo or a scan you type in yourself.',
+    'No AI reads your documents: Arbor finds each figure by the label printed beside it, and leaves a figure it cannot find for you to fill in.',
   upload:
-    'Choose what kind of document it is and upload it, up to 50 MB. Arbor reads a PDF that carries its own text. From a photo or a scan you type in the figures; customs declarations and supplier invoices need the PDF.',
+    'Choose what kind of document it is and upload it, up to 50 MB. Arbor reads a PDF that carries its own text.',
   review:
     'Arbor finds the figures, keeps the words each was read from, and marks anything it is unsure of, or any page it could not read, for you to check.',
   reviewDetail:

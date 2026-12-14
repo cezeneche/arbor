@@ -46,7 +46,7 @@ export default async function UploadPage({
         <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 0` }}>
           Upload a bill, invoice, record, spreadsheet or export. Arbor reads it and asks you to check anything
           it is not sure about before saving.
-          {!aiEnabled() && ' A photo or a scan cannot be read yet: you type in its figures.'}
+          {!aiEnabled() && ' A photo or a scan is read too: check every figure against it before saving.'}
         </p>
 
         {/* Provenance guard - an ingested document becomes the uploader's OWN

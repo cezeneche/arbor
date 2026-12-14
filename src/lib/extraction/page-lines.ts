@@ -13,6 +13,16 @@ export type Line = Cell[]
 const COLUMN_GAP = 1.2
 const SPACE_GAP = 0.15
 
+/**
+ * One line already grouped by whoever read it (the OCR engine), as cells. Its
+ * words are not regrouped by height: on a tilted scan the two ends of a line
+ * sit at different heights, and regrouping split "Deliver to:" from its value
+ * and put them in the wrong order (refocus 4D.5).
+ */
+export function oneLine(items: readonly TextItem[]): Line {
+  return toLines(items.map(i => ({ ...i, y: 0 })))[0] ?? []
+}
+
 export function toLines(items: readonly TextItem[]): Line[] {
   const sorted = items.filter(i => i.text.trim() !== '').sort((a, b) => a.y - b.y || a.x - b.x)
   const rows: TextItem[][] = []

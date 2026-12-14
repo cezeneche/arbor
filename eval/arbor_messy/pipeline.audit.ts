@@ -13,12 +13,24 @@ type Any = any
 const store: Any = { documents: new Map(), jobs: new Map(), records: [], audit: [], flags: [] }
 let seq = 0
 const id = (p: string) => `${p}${++seq}`
-const entity = { id: 'ent1', legalName: 'Midland Precision Engineering Ltd', sector: 'steel', planTier: 'PILOT', cbamJurisdiction: 'UK' }
+const entity = {
+  id: 'ent1',
+  legalName: 'Midland Precision Engineering Ltd',
+  sector: 'steel',
+  planTier: 'PILOT',
+  cbamJurisdiction: 'UK',
+}
 
-jest.mock('@/inngest/client', () => ({ inngest: { createFunction: (_c: Any, h: Any) => ({ handler: h }), send: async () => ({}) } }))
+jest.mock('@/inngest/client', () => ({
+  inngest: { createFunction: (_c: Any, h: Any) => ({ handler: h }), send: async () => ({}) },
+}))
 jest.mock('@/lib/notifications', () => ({ sendNotification: async () => {} }))
-jest.mock('@/lib/storage-retrieval', () => ({ fetchDocumentAsBase64: async (p: string) => (globalThis as Any).__files[p] }))
-jest.mock('@/lib/prisma', () => ({ prisma: new Proxy({}, { get: (_t, k) => (globalThis as Any).__prisma[k] }) }))
+jest.mock('@/lib/storage-retrieval', () => ({
+  fetchDocumentAsBase64: async (p: string) => (globalThis as Any).__files[p],
+}))
+jest.mock('@/lib/prisma', () => ({
+  prisma: new Proxy({}, { get: (_t, k) => (globalThis as Any).__prisma[k] }),
+}))
 
 const match = (r: Any, w: Any = {}): boolean =>
   Object.entries(w).every(([k, v]: [string, Any]) => {
@@ -32,47 +44,111 @@ const match = (r: Any, w: Any = {}): boolean =>
     }
     return a === v
   })
-const docView = (d: Any) => d && { ...d, entity, extractionJobs: [...store.jobs.values()].filter((j: Any) => j.documentId === d.id).slice(-1) }
+const docView = (d: Any) =>
+  d && {
+    ...d,
+    entity,
+    extractionJobs: [...store.jobs.values()].filter((j: Any) => j.documentId === d.id).slice(-1),
+  }
 const client: Any = {
   document: {
     findUnique: async ({ where }: Any) => docView(store.documents.get(where.id)) ?? null,
     findUniqueOrThrow: async ({ where }: Any) => docView(store.documents.get(where.id)),
     update: async ({ where, data }: Any) => Object.assign(store.documents.get(where.id), data),
-    updateMany: async ({ where, data }: Any) => { let n = 0; for (const d of store.documents.values()) if (match(d, where)) { Object.assign(d, data); n++ } return { count: n } },
-    findMany: async () => [], count: async () => 0,
+    updateMany: async ({ where, data }: Any) => {
+      let n = 0
+      for (const d of store.documents.values())
+        if (match(d, where)) {
+          Object.assign(d, data)
+          n++
+        }
+      return { count: n }
+    },
+    findMany: async () => [],
+    count: async () => 0,
   },
   extractionJob: {
-    create: async ({ data }: Any) => { const j = { id: id('job'), extractedFields: [], ...data }; store.jobs.set(j.id, j); return j },
-    update: async ({ where, data }: Any) => { const { extractedFields, ...rest } = data; const j = store.jobs.get(where.id); Object.assign(j, rest); if (extractedFields?.create) j.extractedFields = extractedFields.create; return j },
+    create: async ({ data }: Any) => {
+      const j = { id: id('job'), extractedFields: [], ...data }
+      store.jobs.set(j.id, j)
+      return j
+    },
+    update: async ({ where, data }: Any) => {
+      const { extractedFields, ...rest } = data
+      const j = store.jobs.get(where.id)
+      Object.assign(j, rest)
+      if (extractedFields?.create) j.extractedFields = extractedFields.create
+      return j
+    },
     updateMany: async () => ({ count: 0 }),
   },
   dataRecord: {
-    findMany: async ({ where }: Any) => store.records.filter((r: Any) => match(r, where)).map((r: Any) => ({ ...r, entity })),
-    create: async ({ data }: Any) => { const r = { id: id('rec'), ...data }; store.records.push(r); return r },
-    update: async ({ where, data }: Any) => Object.assign(store.records.find((r: Any) => r.id === where.id), data),
-    updateMany: async ({ where, data }: Any) => { const hit = store.records.filter((r: Any) => match(r, where)); hit.forEach((r: Any) => Object.assign(r, data)); return { count: hit.length } },
+    findMany: async ({ where }: Any) =>
+      store.records.filter((r: Any) => match(r, where)).map((r: Any) => ({ ...r, entity })),
+    create: async ({ data }: Any) => {
+      const r = { id: id('rec'), ...data }
+      store.records.push(r)
+      return r
+    },
+    update: async ({ where, data }: Any) =>
+      Object.assign(
+        store.records.find((r: Any) => r.id === where.id),
+        data,
+      ),
+    updateMany: async ({ where, data }: Any) => {
+      const hit = store.records.filter((r: Any) => match(r, where))
+      hit.forEach((r: Any) => Object.assign(r, data))
+      return { count: hit.length }
+    },
     count: async () => store.records.length,
   },
   auditEntry: {
     findFirst: async () => store.audit[store.audit.length - 1] ?? null,
-    create: async ({ data }: Any) => { store.audit.push(data); return data },
+    create: async ({ data }: Any) => {
+      store.audit.push(data)
+      return data
+    },
   },
   entity: { findUnique: async () => entity },
-  validationFlag: { findMany: async () => [], createMany: async ({ data }: Any) => { store.flags.push(...data); return { count: data.length } } },
+  validationFlag: {
+    findMany: async () => [],
+    createMany: async ({ data }: Any) => {
+      store.flags.push(...data)
+      return { count: data.length }
+    },
+  },
 }
 const nothing = new Proxy({}, { get: () => async () => [] })
-;(globalThis as Any).__prisma = new Proxy(client, { get: (t, k: string) => (k === '$transaction' ? async (f: Any) => f((globalThis as Any).__prisma) : k in t ? t[k] : k === 'then' ? undefined : { findMany: async () => [], findFirst: async () => null, findUnique: async () => null, count: async () => 0 }) })
+;(globalThis as Any).__prisma = new Proxy(client, {
+  get: (t, k: string) =>
+    k === '$transaction'
+      ? async (f: Any) => f((globalThis as Any).__prisma)
+      : k in t
+        ? t[k]
+        : k === 'then'
+          ? undefined
+          : {
+              findMany: async () => [],
+              findFirst: async () => null,
+              findUnique: async () => null,
+              count: async () => 0,
+            },
+})
 ;(globalThis as Any).__files = {}
 void nothing
 
 import { extractDocumentFunction } from '@/inngest/functions/extract-document'
 import { classifyFile, isAdmitted } from '@/lib/upload/file-kinds'
 import { confirmAsShown, sheetAsShown } from './confirm-as-shown'
+import { stopOcr } from '@/lib/extraction/ocr'
 import { tableKindOf } from '@/lib/sheets/read-sheet'
 
 const HERE = path.join(process.cwd(), 'eval/arbor_messy')
 const spec = JSON.parse(readFileSync(path.join(HERE, 'expected/cases.json'), 'utf8'))
 const only = process.env.ONLY?.split(',')
+
+// The picture engine runs in a worker thread: stopped, so the run can end (refocus 4D).
+afterAll(() => stopOcr())
 
 test('pipeline', async () => {
   const results: Any[] = []
@@ -84,31 +160,111 @@ test('pipeline', async () => {
     const type = 'kind' in kind && isAdmitted(kind.kind) ? kind.mime : null
     const started = Date.now()
     if (!type) {
-      results.push({ id: c.id, file: c.file, stage: 'upload', status: 'REJECTED_AT_UPLOAD', ms: 0, started, fields: [], records: [] })
+      results.push({
+        id: c.id,
+        file: c.file,
+        stage: 'upload',
+        status: 'REJECTED_AT_UPLOAD',
+        ms: 0,
+        started,
+        fields: [],
+        records: [],
+      })
       continue
     }
     const docId = `doc${c.id}`
-    store.documents.set(docId, { id: docId, entityId: entity.id, documentType: c.type, blobUrl: docId, status: 'PENDING', submittedById: 'u1', autoAcceptedAt: null, fileName: c.file })
+    store.documents.set(docId, {
+      id: docId,
+      entityId: entity.id,
+      documentType: c.type,
+      blobUrl: docId,
+      status: 'PENDING',
+      submittedById: 'u1',
+      autoAcceptedAt: null,
+      fileName: c.file,
+    })
     ;(globalThis as Any).__files[docId] = { base64: bytes.toString('base64'), mediaType: type }
-    let ret: Any = null, threw: string | null = null
+    let ret: Any = null,
+      threw: string | null = null
     try {
-      ret = await (extractDocumentFunction as Any).handler({ event: { data: { documentId: docId, entityId: entity.id, entityName: entity.legalName, documentType: c.type } }, step: { run: async (_n: string, f: Any) => f() } })
-    } catch (e: Any) { threw = `${e.name}: ${e.message}`.slice(0, 400) }
+      ret = await (extractDocumentFunction as Any).handler({
+        event: {
+          data: {
+            documentId: docId,
+            entityId: entity.id,
+            entityName: entity.legalName,
+            documentType: c.type,
+          },
+        },
+        step: { run: async (_n: string, f: Any) => f() },
+      })
+    } catch (e: Any) {
+      threw = `${e.name}: ${e.message}`.slice(0, 400)
+    }
     const doc = store.documents.get(docId)
     const job = [...store.jobs.values()].filter((j: Any) => j.documentId === docId).slice(-1)[0]
     const recs = store.records.filter((r: Any) => r.documentId === docId && r.isActive)
     let confirm: Any = null
-    try { confirm = job?.rawOutput?.sheets ? sheetAsShown(new Uint8Array(bytes), tableKindOf(type)!, doc.documentType, job.rawOutput.sheets) : job?.extractedFields?.length ? confirmAsShown(doc.documentType, job.extractedFields, store.records.filter((r: Any) => r.isActive && r.documentId !== doc.id), entity.legalName) : { outcome: 'refused', reason: 'nothing extracted' } } catch (e: Any) { confirm = { outcome: 'threw', reason: String(e) } }
+    try {
+      confirm = job?.rawOutput?.sheets
+        ? sheetAsShown(new Uint8Array(bytes), tableKindOf(type)!, doc.documentType, job.rawOutput.sheets)
+        : job?.extractedFields?.length
+          ? confirmAsShown(
+              doc.documentType,
+              job.extractedFields,
+              store.records.filter((r: Any) => r.isActive && r.documentId !== doc.id),
+              entity.legalName,
+            )
+          : { outcome: 'refused', reason: 'nothing extracted' }
+    } catch (e: Any) {
+      confirm = { outcome: 'threw', reason: String(e) }
+    }
     results.push({
-      id: c.id, file: c.file, type: c.type, stage: 'done', started, ms: Date.now() - started, status: doc.status, autoAccepted: Boolean(doc.autoAcceptedAt) && recs.length > 0, ret, threw, jobError: job?.errorMessage ?? null,
-      confirmedType: job?.rawOutput?.documentTypeConfirmed ?? job?.documentClass ?? null, truncated: job?.truncated ?? null, notes: job?.rawOutput?.extractionNotes ?? null, docFlags: job?.rawOutput?.flags ?? null,
+      id: c.id,
+      file: c.file,
+      type: c.type,
+      stage: 'done',
+      started,
+      ms: Date.now() - started,
+      status: doc.status,
+      autoAccepted: Boolean(doc.autoAcceptedAt) && recs.length > 0,
+      ret,
+      threw,
+      jobError: job?.errorMessage ?? null,
+      confirmedType: job?.rawOutput?.documentTypeConfirmed ?? job?.documentClass ?? null,
+      truncated: job?.truncated ?? null,
+      notes: job?.rawOutput?.extractionNotes ?? null,
+      docFlags: job?.rawOutput?.flags ?? null,
       quality: job?.imageQualityScore ?? null,
-      fields: (job?.extractedFields ?? []).map((f: Any) => ({ name: f.fieldName, value: f.rawValue, unit: f.rawUnit, conf: f.confidenceScore, flagged: f.flagged, why: f.flagReason, src: f.sourceText })),
-      records: recs.map((r: Any) => ({ fieldName: r.fieldName, value: r.value, unit: r.unit, originalValue: r.originalValue, originalUnit: r.originalUnit, periodStart: r.periodStart, periodEnd: r.periodEnd, tier: r.trustTier, conf: r.confidenceScore, hasSource: Boolean(r.sourceText) })),
-      flagsOnRecords: store.flags.filter((f: Any) => recs.some((r: Any) => r.id === f.dataRecordId)).map((f: Any) => f.message),
+      fields: (job?.extractedFields ?? []).map((f: Any) => ({
+        name: f.fieldName,
+        value: f.rawValue,
+        unit: f.rawUnit,
+        conf: f.confidenceScore,
+        flagged: f.flagged,
+        why: f.flagReason,
+        src: f.sourceText,
+      })),
+      records: recs.map((r: Any) => ({
+        fieldName: r.fieldName,
+        value: r.value,
+        unit: r.unit,
+        originalValue: r.originalValue,
+        originalUnit: r.originalUnit,
+        periodStart: r.periodStart,
+        periodEnd: r.periodEnd,
+        tier: r.trustTier,
+        conf: r.confidenceScore,
+        hasSource: Boolean(r.sourceText),
+      })),
+      flagsOnRecords: store.flags
+        .filter((f: Any) => recs.some((r: Any) => r.id === f.dataRecordId))
+        .map((f: Any) => f.message),
       confirm,
     })
-    process.stderr.write(`${c.id} ${c.type} ${Date.now() - started}ms -> ${doc.status}${threw ? ' THREW ' + threw.slice(0, 120) : ''}\n`)
+    process.stderr.write(
+      `${c.id} ${c.type} ${Date.now() - started}ms -> ${doc.status}${threw ? ' THREW ' + threw.slice(0, 120) : ''}\n`,
+    )
     writeFileSync(path.join(HERE, 'results', process.env.OUT ?? 'run.json'), JSON.stringify(results, null, 1))
   }
   writeFileSync(path.join(HERE, 'results', process.env.OUT ?? 'run.json'), JSON.stringify(results, null, 1))

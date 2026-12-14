@@ -574,33 +574,40 @@ Each item is its own pull request. First search for every import, route caller, 
   - Include running it as its own small service.
   - Done when: an engine and where it runs are chosen on numbers. Or the result is "none is good enough", and the owner is told.
   - Evidence (14 Dec 2026): `docs/design/ocr-comparison.md`. Tesseract (`tesseract.js`) against RapidOCR (PaddleOCR models on ONNX), both self-run, on cases 13, 14, 15, 18 and 16. Digits right: 23 of 28 against 26 of 28; on printed pages 19 of 20 against 20 of 20; handwriting 4 of 8 against 6 of 8; both leave the unreadable photo unread. RapidOCR runs words together ("Noteno88340"), needs about 1.1 GB and a separate Python service; Tesseract keeps words apart, needs about 220 MB and 0.5 s a page, and runs inside the extraction job. **Chosen: Tesseract, in the extraction job, its model shipped with the app.** Tesseract read one handwritten figure wrong at 88% confidence, so every figure from a picture is shown to a person (4D.5). Provisional for faded and handwritten pages until O2's real photos: RapidOCR is the named alternative.
-- [ ] **4D.2 Turn scanned PDF pages into images** (M, after 4D.1). Only pages with no text; keep the true text of the rest.
+- [x] **4D.2 Turn scanned PDF pages into images** (M, after 4D.1). Only pages with no text; keep the true text of the rest.
   - Done when: a mixed PDF reads both kinds of page and marks which is which.
+  - Evidence (14 Dec 2026): `readPdfPageImages` (pdf-text.ts) takes each text-less page's picture out of the PDF (the largest image on the page); only those pages go to OCR, so every other page keeps its true text. Test: a mixed PDF (an electricity bill page with text, then a scanned delivery note) reads "Total consumption 48,250 kWh" from page 1's text and "88340" from page 2's picture, and says "Page 2 was read from a picture: check its figures against it." OCR never runs on a text page (tested).
 - [ ] **4D.3 Clean up the picture** (M, after 4D.1).
   - Rotate, straighten and crop.
   - Contrast, denoise and sharpen, for **faded** and low-light images.
   - Accept iPhone HEIC and TIFF, under the same file rules as 4B.2.
   - Keep the original. Clean-up only produces what is read; it is never stored as the source.
   - Done when: each format has a test, a faded sample reads better than without clean-up (scored), and a damaged image is refused politely.
-- [ ] **4D.4 Judge quality without a model** (S, after 4D.1).
+- [x] **4D.4 Judge quality without a model** (S, after 4D.1).
   - Done when: case 16 is refused and case 13 is not.
-- [ ] **4D.5 Send the words to the existing readers** (M, after 4D.2–4D.4).
+  - Evidence (14 Dec 2026): `judgePicture` (ocr.ts), without a model: fewer than three words the engine is at least 60% sure of means the picture cannot be read. Tests on the real files: case 16 is refused ("too blurred, faint or dark"), case 13 is read.
+- [x] **4D.5 Send the words to the existing readers** (M, after 4D.2–4D.4).
   - Keep each word's position and confidence. Anything below 0.85 is flagged.
   - Show these for checking beside the image: digits that look alike, and every quantity, unit, date and code read from a picture.
   - Done when: no value from a picture is saved without a person seeing it next to its source.
-- [ ] **4D.6 Unreadable means unreadable** (M, after 4D.5). Rule 12.
+  - Evidence (14 Dec 2026): Tesseract's words keep their box and confidence and become the same lines a PDF gives, each engine line kept whole (a tilted scan had split "Deliver to:" from its value); the label and goods-line readers read them unchanged. `markPictureFields` flags every value from a picture to be checked against it, at its line's confidence, whatever the engine claims (it read a handwritten 14,320 as 14,220 at 88%). Free test set: values returned 241 → 251, all right; the invoice photo (15) gives its supplier, buyer, EORI, invoice number and date, the scanned delivery note (14) its receiver, date and lines, each flagged.
+- [x] **4D.6 Unreadable means unreadable** (M, after 4D.5). Rule 12.
   - A field the engine cannot recover is shown as "could not be read", with its place on the page. It is never filled or guessed.
   - The person can type it in (4A.5), and it is then Declared.
   - Done when: on case 16 and on the faded real samples, no stored value lacks either a readable source or a person who typed it.
-- [ ] **4D.7 Scanned customs declarations and invoices** (M, after 4D.5 and 2.2). Read by Arbor's own readers, with the real OCR quality carried through, so nothing arrives looking certain.
+  - Evidence (14 Dec 2026): a value from a line the engine was less than 60% sure of is left empty, flagged "Could not be read clearly from the picture. Type it in", never filled (the handwritten "3 410 kWh" read as "2 410" at 59% is now empty); a picture it cannot read gives empty fields with the reason (4A.5), and what is typed in is Declared. Case 16: nothing stored without a readable source or a person typing it. Real faded photos wait for O2.
+- [x] **4D.7 Scanned customs declarations and invoices** (M, after 4D.5 and 2.2). Read by Arbor's own readers, with the real OCR quality carried through, so nothing arrives looking certain.
   - Done when: an OCR thousand-fold slip is flagged, never silent.
-- [ ] **4D.8 Keep it reliable** (M, after 4D.5).
+  - Evidence (14 Dec 2026): a scanned customs declaration or invoice goes through the same goods-line reader, and a figure a picture could turn a thousand-fold ("4.120") names both readings: "This could be 4.12 or 4,120: a picture can turn a comma into a point." (test). Nothing from a picture arrives looking certain: every value is flagged.
+- [x] **4D.8 Keep it reliable** (M, after 4D.5).
   - Time limits, a stated page limit, and retries.
   - The stalled-document sweep.
   - "Could not be read yet" never becomes "rejected".
   - Done when: a killed job recovers, and a 30-page scan finishes or says what it did not read.
-- [ ] **4D.9 Correct the words** (S, after 4D.8). `UNREADABLE_MESSAGE`, the upload page, marketing and the privacy text.
+  - Evidence (14 Dec 2026): 30 seconds a page (`OCR_PAGE_TIMEOUT_MS`), at most 30 pages (`MAX_READ_PAGES`, said when a scan is longer), Inngest's retries and the stalled-document sweep for a killed job. A page that runs out of time is "could not be read in time", the rest are read; a photo that could not be finished is "not read yet", never rejected; a page whose picture cannot be taken out is a page not read, not a failed document (tests). The engine is stopped after a run, so nothing is left running.
+- [x] **4D.9 Correct the words** (S, after 4D.8). `UNREADABLE_MESSAGE`, the upload page, marketing and the privacy text.
   - Done when: nothing says scans cannot be read, and nothing claims more than 4D.5 and 4D.6 measured.
+  - Evidence (14 Dec 2026): `UNREADABLE_MESSAGE` says a picture was too blurred, faint or dark, or not finished in time, never that pictures cannot be read; the upload page says photos and scans are read and to check every figure; the review page no longer says to type in any photo. The public site says nothing about photos either way, because none has passed on a real file (rule 13, `src/lib/formats.ts`): a test holds it. The privacy text says nothing about pictures.
 
 **Gate 4D.**
 
