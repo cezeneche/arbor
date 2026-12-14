@@ -17,7 +17,7 @@ const WITH_AI: ReadingCopy = {
   method:
     'AI reads the documents and helps answer questions about your records; answering a question never changes a record.',
   upload:
-    'Choose what kind of document it is and upload a PDF, JPEG or PNG of up to 50 MB. Add the reporting period if the document does not make it clear.',
+    'Choose what kind of document it is and upload it, up to 50 MB. Add the reporting period if the document does not make it clear.',
   review:
     'Arbor finds the figures, keeps the words each was read from, and marks anything it is unsure of, or any page that was hard to read, for you to check.',
   reviewDetail:
