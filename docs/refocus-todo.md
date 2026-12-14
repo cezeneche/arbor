@@ -730,8 +730,14 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Messages are plain words**, e.g. "Invoice BCB/10293 has 2,600 kg of Bright steel bar 60mm EN8, more than order MPE-PO-5521 asked for (2,400 kg)." References match as written, whatever the spacing and punctuation.
     - **Against a real Postgres, through the confirm write:** such an invoice is flagged on both documents, routed to a person, recorded once, and adds nothing when run again. An invoice naming another order is not compared.
     - **Free test set unchanged** (18 of 24, 254 of 254, stored 192). Each case is judged in an empty store, so no pair meets there.
-- [ ] **4F.3 Keep the physical checks working without the brain** (M). `src/lib/constraints/run-constraint-validation.ts` runs on every confirmation and is silent when `brain/` is down. Move these simple rules into TypeScript with identical results first; then saving no longer needs the brain.
+- [x] **4F.3 Keep the physical checks working without the brain** (M). `src/lib/constraints/run-constraint-validation.ts` runs on every confirmation and is silent when `brain/` is down. Move these simple rules into TypeScript with identical results first; then saving no longer needs the brain.
   - Done when: both give the same answers on the same inputs, and the checks run with the brain off.
+  - Evidence (14 Dec 2026):
+    - **The checks run in TypeScript now.** `src/lib/constraints/physical-checks.ts` ports `check_record` from `brain/app/constraints.py`: non-negative quantities, percentages within 0–100, the emissions balance within 5%, and plausible sector intensity. Messages are word for word, including Python's `:g` number formatting.
+    - **`runConstraintValidation` uses the port**, so saving no longer calls the brain, and the unused brain client is gone.
+    - **The brain's "complete what is missing" is not ported:** a value a source does not hold is never filled in.
+    - **Same answers.** The parity fixture holds the brain's own answers on 30 inputs, covering every rule on both sides, unknown and built-in sector names, and number formats; it is written by `scripts/constraints/brain-parity.py`. The TypeScript gives the same answers on all 30. A brain test fails if the brain's answers ever move away from the fixture.
+    - **With the brain off,** a saved negative consumption and an implausible intensity are flagged, and no call is made.
 - [ ] **4F.4 Highlight the source** (L, after 4B.4, 4D.5). Page and box, sheet and cell, path, or line, shown in review.
   - Done when: every stored value from 4B onwards can be shown in place, and older records say that only their text was kept.
 - [ ] **4F.5 Make flags worth reading** (S, after 4F.2). On the real set, count the flags that were real problems.
