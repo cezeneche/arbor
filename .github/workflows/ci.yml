@@ -97,6 +97,11 @@ jobs:
       - name: Every table has row-level security
         run: node scripts/ci/check-row-level-security.mjs
 
+      # Writes that only a real transaction can prove: a failure at any step
+      # leaves nothing behind, and old and new chain entries verify together.
+      - name: Writes against the database
+        run: npx jest -c jest.db.config.ts
+
   nucleos:
     runs-on: ubuntu-latest
     services:

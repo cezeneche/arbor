@@ -13,7 +13,7 @@
 // to prevent concurrent requests from corrupting the per-entity audit chain.
 import { appendAuditEntry } from './audit-append'
 import { canonicaliseMeasurement } from './canonical-measurement'
-import type { AuditPayload } from './audit-chain'
+import type { AuditPayload, RecordV2AuditPayload } from './audit-chain'
 import type { DataDomain, TrustTier, ExtractionMethod, Prisma } from '@prisma/client'
 
 type TxClient = Pick<Prisma.TransactionClient, 'dataRecord' | 'auditEntry'>
@@ -39,6 +39,12 @@ export interface RecordInput {
   isActive?: boolean
   /** batch/mill staleness horizon. Derived metadata, not part of the audit payload. */
   staleAfterDate?: Date | null
+  /**
+   * The line, row or period this figure was read from (refocus 4C.3). A record
+   * with an event is written with a version-2 chain entry that names it; one
+   * without is written exactly as before.
+   */
+  eventId?: string | null
 }
 
 export class InvalidRecordPeriodError extends Error {
@@ -84,12 +90,13 @@ export async function writeRecordWithAuditEntry(
       documentId: input.documentId,
       isActive: input.isActive ?? true,
       staleAfterDate: input.staleAfterDate ?? null,
+      ...(input.eventId ? { eventId: input.eventId } : {}),
       auditHash: '',
     },
     select: { id: true },
   })
 
-  const auditPayload: AuditPayload = {
+  const v1Payload: AuditPayload = {
     recordId: record.id,
     entityId: input.entityId,
     domain: input.domain,
@@ -115,7 +122,9 @@ export async function writeRecordWithAuditEntry(
     entityId: input.entityId,
     recordId: record.id,
     eventType,
-    payload: auditPayload,
+    payload: input.eventId
+      ? ({ ...v1Payload, v: 2, kind: 'record', eventId: input.eventId } satisfies RecordV2AuditPayload)
+      : v1Payload,
   })
 
   await tx.dataRecord.update({

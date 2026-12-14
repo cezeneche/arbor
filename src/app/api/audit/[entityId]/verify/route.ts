@@ -4,8 +4,8 @@ import { requireAuth } from '@/lib/auth-helpers'
 import { ok, err } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { verifyChain } from '@/lib/layer2/audit-chain'
-import type { AuditPayload } from '@/lib/layer2/audit-chain'
-import { auditPayloadMismatches, isSyntheticRecordId } from '@/lib/layer2/audit-record-match'
+import type { ChainPayload } from '@/lib/layer2/audit-chain'
+import { chainEntryProblems } from '@/lib/layer2/audit-record-match'
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ entityId: string }> }) {
   const { session, response } = await requireAuth()
@@ -16,7 +16,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ ent
 
   if (sessionEntityId !== entityId) return err('Access denied', 'FORBIDDEN', 403)
 
-  const [entries, records] = await Promise.all([
+  const [entries, records, events, facts] = await Promise.all([
     prisma.auditEntry.findMany({
       where: { entityId },
       orderBy: { sequence: 'asc' },
@@ -39,38 +39,67 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ ent
         documentId: true,
         extractionMethod: true,
         submittedById: true,
+        eventId: true,
+      },
+    }),
+    prisma.event.findMany({
+      where: { entityId },
+      select: {
+        id: true,
+        documentId: true,
+        lineIndex: true,
+        kind: true,
+        identity: true,
+        periodStart: true,
+        periodEnd: true,
+        partyId: true,
+        productId: true,
+        siteId: true,
+        sourceRef: true,
+        submittedById: true,
+      },
+    }),
+    prisma.fact.findMany({
+      where: { entityId },
+      select: {
+        id: true,
+        documentId: true,
+        eventId: true,
+        name: true,
+        valueType: true,
+        valueText: true,
+        valueDate: true,
+        valueAmount: true,
+        currency: true,
+        valueBoolean: true,
+        sourceText: true,
+        sourceRef: true,
+        trustTier: true,
+        confidenceScore: true,
+        extractionMethod: true,
+        submittedById: true,
       },
     }),
   ])
 
-  const recordMap = new Map(records.map(r => [r.id, r]))
+  const rows = {
+    records: new Map(records.map(r => [r.id, r])),
+    events: new Map(events.map(e => [e.id, e])),
+    facts: new Map(facts.map(f => [f.id, f])),
+  }
 
   const chainEntries = entries.map(e => ({
     eventType: e.eventType,
     hash: e.hash,
     previousHash: e.previousHash,
-    payload: e.payload as unknown as AuditPayload,
+    payload: e.payload as unknown as ChainPayload,
   }))
 
   const chainValid = verifyChain(chainEntries)
 
-  // Cross-check each audit entry's payload against the live DataRecord.
-  // Skip synthetic entries (see isSyntheticRecordId) whose recordId is not a DataRecord id.
-  const tampered: string[] = []
-  for (const entry of chainEntries) {
-    const p = entry.payload
-    const record = recordMap.get(p.recordId)
-    if (!record) {
-      if (!isSyntheticRecordId(p.recordId)) {
-        tampered.push(`${p.recordId}: record missing from database`)
-      }
-      continue
-    }
-    const mismatches = auditPayloadMismatches(entry.eventType, p, record)
-    if (mismatches.length > 0) {
-      tampered.push(`${p.recordId}: fields altered — ${mismatches.join(', ')}`)
-    }
-  }
+  // Cross-check each entry against the live row it names: a record, an event
+  // or a fact. Synthetic entries (see isSyntheticRecordId) name no row.
+  const tampered = chainEntries.flatMap(entry => chainEntryProblems(entry.eventType, entry.payload, rows))
 
   const verified = chainValid && tampered.length === 0
 

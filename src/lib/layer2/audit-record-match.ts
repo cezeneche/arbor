@@ -8,7 +8,15 @@
 // actor against the original submitter reported every withdrawal made by a
 // colleague as tampering.
 
-import type { AuditPayload } from './audit-chain'
+import {
+  factValueText,
+  stableJson,
+  type AuditPayload,
+  type ChainPayload,
+  type EventAuditPayload,
+  type FactAuditPayload,
+  type TypedAuditPayload,
+} from './audit-chain'
 
 export interface StoredRecordFields {
   domain: string
@@ -66,4 +74,154 @@ const SYNTHETIC_RECORD_PREFIXES = ['consent_', 'batch_', 'verification_', 'flag_
 
 export function isSyntheticRecordId(recordId: string): boolean {
   return SYNTHETIC_RECORD_PREFIXES.some(prefix => recordId.startsWith(prefix))
+}
+
+// ── Version 2 entries (refocus 4C.3) ──────────────────────────────────────
+//
+// A version-2 entry names an Event, a Fact, or a record read from a line. Each
+// is compared with its live row on the fields the entry attests to, as
+// auditPayloadMismatches does for version 1.
+
+export interface StoredEventFields {
+  documentId: string | null
+  lineIndex: number | null
+  kind: string
+  identity: string
+  periodStart: Date | null
+  periodEnd: Date | null
+  partyId: string | null
+  productId: string | null
+  siteId: string | null
+  sourceRef: unknown
+  submittedById: string
+}
+
+export interface StoredFactFields {
+  documentId: string | null
+  eventId: string | null
+  name: string
+  valueType: string
+  valueText: string | null
+  valueDate: Date | null
+  /** Prisma returns a Decimal; anything with toFixed, or a decimal string. */
+  valueAmount: { toFixed(digits: number): string } | string | null
+  currency: string | null
+  valueBoolean: boolean | null
+  sourceText: string | null
+  sourceRef: unknown
+  trustTier: string
+  confidenceScore: number
+  extractionMethod: string
+  submittedById: string
+}
+
+export interface ChainRows {
+  records: Map<string, StoredRecordFields & { eventId?: string | null }>
+  events: Map<string, StoredEventFields>
+  facts: Map<string, StoredFactFields>
+}
+
+const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null)
+
+function storedFactValueText(f: StoredFactFields): string | null {
+  switch (f.valueType) {
+    case 'TEXT':
+    case 'IDENTIFIER':
+    case 'CODE':
+      return f.valueText
+    case 'DATE':
+      return iso(f.valueDate)
+    case 'MONEY':
+      if (f.valueAmount === null) return null
+      return typeof f.valueAmount === 'string'
+        ? factValueText({ type: 'MONEY', amount: f.valueAmount, currency: f.currency ?? '' })
+        : f.valueAmount.toFixed(4)
+    case 'BOOLEAN':
+      return f.valueBoolean === null ? null : String(f.valueBoolean)
+    default:
+      return null
+  }
+}
+
+function eventMismatches(p: EventAuditPayload, e: StoredEventFields): string[] {
+  const m: string[] = []
+  if (e.documentId !== p.documentId) m.push('documentId')
+  if (e.lineIndex !== p.lineIndex) m.push('lineIndex')
+  if (e.kind !== p.eventKind) m.push('kind')
+  if (e.identity !== p.identity) m.push('identity')
+  if (iso(e.periodStart) !== p.periodStart) m.push('periodStart')
+  if (iso(e.periodEnd) !== p.periodEnd) m.push('periodEnd')
+  if (e.partyId !== p.partyId) m.push('partyId')
+  if (e.productId !== p.productId) m.push('productId')
+  if (e.siteId !== p.siteId) m.push('siteId')
+  if (stableJson(e.sourceRef) !== p.sourceRef) m.push('sourceRef')
+  if (e.submittedById !== p.submittedById) m.push('submittedById')
+  return m
+}
+
+function factMismatches(p: FactAuditPayload, f: StoredFactFields): string[] {
+  const m: string[] = []
+  if (f.documentId !== p.documentId) m.push('documentId')
+  if (f.eventId !== p.eventId) m.push('eventId')
+  if (f.name !== p.name) m.push('name')
+  if (f.valueType !== p.valueType) m.push('valueType')
+  if (storedFactValueText(f) !== p.value) m.push('value')
+  if (f.currency !== p.currency) m.push('currency')
+  if (f.sourceText !== p.sourceText) m.push('sourceText')
+  if (stableJson(f.sourceRef) !== p.sourceRef) m.push('sourceRef')
+  if (f.trustTier !== p.trustTier) m.push('trustTier')
+  if (f.confidenceScore !== p.confidenceScore) m.push('confidenceScore')
+  if (f.extractionMethod !== p.extractionMethod) m.push('extractionMethod')
+  if (f.submittedById !== p.submittedById) m.push('submittedById')
+  return m
+}
+
+/**
+ * What is wrong between one chain entry and the row it names, as lines the
+ * verify route reports. Empty means nothing. Handles both versions.
+ */
+export function chainEntryProblems(eventType: string, p: ChainPayload, rows: ChainRows): string[] {
+  const altered = (id: string, fields: string[]) =>
+    fields.length > 0 ? [`${id}: fields altered — ${fields.join(', ')}`] : []
+
+  if ((p as { v?: unknown }).v === undefined) {
+    const v1 = p as AuditPayload
+    const record = rows.records.get(v1.recordId)
+    if (!record) {
+      return isSyntheticRecordId(v1.recordId) ? [] : [`${v1.recordId}: record missing from database`]
+    }
+    const fields = auditPayloadMismatches(eventType, v1, record)
+    // A creation entry without an event attests that the record had none.
+    // Withdrawal entries stay version 1 and do not repeat the event.
+    if (eventType !== 'WITHDRAWN' && (record.eventId ?? null) !== null) fields.push('eventId')
+    return altered(v1.recordId, fields)
+  }
+
+  const typed = p as TypedAuditPayload
+  switch (typed.kind) {
+    case 'record': {
+      const record = rows.records.get(typed.recordId)
+      if (!record) return [`${typed.recordId}: record missing from database`]
+      const fields = auditPayloadMismatches(eventType, typed, record)
+      if ((record.eventId ?? null) !== typed.eventId) fields.push('eventId')
+      return altered(typed.recordId, fields)
+    }
+    case 'event': {
+      const event = rows.events.get(typed.recordId)
+      if (!event) return [`${typed.recordId}: event missing from database`]
+      return altered(typed.recordId, eventMismatches(typed, event))
+    }
+    case 'fact': {
+      const fact = rows.facts.get(typed.recordId)
+      if (!fact) return [`${typed.recordId}: fact missing from database`]
+      return altered(typed.recordId, factMismatches(typed, fact))
+    }
+    case 'withdrawal': {
+      const found =
+        typed.target === 'event' ? rows.events.has(typed.recordId) : rows.facts.has(typed.recordId)
+      return found ? [] : [`${typed.recordId}: ${typed.target} missing from database`]
+    }
+    default:
+      return [`${(typed as { recordId: string }).recordId}: unknown entry kind`]
+  }
 }

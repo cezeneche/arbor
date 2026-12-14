@@ -35,7 +35,7 @@ export function chainProblems(entries) {
 }
 
 /** Every record's audit hash is the hash of one of its own chain entries. */
-export function recordHashProblems(records, entries) {
+export function recordHashProblems(records, entries, kind = 'record') {
   const hashesByRecord = new Map()
   for (const e of entries) {
     if (!hashesByRecord.has(e.recordId)) hashesByRecord.set(e.recordId, new Set())
@@ -43,7 +43,7 @@ export function recordHashProblems(records, entries) {
   }
   return records
     .filter(r => !hashesByRecord.get(r.id)?.has(r.auditHash))
-    .map(r => `record ${r.id}: its audit hash is on none of its entries`)
+    .map(r => `${kind} ${r.id}: its audit hash is on none of its entries`)
 }
 
 /** Each entity's restored tail is byte-identical to production's entry at that position. */
