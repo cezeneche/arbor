@@ -6,13 +6,21 @@ import type { DocumentText } from './document-text'
 import { isReadable, lineText, oneLine, toLines, type Line } from './page-lines'
 import { readPdfItems, readPdfPageImages, UnreadablePdfError, type PdfItems } from './pdf-text'
 import { judgePicture, ocrImage, type OcrResult } from './ocr'
+import {
+  cleanPixels,
+  decodePicture,
+  encodePng,
+  PICTURE_KINDS,
+  rotatePixels,
+  type PictureKind,
+} from './picture-clean'
 import { readTextDocument, type TextKind } from './text-documents'
 import { MIME } from '@/lib/upload/file-kinds'
 
 /** Pages read from one document; a longer one is marked as partly read. */
 export const MAX_READ_PAGES = 30
 
-export type Unreadable = 'picture' | 'unfinished' | 'locked' | 'broken'
+export type Unreadable = 'picture' | 'unfinished' | 'damaged' | 'locked' | 'broken'
 
 export interface DocumentReading {
   pages: { pageNumber: number; lines: Line[] }[]
@@ -32,6 +40,7 @@ export interface DocumentReading {
 export const UNREADABLE_MESSAGE: Record<Unreadable, string> = {
   picture: 'Arbor could not read this photo or scan: it is too blurred, faint or dark.',
   unfinished: 'Arbor could not finish reading this picture in time.',
+  damaged: 'This picture is damaged and could not be opened. Take or export it again and upload that.',
   locked: 'This PDF is password protected. Save a copy without the password and upload that.',
   broken: 'This PDF could not be opened. Save it again as a PDF and upload that.',
 }
@@ -85,6 +94,58 @@ function pictureLinesOf(result: OcrResult): { lines: Line[]; confidence: Record<
   return { lines, confidence }
 }
 
+const sureWords = (r: OcrResult) =>
+  r.words.filter(w => w.confidence >= 0.6 && /[A-Za-z0-9]/.test(w.text)).length
+const meanConfidence = (r: OcrResult) =>
+  r.words.length ? r.words.reduce((n, w) => n + w.confidence, 0) / r.words.length : 0
+
+/**
+ * A picture read as well as it can be (refocus 4D.3): the original first; if
+ * that is weak, the cleaned copy; if neither can be read, the cleaned copy
+ * turned a quarter, half and three quarters round. The reading with the most
+ * words the engine is sure of is kept. Nothing cleaned is stored.
+ */
+async function readPicture(
+  bytes: Uint8Array,
+  kind: PictureKind,
+  pictures: PictureReader,
+): Promise<{ lines: Line[]; confidence: Record<string, number> } | 'damaged' | 'unfinished' | null> {
+  let pixels: Awaited<ReturnType<typeof decodePicture>>
+  try {
+    pixels = await decodePicture(bytes, kind)
+  } catch {
+    return 'damaged'
+  }
+  const original = kind === 'jpeg' || kind === 'png' ? bytes : encodePng(pixels)
+  const cleaned = () => cleanPixels(pixels)
+  const attempts: (() => Uint8Array)[] = [
+    () => original,
+    () => encodePng(cleaned()),
+    ...([1, 2, 3] as const).map(q => () => encodePng(rotatePixels(cleaned(), q))),
+  ]
+  let best: { lines: Line[]; confidence: Record<string, number> } | null = null
+  let bestScore = -1
+  let unfinished = false
+  for (let i = 0; i < attempts.length; i++) {
+    // Turning the picture round is only for one nothing could be read from.
+    if (i >= 2 && best) break
+    const result = await tryOcr(pictures, attempts[i]())
+    if (result === 'unfinished') {
+      unfinished = true
+      continue
+    }
+    const read = pictureLinesOf(result)
+    const score = sureWords(result)
+    if (read && score > bestScore) {
+      best = read
+      bestScore = score
+    }
+    // A clear original needs no clean-up.
+    if (i === 0 && read && meanConfidence(result) >= 0.85) break
+  }
+  return best ?? (unfinished ? 'unfinished' : null)
+}
+
 export async function readDocument(
   base64: string,
   mediaType: ExtractionInput['mediaType'] | string,
@@ -101,11 +162,12 @@ export async function readDocument(
     )
     return { pages, partlyRead, unreadable, ...(attachments.length ? { attachments } : {}) }
   }
-  // A photo (refocus 4D.5): read by OCR, self-run, or judged unreadable (4D.4).
-  if (mediaType === 'image/jpeg' || mediaType === 'image/png') {
-    const result = await tryOcr(pictures, Buffer.from(base64, 'base64'))
-    if (result === 'unfinished') return none('unfinished')
-    const read = pictureLinesOf(result)
+  // A photo (refocus 4D.3, 4D.5): read by OCR, self-run, cleaned up when it
+  // helps, or judged unreadable (4D.4). HEIC and TIFF are read the same way.
+  const pictureKind = PICTURE_KINDS[mediaType]
+  if (pictureKind) {
+    const read = await readPicture(Buffer.from(base64, 'base64'), pictureKind, pictures)
+    if (read === 'damaged' || read === 'unfinished') return none(read)
     if (!read) return none('picture')
     return {
       pages: [{ pageNumber: 1, lines: read.lines }],
@@ -144,13 +206,12 @@ export async function readDocument(
   const pagesFromPictures: DocumentReading['pages'] = []
   for (const n of scanned) {
     const image = images.get(n)
-    const result = image ? await tryOcr(pictures, image) : null
-    if (result === 'unfinished') {
+    const read = image ? await readPicture(image, 'png', pictures) : null
+    if (read === 'unfinished') {
       unfinished.push(n)
       continue
     }
-    const read = result ? pictureLinesOf(result) : null
-    if (!read) continue
+    if (!read || read === 'damaged') continue
     pagesFromPictures.push({ pageNumber: n, lines: read.lines })
     picturePages.push(n)
     Object.assign(pictureLines, read.confidence)

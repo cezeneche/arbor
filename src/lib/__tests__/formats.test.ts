@@ -7,6 +7,8 @@ const ALL: FileKind[] = [
   'pdf',
   'jpeg',
   'png',
+  'heic',
+  'tiff',
   'xlsx',
   'xls',
   'ods',
@@ -32,7 +34,7 @@ it('promises a format only once it passed on real files, or if it was promised b
 
 // The words a person would read as a promise to read their file.
 const UNCLAIMED_WORDS: Record<string, RegExp> = {
-  'photo (JPEG, PNG)': /\b(photos?|jpe?g|png|scans?)\b(?![^.]*type (in|them))/i,
+  'photo or scan (JPEG, PNG, HEIC, TIFF)': /\b(photos?|jpe?g|png|scans?)\b(?![^.]*type (in|them))/i,
   'spreadsheet (Excel, OpenDocument, CSV)': /\b(spreadsheets?|excel|xlsx?|csv|opendocument)\b/i,
   'XML or JSON export': /\b(xml|json)\b/i,
   'EDI or dBase export': /\b(edi|dbase|dbf)\b/i,
@@ -49,6 +51,6 @@ it.each([true, false])('the public reading copy (AI %s) promises no format that 
 
 it('names every accepted kind on the upload page', () => {
   expect(acceptedFormatsLine()).toBe(
-    'PDF, photo (JPEG, PNG), spreadsheet (Excel, OpenDocument, CSV), XML or JSON export, EDI or dBase export, Word document, text file or saved email',
+    'PDF, photo or scan (JPEG, PNG, HEIC, TIFF), spreadsheet (Excel, OpenDocument, CSV), XML or JSON export, EDI or dBase export, Word document, text file or saved email',
   )
 })

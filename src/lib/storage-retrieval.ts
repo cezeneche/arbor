@@ -10,6 +10,8 @@ const READ_AS: ReadonlySet<FileKind> = new Set<FileKind>([
   'pdf',
   'jpeg',
   'png',
+  'heic',
+  'tiff',
   'docx',
   'txt',
   'eml',

@@ -202,7 +202,7 @@ export function UploadZone({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.ods,.csv,.xml,.json,.edi,.x12,.dbf,.docx,.txt,.eml"
+            accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,.tif,.tiff,.xlsx,.xls,.ods,.csv,.xml,.json,.edi,.x12,.dbf,.docx,.txt,.eml"
             multiple
             onChange={handleFileChange}
             aria-label="Files to upload"

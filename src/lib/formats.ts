@@ -29,9 +29,10 @@ export const FORMATS: FormatEntry[] = [
     claimed: true,
   },
   {
-    kinds: ['jpeg', 'png'],
-    name: 'photo (JPEG, PNG)',
-    howRead: 'Not read yet without AI: the person types the figures in beside it (4D reads them).',
+    kinds: ['jpeg', 'png', 'heic', 'tiff'],
+    name: 'photo or scan (JPEG, PNG, HEIC, TIFF)',
+    howRead:
+      'By OCR on our own servers, cleaned up when that helps; every figure is shown to check against the picture.',
     testedOn: 'the free test set',
     claimed: false,
   },

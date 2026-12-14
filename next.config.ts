@@ -51,13 +51,15 @@ const nextConfig: NextConfig = {
   // files, and reads its English model from the package that ships it. Left
   // unbundled, with those files traced into the function that reads documents,
   // so nothing is fetched at run time.
-  serverExternalPackages: ['tesseract.js', 'tesseract.js-core'],
+  // The HEIC decoder (refocus 4D.3) loads its WASM from its own files too.
+  serverExternalPackages: ['tesseract.js', 'tesseract.js-core', 'heic-decode', 'libheif-js'],
   outputFileTracingIncludes: {
     '/api/inngest': [
       './node_modules/tesseract.js/src/**/*',
       './node_modules/tesseract.js-core/*.{js,wasm}',
       './node_modules/@tesseract.js-data/eng/4.0.0_best_int/*',
       './node_modules/@tesseract.js-data/eng/package.json',
+      './node_modules/libheif-js/**/*',
     ],
   },
 }

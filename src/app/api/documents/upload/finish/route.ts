@@ -33,7 +33,7 @@ const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 export function isSignablePath(path: string, entityId: string): boolean {
   const escaped = entityId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return new RegExp(
-    `^${escaped}/${UUID}\\.(pdf|jpg|png|docx|txt|eml|xlsx|xls|ods|csv|xml|json|edi|dbf)$`,
+    `^${escaped}/${UUID}\\.(pdf|jpg|png|heic|tiff|docx|txt|eml|xlsx|xls|ods|csv|xml|json|edi|dbf)$`,
   ).test(path)
 }
 
