@@ -244,6 +244,8 @@ test('pipeline', async () => {
       truncated: job?.truncated ?? null,
       notes: job?.rawOutput?.extractionNotes ?? null,
       docFlags: job?.rawOutput?.flags ?? null,
+      // Checks inside the document (refocus 4F.1).
+      checks: job?.rawOutput?.checks ?? null,
       quality: job?.imageQualityScore ?? null,
       fields: (job?.extractedFields ?? []).map((f: Any) => ({
         name: f.fieldName,

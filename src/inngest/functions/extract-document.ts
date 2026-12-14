@@ -23,6 +23,9 @@ import { readAnyLabels, readByLabels } from '@/lib/extraction/label-reader'
 import { markPictureFields } from '@/lib/extraction/picture-fields'
 import { recogniseType, typeQuestion } from '@/lib/extraction/document-type'
 import { documentsInFile } from '@/lib/extraction/several-documents'
+import { readGoodsTable } from '@/lib/extraction/line-item-reader'
+import { lineText } from '@/lib/extraction/page-lines'
+import { checkMeterRows, checkTable } from '@/lib/validation/inside-document'
 import { readEmissionsStatement } from '@/lib/extraction/emissions-statement'
 import { detectTextLanguage } from '@/lib/extraction/detect-language'
 import { isGenericExtraction } from '@/lib/extraction/generic'
@@ -42,6 +45,14 @@ import type { DocumentType, Prisma } from '@prisma/client'
 
 // What kind of document this reads as, beside what the person chose (refocus
 // 4E.6): the one question for review when they disagree, or none.
+// Checks inside the document (refocus 4F.1): flags for review, never figures.
+function checksOf(reading: DocumentReading) {
+  const lines = reading.pages.flatMap(p => p.lines)
+  const table = readGoodsTable(lines)
+  const flags = [...(table ? checkTable(table) : []), ...checkMeterRows(lines.map(lineText))]
+  return flags.length ? { checks: flags } : {}
+}
+
 // Several documents in one file (refocus 4E.11): kept only when there are.
 function severalOf(reading: DocumentReading) {
   const found = documentsInFile(toDocumentText(reading).pages.map(p => p.text))
@@ -261,6 +272,7 @@ export const extractDocumentFunction = inngest.createFunction(
               fields,
               typeCheck: typeCheckOf(documentType, text),
               ...severalOf(text),
+              ...checksOf(text),
             } as unknown as Prisma.InputJsonValue,
             extractedFields: {
               create: fields.map(f => ({
@@ -444,7 +456,9 @@ export const extractDocumentFunction = inngest.createFunction(
           truncationReason: reading?.partlyRead ?? null,
           rawOutput: {
             ...extractionResult,
-            ...(reading ? { typeCheck: typeCheckOf(documentType, reading), ...severalOf(reading) } : {}),
+            ...(reading
+              ? { typeCheck: typeCheckOf(documentType, reading), ...severalOf(reading), ...checksOf(reading) }
+              : {}),
           } as unknown as Prisma.InputJsonValue,
           extractedFields: {
             create: fields.map((f: ExtractedFieldResult) => {

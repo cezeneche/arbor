@@ -5,6 +5,7 @@ import type { DataDomain, GroundTruthSource, TrustTier } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { runCrossValidation } from '@/lib/validation/cross-validation'
 import { runConstraintValidation } from '@/lib/constraints/run-constraint-validation'
+import { runInsideChecks } from '@/lib/validation/run-inside-checks'
 import { buildReviewLabels, type ExtractedFieldLite } from '@/lib/confidence/review-capture'
 import { findActiveGranteeEntityIds } from '@/lib/layer3/grant-access'
 import { dispatchWebhook } from '@/lib/webhooks/dispatch'
@@ -51,6 +52,10 @@ export async function afterConfirm(c: CommittedConfirmation): Promise<CbamHandof
   // balance, non-negativity, implausible sector intensity). Post-commit,
   // fail-soft — the brain must never block or roll back a confirmation.
   await runConstraintValidation(c.documentId).catch(e => log('confirm: runConstraintValidation failed', e))
+
+  // Checks inside the document (refocus 4F.1): its figures as saved, and what
+  // the reading found, raised as flags. Post-commit and never fatal.
+  await runInsideChecks(c.documentId).catch(e => log('confirm: runInsideChecks failed', e))
 
   try {
     await recordGroundTruth(c)
