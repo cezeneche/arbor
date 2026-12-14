@@ -402,6 +402,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         period,
         lines: lines.groups,
         supplier,
+        // A bill's meter identifies its site; lines and materials name products (4E.4).
+        site:
+          METERED.has(document.documentType) && confirmedValues.get('meter_reference')?.trim()
+            ? {
+                meterRef: confirmedValues.get('meter_reference')!,
+                name: confirmedValues.get('site_address') ?? null,
+              }
+            : null,
+        products: [
+          ...parseLineItems(confirmedValues.get('line_items')).map(l => l.description ?? ''),
+          ...PRODUCT_FIELDS.map(f => confirmedValues.get(f) ?? ''),
+        ],
       }),
     )
   } catch (e) {
@@ -453,3 +465,8 @@ function identityField(documentType: string): string {
   if (documentType.endsWith('_BILL')) return 'meter_reference'
   return 'invoice_number'
 }
+
+/** Bills whose meter reference identifies a site (refocus 4E.4). */
+const METERED = new Set(['ELECTRICITY_BILL', 'GAS_BILL', 'WATER_RECORD'])
+/** Fields that name a product or material. */
+const PRODUCT_FIELDS = ['material_type', 'product_name', 'product_type'] as const

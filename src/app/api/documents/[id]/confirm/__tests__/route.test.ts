@@ -38,6 +38,8 @@ const calls = {
   lines: [] as Row[],
   parties: [] as Row[],
   aliases: [] as Row[],
+  sites: [] as Row[],
+  products: [] as Row[],
 }
 
 let tier: 'A' | 'B' = 'B'
@@ -100,6 +102,14 @@ jest.mock('@/lib/parties/write', () => ({
   recordAlias: async (_tx: unknown, a: Row) => {
     calls.aliases.push(a)
     return `alias-${calls.aliases.length}`
+  },
+  findOrCreateSite: async (_tx: unknown, s: Row) => {
+    calls.sites.push(s)
+    return 'site-1'
+  },
+  findOrCreateProduct: async (_tx: unknown, p: Row) => {
+    calls.products.push(p)
+    return 'product-1'
   },
 }))
 jest.mock('@/lib/layer2/audit-append', () => ({
@@ -202,6 +212,8 @@ beforeEach(() => {
   calls.lines = []
   calls.parties = []
   calls.aliases = []
+  calls.sites = []
+  calls.products = []
   state.parties = []
   state.aliases = []
   state.sameIdentity = []
@@ -809,5 +821,40 @@ describe('the supplier', () => {
     state.parties = [{ id: 'p-1', name: 'Severn Valley Energy Ltd', identifiers: {} }]
     expect((await confirm(withSupplier('SEVERN VALLEY ENERGY LIMITED'))).status).toBe(200)
     expect(calls.parties).toEqual([])
+  })
+})
+
+// Refocus 4E.4: a bill's meter identifies its site; lines and materials name products.
+describe('sites and products', () => {
+  it('finds or creates the site of the bill’s meter, named by its address', async () => {
+    await confirm({
+      fields: [kwh()],
+      context: [
+        { fieldName: 'meter_reference', confirmedValue: 'MPAN 1200000000001' },
+        { fieldName: 'site_address', confirmedValue: 'North Works, Dudley' },
+      ],
+    })
+    expect(calls.sites).toEqual([
+      expect.objectContaining({ meterRef: 'MPAN 1200000000001', name: 'North Works, Dudley' }),
+    ])
+  })
+
+  it('finds or creates a product for each line and named material', async () => {
+    state.document = electricityBill({ documentType: 'DELIVERY_NOTE', extractionJobs: [] })
+    await confirm({
+      fields: [],
+      context: [
+        { fieldName: 'delivery_date', confirmedValue: '02 Apr 2026' },
+        {
+          fieldName: 'line_items',
+          confirmedValue: JSON.stringify([
+            { description: 'Tube 76.1x3.2' },
+            { description: 'Tube 48.3x3.2' },
+          ]),
+        },
+      ],
+    })
+    expect(calls.sites).toEqual([])
+    expect(calls.products.map(p => p.name)).toEqual(['Tube 76.1x3.2', 'Tube 48.3x3.2'])
   })
 })
