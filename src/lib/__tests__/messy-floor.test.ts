@@ -14,6 +14,9 @@ type Summary = {
   readRight: number
   savedWithoutPerson: number
   stored?: number
+  flagsJudged?: number
+  flagsReal?: number
+  wrongTenfoldUnflagged?: number
 }
 
 function check(summary: Summary, floor: unknown): string[] {
@@ -113,4 +116,20 @@ it('leaves the paid-run scores file alone when given an output name', () => {
     encoding: 'utf8',
   })
   expect(readFileSync('eval/arbor_messy/results/scores.md', 'utf8')).toBe(before)
+})
+
+// Refocus 4F.5: flags worth reading.
+it('fails when fewer than half the flags were real problems', () => {
+  const f = { ...floor, flagsRealShare: 0.5, wrongTenfoldUnflagged: 0 }
+  expect(check({ ...atFloor, flagsJudged: 27, flagsReal: 17, wrongTenfoldUnflagged: 0 }, f)).toEqual([])
+  expect(check({ ...atFloor, flagsJudged: 27, flagsReal: 13, wrongTenfoldUnflagged: 0 }, f)).toEqual([
+    'Flags worth reading: 13 of 27 (48.1%) were real problems, below the floor of 50%.',
+  ])
+})
+
+it('fails when a value wrong by ten times or more is not flagged', () => {
+  const f = { ...floor, flagsRealShare: 0.5, wrongTenfoldUnflagged: 0 }
+  expect(check({ ...atFloor, flagsJudged: 10, flagsReal: 10, wrongTenfoldUnflagged: 1 }, f)).toEqual([
+    'Values wrong by ten times or more with no flag: 1; the floor allows 0.',
+  ])
 })

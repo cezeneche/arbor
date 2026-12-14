@@ -41,6 +41,23 @@ export function floorFailures(summary, floor) {
       `Saved with no person involved: ${summary.savedWithoutPerson} document(s); the floor allows ${floor.savedWithoutPerson}.`,
     )
   }
+  // Added for refocus 4F.5: flags worth reading.
+  if (typeof floor.flagsRealShare === 'number' && (summary.flagsJudged ?? 0) > 0) {
+    const share = summary.flagsReal / summary.flagsJudged
+    if (share < floor.flagsRealShare) {
+      failures.push(
+        `Flags worth reading: ${summary.flagsReal} of ${summary.flagsJudged} (${pct(summary.flagsReal, summary.flagsJudged)}) were real problems, below the floor of ${floor.flagsRealShare * 100}%.`,
+      )
+    }
+  }
+  if (
+    typeof floor.wrongTenfoldUnflagged === 'number' &&
+    (summary.wrongTenfoldUnflagged ?? 0) > floor.wrongTenfoldUnflagged
+  ) {
+    failures.push(
+      `Values wrong by ten times or more with no flag: ${summary.wrongTenfoldUnflagged}; the floor allows ${floor.wrongTenfoldUnflagged}.`,
+    )
+  }
   return failures
 }
 
