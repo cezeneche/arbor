@@ -540,7 +540,17 @@ Each item is its own pull request. First search for every import, route caller, 
   - Done when: no raw field name appears on any screen or export.
   - Evidence (14 Dec 2026): `FACT_DEFINITIONS` in `src/lib/definitions/catalogue.ts`, version 1: a plain English label and definition for each of the 182 values that are not figures (every field of every document type, and the typed-in import date). The figures' version 1 wording is unchanged. `fieldLabel` and `fieldMeaning` use them, so the review screen says "Purchase order number", "Gases included" and "Direct emissions" where it said "Po number", "Ghg included" and "Scope 1 co2e"; the existing-figures list on review now uses them too. A test checks every field of every type is named from the catalogue. Facts reach no export yet: 4G.1 carries them out with these names.
 
-**Gate 4C.**
+**Gate 4C. Passed 14 December 2026** (reviewed by Claude):
+
+1. Items 4C.1–4C.8 are ticked, each with evidence. 4C was built before the rest of 4B, as the owner agreed on 9 December, because spreadsheet rows need it.
+2. PRs #285, #287, #288 and #290–#293 are merged. Production runs `main` at `0b84c19`, which includes them. #287's migration was applied to production by the owner before it merged.
+3. Every CI job on `main` at `0b84c19` passed, including `migrations`, which now also runs the database tests (`jest.db.config.ts`: 34 tests, among them a forced failure at each of a group's 12 writes). `/api/health/ready` returns 200. The dependency audit is clean, and SheetJS is still at its latest release (0.20.3, checked by hand).
+4. The free test set: 12 of 24 right after one Save, 241 of 241 returned values right, 0 saved without a person, and **stored values 122 → 147 of 333**, because references and suppliers are now stored as facts. The floor now includes stored values (147), so this cannot slip back (`results/scores-gate-4c-2026-12-14.md`).
+5. The purpose rule holds. Every change stores data structured with its link to the original (c): typed facts, events, identities, the audit chain's version 2. Or it lets a person check and correct it (d): the duplicate question, "Finish organising this document". Or it keeps the store safe and correct (f): the database checks, the forced-failure tests. The duplicate-certificate rule, written in CLAUDE.md but never in the code, is now enforced.
+6. Open owner items:
+   - #289 (the money check's follow-up migration), held until the owner runs `npm run migrate:deploy`;
+   - O2, O3, O6, O7, O8 and O9, and the items from Gate 3.
+7. Owner sign-off: given by merging the pull request that records this gate (merged by Claude once CI passes, as the owner asked).
 
 ### 4D. Recover faded scans and photos, free (sprints 11–12)
 

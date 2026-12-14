@@ -13,6 +13,7 @@ type Summary = {
   returned: number
   readRight: number
   savedWithoutPerson: number
+  stored?: number
 }
 
 function check(summary: Summary, floor: unknown): string[] {
@@ -66,11 +67,19 @@ it('fails when cases are missing from the run, rather than scoring fewer cases',
   ])
 })
 
+// Gate 4C (14 December 2026): values that reach structure are part of the floor.
+it('fails when fewer expected values are stored, once the floor names a number', () => {
+  expect(check({ ...atFloor, stored: 146 }, { ...floor, stored: 147 })).toEqual([
+    'Stored values: 146 of the expected ones, below the floor of 147.',
+  ])
+  expect(check({ ...atFloor, stored: 147 }, { ...floor, stored: 147 })).toEqual([])
+})
+
 it('reports every failure at once', () => {
   expect(check({ ...atFloor, oneSaveRight: 3, savedWithoutPerson: 2 }, floor)).toHaveLength(2)
 })
 
-it('scores the committed 7 December baseline as exactly the floor', () => {
+it('scores the committed 7 December baseline as at the floor it set then', () => {
   const dir = mkdtempSync(join(tmpdir(), 'messy-floor-'))
   const summaryPath = join(dir, 'summary.json')
   execFileSync('python3', ['eval/arbor_messy/score.py', 'baseline-2026-12-07.json'], {
@@ -79,8 +88,20 @@ it('scores the committed 7 December baseline as exactly the floor', () => {
   })
   const summary = JSON.parse(readFileSync(summaryPath, 'utf8')) as Summary
   expect(summary).toMatchObject(atFloor)
+  expect(check(summary, floor)).toEqual([])
+})
+
+it('scores the committed Gate 4C run as exactly the current floor', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'messy-floor-'))
+  const summaryPath = join(dir, 'summary.json')
+  execFileSync('python3', ['eval/arbor_messy/score.py', 'gate-4c-2026-12-14.json'], {
+    env: { ...process.env, SCORES_OUT: join(dir, 'scores.md'), SUMMARY_OUT: summaryPath },
+    encoding: 'utf8',
+  })
+  const summary = JSON.parse(readFileSync(summaryPath, 'utf8')) as Summary
   const committedFloor = JSON.parse(readFileSync('eval/arbor_messy/floor.json', 'utf8'))
   expect(check(summary, committedFloor)).toEqual([])
+  expect(summary.stored).toBe(committedFloor.stored)
 })
 
 it('leaves the paid-run scores file alone when given an output name', () => {
