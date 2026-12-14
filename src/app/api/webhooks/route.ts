@@ -1,3 +1,4 @@
+import { WEBHOOK_EVENTS, type WebhookEventValue } from '@/lib/webhooks/events'
 import { NextRequest } from 'next/server'
 import { getSessionUser } from '@/lib/session'
 import { z } from 'zod'
@@ -9,7 +10,7 @@ import { encryptSecret } from '@/lib/crypto/credential-encryption'
 import { validateOutboundUrl, OUTBOUND_URL_MESSAGES } from '@/lib/net/ssrf-guard'
 import type { Prisma } from '@prisma/client'
 
-const EVENT_VALUES = ['RECORD_CERTIFIED', 'RECORD_SUPERSEDED', 'ACCESS_GRANTED', 'ACCESS_REVOKED'] as const
+const EVENT_VALUES = WEBHOOK_EVENTS.map(e => e.value) as [WebhookEventValue, ...WebhookEventValue[]]
 
 const createSchema = z.object({
   url: z.string(),

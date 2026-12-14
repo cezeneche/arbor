@@ -4,15 +4,14 @@ import { prisma } from '@/lib/prisma'
 import { inngest } from '@/inngest/client'
 import { logError } from '@/lib/log'
 
-export type WebhookEvent = 'record.certified' | 'record.superseded' | 'access.granted' | 'access.revoked'
+export { WEBHOOK_EVENTS, type WebhookEvent, type WebhookEventValue } from './events'
+import { WEBHOOK_EVENTS, type WebhookEvent } from './events'
 
-// Map the public event name to the stored enum value.
-const EVENT_ENUM: Record<WebhookEvent, string> = {
-  'record.certified': 'RECORD_CERTIFIED',
-  'record.superseded': 'RECORD_SUPERSEDED',
-  'access.granted': 'ACCESS_GRANTED',
-  'access.revoked': 'ACCESS_REVOKED',
-}
+// Map the public event name to the stored value.
+const EVENT_ENUM = Object.fromEntries(WEBHOOK_EVENTS.map(e => [e.event, e.value])) as Record<
+  WebhookEvent,
+  string
+>
 
 // Deliver `event` to every active subscription on `recipientEntityId` that
 // includes the event type. Best-effort; never throws into the caller.

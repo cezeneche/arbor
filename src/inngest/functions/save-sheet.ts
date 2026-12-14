@@ -15,6 +15,7 @@ import { runSerializable } from '@/lib/layer2/serializable'
 import { planSheetRows, SheetOverCapacity, writeSheetBatch } from '@/lib/layer2/sheet-save'
 import { sheetRowsFor, tableKindOfFile, type ConfirmedMapping } from '@/lib/sheets/read-sheet'
 import { logError } from '@/lib/log'
+import { dispatchWebhook } from '@/lib/webhooks/dispatch'
 
 export const SAVE_BATCH = 200
 /** A batch writes hundreds of rows: more than Prisma's 5-second default. */
@@ -56,6 +57,12 @@ export const saveSheetFunction = inngest.createFunction(
     onFailure: async ({ event, error }) => {
       const d = (event.data?.event?.data ?? {}) as Partial<SaveSheetRequest>
       logError('save-sheet: gave up', error, { documentId: d.documentId })
+      if (d.entityId && d.documentId) {
+        await dispatchWebhook(d.entityId, 'document.failed', {
+          documentId: d.documentId,
+          reason: 'not_saved',
+        })
+      }
     },
   },
   async ({ event, step }) => {
@@ -87,6 +94,14 @@ export const saveSheetFunction = inngest.createFunction(
         data: { status: 'ACCEPTED' },
       })
     })
+    // The organisation's own webhooks (refocus 4G.3): ids and counts, no values.
+    await step.run('webhook-document.saved', () =>
+      dispatchWebhook(d.entityId, 'document.saved', {
+        documentId: d.documentId,
+        trustTier: 'B',
+        recordCount: saved,
+      }),
+    )
     return { total, saved }
   },
 )
