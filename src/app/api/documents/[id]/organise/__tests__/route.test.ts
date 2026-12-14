@@ -106,3 +106,9 @@ it('refuses when there is nothing to organise', async () => {
   expect(status).toBe(400)
   expect(body.code).toBe('NOTHING_TO_ORGANISE')
 })
+
+it('never organises a spreadsheet’s values as Verified (refocus 4B.8)', async () => {
+  state.document = doc({ fileType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+  await organise({ context })
+  expect((calls.organised[0] as { facts: Row[] }).facts.every(f => f.trustTier === 'B')).toBe(true)
+})

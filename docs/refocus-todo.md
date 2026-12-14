@@ -77,7 +77,8 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
   - Answered 7 Dec 2026 by the owner: no real customers among the six. Nothing on the park list needs an exception.
 - [ ] **O2. Real documents.** Supply 20–30 real documents from two or three SMEs, with written consent. Include messy ones: photos, faded scans, spreadsheets, forwarded emails and **legacy exports** (old `.xls`, fixed-width text, EDI, DBF, Access exports). Needed by 1.5 and by every format claim (rule 13).
 - [ ] **O3. A second labeller** for those documents.
-- [ ] **O4. Trust label for spreadsheets and exports a company made itself.** *Recommended: always Declared, until the admissibility spec defines the type.* Needed by 4B.8.
+- [x] **O4. Trust label for spreadsheets and exports a company made itself.** *Recommended: always Declared, until the admissibility spec defines the type.* Needed by 4B.8.
+  - Decided 13 Dec 2026 by the owner: always Declared.
 - [x] **O5. Review the record design** (4C.1) before any table is created. The approach is decided (D4). The detailed design is the hardest thing to undo.
   - Approved 9 Dec 2026 by the owner, as written in `docs/design/typed-records.md` (PR #285): all six points under "What the owner is asked to approve".
 - [ ] **O6. Email domain.** Choose and own it, and set up inbound email. Needed by 4E.12. (Also `docs/marketing/todo.md` D2 and O-F1.)
@@ -463,19 +464,22 @@ Each item is its own pull request. First search for every import, route caller, 
   - If unsure, ask one plain question. Never ask for a domain.
   - **Fields that match nothing are kept**, shown as "not organised yet", and stored as typed facts once 4C exists. Never dropped.
   - Done when: the second file with the same layout needs no matching, a changed layout is never matched silently, and no column is lost silently.
-- [ ] **4B.6 Preview and check** (L, after 4B.5).
+- [x] **4B.6 Preview and check** (L, after 4B.5).
   - Show what will be saved, what will be skipped and why.
   - Detect total rows and repeated rows.
   - One problem row must not block the rest.
   - Done when: files 19, 20 and 21 show all 9 rows, no totals, and the repeated row once.
-- [ ] **4B.7 Save large files safely** (M, after 4B.6). `MAX_BATCH_ENTRIES` is 200, and a document is confirmed in one transaction. Design batches that can resume:
+  - Evidence (14 Dec 2026): `src/lib/extraction/sheet-layout.ts` gives every row below a sheet's header a role (data, total, repeat, blank) with a plain reason; `SheetReview.tsx` shows the columns with samples, the rows that will be saved with each value's cell, and every row that will not, with why. A repeat can be saved after all ("It is another one"). A row with a problem (no date for its figures, a unit Arbor does not know, a negative quantity) is held back with its reason and the rest are saved. Files 19, 20 and 21: all 9 rows, both of file 19's totals and file 20's total left out, and file 20's repeated row once (tests on the files themselves).
+- [x] **4B.7 Save large files safely** (M, after 4B.6). `MAX_BATCH_ENTRIES` is 200, and a document is confirmed in one transaction. Design batches that can resume:
   - no partly saved file looks complete;
   - no row is saved twice after a retry;
   - plan limits hold;
   - the audit chain stays in order.
   - Done when: a 5,000-row file interrupted half-way finishes with exactly 5,000 records.
-- [ ] **4B.8 Label self-made spreadsheets and exports correctly** (S, needs O4).
+  - Evidence (14 Dec 2026): `save-sheet` (Inngest) writes the rows in batches of 200, each its own serializable transaction and its own step; a row already saved for the document is skipped (`writeSheetBatch`), the plan allowance is checked per batch, and the document is saved (ACCEPTED) only after the last batch, so a partly saved sheet never looks complete. Against a real Postgres (`sheet-batches.dbtest.ts`): a 5,000-row file killed half-way leaves 2,400 rows (12 whole batches); running the save again finishes with exactly 5,000 records and 5,000 events, none twice; a third run changes nothing; the chain stays in order and verifies.
+- [x] **4B.8 Label self-made spreadsheets and exports correctly** (S, needs O4).
   - Done when: a home-made spreadsheet cannot produce Verified by any route, including review.
+  - Evidence (14 Dec 2026): the owner decided O4 on 13 December: always Declared. Every value a sheet saves is Declared (`planSheetRows`), and the confirm and organise routes refuse Verified for a document whose stored file is a spreadsheet or CSV, whatever review would say (route tests for both). The review screen says why: "a spreadsheet is your own record, not a supplier's document".
 - [ ] **4B.9 XML and JSON** (M, after 4B.5). Safe parsing:
   - no external entities;
   - no entity expansion;

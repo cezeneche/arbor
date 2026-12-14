@@ -6,7 +6,18 @@ import { classifyFile, type FileKind } from './upload/file-kinds'
 type ReadMediaType = 'application/pdf' | 'image/jpeg' | 'image/png' | (string & {})
 
 /** The kinds the extraction pipeline reads from storage today; 4B adds more. */
-const READ_AS: ReadonlySet<FileKind> = new Set<FileKind>(['pdf', 'jpeg', 'png', 'docx', 'txt', 'eml'])
+const READ_AS: ReadonlySet<FileKind> = new Set<FileKind>([
+  'pdf',
+  'jpeg',
+  'png',
+  'docx',
+  'txt',
+  'eml',
+  'xlsx',
+  'xls',
+  'ods',
+  'csv',
+])
 
 export async function fetchDocumentAsBase64(storedPath: string): Promise<{
   base64: string

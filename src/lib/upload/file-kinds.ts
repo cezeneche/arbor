@@ -50,6 +50,11 @@ const ADMITTED: ReadonlySet<FileKind> = new Set<FileKind>([
   'docx',
   'txt',
   'eml',
+  // 4B.6: spreadsheets and CSV, read cell by cell and saved row by row.
+  'xlsx',
+  'xls',
+  'ods',
+  'csv',
 ])
 
 export const EXTENSION: Record<FileKind, string> = {
@@ -82,7 +87,7 @@ export function admittedKindFor(mime: string, fileName = ''): FileKind | null {
 
 /** What an upload refused only because Arbor cannot read its kind yet is told. */
 export const NOT_READ_YET =
-  'Arbor cannot read this kind of file yet. Upload it as a PDF, a photo, a Word document, a text file or a saved email.'
+  'Arbor cannot read this kind of file yet. Upload it as a PDF, a photo, a spreadsheet or CSV file, a Word document, a text file or a saved email.'
 
 export function isAdmitted(kind: FileKind): boolean {
   return ADMITTED.has(kind)

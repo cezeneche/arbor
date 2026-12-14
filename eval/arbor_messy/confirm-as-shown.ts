@@ -7,6 +7,9 @@ import { duplicateCandidates, prepareFields } from '@/lib/layer2/confirm/prepare
 import { findDuplicates } from '@/lib/layer2/duplicate-check'
 import { documentIdentity } from '@/lib/layer2/confirm/identity'
 import { factsFromConfirmed } from '@/lib/layer2/confirm/facts'
+import { planSheetRows } from '@/lib/layer2/sheet-save'
+import { sheetRowsFor, type SheetSummary } from '@/lib/sheets/read-sheet'
+import type { TableKind } from '@/lib/extraction/table-reader'
 import { canonicaliseMeasurement } from '@/lib/layer2/canonical-measurement'
 import { reviewTier } from '@/lib/layer2/review-tier'
 import { cbamSwitchedOn, isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
@@ -56,3 +59,15 @@ export function confirmAsShown(documentType: string, extracted: Any[], priors: A
   return { outcome: duplicates.length ? 'asks about duplicates' : 'saved', tier, duplicates: duplicates.map((d: Any) => d.priorSummary), records, facts, casePayload }
 }
 
+
+/** What saving a sheet with its suggested columns would do: SheetReview's Save, without the write (refocus 4B.6). */
+export function sheetAsShown(bytes: Uint8Array, kind: TableKind, documentType: string, sheets: SheetSummary[]) {
+  const sheet = sheets[0]
+  if (sheet.suggestion.question) return { outcome: 'asks which column', reason: sheet.suggestion.question }
+  const rows = sheetRowsFor(bytes, kind, sheet.name, sheet.suggestion)
+  if ('unreadable' in rows) return { outcome: 'refused', reason: rows.unreadable }
+  const { planned, problems } = planSheetRows({ documentType, documentId: 'eval', sheet: sheet.name, rows: rows.rows })
+  const records = planned.flatMap(p => p.records.map(r => { const c = canonicaliseMeasurement(r.value, r.unit); return { fieldName: r.fieldName, value: c.value, unit: c.unit, periodStart: r.periodStart.toISOString(), periodEnd: r.periodEnd.toISOString() } }))
+  const facts = planned.flatMap(p => p.facts.map((f: Any) => ({ name: f.name, value: f.value.text ?? f.value.date?.toISOString() ?? null, tier: f.trustTier })))
+  return { outcome: planned.length ? 'saved' : 'refused', tier: 'B', duplicates: [], records, facts, problems, casePayload: null }
+}

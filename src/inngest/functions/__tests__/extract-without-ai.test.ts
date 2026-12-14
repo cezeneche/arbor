@@ -232,3 +232,37 @@ describe('a document Arbor cannot read', () => {
     expect(field('total_consumption_kwh')).toMatchObject({ rawValue: null })
   })
 })
+
+// Refocus 4B.6: a spreadsheet is read cell by cell, its layout and suggested
+// columns kept on the job for the person to confirm. Nothing is saved yet.
+describe('a spreadsheet', () => {
+  it('keeps each sheet’s columns, suggestion and row counts, and leaves it for a person', async () => {
+    const { readFileSync } = jest.requireActual('fs') as typeof import('fs')
+    file.base64 = readFileSync('eval/arbor_messy/inputs/19_deliveries.xlsx').toString('base64')
+    file.mediaType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    await run('MATERIAL_INTAKE')
+    const raw = saved().rawOutput
+    expect(saved().status).toBe('COMPLETE')
+    expect(raw.sheets[0]).toMatchObject({ name: 'Deliveries Q1', counts: { data: 4, total: 2 } })
+    expect(raw.sheets[0].suggestion.columns.map((c: { field: string | null }) => c.field)).toContain(
+      'quantity',
+    )
+    expect(documentUpdate).toHaveBeenLastCalledWith({
+      where: { id: 'd' },
+      data: { status: 'REVIEW_REQUIRED' },
+    })
+    expect(create).not.toHaveBeenCalled()
+    file.base64 = ''
+  })
+
+  it('says plainly when a file has no table to read', async () => {
+    file.base64 = Buffer.from('just some words\nand more words\n').toString('base64')
+    file.mediaType = 'text/csv'
+    await run('FUEL_RECEIPT')
+    expect(saved()).toMatchObject({
+      status: 'FAILED',
+      errorMessage: 'No sheet in this file has a table of rows to read.',
+    })
+    file.base64 = ''
+  })
+})

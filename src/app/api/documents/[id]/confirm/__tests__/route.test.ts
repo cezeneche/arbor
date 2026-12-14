@@ -670,3 +670,13 @@ describe('documents that hold no figure', () => {
     expect(calls.written[0]).toMatchObject({ eventId: 'evt-1' })
   })
 })
+
+// Refocus 4B.8 (owner decision O4): a spreadsheet or export a company made
+// itself cannot produce Verified by any route, review included.
+it('never saves anything from a spreadsheet as Verified, whatever review would say', async () => {
+  state.document = electricityBill({ fileType: 'text/csv' })
+  tier = 'A'
+  await confirm({ fields: [kwh()], context: [{ fieldName: 'invoice_number', confirmedValue: 'X1' }] })
+  expect(calls.written[0]).toMatchObject({ trustTier: 'B' })
+  expect(calls.facts.every(f => f.trustTier === 'B')).toBe(true)
+})

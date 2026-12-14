@@ -9,6 +9,9 @@ import { ExtractionPoller } from '@/components/ExtractionPoller'
 import { DOMAIN_BY_DOCUMENT_TYPE } from '@/lib/constants'
 import { truncationNotice } from '@/lib/review/truncation-notice'
 import { isRecordProducingField } from '@/lib/review/confirm-split'
+import { SheetReview } from '@/components/SheetReview'
+import { tableKindOf, type SheetSummary } from '@/lib/sheets/read-sheet'
+import { mappableFields } from '@/lib/extraction/column-mapping'
 import type { DataDomain } from '@prisma/client'
 
 export default async function ReviewPage({ params }: { params: Promise<{ id: string }> }) {
@@ -37,6 +40,17 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   if (document.entityId !== entityId) redirect('/dashboard')
 
   const job = document.extractionJobs[0]
+
+  // A spreadsheet or CSV file (refocus 4B.6): its own review, by columns and rows.
+  const sheets =
+    tableKindOf(document.fileType) && job?.status === 'COMPLETE'
+      ? ((job.rawOutput as { sheets?: SheetSummary[] } | null)?.sheets ?? null)
+      : null
+  const savedRows = sheets
+    ? await prisma.event.count({
+        where: { documentId: document.id, isActive: true, kind: 'SPREADSHEET_ROW' },
+      })
+    : 0
 
   // Saved before typed records (refocus 4C.7): its references, dates and names
   // can still be checked and saved beside its figures.
@@ -216,34 +230,43 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
             padding: spacing[4],
           }}
         >
-          <ExtractionReview
-            entityName={document.entity.legalName}
-            needsOrganising={needsOrganising}
-            document={{
-              id: document.id,
-              fileName: document.fileName,
-              documentType: document.documentType,
-              status: document.status,
-              autoAccepted: document.autoAcceptedAt !== null,
-              extractionJobs: document.extractionJobs.map(j => ({
-                id: j.id,
-                status: j.status,
-                errorMessage: j.errorMessage,
-                extractedFields: j.extractedFields.map(f => ({
-                  id: f.id,
-                  fieldName: f.fieldName,
-                  admissibility: f.admissibility,
-                  rawValue: f.rawValue,
-                  rawUnit: f.rawUnit,
-                  sourceText: f.sourceText,
-                  confidenceScore: f.confidenceScore,
-                  flagged: f.flagged,
-                  flagReason: f.flagReason,
+          {sheets ? (
+            <SheetReview
+              document={{ id: document.id, fileName: document.fileName, status: document.status }}
+              sheets={sheets}
+              fields={mappableFields(document.documentType)}
+              savedRows={savedRows}
+            />
+          ) : (
+            <ExtractionReview
+              entityName={document.entity.legalName}
+              needsOrganising={needsOrganising}
+              document={{
+                id: document.id,
+                fileName: document.fileName,
+                documentType: document.documentType,
+                status: document.status,
+                autoAccepted: document.autoAcceptedAt !== null,
+                extractionJobs: document.extractionJobs.map(j => ({
+                  id: j.id,
+                  status: j.status,
+                  errorMessage: j.errorMessage,
+                  extractedFields: j.extractedFields.map(f => ({
+                    id: f.id,
+                    fieldName: f.fieldName,
+                    admissibility: f.admissibility,
+                    rawValue: f.rawValue,
+                    rawUnit: f.rawUnit,
+                    sourceText: f.sourceText,
+                    confidenceScore: f.confidenceScore,
+                    flagged: f.flagged,
+                    flagReason: f.flagReason,
+                  })),
                 })),
-              })),
-            }}
-            existingConflicts={serialisedConflicts}
-          />
+              }}
+              existingConflicts={serialisedConflicts}
+            />
+          )}
         </div>
       )}
     </div>

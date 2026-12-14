@@ -33,6 +33,7 @@ import { extractCbamFields } from '@/lib/nucleos/extraction-client'
 import { toExtractedFieldRows } from '@/lib/nucleos/field-mapper'
 import { extractionJurisdiction, resolveJurisdiction } from '@/lib/nucleos/jurisdiction'
 import { logError } from '@/lib/log'
+import { readSheets, tableKindOf } from '@/lib/sheets/read-sheet'
 import type { Prisma } from '@prisma/client'
 
 // A document read by its labels. One with no readable text is not a failure: its
@@ -103,6 +104,29 @@ export const extractDocumentFunction = inngest.createFunction(
       const doc = await prisma.document.findUniqueOrThrow({ where: { id: documentId } })
       return fetchDocumentAsBase64(doc.blobUrl)
     })
+
+    // Spreadsheets and CSV (refocus 4B.6): read cell by cell, never by a model.
+    // The layout and the suggested columns are kept on the job; the person
+    // confirms the columns and checks the rows on review before anything is saved.
+    const tableKind = tableKindOf(mediaType)
+    if (tableKind) {
+      await step.run('read-sheet', async () => {
+        const read = readSheets(new Uint8Array(Buffer.from(base64, 'base64')), tableKind, documentType)
+        await prisma.extractionJob.update({
+          where: { id: job.id },
+          data:
+            'unreadable' in read
+              ? { status: 'FAILED', completedAt: new Date(), errorMessage: read.unreadable }
+              : {
+                  status: 'COMPLETE',
+                  completedAt: new Date(),
+                  rawOutput: read as unknown as Prisma.InputJsonValue,
+                },
+        })
+        await prisma.document.update({ where: { id: documentId }, data: { status: 'REVIEW_REQUIRED' } })
+      })
+      return { documentId, sheet: true }
+    }
 
     // With AI off, everything below works from the text the file already carries.
     // Word, text and email are read as text whatever the AI setting; the model
