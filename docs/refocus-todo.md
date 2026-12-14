@@ -567,12 +567,13 @@ Each item is its own pull request. First search for every import, route caller, 
 
 ### 4D. Recover faded scans and photos, free (sprints 11–12)
 
-- [ ] **4D.1 Compare free OCR engines** (M; may run alongside 4C as a comparison only).
+- [x] **4D.1 Compare free OCR engines** (M; may run alongside 4C as a comparison only).
   - Self-run only: nothing is sent to another company.
   - Score on cases 13, 14, 15 and 18, the unreadable case 16, and real faded photos from O2.
   - Measure digits right, time, memory and deploy size.
   - Include running it as its own small service.
   - Done when: an engine and where it runs are chosen on numbers. Or the result is "none is good enough", and the owner is told.
+  - Evidence (14 Dec 2026): `docs/design/ocr-comparison.md`. Tesseract (`tesseract.js`) against RapidOCR (PaddleOCR models on ONNX), both self-run, on cases 13, 14, 15, 18 and 16. Digits right: 23 of 28 against 26 of 28; on printed pages 19 of 20 against 20 of 20; handwriting 4 of 8 against 6 of 8; both leave the unreadable photo unread. RapidOCR runs words together ("Noteno88340"), needs about 1.1 GB and a separate Python service; Tesseract keeps words apart, needs about 220 MB and 0.5 s a page, and runs inside the extraction job. **Chosen: Tesseract, in the extraction job, its model shipped with the app.** Tesseract read one handwritten figure wrong at 88% confidence, so every figure from a picture is shown to a person (4D.5). Provisional for faded and handwritten pages until O2's real photos: RapidOCR is the named alternative.
 - [ ] **4D.2 Turn scanned PDF pages into images** (M, after 4D.1). Only pages with no text; keep the true text of the rest.
   - Done when: a mixed PDF reads both kinds of page and marks which is which.
 - [ ] **4D.3 Clean up the picture** (M, after 4D.1).
