@@ -6,7 +6,7 @@
 // front of the auditor, which is exactly the thing they are checking. So the
 // contents are re-hashed here and compared to the hash the file claims for itself.
 import { z } from 'zod'
-import { computePackageIntegrityHash } from './generator'
+import { AUDIT_PACKAGE_FORMAT, computePackageIntegrityHash } from './generator'
 
 const isoDate = z.string().refine(s => !Number.isNaN(Date.parse(s)), 'not a date')
 
@@ -55,6 +55,32 @@ const verificationSchema = z
   })
   .nullable()
 
+const factSchema = z.object({
+  id: z.string(),
+  entityId: z.string(),
+  documentId: z.string().nullable(),
+  eventId: z.string().nullable(),
+  name: z.string(),
+  valueType: z.string(),
+  value: z.string().nullable(),
+  currency: z.string().nullable(),
+  trustTier: z.enum(['A', 'B', 'C']),
+  sourceText: z.string().nullable(),
+  auditHash: z.string(),
+})
+
+const eventSchema = z.object({
+  id: z.string(),
+  entityId: z.string(),
+  documentId: z.string().nullable(),
+  kind: z.string(),
+  identity: z.string(),
+  lineIndex: z.number().nullable(),
+  periodStart: z.string().nullable(),
+  periodEnd: z.string().nullable(),
+  auditHash: z.string(),
+})
+
 export const submittedPackageSchema = z.object({
   entityId: z.string().min(1),
   entityName: z.string(),
@@ -74,6 +100,10 @@ export const submittedPackageSchema = z.object({
   crossValidationResults: z.array(crossValidationSchema),
   verification: verificationSchema.default(null),
   packageIntegrityHash: z.string().min(1),
+  // Format 2 (refocus 4G.1). Absent: format 1. Any other number is refused.
+  formatVersion: z.literal(AUDIT_PACKAGE_FORMAT).optional(),
+  facts: z.array(factSchema).optional(),
+  events: z.array(eventSchema).optional(),
 })
 
 export type SubmittedPackageVerdict =
@@ -104,6 +134,7 @@ export function verifySubmittedPackage(input: unknown): SubmittedPackageVerdict 
     sourceDocuments: pkg.sourceDocuments,
     crossValidationResults: pkg.crossValidationResults,
     verification: pkg.verification,
+    ...(pkg.formatVersion ? { formatVersion: pkg.formatVersion, facts: pkg.facts, events: pkg.events } : {}),
   })
 
   return {

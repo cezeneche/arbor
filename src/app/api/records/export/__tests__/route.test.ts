@@ -26,6 +26,13 @@ const rec = (i: number) => ({
   originalValue: i,
   originalUnit: 'kWh',
 })
+const typed = { facts: [] as unknown[], events: [] as unknown[], given: [] as unknown[] }
+jest.mock('@/lib/layer3/typed-out', () => ({
+  typedRecordsGoingOut: async (_db: unknown, figures: unknown[]) => {
+    typed.given = figures
+    return { facts: typed.facts, events: typed.events }
+  },
+}))
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     dataRecord: {
@@ -76,4 +83,41 @@ it('applies the same filters as the Records screen', async () => {
 
 it('refuses a format it does not offer', async () => {
   expect((await get('format=xlsx')).status).toBe(400)
+})
+
+// refocus 4G.1: typed facts leave with the records they describe.
+describe('typed facts', () => {
+  const fact = {
+    id: 'f1',
+    entityId: 'e1',
+    documentId: 'd1',
+    eventId: null,
+    name: 'supplier_name',
+    valueType: 'TEXT',
+    value: 'Severn Valley Energy',
+    currency: null,
+    trustTier: 'A',
+    sourceText: 'Severn Valley Energy',
+    auditHash: 'h',
+  }
+  beforeEach(() => {
+    typed.facts = [fact]
+    typed.events = []
+  })
+
+  it('JSON carries the facts and events that go with the records, worked out from the same records', async () => {
+    const res = await GET(new NextRequest('http://arbor.test/api/records/export?format=json&domain=ENERGY'))
+    const body = await res.json()
+    expect(body.facts).toEqual([{ ...fact, trustLabel: 'Verified' }])
+    expect(body.events).toEqual([])
+    expect((typed.given as { entityId: string }[]).every(f => f.entityId === 'e1')).toBe(true)
+    expect(typed.given).toHaveLength(TOTAL)
+  })
+
+  it('what=facts downloads the facts as a spreadsheet', async () => {
+    const res = await GET(new NextRequest('http://arbor.test/api/records/export?what=facts'))
+    expect(res.headers.get('content-disposition')).toMatch(/arbor-facts-.*\.csv/)
+    const text = await res.text()
+    expect(text.split('\n')[1]).toMatch(/^f1,d1,supplier_name,Severn Valley Energy/)
+  })
 })

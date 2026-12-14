@@ -1,0 +1,76 @@
+{
+ "entityId": "entity-1",
+ "entityName": "Sheffield Steel Ltd",
+ "periodStart": "2026-01-01T00:00:00.000Z",
+ "periodEnd": "2026-03-31T00:00:00.000Z",
+ "generatedAt": "2026-04-02T09:00:00.000Z",
+ "summary": {
+  "totalRecords": 1,
+  "tierACount": 1,
+  "tierBCount": 0,
+  "tierCCount": 0,
+  "sourceDocumentCount": 1,
+  "crossValidationPassCount": 0,
+  "crossValidationFailCount": 0
+ },
+ "dataRecords": [
+  {
+   "id": "rec-1",
+   "entityId": "entity-1",
+   "domain": "ENERGY",
+   "fieldName": "total_consumption_kwh",
+   "value": 1000000,
+   "unit": "MJ",
+   "trustTier": "A",
+   "confidenceScore": 0.97,
+   "sourceText": "Total consumption 277,778 kWh",
+   "periodStart": "2026-01-01T00:00:00.000Z",
+   "periodEnd": "2026-03-31T00:00:00.000Z",
+   "extractionMethod": "DOCUMENT_AI",
+   "documentId": "doc-1",
+   "auditHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+ ],
+ "sourceDocuments": [
+  {
+   "id": "doc-1",
+   "documentType": "ELECTRICITY_BILL",
+   "fileName": "q1.pdf",
+   "submittedAt": "2026-04-01T10:00:00.000Z",
+   "trustTier": "A"
+  }
+ ],
+ "crossValidationResults": [],
+ "verification": null,
+ "packageIntegrityHash": "47aa23122b5db28b56f182f6f75a547565a0c6b48023987d7b0a3058fe72bcfc",
+ "merkle": {
+  "algorithm": "RFC6962-SHA256",
+  "root": "88df0645999a1bc9dec19086e862403750a069436d7ecf7775256f78279b3fcb",
+  "leafCount": 1,
+  "inclusionProofs": [
+   {
+    "recordId": "rec-1",
+    "proof": {
+     "leaf": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "leafIndex": 0,
+     "leafCount": 1,
+     "path": [],
+     "root": "88df0645999a1bc9dec19086e862403750a069436d7ecf7775256f78279b3fcb"
+    }
+   }
+  ],
+  "consistent": true
+ },
+ "verificationInstructions": {
+  "description": "To independently verify this package, POST the whole file to the endpoint below as {\"package\": <this JSON>}. Arbor recomputes the integrity hash from the contents you send and reports whether that hash was one it issued. Sending the hash on its own would only confirm that some package had it — not that this file is that package.",
+  "endpoint": "/api/audit/verify-public",
+  "method": "POST",
+  "body": {
+   "package": "the full package JSON, unmodified"
+  },
+  "expectedResponse": {
+   "contentsMatchHash": true,
+   "hashIssuedByArbor": true
+  }
+ }
+}

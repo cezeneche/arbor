@@ -8,7 +8,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/auth-helpers'
 import { getSessionUser } from '@/lib/session'
 import { prisma } from '@/lib/prisma'
-import { formatRecordsAsCSV, trustLabelOf, type ExportRecord } from '@/lib/export/csv-formatter'
+import {
+  formatFactsAsCSV,
+  formatRecordsAsCSV,
+  trustLabelOf,
+  type ExportRecord,
+} from '@/lib/export/csv-formatter'
+import { typedRecordsGoingOut } from '@/lib/layer3/typed-out'
 import { ownRecordsWhere } from '@/lib/layer3/own-records'
 import { recordScopes } from '@/lib/layer3/record-scope'
 
@@ -26,6 +32,7 @@ const SELECT = {
   periodEnd: true,
   extractionMethod: true,
   documentId: true,
+  eventId: true,
   submittedAt: true,
   sourceText: true,
   auditHash: true,
@@ -72,10 +79,29 @@ export async function GET(req: NextRequest) {
     cursor = batch[batch.length - 1].id
   }
 
+  // Typed facts and events (refocus 4G.1) go with the records they describe,
+  // worked out from exactly these records.
+  const typed = await typedRecordsGoingOut(
+    prisma,
+    records.map(r => ({ entityId, documentId: r.documentId, eventId: r.eventId ?? null })),
+  )
+
   const day = new Date().toISOString().slice(0, 10)
+  if (q.get('what') === 'facts') {
+    return new NextResponse(formatFactsAsCSV(typed.facts), {
+      headers: {
+        'content-type': 'text/csv; charset=utf-8',
+        'content-disposition': `attachment; filename="arbor-facts-${day}.csv"`,
+      },
+    })
+  }
   if (format === 'json') {
     return NextResponse.json(
-      { records: records.map(r => ({ ...r, trustLabel: trustLabelOf(r.trustTier) })) },
+      {
+        records: records.map(r => ({ ...r, trustLabel: trustLabelOf(r.trustTier) })),
+        facts: typed.facts.map(f => ({ ...f, trustLabel: trustLabelOf(f.trustTier) })),
+        events: typed.events,
+      },
       { headers: { 'content-disposition': `attachment; filename="arbor-records-${day}.json"` } },
     )
   }

@@ -42,6 +42,8 @@ export interface ExportRecord {
   auditHash?: string | null
   originalValue?: number | null
   originalUnit?: string | null
+  /** The line or document event the record belongs to (refocus 4G.1); not a CSV column. */
+  eventId?: string | null
 }
 
 const HEADERS = [
@@ -131,4 +133,50 @@ export function formatRecordsAsCSV(records: ExportRecord[]): string {
       .join(',')
   })
   return [header, ...rows].join('\r\n')
+}
+
+// Typed facts (refocus 4G.1): a supplier, a reference, a date, kept as written.
+const FACT_HEADERS = [
+  'fact_id',
+  'document_id',
+  'name',
+  'value',
+  'currency',
+  'value_type',
+  'trust_tier',
+  'trust_label',
+  'source_text',
+  'audit_hash',
+]
+
+export interface ExportFact {
+  id: string
+  documentId: string | null
+  name: string
+  value: string | null
+  currency: string | null
+  valueType: string
+  trustTier: string
+  sourceText: string | null
+  auditHash: string
+}
+
+export function formatFactsAsCSV(facts: readonly ExportFact[]): string {
+  const rows = facts.map(f =>
+    [
+      f.id,
+      f.documentId,
+      f.name,
+      f.value,
+      f.currency,
+      f.valueType,
+      f.trustTier,
+      trustLabelOf(f.trustTier),
+      f.sourceText,
+      f.auditHash,
+    ]
+      .map(escapeCsv)
+      .join(','),
+  )
+  return [FACT_HEADERS.join(','), ...rows].join('\n') + '\n'
 }
