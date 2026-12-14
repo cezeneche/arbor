@@ -6,6 +6,9 @@ export interface Cell {
   text: string
   x: number
   right: number
+  /** Top and bottom on the page, where the reader knows them (refocus 4F.4). */
+  top?: number
+  bottom?: number
 }
 export type Line = Cell[]
 
@@ -39,12 +42,15 @@ export function toLines(items: readonly TextItem[]): Line[] {
       const last = cells.at(-1)
       const gap = last ? item.x - last.right : Infinity
       const size = item.height || 10
+      const top = item.y - (item.height || 0)
       if (last && gap < COLUMN_GAP * size) {
         const joined = gap > SPACE_GAP * size && !/\s$/.test(last.text) && !/^\s/.test(item.text) ? ' ' : ''
         last.text += joined + item.text
         last.right = Math.max(last.right, item.x + item.width)
+        last.top = Math.min(last.top ?? top, top)
+        last.bottom = Math.max(last.bottom ?? item.y, item.y)
       } else {
-        cells.push({ text: item.text, x: item.x, right: item.x + item.width })
+        cells.push({ text: item.text, x: item.x, right: item.x + item.width, top, bottom: item.y })
       }
     }
     return cells.flatMap(splitColumns)
@@ -59,6 +65,7 @@ function splitColumns(cell: Cell): Cell[] {
     text: m[0].replace(/\s+/g, ' ').trim(),
     x: cell.x + m.index * perChar,
     right: cell.x + (m.index + m[0].length) * perChar,
+    ...(cell.top !== undefined ? { top: cell.top, bottom: cell.bottom } : {}),
   }))
 }
 

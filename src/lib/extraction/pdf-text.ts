@@ -14,6 +14,8 @@ export interface TextItem {
 
 export interface PdfItems {
   pages: TextItem[][]
+  /** Each read page's size as seen, in the units of its items (refocus 4F.4). */
+  sizes?: { width: number; height: number }[]
   /** Pages in the file, which may be more than were read. */
   pageCount: number
 }
@@ -51,11 +53,14 @@ export async function readPdfItems(bytes: Uint8Array, maxPages: number): Promise
   }
   try {
     const pages: TextItem[][] = []
+    const sizes: { width: number; height: number }[] = []
     for (let n = 1; n <= Math.min(pdf.numPages, maxPages); n++) {
       const page = await pdf.getPage(n)
       // The viewport turns PDF space, which starts bottom left and may be
       // rotated, into the page as it is seen.
-      const view = page.getViewport({ scale: 1 }).transform as Matrix
+      const viewport = page.getViewport({ scale: 1 })
+      const view = viewport.transform as Matrix
+      sizes.push({ width: viewport.width, height: viewport.height })
       const content = await page.getTextContent()
       const items: TextItem[] = []
       for (const raw of content.items.slice(0, MAX_ITEMS_PER_PAGE)) {
@@ -75,7 +80,7 @@ export async function readPdfItems(bytes: Uint8Array, maxPages: number): Promise
       pages.push(items)
       page.cleanup()
     }
-    return { pages, pageCount: pdf.numPages }
+    return { pages, sizes, pageCount: pdf.numPages }
   } finally {
     await pdf.loadingTask?.destroy()
   }

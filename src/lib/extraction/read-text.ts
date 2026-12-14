@@ -23,7 +23,8 @@ export const MAX_READ_PAGES = 30
 export type Unreadable = 'picture' | 'unfinished' | 'damaged' | 'locked' | 'broken'
 
 export interface DocumentReading {
-  pages: { pageNumber: number; lines: Line[] }[]
+  /** Width and height are a PDF text page's size, where its cells are placed (refocus 4F.4). */
+  pages: { pageNumber: number; lines: Line[]; width?: number; height?: number }[]
   /** Set when only part of the document was read. */
   partlyRead: string | null
   /** Set when none of it was. */
@@ -187,7 +188,11 @@ export async function readDocument(
     throw err
   }
 
-  const all = items.pages.map((page, i) => ({ pageNumber: i + 1, lines: toLines(page) }))
+  const all = items.pages.map((page, i) => ({
+    pageNumber: i + 1,
+    lines: toLines(page),
+    ...(items.sizes?.[i] ? items.sizes[i] : {}),
+  }))
   const textPages = all.filter(p => isReadable(p.lines))
 
   // Pages with no text of their own are scans (refocus 4D.2): their picture is
