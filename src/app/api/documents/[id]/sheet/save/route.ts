@@ -6,7 +6,9 @@
 // while a save is under way is refused: half the rows would be read one way
 // and half another.
 import { NextRequest } from 'next/server'
-import type { Prisma } from '@prisma/client'
+import type { DocumentType, Prisma } from '@prisma/client'
+import { rememberedColumns } from '@/lib/sheets/remembered'
+import type { SheetSummary } from '@/lib/sheets/read-sheet'
 import { getSessionUser } from '@/lib/session'
 import { requireAuth, requireWriteAccess } from '@/lib/auth-helpers'
 import { ok, err } from '@/lib/api-helpers'
@@ -52,9 +54,30 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       409,
     )
   }
-  await prisma.extractionJob.update({
-    where: { id: job.id },
-    data: { rawOutput: { ...raw, saving: parsed.data } as unknown as Prisma.InputJsonValue },
+  // Remembered for the next file of this layout (4B.5): a new confirmation
+  // replaces the active one and keeps it. Not on a resume: nothing changed.
+  const sheet = ((raw as { sheets?: SheetSummary[] }).sheets ?? []).find(s => s.name === parsed.data.sheet)
+  await prisma.$transaction(async tx => {
+    if (sheet && !raw.saving) {
+      const where = {
+        ownerEntityId: entityId,
+        documentType: loaded.document.documentType as DocumentType,
+        layoutKey: sheet.layoutKey,
+        isActive: true,
+      }
+      await tx.layoutMapping.updateMany({ where, data: { isActive: false } })
+      await tx.layoutMapping.create({
+        data: {
+          ...where,
+          columns: rememberedColumns(sheet, parsed.data.mapping) as unknown as Prisma.InputJsonValue,
+          confirmedById: session.user!.id!,
+        },
+      })
+    }
+    await tx.extractionJob.update({
+      where: { id: job.id },
+      data: { rawOutput: { ...raw, saving: parsed.data } as unknown as Prisma.InputJsonValue },
+    })
   })
 
   const data: SaveSheetRequest = {

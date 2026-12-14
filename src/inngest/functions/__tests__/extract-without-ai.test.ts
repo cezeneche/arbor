@@ -45,8 +45,10 @@ jest.mock('@/lib/prisma', () => ({
     extractionJob: { create: async () => ({ id: 'job1' }), update: (a: unknown) => jobUpdate(a) },
     entity: { findUnique: async () => ({ cbamJurisdiction: 'UK' }) },
     dataRecord: { create: (a: unknown) => create(a), findMany: async () => [] },
+    layoutMapping: { findFirst: async () => remembered.value },
   },
 }))
+const remembered = { value: null as { columns: unknown } | null }
 
 const cbamOn = { value: true }
 jest.mock('@/lib/switches', () => {
@@ -265,6 +267,40 @@ describe('a spreadsheet', () => {
       data: { status: 'REVIEW_REQUIRED' },
     })
     expect(create).not.toHaveBeenCalled()
+    file.base64 = ''
+  })
+
+  // Refocus 4B.5: the same layout again is read with the columns confirmed before.
+  it('reads a layout confirmed before with its confirmed columns, asking nothing', async () => {
+    const { readFileSync } = jest.requireActual('fs') as typeof import('fs')
+    file.base64 = readFileSync('eval/arbor_messy/inputs/19_deliveries.xlsx').toString('base64')
+    file.mediaType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    const headers = [
+      'Supplier Name',
+      'Supplier Code',
+      'Goods Description',
+      'Goods CN',
+      'Weight Amount',
+      'Weight Unit',
+      'Date received',
+    ]
+    const fields = [
+      'supplier_name',
+      'receiving_site',
+      'material_type',
+      'commodity_code',
+      'quantity',
+      'unit',
+      'delivery_date',
+    ]
+    remembered.value = {
+      columns: headers.map((header, column) => ({ column, header, field: fields[column] })),
+    }
+    await run('MATERIAL_INTAKE')
+    const sheet = saved().rawOutput.sheets[0]
+    expect(sheet.remembered).toBe(true)
+    expect(sheet.suggestion.columns[1].field).toBe('receiving_site')
+    remembered.value = null
     file.base64 = ''
   })
 

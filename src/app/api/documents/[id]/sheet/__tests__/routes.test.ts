@@ -11,7 +11,7 @@ const state = {
   job: { id: 'job-1', rawOutput: {} as Row } as Row | null,
   events: 0,
 }
-const calls = { sent: [] as Row[], jobUpdates: [] as Row[] }
+const calls = { sent: [] as Row[], jobUpdates: [] as Row[], mappings: [] as Row[], retired: [] as Row[] }
 
 jest.mock('@/lib/auth-helpers', () => ({
   requireWriteAccess: async () => ({ session: { user: { id: 'user-1', entityId: 'entity-1' } } }),
@@ -30,6 +30,14 @@ jest.mock('@/lib/prisma', () => ({
       update: async (a: Row) => calls.jobUpdates.push(a),
     },
     event: { count: async () => state.events },
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        extractionJob: { update: async (a: Row) => calls.jobUpdates.push(a) },
+        layoutMapping: {
+          updateMany: async (a: Row) => calls.retired.push(a),
+          create: async (a: Row) => calls.mappings.push(a),
+        },
+      }),
   },
 }))
 
@@ -77,6 +85,8 @@ beforeEach(() => {
   state.events = 0
   calls.sent = []
   calls.jobUpdates = []
+  calls.mappings = []
+  calls.retired = []
 })
 
 describe('preview', () => {
@@ -127,9 +137,34 @@ describe('save', () => {
     })
   })
 
-  it('resumes a save that stopped, with the same columns', async () => {
+  it('resumes a save that stopped, with the same columns, remembering nothing new', async () => {
     state.job = { id: 'job-1', rawOutput: { saving: { ...body, keepRepeats: [] } } }
     expect((await call(save, body)).status).toBe(202)
+    expect(calls.mappings).toEqual([])
+  })
+
+  // Refocus 4B.5.
+  it('remembers the confirmed columns for this layout, replacing the ones before', async () => {
+    const sheet = {
+      name: 'Deliveries Q1',
+      layoutKey: 'k1',
+      columns: mapping.map(m => ({ index: m.column, header: `H${m.column}` })),
+    }
+    state.job = { id: 'job-1', rawOutput: { sheets: [sheet] } }
+    await call(save, body)
+    const where = {
+      ownerEntityId: 'entity-1',
+      documentType: 'MATERIAL_INTAKE',
+      layoutKey: 'k1',
+      isActive: true,
+    }
+    expect(calls.retired).toEqual([{ where, data: { isActive: false } }])
+    expect((calls.mappings[0] as { data: Row }).data).toMatchObject({ ...where, confirmedById: 'user-1' })
+    expect((calls.mappings[0] as { data: { columns: Row[] } }).data.columns[4]).toEqual({
+      column: 4,
+      header: 'H4',
+      field: 'quantity',
+    })
   })
 
   it('refuses other columns while a save is under way', async () => {
