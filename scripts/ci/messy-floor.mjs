@@ -30,6 +30,12 @@ export function floorFailures(summary, floor) {
       `Returned values right: ${summary.readRight} of ${summary.returned} (${pct(summary.readRight, summary.returned)}), below the floor of ${floor.readPrecision * 100}%.`,
     )
   }
+  // Added at Gate 4C: how many expected values reach structure.
+  if (typeof floor.stored === 'number' && (summary.stored ?? 0) < floor.stored) {
+    failures.push(
+      `Stored values: ${summary.stored ?? 0} of the expected ones, below the floor of ${floor.stored}.`,
+    )
+  }
   if (summary.savedWithoutPerson > floor.savedWithoutPerson) {
     failures.push(
       `Saved with no person involved: ${summary.savedWithoutPerson} document(s); the floor allows ${floor.savedWithoutPerson}.`,
