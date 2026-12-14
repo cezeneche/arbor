@@ -24,6 +24,7 @@ import {
   ownershipQuestion,
 } from '@/lib/layer2/confirm/check'
 import { duplicateCandidates, prepareFields } from '@/lib/layer2/confirm/prepare'
+import { documentIdentity } from '@/lib/layer2/confirm/identity'
 import { AlreadyConfirmed, OverCapacity, writeConfirmation } from '@/lib/layer2/confirm/write'
 import { afterConfirm } from '@/lib/layer2/confirm/after-commit'
 
@@ -157,8 +158,17 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const prepared = prepareFields(request.fields)
 
   // Always ask before duplicating.
-  const candidates = duplicateCandidates(prepared, cbamDocument)
-  const priors = await prisma.dataRecord.findMany({
+  // What the document is of (refocus 4C.4): two documents with different
+  // identities are never asked about or replaced as the same thing.
+  const identity = documentIdentity(document.documentType, confirmedValues, {
+    start: new Date(Math.min(...prepared.map(p => p.periodStart.getTime()))),
+    end: new Date(Math.max(...prepared.map(p => p.periodEnd.getTime()))),
+  })
+  const candidates = duplicateCandidates(prepared, cbamDocument).map(c => ({
+    ...c,
+    identity: identity?.identity ?? null,
+  }))
+  const priorRows = await prisma.dataRecord.findMany({
     where: {
       entityId,
       isActive: true,
@@ -173,8 +183,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       unit: true,
       periodStart: true,
       periodEnd: true,
+      event: { select: { identity: true } },
     },
   })
+  const priors = priorRows.map(({ event, ...r }) => ({ ...r, identity: event?.identity ?? null }))
   const duplicates = findDuplicates(candidates, priors)
   if (duplicates.length > 0 && !request.onDuplicate) {
     // The list travels with the refusal so the prompt can quote what already
@@ -244,6 +256,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         replacePriorIds,
         cbamHandoff,
         ownershipAnswer,
+        identity,
       }),
     )
   } catch (e) {

@@ -18,6 +18,8 @@ export interface CandidateField {
   domain: string
   periodStart: Date
   periodEnd: Date
+  /** What the document is of (refocus 4C.4, confirm/identity.ts); null if nothing identifies it. */
+  identity?: string | null
 }
 
 export interface PriorRecord {
@@ -28,6 +30,8 @@ export interface PriorRecord {
   unit: string
   periodStart: Date
   periodEnd: Date
+  /** The identity of the event the record was read from; null for records saved before 4C.4. */
+  identity?: string | null
 }
 
 export interface DuplicateMatch {
@@ -48,7 +52,10 @@ export function findDuplicates(candidates: CandidateField[], priors: PriorRecord
     const hits = priors.filter(
       p =>
         p.fieldName === candidate.fieldName &&
-        overlaps(p.periodStart, p.periodEnd, candidate.periodStart, candidate.periodEnd),
+        overlaps(p.periodStart, p.periodEnd, candidate.periodStart, candidate.periodEnd) &&
+        // Two identified documents are the same thing only if their identities
+        // are; one that cannot say what it is of is still asked about.
+        !(candidate.identity && p.identity && candidate.identity !== p.identity),
     )
     if (hits.length === 0) continue
 

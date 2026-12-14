@@ -122,3 +122,33 @@ describe('replacementsByField', () => {
     expect(replacementsByField([]).get('total_consumption_kwh')).toBeUndefined()
   })
 })
+
+// Refocus 4C.4: identity, not field and dates, says whether two documents hold
+// the same thing.
+describe('findDuplicates with identities', () => {
+  it('does not ask when the two documents have different identities (cases 06 and 07)', () => {
+    expect(
+      findDuplicates(
+        [candidate({ identity: 'meter:A|2026-03-01|2026-03-31' })],
+        [prior({ identity: 'meter:B|2026-03-01|2026-03-31' })],
+      ),
+    ).toEqual([])
+  })
+
+  it('asks when they have the same identity: the same bill read again', () => {
+    const matches = findDuplicates(
+      [candidate({ identity: 'meter:A|2026-03-01|2026-03-31' })],
+      [prior({ identity: 'meter:A|2026-03-01|2026-03-31' })],
+    )
+    expect(matches).toHaveLength(1)
+  })
+
+  it('still asks about a record saved before identities, which cannot say what it is of', () => {
+    expect(
+      findDuplicates([candidate({ identity: 'meter:A|x|y' })], [prior({ identity: null })]),
+    ).toHaveLength(1)
+    expect(
+      findDuplicates([candidate({ identity: null })], [prior({ identity: 'meter:A|x|y' })]),
+    ).toHaveLength(1)
+  })
+})

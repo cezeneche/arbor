@@ -5,6 +5,7 @@ import { isRecordProducingField } from '@/lib/review/confirm-split'
 import { confirmFieldErrors, missingDocumentDateError, netAboveGrossErrors, ownershipQuestion } from '@/lib/layer2/confirm/check'
 import { duplicateCandidates, prepareFields } from '@/lib/layer2/confirm/prepare'
 import { findDuplicates } from '@/lib/layer2/duplicate-check'
+import { documentIdentity } from '@/lib/layer2/confirm/identity'
 import { canonicaliseMeasurement } from '@/lib/layer2/canonical-measurement'
 import { reviewTier } from '@/lib/layer2/review-tier'
 import { cbamSwitchedOn, isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
@@ -39,7 +40,9 @@ export function confirmAsShown(documentType: string, extracted: Any[], priors: A
   const ownership = ownershipQuestion(confirmed, entityName)
   if (ownership) return { outcome: 'asks whose it is', reason: `This is addressed to ${ownership.addressedTo}. Is it yours?` }
   const prepared = prepareFields(fields)
-  const duplicates = findDuplicates(duplicateCandidates(prepared, cbam), priors)
+  // As the confirm route does (refocus 4C.4).
+  const identity = documentIdentity(documentType, confirmed, { start: periodStart, end: periodEnd })
+  const duplicates = findDuplicates(duplicateCandidates(prepared, cbam).map((c: Any) => ({ ...c, identity: identity?.identity ?? null })), priors)
   const tier = reviewTier({ documentType: documentType, cbam, hasExtraction: true, extracted: new Map(extracted.map((f: Any) => [f.fieldName, f.rawValue])), confirmed, sourceText: new Map(extracted.map((f: Any) => [f.fieldName, f.sourceText])), entityName: entityName, recordPeriodEnds: fields.map(f => f.periodEnd) })
   const records = prepared.map((p: Any) => { const c = canonicaliseMeasurement(p.siValue, p.siUnit); return { fieldName: p.field.fieldName, value: c.value, unit: c.unit, periodStart: p.periodStart, periodEnd: p.periodEnd } })
   // As the confirm route does: no case while CBAM is switched off (refocus 2.3).
