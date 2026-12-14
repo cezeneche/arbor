@@ -69,9 +69,19 @@ interface Props {
   /** The organisation's registered name, which the tier is checked against. */
   entityName: string
   existingConflicts?: ConflictRecord[]
+  /**
+   * Saved before Arbor kept references, dates and names (refocus 4C.7): the
+   * person can check them and save them beside the document's figures.
+   */
+  needsOrganising?: boolean
 }
 
-export function ExtractionReview({ document, entityName, existingConflicts = [] }: Props) {
+export function ExtractionReview({
+  document,
+  entityName,
+  existingConflicts = [],
+  needsOrganising = false,
+}: Props) {
   const router = useRouter()
   const job = document.extractionJobs[0]
   const fields = job?.extractedFields ?? []
@@ -99,6 +109,41 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
   // came out incomplete. Shown inline rather than swallowed: a case short a
   // goods line looks exactly like a complete one.
   const [handoff, setHandoff] = useState<HandoffState | null>(null)
+  const [organising, setOrganising] = useState(false)
+  const [organised, setOrganised] = useState(false)
+  const [organiseError, setOrganiseError] = useState<string | null>(null)
+
+  // Refocus 4C.7: save the checked references, dates and names of a document
+  // saved before typed records. Its figures are not sent and do not change.
+  async function handleOrganise() {
+    setOrganiseError(null)
+    const context = fields
+      .filter(f => !isRecordProducingField(f.fieldName) && (values[f.fieldName] ?? '').trim() !== '')
+      .map(f => ({ fieldName: f.fieldName, confirmedValue: values[f.fieldName] }))
+    if (context.length === 0) {
+      setOrganiseError('There is nothing to save yet. Fill in at least one value from the document.')
+      return
+    }
+    setOrganising(true)
+    try {
+      const res = await fetch(`/api/documents/${document.id}/organise`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ context }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setOrganiseError(data.error ?? 'These could not be saved. Try again.')
+      } else {
+        setOrganised(true)
+        router.refresh()
+      }
+    } catch {
+      setOrganiseError('These could not be saved. Check your connection and try again.')
+    } finally {
+      setOrganising(false)
+    }
+  }
 
   const domain = DOMAIN_BY_DOCUMENT_TYPE[document.documentType] ?? 'COMPLIANCE'
   // Already written to the store, either just now or on an earlier visit. An
@@ -950,6 +995,60 @@ export function ExtractionReview({ document, entityName, existingConflicts = [] 
           Then it should not be saved as your organisation&apos;s. Nothing has been saved; you can remove the
           document from Uploads.
         </p>
+      )}
+
+      {isSaved && needsOrganising && !isWithdrawn && (
+        <div
+          style={{
+            border: `1px solid ${colours.border}`,
+            borderLeft: `3px solid ${colours.textPrimary}`,
+            borderRadius: '6px',
+            padding: spacing[3],
+            marginBottom: spacing[3],
+          }}
+        >
+          {organised ? (
+            <p style={{ ...textStyles.rowTitle, margin: 0 }}>
+              Organised. Its references, dates and names are saved beside its figures.
+            </p>
+          ) : (
+            <>
+              <p style={{ ...textStyles.rowTitle, margin: 0 }}>Finish organising this document</p>
+              <p
+                style={{
+                  ...textStyles.caption,
+                  color: colours.textSecondary,
+                  margin: `${spacing[1]} 0 ${spacing[2]}`,
+                  lineHeight: typography.lineHeight.body,
+                }}
+              >
+                It was saved before Arbor kept references, dates and names. Check them above, then save them
+                beside its figures. Its figures stay exactly as they are.
+              </p>
+              {organiseError && (
+                <p style={{ ...textStyles.caption, color: colours.red, margin: `0 0 ${spacing[2]}` }}>
+                  {organiseError}
+                </p>
+              )}
+              <button
+                onClick={handleOrganise}
+                disabled={organising}
+                style={{
+                  padding: '8px 16px',
+                  backgroundColor: colours.navy,
+                  color: colours.surface,
+                  fontSize: typography.sizes.sm,
+                  fontWeight: typography.weights.medium,
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: organising ? 'not-allowed' : 'pointer',
+                }}
+              >
+                {organising ? 'Saving…' : 'Save references and dates'}
+              </button>
+            </>
+          )}
+        </div>
       )}
 
       {duplicates && (
