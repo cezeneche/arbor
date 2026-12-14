@@ -134,6 +134,8 @@ export interface ChainRows {
   /** Suppliers and aliases (refocus 4E.3); absent where a caller has none to check. */
   parties?: Map<string, StoredPartyFields>
   aliases?: Map<string, StoredAliasFields>
+  products?: Map<string, { name: string; code: string | null }>
+  sites?: Map<string, { name: string; meterRefs: string[] }>
 }
 
 const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null)
@@ -239,6 +241,22 @@ export function chainEntryProblems(eventType: string, p: ChainPayload, rows: Cha
       if (stableJson(party.identifiers) !== typed.identifiers) fields.push('identifiers')
       return altered(typed.recordId, fields)
     }
+    case 'product': {
+      const product = rows.products?.get(typed.recordId)
+      if (!product) return [`${typed.recordId}: product missing from database`]
+      const fields: string[] = []
+      if (product.name !== typed.name) fields.push('name')
+      if ((product.code ?? null) !== typed.code) fields.push('code')
+      return altered(typed.recordId, fields)
+    }
+    case 'site': {
+      const site = rows.sites?.get(typed.recordId)
+      if (!site) return [`${typed.recordId}: site missing from database`]
+      const fields: string[] = []
+      if (site.name !== typed.name) fields.push('name')
+      if (stableJson(site.meterRefs) !== typed.meterRefs) fields.push('meterRefs')
+      return altered(typed.recordId, fields)
+    }
     case 'alias': {
       const alias = rows.aliases?.get(typed.recordId)
       if (!alias) return [`${typed.recordId}: alias missing from database`]
@@ -255,7 +273,9 @@ export function chainEntryProblems(eventType: string, p: ChainPayload, rows: Cha
           ? rows.events.has(typed.recordId)
           : typed.target === 'fact'
             ? rows.facts.has(typed.recordId)
-            : Boolean(rows.aliases?.has(typed.recordId))
+            : typed.target === 'product'
+              ? Boolean(rows.products?.has(typed.recordId))
+              : Boolean(rows.aliases?.has(typed.recordId))
       return found ? [] : [`${typed.recordId}: ${typed.target} missing from database`]
     }
     default:

@@ -17,7 +17,7 @@ import {
   type GroupFact,
 } from '../typed-writer'
 import type { PlannedLine } from './lines'
-import { createParty, recordAlias } from '@/lib/parties/write'
+import { createParty, findOrCreateProduct, findOrCreateSite, recordAlias } from '@/lib/parties/write'
 import type { DocumentIdentity } from './identity'
 
 export type SupersededScope = { domain: string; periodStart: Date; periodEnd: Date }
@@ -62,6 +62,10 @@ export interface ConfirmationWrite {
   lines?: readonly PlannedLine[]
   /** The supplier named on the document, and what a person decided about it (refocus 4E.3). */
   supplier?: SupplierDecision | null
+  /** The meter a bill is for: it identifies the site (refocus 4E.4). */
+  site?: { meterRef: string; name: string | null } | null
+  /** Products and materials named on the document (refocus 4E.4). */
+  products?: readonly string[]
 }
 
 export type SupplierDecision =
@@ -285,6 +289,20 @@ export async function writeConfirmation(
         userId: w.userId,
       })
     }
+  }
+
+  // The site a meter belongs to, and the products named (refocus 4E.4): found,
+  // or new. Two different names stay two products until a person joins them.
+  if (w.site) {
+    await findOrCreateSite(tx, {
+      ownerEntityId: w.entityId,
+      meterRef: w.site.meterRef,
+      name: w.site.name,
+      userId: w.userId,
+    })
+  }
+  for (const name of new Set((w.products ?? []).map(p => p.trim()).filter(Boolean))) {
+    await findOrCreateProduct(tx, { ownerEntityId: w.entityId, name, userId: w.userId })
   }
 
   if (w.cbamHandoff) await enqueueCbamHandoff(tx, w.cbamHandoff)

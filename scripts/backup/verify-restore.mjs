@@ -86,6 +86,10 @@ try {
     problems.push(...recordHashProblems(parties, entries, 'party'))
     const { rows: aliases } = await restored.query(`SELECT id, "auditHash" FROM "Alias"`)
     problems.push(...recordHashProblems(aliases, entries, 'alias'))
+    const { rows: products } = await restored.query(`SELECT id, "auditHash" FROM "Product"`)
+    problems.push(...recordHashProblems(products, entries, 'product'))
+    const { rows: sites } = await restored.query(`SELECT id, "auditHash" FROM "Site"`)
+    problems.push(...recordHashProblems(sites, entries, 'site'))
 
     const { rows: tails } = await restored.query(
       `SELECT DISTINCT ON ("entityId") "entityId", sequence, hash FROM "AuditEntry"

@@ -127,7 +127,7 @@ export interface WithdrawalAuditPayload {
   kind: 'withdrawal'
   recordId: string
   entityId: string
-  target: 'event' | 'fact' | 'alias'
+  target: 'event' | 'fact' | 'alias' | 'product'
   documentId: string | null
   reason: string
   submittedAt: string
@@ -143,6 +143,31 @@ export interface PartyAuditPayload {
   name: string
   /** stableJson of the identifiers. */
   identifiers: string | null
+  submittedAt: string
+  submittedById: string
+}
+
+/** A product or material one organisation knows (refocus 4E.4). */
+export interface ProductAuditPayload {
+  v: 2
+  kind: 'product'
+  recordId: string
+  entityId: string
+  name: string
+  code: string | null
+  submittedAt: string
+  submittedById: string
+}
+
+/** A site or meter point one organisation knows (refocus 4E.4). */
+export interface SiteAuditPayload {
+  v: 2
+  kind: 'site'
+  recordId: string
+  entityId: string
+  name: string
+  /** stableJson of the meter references. */
+  meterRefs: string | null
   submittedAt: string
   submittedById: string
 }
@@ -166,6 +191,8 @@ export type TypedAuditPayload =
   | EventAuditPayload
   | FactAuditPayload
   | PartyAuditPayload
+  | ProductAuditPayload
+  | SiteAuditPayload
   | AliasAuditPayload
   | WithdrawalAuditPayload
 
@@ -239,6 +266,9 @@ const V2_FIELDS: Record<TypedAuditPayload['kind'], readonly string[]> = {
     'submittedAt',
     'submittedById',
   ],
+  // Added with products and sites (refocus 4E.4).
+  product: ['recordId', 'entityId', 'name', 'code', 'submittedAt', 'submittedById'],
+  site: ['recordId', 'entityId', 'name', 'meterRefs', 'submittedAt', 'submittedById'],
   withdrawal: ['recordId', 'entityId', 'target', 'documentId', 'reason', 'submittedAt', 'submittedById'],
 }
 
