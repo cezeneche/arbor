@@ -173,10 +173,12 @@ test('pipeline', async () => {
       continue
     }
     const docId = `doc${c.id}`
+    // CHOOSE=none (refocus 4E.8): every file uploaded with "Let Arbor decide".
+    const chosen = process.env.CHOOSE === 'none' ? 'OTHER' : c.type
     store.documents.set(docId, {
       id: docId,
       entityId: entity.id,
-      documentType: c.type,
+      documentType: chosen,
       blobUrl: docId,
       status: 'PENDING',
       submittedById: 'u1',
@@ -193,7 +195,7 @@ test('pipeline', async () => {
             documentId: docId,
             entityId: entity.id,
             entityName: entity.legalName,
-            documentType: c.type,
+            documentType: chosen,
           },
         },
         step: { run: async (_n: string, f: Any) => f() },
@@ -223,6 +225,7 @@ test('pipeline', async () => {
       id: c.id,
       file: c.file,
       type: c.type,
+      decidedType: doc.documentType,
       stage: 'done',
       started,
       ms: Date.now() - started,

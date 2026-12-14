@@ -115,6 +115,18 @@ describe('typeQuestion', () => {
     })
   })
 
+  // Refocus 4E.8: uploaded without choosing ("Let Arbor decide").
+  it('asks what it is when nothing was chosen and the reading is not sure', () => {
+    expect(typeQuestion('OTHER', { type: 'DELIVERY_NOTE', sure: false })).toEqual({
+      suggested: 'DELIVERY_NOTE',
+      question: 'What kind of document is this? It may be a delivery note.',
+    })
+    expect(typeQuestion('OTHER', { type: null, sure: false })).toEqual({
+      suggested: null,
+      question: 'What kind of document is this? Arbor could not tell.',
+    })
+  })
+
   it('asks nothing about a kind of document the rules do not know', () => {
     expect(typeQuestion('BILL_OF_MATERIALS', { type: null, sure: false })).toBeNull()
   })

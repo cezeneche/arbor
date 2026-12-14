@@ -136,6 +136,15 @@ export function typeQuestion(
   chosen: string,
   reading: TypeReading,
 ): { suggested: string | null; question: string } | null {
+  // Uploaded without choosing (refocus 4E.8), and not recognised for sure.
+  if (chosen === 'OTHER') {
+    return reading.type
+      ? {
+          suggested: reading.type,
+          question: `What kind of document is this? It may be ${typeName(reading.type)}.`,
+        }
+      : { suggested: null, question: 'What kind of document is this? Arbor could not tell.' }
+  }
   // A kind the rules cannot recognise is the person's to say: nothing to ask.
   if (!SIGNALS[chosen]) return null
   if (reading.type === null) {
