@@ -8,6 +8,7 @@ import { ExtractionReview } from '@/components/ExtractionReview'
 import { ExtractionPoller } from '@/components/ExtractionPoller'
 import { DOMAIN_BY_DOCUMENT_TYPE } from '@/lib/constants'
 import { truncationNotice } from '@/lib/review/truncation-notice'
+import { isRecordProducingField } from '@/lib/review/confirm-split'
 import type { DataDomain } from '@prisma/client'
 
 export default async function ReviewPage({ params }: { params: Promise<{ id: string }> }) {
@@ -36,6 +37,16 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   if (document.entityId !== entityId) redirect('/dashboard')
 
   const job = document.extractionJobs[0]
+
+  // Saved before typed records (refocus 4C.7): its references, dates and names
+  // can still be checked and saved beside its figures.
+  const needsOrganising =
+    document.status === 'ACCEPTED' &&
+    !document.autoAcceptedAt &&
+    (job?.extractedFields ?? []).some(
+      f => !isRecordProducingField(f.fieldName) && (f.rawValue ?? '').trim() !== '',
+    ) &&
+    (await prisma.event.count({ where: { documentId: document.id, isActive: true } })) === 0
 
   // Cross-validation: look up existing records for the same domain+period
   // to surface conflicts before the user confirms (PRD §12.3).
@@ -207,6 +218,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
         >
           <ExtractionReview
             entityName={document.entity.legalName}
+            needsOrganising={needsOrganising}
             document={{
               id: document.id,
               fileName: document.fileName,
