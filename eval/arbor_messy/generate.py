@@ -211,4 +211,12 @@ for p in range(0,40,10):
         b+=[(50,y,10,f"GOODS ITEM {i}"),(50,y+14,9,f"Commodity code: {cn}"),(50,y+28,9,f"Description: Welded circular tube size {i}"),(50,y+42,9,f"Country of origin: TR    Gross mass (kg): {kg+20}.000    Net mass (kg): {kg}.000")]
     pgs.append(b)
 pdf("34_customs_40_items.pdf", None, pages=pgs)
+# 35 two bills in one file, same month, two sites (refocus 4E.11): never one bill
+_pages = []
+_one_pdf = pdf
+def pdf(name, blocks, pages=None): _pages.append(blocks)
+elec("-", "Midland Precision Engineering Ltd", "01/05/2026", "31/05/2026", "46,120", "1,198,690 A", "SVE-790310", "04/06/2026")
+elec("-", "Midland Precision Engineering Ltd", "01/05/2026", "31/05/2026", "16,880", "105,291 A", "SVE-790311", "04/06/2026", site="South Works, Dudley DY2 9QF", mpan="20 0009 8765 432")
+pdf = _one_pdf
+pdf("35_two_bills_one_file.pdf", None, pages=_pages)
 print(len(list(OUT.iterdir())), "inputs")

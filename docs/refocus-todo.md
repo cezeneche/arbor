@@ -678,8 +678,14 @@ Each item is its own pull request. First search for every import, route caller, 
       - a saved document is refused, and nothing is written to its records;
       - a removed document, one being read, another organisation's, and two requests at once are refused.
     - Free test set unchanged (18 of 24, 254 of 254, stored 192).
-- [ ] **4E.11 Several documents in one PDF** (M, after 4E.6). At least detect it and ask.
+- [x] **4E.11 Several documents in one PDF** (M, after 4E.6). At least detect it and ask.
   - Done when: two bills in one file never become one.
+  - Evidence (14 Dec 2026):
+    - **Reading the file.** `src/lib/extraction/several-documents.ts` looks at each page. A new document starts where the page numbering starts again, or where a page carries the same label as the pages before it with a different value: an invoice, receipt, delivery-note or certificate number, or a billing period. A page with no such label belongs to the document before it, and different labels are never compared. The reading records the parts by page (`severalDocuments`).
+    - **Saving is refused** with `SEVERAL_DOCUMENTS` until a person answers. The review page says "This file seems to hold 2 documents: page 1 and page 2", and offers "Remove this file" (to upload each on its own) or "It is one document". The answer is kept on the reading, with who gave it and when.
+    - **Free test set.** New case 35 holds two bills for the same month (North Works and South Works) in one PDF. It is asked about before saving, where before it was saved as one bill. Case 34, a 4-page customs declaration, stays one document, and no other file in the free set or the holdout is flagged. Scores are unchanged: 18 of 24, 254 of 254, stored 192.
+    - Tests cover the reader, the job, the confirm refusal, the answer route and the review question.
+  - Not done: Arbor does not split the file itself. It has no PDF writer, so the person uploads each part.
 - [ ] **4E.12 Email intake** (L, after 4E.7, 4B.3, needs O6).
   - Accept the same files as upload, and read useful text from the body.
   - Apply the upload allowance: today email skips it.

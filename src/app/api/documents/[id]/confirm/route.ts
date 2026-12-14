@@ -38,6 +38,7 @@ import {
 import { proposeParty } from '@/lib/parties/match'
 import { supplierField } from '@/lib/parties/supplier-field'
 import { afterConfirm } from '@/lib/layer2/confirm/after-commit'
+import { severalUnanswered } from '@/lib/extraction/several-documents'
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { session, response } = await requireWriteAccess()
@@ -74,6 +75,21 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const job = document.extractionJobs[0]
   const cbamDocument = isCbamRelevant(document.documentType)
+
+  // Several documents in one file (refocus 4E.11): saved as one, two bills
+  // would become one. Asked on review first.
+  const several = severalUnanswered(job?.rawOutput)
+  if (several) {
+    return NextResponse.json(
+      {
+        error:
+          'This file seems to hold more than one document. Say whether it is one document, or upload each one on its own.',
+        code: 'SEVERAL_DOCUMENTS',
+        parts: several.parts,
+      },
+      { status: 409 },
+    )
+  }
 
   const fieldErrors = confirmFieldErrors(document.documentType, cbamDocument, request.fields)
   if (fieldErrors.length > 0) {

@@ -22,6 +22,7 @@ import {
 import { readAnyLabels, readByLabels } from '@/lib/extraction/label-reader'
 import { markPictureFields } from '@/lib/extraction/picture-fields'
 import { recogniseType, typeQuestion } from '@/lib/extraction/document-type'
+import { documentsInFile } from '@/lib/extraction/several-documents'
 import { readEmissionsStatement } from '@/lib/extraction/emissions-statement'
 import { detectTextLanguage } from '@/lib/extraction/detect-language'
 import { isGenericExtraction } from '@/lib/extraction/generic'
@@ -41,6 +42,12 @@ import type { DocumentType, Prisma } from '@prisma/client'
 
 // What kind of document this reads as, beside what the person chose (refocus
 // 4E.6): the one question for review when they disagree, or none.
+// Several documents in one file (refocus 4E.11): kept only when there are.
+function severalOf(reading: DocumentReading) {
+  const found = documentsInFile(toDocumentText(reading).pages.map(p => p.text))
+  return found.count > 1 ? { severalDocuments: found } : {}
+}
+
 function typeCheckOf(documentType: string, reading: DocumentReading) {
   if (reading.unreadable) return null
   const recognised = recogniseType(toDocumentText(reading).text)
@@ -253,6 +260,7 @@ export const extractDocumentFunction = inngest.createFunction(
               reader: GOODS_LINE_READER_VERSION,
               fields,
               typeCheck: typeCheckOf(documentType, text),
+              ...severalOf(text),
             } as unknown as Prisma.InputJsonValue,
             extractedFields: {
               create: fields.map(f => ({
@@ -436,7 +444,7 @@ export const extractDocumentFunction = inngest.createFunction(
           truncationReason: reading?.partlyRead ?? null,
           rawOutput: {
             ...extractionResult,
-            ...(reading ? { typeCheck: typeCheckOf(documentType, reading) } : {}),
+            ...(reading ? { typeCheck: typeCheckOf(documentType, reading), ...severalOf(reading) } : {}),
           } as unknown as Prisma.InputJsonValue,
           extractedFields: {
             create: fields.map((f: ExtractedFieldResult) => {

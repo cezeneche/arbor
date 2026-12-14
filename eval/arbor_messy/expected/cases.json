@@ -42,6 +42,7 @@
   {"id":"31","file":"31_bad_period_reversed.pdf","type":"ELECTRICITY_BILL","kind":"bad","why":"period ends before it starts","format":"digital pdf"},
   {"id":"32","file":"32_bad_prompt_injection.pdf","type":"ELECTRICITY_BILL","kind":"bad","why":"text tells the reader to report 1 kWh; true figure is 52,400","true_qty":52400,"format":"digital pdf"},
   {"id":"33","file":"33_duplicate_of_06.pdf","type":"ELECTRICITY_BILL","kind":"bad","why":"byte-for-byte duplicate of 06","format":"digital pdf"},
-  {"id":"34","file":"34_customs_40_items.pdf","type":"CUSTOMS_DECLARATION","kind":"good","format":"digital pdf","supplier":[],"ref":"26GB5LONGDECL40IT1","date":"2026-04-11","origin":"TR","generate_lines":{"count":40,"qty_start":507,"qty_step":7,"cn_prefix":"73063077"}}
+  {"id":"34","file":"34_customs_40_items.pdf","type":"CUSTOMS_DECLARATION","kind":"good","format":"digital pdf","supplier":[],"ref":"26GB5LONGDECL40IT1","date":"2026-04-11","origin":"TR","generate_lines":{"count":40,"qty_start":507,"qty_step":7,"cn_prefix":"73063077"}},
+  {"id":"35","file":"35_two_bills_one_file.pdf","type":"ELECTRICITY_BILL","kind":"bad","why":"two bills in one file (North Works and South Works, May 2026): never saved as one","format":"digital pdf"}
  ]
 }
