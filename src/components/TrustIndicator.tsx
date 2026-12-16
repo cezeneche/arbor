@@ -39,7 +39,7 @@ export function TrustIndicator({
 
   const title = t.manual
     ? 'Entered by you, not read from a document'
-    : `${t.summary}${
+    : `${detail ? '' : `${figure}. `}${t.summary}${
         t.interval
           ? ` (calibrated; ${Math.round(t.interval.mass * 100)}% interval ${Math.round(
               t.interval.low * 100,
@@ -70,7 +70,8 @@ export function TrustIndicator({
         aria-hidden
         style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: style.colour }}
       />
-      {t.manual ? label : `${label} · ${figure}`}
+      {/* Plain words first (refocus 4H.7): a supplier sees the figure on request. */}
+      {t.manual || !detail ? label : `${label} · ${figure}`}
     </span>
   )
 }

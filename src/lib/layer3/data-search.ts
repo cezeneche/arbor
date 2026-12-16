@@ -4,6 +4,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { fieldLabel, fieldMeaning } from './field-label'
 import { PRODUCT_FACTS } from './record-scope'
+import { trustLabelOf } from '@/lib/export/csv-formatter'
 
 type Db = Pick<PrismaClient, 'party' | 'product' | 'fact' | 'dataRecord'>
 
@@ -88,6 +89,7 @@ export async function searchData(db: Db, entityId: string, query: string): Promi
       periodStart: true,
       periodEnd: true,
       eventId: true,
+      trustTier: true,
     },
   })
 
@@ -103,7 +105,7 @@ export async function searchData(db: Db, entityId: string, query: string): Promi
     .filter(r => fieldWords(r.fieldName).includes(words))
     .slice(0, TAKE)
     .map(r => ({
-      label: `${fieldLabel(r.fieldName)}: ${r.originalValue === null ? '' : amount(r.originalValue)}${r.originalUnit ? ` ${r.originalUnit}` : ''}, ${day(r.periodStart)} to ${day(r.periodEnd)}`,
+      label: `${fieldLabel(r.fieldName)}: ${r.originalValue === null ? '' : amount(r.originalValue)}${r.originalUnit ? ` ${r.originalUnit}` : ''}, ${day(r.periodStart)} to ${day(r.periodEnd)} (${trustLabelOf(r.trustTier)})`,
       href: `/records?record=${r.id}`,
     }))
   const references = [

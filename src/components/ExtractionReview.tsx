@@ -7,6 +7,7 @@ import { CbamHandoffInputs } from './CbamHandoffInputs'
 import { reviewTier } from '@/lib/layer2/review-tier'
 import { isCbamRelevant } from '@/lib/nucleos/cbam-relevance'
 import { useState } from 'react'
+import { fieldStatus } from '@/lib/review/field-status'
 import { fieldLabel } from '@/lib/layer3/field-label'
 import { useRouter } from 'next/navigation'
 import { explainFlagReason } from '@/lib/nucleos/flag-vocabulary'
@@ -509,7 +510,14 @@ export function ExtractionReview({
               whiteSpace: 'nowrap',
             }}
           >
-            {isMissing ? 'Not found' : REQUIREMENT_LABEL[field.admissibility]}
+            {/* Plain words first (refocus 4H.7). */}
+            {fieldStatus({
+              fieldName: field.fieldName,
+              rawValue: field.rawValue,
+              value: values[field.fieldName] ?? '',
+              flagged: field.flagged,
+              required: REQUIREMENT_LABEL[field.admissibility],
+            })}
           </span>
         </div>
 
@@ -525,7 +533,7 @@ export function ExtractionReview({
             type="text"
             value={values[field.fieldName] ?? ''}
             onChange={e => setValues(prev => ({ ...prev, [field.fieldName]: e.target.value }))}
-            placeholder={isMissing ? 'Not found in document' : undefined}
+            placeholder={isMissing ? 'Could not be read: type it in from the document' : undefined}
             style={inputStyle()}
           />
         )}
@@ -657,7 +665,7 @@ export function ExtractionReview({
             </strong>
           </p>
           <p style={{ ...textStyles.sectionSubtitle, margin: `4px 0 0` }}>
-            {fields.length} fields extracted · {criticalFlags.length} critical missing
+            {fields.length} values read · {criticalFlags.length} needed and missing
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: spacing[2] }}>
@@ -668,7 +676,7 @@ export function ExtractionReview({
               color: colours.textSecondary,
             }}
           >
-            Trust tier on submit:
+            Saved as:
           </span>
           <TierBadge tier={trustTier as 'A' | 'B'} />
         </div>

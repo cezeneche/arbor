@@ -64,8 +64,8 @@ export default async function ExportPage() {
       <div style={{ marginBottom: spacing[5] }}>
         <h1 style={textStyles.pageTitle}>Export data</h1>
         <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 0` }}>
-          Assemble records from across your supply chain and download with full provenance. Trust tiers and
-          source references are included on every record.
+          Assemble records from across your supply chain and download them, each with its trust label
+          (Verified, Declared or Estimated) and where it came from.
         </p>
       </div>
 
