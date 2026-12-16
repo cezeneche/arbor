@@ -858,8 +858,14 @@ Each item is its own pull request. First search for every import, route caller, 
     - **"Also waiting for you"** (`src/lib/review/waiting.ts`, `WaitingList`) lists every such document with why it waits and a way to it. It also lists the questions only a person can answer: a repeated file, several documents in one file, and the kind of document.
     - **Unchanged:** figures to check, saved records with open flags, and the assignment and deadlines on those flags.
     - This applies to everyone, not only the preview: it is a correction.
-- [ ] **4H.3 Data** (M, after 4A.2, 4E.5). Records and typed facts, search, and data shared with you, for every role.
+- [x] **4H.3 Data** (M, after 4A.2, 4E.5). Records and typed facts, search, and data shared with you, for every role.
   - Done when: an SME finds a figure, a supplier and a line item without help.
+  - Evidence (16 Dec 2026):
+    - **The page.** `/data` (`src/lib/layer3/data-search.ts`) is one search box over the organisation's own data: suppliers, products, line items, references, and figures by what they are ("electricity" finds energy used). Each result opens the records it covers.
+    - **With no search,** it lists the suppliers and products, and data shared with you while sharing is switched on.
+    - **Every role** sees the same screen.
+    - **Tests:** each kind is found and linked, and only the organisation's own data is searched.
+    - **Still to show:** that people find these without help is for 4H.9. It is reached from the preview menu until 4H.6 ships the menu.
 - [ ] **4H.4 Export** (M, after 4G.1–4G.3). Downloads, share links, who has access, revoke, API keys and webhooks.
   - Done when: every current sharing and download action is reachable in two steps, and the old Export page is gone.
 - [ ] **4H.5 One operational home** (M, after 4H.1). Imports, failures, review needed, completed datasets and exports. Retire the organisation and personal dashboards and their readiness measures. **Keep** tasks, deadlines and notifications.
