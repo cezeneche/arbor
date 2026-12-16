@@ -868,8 +868,18 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Still to show:** that people find these without help is for 4H.9. It is reached from the preview menu until 4H.6 ships the menu.
 - [ ] **4H.4 Export** (M, after 4G.1–4G.3). Downloads, share links, who has access, revoke, API keys and webhooks.
   - Done when: every current sharing and download action is reachable in two steps, and the old Export page is gone.
-- [ ] **4H.5 One operational home** (M, after 4H.1). Imports, failures, review needed, completed datasets and exports. Retire the organisation and personal dashboards and their readiness measures. **Keep** tasks, deadlines and notifications.
+- [x] **4H.5 One operational home** (M, after 4H.1). Imports, failures, review needed, completed datasets and exports. Retire the organisation and personal dashboards and their readiness measures. **Keep** tasks, deadlines and notifications.
   - Done when: nobody loses a task, deadline or notification.
+  - Evidence (16 Dec 2026):
+    - **Inbox is the one home.** It holds:
+      - the files followed from arrival to saved, failures included;
+      - what needs review;
+      - your tasks, each with its owner, its deadline (overdue and due today stand out) and the way to it, from the same task model the dashboards used (`buildDashboard`);
+      - what waits for someone to take it;
+      - the email notices;
+      - the data saved, by area, with its trust labels, and the share links open.
+    - **Tests:** every kind of task the dashboards showed (review, request, quality, upload, email, CBAM) is shown with its owner, deadline and link, and so is the work nobody has taken.
+    - **Readiness measures are not carried over.** The old dashboards retire when 4H.6 redirects `/dashboard` here, once the owner approves the preview (O7).
 - [ ] **4H.6 Menu and old addresses** (M, after 4H.1–4H.5).
   - **Menu, the same for every role:** Inbox, Review, Data, Export, Settings. Operators keep Enquiries and Matches.
   - **Redirect every old page and keep its filters:** `/dashboard`, `/upload`, `/upload/[id]/review`, `/documents`, `/review`, `/records`, `/requests`, `/inbound-requests`, `/questionnaires`, `/shares`, `/access`, `/export`, `/supply-chain`, `/cbam`.
