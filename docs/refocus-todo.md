@@ -507,7 +507,15 @@ Each item is its own pull request. First search for every import, route caller, 
   - Done when: the site claims exactly the formats the tests show (rule 13).
   - Evidence (14 Dec 2026): one register, `src/lib/formats.ts`: each accepted kind, how it is read, what it was tested on, and whether it is promised. The upload page lists every accepted kind from it (it said "PDF, JPEG, PNG") and says a spreadsheet or export is saved as Declared. The public site promises only PDF, as before the rule; nothing added in 4B is promised, because no real sample has been tested (O2). The AI-on copy no longer promises photos. The PRD's input line points to the register. Tests: every accepted kind is listed and nothing else; a format is claimed only once tested on real files (or PDF, claimed before the rule, to be confirmed in 5.1); the public reading copy, with AI on or off, names no format that is not claimed.
 
-**Gate 4B.** The free-set floor rises to the new score.
+**Gate 4B. Passed 16 December 2026** (reviewed by Claude):
+
+1. Items 4B.1–4B.13 are ticked, each with evidence. 4B.5 (remembered mappings, #297) merged once its migration ran.
+2. Production runs `main` at `47582b8`, which includes every item's pull request. Vercel built it, and `/api/health/ready` returns `{"ready":true}`. The owner applied every held migration before the merge (16 December 2026).
+3. Every CI job on `main` passed. The one dependency alert is the known zod 3 inside `inngest`, which waits for an inngest release that moves to zod 4.
+4. The free test set: 18 of 24 right after one Save; 254 of 254 values returned, all right; 0 saved without a person; stored 192. The floor rises to 18 and 192 (`results/scores-gate-4e-2026-12-16.md`). Spreadsheets, CSV, XML, JSON, Word, text, email and the legacy exports are read. Only what a test covers is promised (`src/lib/formats.ts`, rule 13).
+5. The purpose rule holds. Every format added gets a new kind of source in (a), and every value keeps its place: sheet and cell, path, or line (c). A company's own spreadsheet is always Declared (O4).
+6. Open owner items: O2 (real samples, to promise fixed-width, EDI and dBase), O3, O6, O8, O9.
+7. Owner sign-off: given by merging the pull request that records this gate.
 
 ### 4C. Records that hold more than numbers (sprints 8–10)
 
@@ -708,10 +716,19 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Tests use the real case 22 and 23 files.** Case 22 sent as the email itself, case 22 forwarded as an attachment, and case 23's thread as the body each become one document. Through Arbor's reader they read as the uploaded file does. A body-only email has no date line, because the provider does not send the sender's date.
     - Route, job, notice and sorter tests: 22 in all.
   - Not live: the upload address needs O6 (domain and inbound set-up). The provider's own body limit (4.5 MB on Vercel) still applies to what it can deliver.
-- [ ] **4E.13 Connectors only when a real source needs one** (standing). The existing SAP, Oracle, NetSuite and HMRC connectors stay as they are. A connector is built or extended only when real source data from O2, or a customer, requires it, and that need is written here first.
+- [x] **4E.13 Connectors only when a real source needs one** (standing). The existing SAP, Oracle, NetSuite and HMRC connectors stay as they are. A connector is built or extended only when real source data from O2, or a customer, requires it, and that need is written here first.
   - Done when: (standing) every connector change names the real source that required it.
+  - Held through Phase 4 (16 Dec 2026): no connector was built or changed (`git log` since 7 December shows nothing under `src/lib/integrations`). It stays standing.
 
-**Gate 4E.**
+**Gate 4E. Passed 16 December 2026** (reviewed by Claude):
+
+1. Items 4E.1–4E.13 are ticked, each with evidence. 4E.9 (#314) and 4E.12 (#317) merged once their migrations ran. 4E.12 goes live when O6 gives it an address.
+2. Production runs `main` at `47582b8`, which includes every item's pull request. Vercel built it, and `/api/health/ready` returns `{"ready":true}`. The owner applied every held migration before the merge (16 December 2026).
+3. Every CI job on `main` passed. The one dependency alert is the known zod 3 inside `inngest`, which waits for an inngest release that moves to zod 4.
+4. The free test set: 18 of 24 right after one Save (12 at Gate 4C). Lines are stored one by one, and suppliers, products and sites are kept. Case 33 is asked about at upload, and case 35 (two bills in one file) before saving. The floor rises to 18 and 192.
+5. The purpose rule holds. Records are organised by supplier, product, site and reference, and can be found by them (c). Every decision is a person's: the type question, the repeated file, several documents in one file, a supplier match (d). Nothing is guessed.
+6. Open owner items: O2, O3, O6 (email domain), O8, O9.
+7. Owner sign-off: given by merging the pull request that records this gate.
 
 ### 4F. Checks and provenance (sprints 16–17)
 
@@ -820,7 +837,15 @@ Each item is its own pull request. First search for every import, route caller, 
       Each goes to the document's own organisation only. It carries ids, kind, counts, tier and why nothing was read; never the values. A test checks that 48,250 does not appear in the payload.
     - **No migration:** subscriptions keep their events as JSON, and the old database enum is used by no column.
 
-**Gate 4G.**
+**Gate 4G. Passed 16 December 2026** (reviewed by Claude):
+
+1. Items 4G.1–4G.3 are ticked, each with evidence: #323 (webhooks), #324 and #325 (typed records out, share links), and #326 (the API). #325 merged once its migration ran.
+2. Production runs `main` at `47582b8`, which includes every item's pull request. Vercel built it, and `/api/health/ready` returns `{"ready":true}`. The owner applied every held migration before the merge (16 December 2026).
+3. Every CI job on `main` passed. The one dependency alert is the known zod 3 inside `inngest`, which waits for an inngest release that moves to zod 4.
+4. Grant tests show that no path gives more than was granted: buyer export, buyer API, and field-scoped grants by name. Old shares show exactly what they froze. A format-1 audit package still verifies, unchanged. The free test set is unchanged at the new floor.
+5. The purpose rule holds. Data gets out to where it is used, with its trust label and its source (e), and only as far as the owner allows (f). No calculation happens on the way out.
+6. Open owner items: none new.
+7. Owner sign-off: given by merging the pull request that records this gate.
 
 ### 4H. One workspace for every role (sprints 19–20; needs O7)
 
