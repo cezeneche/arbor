@@ -1386,6 +1386,7 @@ enum NotificationType {
   FLAG_ASSIGNED // a data-quality flag was routed to you to resolve
   FLAG_OVERDUE // a flag passed its resolution deadline and was escalated
   BUYER_DISPUTE_ANSWERED // the supplier kept or corrected a value you disputed
+  EMAIL_NOT_ACCEPTED // files or text an email brought that Arbor did not take in, and why
 }
 
 // SECTOR BENCHMARK

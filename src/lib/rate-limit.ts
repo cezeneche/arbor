@@ -160,3 +160,18 @@ export async function claimOnce(key: string, ttlSeconds: number): Promise<boolea
     return true
   }
 }
+
+/**
+ * Give a claim back, so the same delivery is processed when it is sent again.
+ * For a webhook that claimed a delivery and then could not finish it: without
+ * this, the provider's retry is taken for a replay and the delivery is lost.
+ */
+export async function releaseOnce(key: string): Promise<void> {
+  const redis = getRedis()
+  if (!redis) return
+  try {
+    await redis.del(`once:${key}`)
+  } catch (e) {
+    logError('replay-guard: could not release a claim', e)
+  }
+}

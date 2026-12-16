@@ -4,8 +4,14 @@ import { z } from 'zod'
 import { inngest } from '@/inngest/client'
 import { extractRequestToken } from '@/lib/requests/inbound-parse'
 import { verifyTimestampedBodyHmac } from '@/lib/webhooks/verify-signature'
-import { claimOnce } from '@/lib/rate-limit'
+import { claimOnce, releaseOnce } from '@/lib/rate-limit'
 import { parkedFor } from '@/lib/switches'
+import { prisma } from '@/lib/prisma'
+import { removeStoredDocument, storeDocumentBytes } from '@/lib/storage'
+import { sortInboundEmail } from '@/lib/upload/inbound-email'
+import { sha256Hex } from '@/lib/upload/content-hash'
+import { DOCUMENT_MAX_BYTES, MAX_INBOUND_ATTACHMENTS } from '@/lib/constants'
+import { logError } from '@/lib/log'
 
 // Inbound email webhook. The email provider (Postmark / SendGrid) POSTs parsed
 // messages here. We verify a signed, timestamped payload, derive the entity token
@@ -24,7 +30,7 @@ import { parkedFor } from '@/lib/switches'
 // A single email cannot be allowed to define how much work Arbor does. Base64
 // inflates by ~4/3, so these are limits on what arrives, not on decoded bytes.
 const MAX_BODY_BYTES = 30_000_000
-const MAX_ATTACHMENTS = 20
+const MAX_ATTACHMENTS = 50
 const MAX_ATTACHMENT_BASE64 = 15_000_000
 const REPLAY_WINDOW_SECONDS = 600
 
@@ -41,6 +47,7 @@ const bodySchema = z.object({
   fromEmail: z.string().email().max(320).optional(),
   subject: z.string().max(2000).optional(),
   text: z.string().max(1_000_000).optional(),
+  // Over MAX_INBOUND_ATTACHMENTS are named as left out, not refused whole (refocus 4E.12).
   attachments: z.array(attachmentSchema).max(MAX_ATTACHMENTS).default([]),
 })
 
@@ -84,10 +91,8 @@ export async function POST(req: NextRequest) {
 
   // Even a correctly signed delivery is accepted once. The body hash is the
   // identity: two identical signed payloads are the same delivery.
-  const fresh = await claimOnce(
-    `inbound-email:${createHash('sha256').update(rawBody).digest('hex')}`,
-    REPLAY_WINDOW_SECONDS * 2,
-  )
+  const claim = `inbound-email:${createHash('sha256').update(rawBody).digest('hex')}`
+  const fresh = await claimOnce(claim, REPLAY_WINDOW_SECONDS * 2)
   if (!fresh) {
     // 200 so the provider stops retrying — the message was already accepted.
     return NextResponse.json({ ok: true, duplicate: true })
@@ -120,12 +125,47 @@ export async function POST(req: NextRequest) {
   }
 
   const token = extractToken(parsed.data.to)
-  if (!token || parsed.data.attachments.length === 0) return NextResponse.json({ ok: true })
+  if (!token) return NextResponse.json({ ok: true })
+  // An address no organisation holds: nobody to tell, and saying so would let
+  // anyone test addresses. Nothing is stored.
+  const entity = await prisma.entity.findUnique({ where: { uploadEmailToken: token }, select: { id: true } })
+  if (!entity) return NextResponse.json({ ok: true })
 
-  await inngest.send({
-    name: 'email/inbound',
-    data: { entityToken: token, fromEmail: parsed.data.fromEmail, attachments: parsed.data.attachments },
-  })
+  // Refocus 4E.12: the files are judged and stored here, and only where they
+  // are travels on. A queued event cannot carry a scan, so an attachment in it
+  // was refused by the queue and the email was lost without a word.
+  const { files, refused } = sortInboundEmail(
+    {
+      fromEmail: parsed.data.fromEmail,
+      subject: parsed.data.subject,
+      text: parsed.data.text,
+      attachments: parsed.data.attachments,
+    },
+    { maxCount: MAX_INBOUND_ATTACHMENTS, maxBytes: DOCUMENT_MAX_BYTES },
+  )
+  const kept: { path: string; name: string; type: string; contentHash: string }[] = []
+  try {
+    for (const f of files) {
+      const { url } = await storeDocumentBytes(f.bytes, entity.id, f.type)
+      kept.push({ path: url, name: f.name, type: f.type, contentHash: sha256Hex(f.bytes) })
+    }
+    await inngest.send({
+      name: 'email/inbound',
+      data: {
+        entityId: entity.id,
+        fromEmail: parsed.data.fromEmail,
+        subject: parsed.data.subject,
+        files: kept,
+        refused,
+      },
+    })
+  } catch (e) {
+    // Nothing half-done: what was stored goes, and the provider's retry is taken.
+    logError('inbound-email: could not take the email', e)
+    await Promise.all(kept.map(k => removeStoredDocument(k.path).catch(() => {})))
+    await releaseOnce(claim)
+    return NextResponse.json({ error: 'Try again', code: 'UNAVAILABLE' }, { status: 503 })
+  }
 
   return NextResponse.json({ ok: true })
 }

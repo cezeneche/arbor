@@ -693,12 +693,21 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Free test set.** New case 35 holds two bills for the same month (North Works and South Works) in one PDF. It is asked about before saving, where before it was saved as one bill. Case 34, a 4-page customs declaration, stays one document, and no other file in the free set or the holdout is flagged. Scores are unchanged: 18 of 24, 254 of 254, stored 192.
     - Tests cover the reader, the job, the confirm refusal, the answer route and the review question.
   - Not done: Arbor does not split the file itself. It has no PDF writer, so the person uploads each part.
-- [ ] **4E.12 Email intake** (L, after 4E.7, 4B.3, needs O6).
+- [x] **4E.12 Email intake** (L, after 4E.7, 4B.3, needs O6). Built and tested; it goes live when O6 gives it an address.
   - Accept the same files as upload, and read useful text from the body.
   - Apply the upload allowance: today email skips it.
   - Run the repeated-file check.
   - **Trap:** the sender's address can be faked. Report what was not accepted **inside Arbor and to the organisation's own users**. Never send figures to the sender.
   - Done when: cases 22 and 23 are handled by email, and nothing is dropped silently.
+  - Evidence (14 Dec 2026; migration `20261217000000_email_not_accepted_notification`, held with 4E.9 for the owner):
+    - **The webhook judges and stores each file, and only where it is goes on.** Before, attachments travelled inside the queued event, which cannot carry a scan, so a real email was lost without a word. If storing or queueing fails, what was stored is removed and the replay claim is given back, so the provider's retry is processed.
+    - **The same files as upload are accepted** (`src/lib/upload/inbound-email.ts`), judged by their bytes within the same size limit.
+    - **The email's own text is kept when it holds figures**, as the email it was (an `.eml`), so it reads like an uploaded email. A covering note is not kept.
+    - **Each file becomes a document** within the upload allowance, with the repeated-file check (kept and marked), read as "Let Arbor decide".
+    - **Everything left out is named with its reason**: a program, an empty file, over the size limit, over 10 in one email, past the allowance, or an email with nothing to keep. It is told to the organisation's own users, by email and on the Uploads page until put away. Nothing goes to the sender.
+    - **Tests use the real case 22 and 23 files.** Case 22 sent as the email itself, case 22 forwarded as an attachment, and case 23's thread as the body each become one document. Through Arbor's reader they read as the uploaded file does. A body-only email has no date line, because the provider does not send the sender's date.
+    - Route, job, notice and sorter tests: 22 in all.
+  - Not live: the upload address needs O6 (domain and inbound set-up). The provider's own body limit (4.5 MB on Vercel) still applies to what it can deliver.
 - [ ] **4E.13 Connectors only when a real source needs one** (standing). The existing SAP, Oracle, NetSuite and HMRC connectors stay as they are. A connector is built or extended only when real source data from O2, or a customer, requires it, and that need is written here first.
   - Done when: (standing) every connector change names the real source that required it.
 
