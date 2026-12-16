@@ -4,6 +4,8 @@ import { getSystemUser } from '@/lib/layer2/system-actor'
 import { storeDocumentBytes } from '@/lib/storage'
 import { selectInboundAttachments, type RawInboundAttachment } from '@/lib/upload/inbound-attachments'
 import { DOCUMENT_MAX_BYTES, MAX_INBOUND_ATTACHMENTS } from '@/lib/constants'
+import { sha256Hex } from '@/lib/upload/content-hash'
+import { earlierCopy } from '@/lib/document-quota'
 
 // process an inbound email forwarded by the email provider (Postmark /
 // SendGrid inbound parse). Attachments become Document records and are sent
@@ -49,6 +51,10 @@ export const processInboundEmailFunction = inngest.createFunction(
         const systemUser = await getSystemUser(entity.id)
         // Private bucket (bearer-token retrieval) — never public blob storage.
         const { url } = await storeDocumentBytes(att.bytes, entity.id, att.type)
+        // Nobody to ask by email (refocus 4E.9): kept, and marked as a repeat
+        // so the review page says so.
+        const contentHash = sha256Hex(att.bytes)
+        const earlier = await earlierCopy(prisma, entity.id, contentHash)
         const doc = await prisma.document.create({
           data: {
             entityId: entity.id,
@@ -58,6 +64,8 @@ export const processInboundEmailFunction = inngest.createFunction(
             blobUrl: url,
             submittedById: systemUser.id,
             status: 'PENDING',
+            contentHash,
+            repeatOf: earlier?.id ?? null,
           },
           select: { id: true },
         })

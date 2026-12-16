@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- test doubles stand in for Prisma's generic argument types */
-import { createDocumentWithinQuota, UploadQuotaError } from '../document-quota'
+import { createDocumentWithinQuota, RepeatedFile, UploadQuotaError } from '../document-quota'
 
 // The monthly upload cap was counted, then the document created in a separate
 // statement — so two uploads at once could both see room for the last slot.
@@ -10,6 +10,11 @@ function fakeClient(opts: { tier: string; uploadsThisMonth: number }) {
   const tx = {
     entity: { findUnique: jest.fn(async () => ({ planTier: opts.tier })) },
     document: {
+      // The organisation's earlier documents with a given fingerprint (refocus 4E.9).
+      findFirst: jest.fn(
+        async ({ where }: any) =>
+          created.find(d => d.entityId === where.entityId && d.contentHash === where.contentHash) ?? null,
+      ),
       count: jest.fn(async () => opts.uploadsThisMonth + created.length),
       create: jest.fn(async ({ data }: any) => {
         const d = { id: `doc-${created.length + 1}`, ...data }
@@ -55,5 +60,56 @@ describe('createDocumentWithinQuota', () => {
       createDocumentWithinQuota(data as never, { client: client as never }),
     ).rejects.toBeInstanceOf(UploadQuotaError)
     expect(client.created).toHaveLength(0)
+  })
+})
+
+// Refocus 4E.9: a file the organisation already uploaded is asked about,
+// never blocked; one organisation never learns another holds the same file.
+describe('a repeated file', () => {
+  const hash = 'a'.repeat(64)
+
+  it('stores the fingerprint of a first upload, repeating nothing', async () => {
+    const client = fakeClient({ tier: 'PILOT', uploadsThisMonth: 0 })
+    const doc = await createDocumentWithinQuota(
+      data as never,
+      { client: client as never },
+      { contentHash: hash },
+    )
+    expect(doc).toMatchObject({ contentHash: hash, repeatOf: null })
+  })
+
+  it('stops a second upload of the same file to ask, creating nothing', async () => {
+    const client = fakeClient({ tier: 'PILOT', uploadsThisMonth: 0 })
+    await createDocumentWithinQuota(data as never, { client: client as never }, { contentHash: hash })
+    const err = await createDocumentWithinQuota(
+      { ...data, fileName: 'bill (1).pdf' } as never,
+      { client: client as never },
+      { contentHash: hash },
+    ).catch(e => e)
+    expect(err).toBeInstanceOf(RepeatedFile)
+    expect(err.earlier).toMatchObject({ id: 'doc-1', fileName: 'bill.pdf' })
+    expect(client.created).toHaveLength(1)
+  })
+
+  it('saves it when the person says so, marked as a repeat of the first', async () => {
+    const client = fakeClient({ tier: 'PILOT', uploadsThisMonth: 0 })
+    await createDocumentWithinQuota(data as never, { client: client as never }, { contentHash: hash })
+    const second = await createDocumentWithinQuota(
+      data as never,
+      { client: client as never },
+      { contentHash: hash, allowRepeat: true },
+    )
+    expect(second).toMatchObject({ contentHash: hash, repeatOf: 'doc-1' })
+  })
+
+  it('compares only with the organisation’s own files', async () => {
+    const client = fakeClient({ tier: 'PILOT', uploadsThisMonth: 0 })
+    await createDocumentWithinQuota(data as never, { client: client as never }, { contentHash: hash })
+    const other = await createDocumentWithinQuota(
+      { ...data, entityId: 'ent-2' } as never,
+      { client: client as never },
+      { contentHash: hash },
+    )
+    expect(other).toMatchObject({ repeatOf: null })
   })
 })

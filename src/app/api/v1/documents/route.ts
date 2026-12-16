@@ -7,6 +7,8 @@ import { inngest } from '@/inngest/client'
 import { documentTypeSchema } from '@/lib/constants'
 import { assertUploadAllowed } from '@/lib/plan-guard'
 import { createDocumentWithinQuota, UploadQuotaError } from '@/lib/document-quota'
+import { readStoredDocument } from '@/lib/storage'
+import { sha256Hex } from '@/lib/upload/content-hash'
 
 const bodySchema = z.object({
   documentType: documentTypeSchema,
@@ -56,19 +58,29 @@ export async function POST(req: NextRequest) {
   })
   if (!adminUser) return err('No admin user found for entity', 'INTERNAL_ERROR', 500)
 
+  // Fingerprinted like every upload (refocus 4E.9). Nobody is there to ask, so a
+  // repeat is kept and marked; the review page says so. A file not stored yet
+  // is left for the hourly fill.
+  const stored = await readStoredDocument(blobUrl)
+  const repeat = stored ? { contentHash: sha256Hex(stored.bytes), allowRepeat: true } : undefined
+
   // Counted again inside the write: the check above is a fast refusal, this
   // one is binding under concurrent uploads.
   let document: Awaited<ReturnType<typeof createDocumentWithinQuota>>
   try {
-    document = await createDocumentWithinQuota({
-      entityId: auth.entityId!,
-      documentType,
-      blobUrl,
-      fileName,
-      fileType: fileName.split('.').pop() ?? 'pdf',
-      submittedById: adminUser.id,
-      status: 'PENDING',
-    })
+    document = await createDocumentWithinQuota(
+      {
+        entityId: auth.entityId!,
+        documentType,
+        blobUrl,
+        fileName,
+        fileType: fileName.split('.').pop() ?? 'pdf',
+        submittedById: adminUser.id,
+        status: 'PENDING',
+      },
+      {},
+      repeat,
+    )
   } catch (e) {
     if (e instanceof UploadQuotaError) return err(e.message, 'PLAN_LIMIT', 402)
     throw e

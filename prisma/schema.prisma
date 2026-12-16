@@ -260,6 +260,11 @@ model Document {
   // when a person confirms it. While set, the document stays in the review
   // queue and the weekly digest, because that check is what makes it Verified.
   autoAcceptedAt DateTime?
+  // The file's SHA-256 (refocus 4E.9), and the organisation's earlier document
+  // with the same bytes when this one repeats it. A repeat is asked about,
+  // never blocked; one organisation never learns another holds the same file.
+  contentHash    String?
+  repeatOf       String?
 
   dataRecords       DataRecord[]
   extractionJobs    ExtractionJob[]
@@ -270,6 +275,7 @@ model Document {
 
   @@index([entityId, status])
   @@index([entityId, submittedAt])
+  @@index([entityId, contentHash])
 }
 
 // How a confirmed CBAM document reached the case it produced.

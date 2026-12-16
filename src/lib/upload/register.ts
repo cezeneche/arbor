@@ -8,7 +8,9 @@
 import { prisma } from '@/lib/prisma'
 import { ok, err } from '@/lib/api-helpers'
 import { inngest } from '@/inngest/client'
-import { createDocumentWithinQuota, UploadQuotaError } from '@/lib/document-quota'
+import { createDocumentWithinQuota, RepeatedFile, UploadQuotaError } from '@/lib/document-quota'
+import { removeStoredDocument } from '@/lib/storage'
+import { NextResponse } from 'next/server'
 import { logError } from '@/lib/log'
 import type { DocumentType } from '@/lib/constants'
 
@@ -22,6 +24,32 @@ export interface StoredUpload {
   documentType: DocumentType
   reportingPeriodEnd?: string
   requestId?: string | null
+  /** The SHA-256 of the file's bytes, to notice a file already uploaded (refocus 4E.9). */
+  contentHash: string
+  /** The person was told it repeats an earlier file and chose to keep it. */
+  allowRepeat?: boolean
+}
+
+/**
+ * 409 ASK_REPEAT: the organisation already has this file. The stored copy is
+ * removed, so saying "Skip" leaves nothing behind; "Upload anyway" sends it again.
+ */
+async function askAboutRepeat(u: StoredUpload, e: RepeatedFile) {
+  await removeStoredDocument(u.path).catch(r =>
+    logError('upload: could not remove a repeated file', r, { requestId: u.requestId, path: u.path }),
+  )
+  return NextResponse.json(
+    {
+      error: 'This file was already uploaded.',
+      code: 'ASK_REPEAT',
+      earlier: {
+        id: e.earlier.id,
+        fileName: e.earlier.fileName,
+        submittedAt: e.earlier.submittedAt.toISOString(),
+      },
+    },
+    { status: 409 },
+  )
 }
 
 export async function registerStoredDocument(u: StoredUpload) {
@@ -32,17 +60,22 @@ export async function registerStoredDocument(u: StoredUpload) {
   // one is binding under concurrent uploads.
   let document: Awaited<ReturnType<typeof createDocumentWithinQuota>>
   try {
-    document = await createDocumentWithinQuota({
-      entityId: u.entityId,
-      fileName: u.fileName,
-      fileType: u.fileType,
-      documentType: u.documentType,
-      blobUrl: u.path,
-      submittedById: u.userId,
-      status: 'PENDING',
-    })
+    document = await createDocumentWithinQuota(
+      {
+        entityId: u.entityId,
+        fileName: u.fileName,
+        fileType: u.fileType,
+        documentType: u.documentType,
+        blobUrl: u.path,
+        submittedById: u.userId,
+        status: 'PENDING',
+      },
+      {},
+      { contentHash: u.contentHash, allowRepeat: u.allowRepeat === true },
+    )
   } catch (e) {
     if (e instanceof UploadQuotaError) return err(e.message, 'PLAN_LIMIT', 402)
+    if (e instanceof RepeatedFile) return askAboutRepeat(u, e)
     throw e
   }
 

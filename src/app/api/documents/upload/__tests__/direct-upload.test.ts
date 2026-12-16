@@ -19,11 +19,23 @@ const assertUploadAllowed = jest.fn<Promise<{ allowed: boolean; reason?: string 
 }))
 jest.mock('@/lib/plan-guard', () => ({ assertUploadAllowed: (id: string) => assertUploadAllowed(id) }))
 
-const createDocumentWithinQuota = jest.fn(async (data: Record<string, unknown>) => ({ id: 'doc-1', ...data }))
-jest.mock('@/lib/document-quota', () => ({
-  createDocumentWithinQuota: (d: Record<string, unknown>) => createDocumentWithinQuota(d),
-  UploadQuotaError: class extends Error {},
-}))
+const createDocumentWithinQuota = jest.fn<
+  Promise<Record<string, unknown>>,
+  [Record<string, unknown>, unknown?, unknown?]
+>(async data => ({ id: 'doc-1', ...data }))
+jest.mock('@/lib/document-quota', () => {
+  class RepeatedFile extends Error {
+    constructor(readonly earlier: { id: string; fileName: string; submittedAt: Date }) {
+      super('This file was already uploaded.')
+    }
+  }
+  return {
+    createDocumentWithinQuota: (d: Record<string, unknown>, o?: unknown, r?: unknown) =>
+      createDocumentWithinQuota(d, o, r),
+    UploadQuotaError: class extends Error {},
+    RepeatedFile,
+  }
+})
 
 const documentFindFirst = jest.fn<Promise<unknown>, [unknown]>(async () => null as unknown)
 jest.mock('@/lib/prisma', () => ({
@@ -117,7 +129,7 @@ describe('POST /api/documents/upload/finish', () => {
     const res = await finish(post(body))
     expect(res.status).toBe(201)
     expect(await res.json()).toEqual({ documentId: 'doc-1', status: 'PENDING' })
-    expect(createDocumentWithinQuota).toHaveBeenCalledWith(
+    expect(createDocumentWithinQuota.mock.calls[0][0]).toEqual(
       expect.objectContaining({
         entityId: 'entity-1',
         blobUrl: PATH,
@@ -209,5 +221,43 @@ describe('POST /api/documents/upload/finish', () => {
     expect(res.status).toBe(413)
     expect(removeStoredDocument).toHaveBeenCalledWith(PATH)
     expect(createDocumentWithinQuota).not.toHaveBeenCalled()
+  })
+
+  // refocus 4E.9: the same file again is noticed before it is kept twice.
+  it('checks the file against earlier uploads by its SHA-256', async () => {
+    await finish(post(body))
+    const repeat = createDocumentWithinQuota.mock.calls[0][2] as {
+      contentHash: string
+      allowRepeat?: boolean
+    }
+    // sha256 of the eight PDF bytes above
+    expect(repeat.contentHash).toMatch(/^[0-9a-f]{64}$/)
+    expect(repeat.allowRepeat).toBe(false)
+  })
+
+  it('asks before keeping a file already uploaded, and removes the stored copy', async () => {
+    const { RepeatedFile } = jest.requireMock('@/lib/document-quota') as {
+      RepeatedFile: new (e: { id: string; fileName: string; submittedAt: Date }) => Error
+    }
+    createDocumentWithinQuota.mockRejectedValueOnce(
+      new RepeatedFile({ id: 'doc-0', fileName: 'march.pdf', submittedAt: new Date('2026-12-01T09:00:00Z') }),
+    )
+    const res = await finish(post(body))
+    expect(res.status).toBe(409)
+    const out = await res.json()
+    expect(out.code).toBe('ASK_REPEAT')
+    expect(out.earlier).toEqual({
+      id: 'doc-0',
+      fileName: 'march.pdf',
+      submittedAt: '2026-12-01T09:00:00.000Z',
+    })
+    expect(removeStoredDocument).toHaveBeenCalledWith(PATH)
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it('keeps it when the person says to', async () => {
+    await finish(post({ ...body, allowRepeat: true }))
+    const repeat = createDocumentWithinQuota.mock.calls[0][2] as { allowRepeat?: boolean }
+    expect(repeat.allowRepeat).toBe(true)
   })
 })

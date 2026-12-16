@@ -18,12 +18,22 @@ export const DIRECT_UPLOAD_FROM_BYTES = 4 * 1024 * 1024
 
 export type UploadOutcome =
   | { ok: true; documentId: string; status: 'PENDING' | 'REVIEW_REQUIRED'; note?: string }
-  | { ok: false; error: string }
+  | { ok: false; error: string; repeatOf?: EarlierUpload }
+
+/** The organisation's earlier copy of the same file (refocus 4E.9). */
+export interface EarlierUpload {
+  id: string
+  fileName: string
+  /** ISO date-time. */
+  submittedAt: string
+}
 
 export interface UploadMeta {
   documentType: string
   /** yyyy-mm-dd from the date input, if given. */
   reportingPeriodEnd?: string
+  /** Keep the file though it repeats an earlier upload. */
+  allowRepeat?: boolean
 }
 
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>
@@ -41,7 +51,17 @@ async function readBody(res: Response): Promise<Record<string, unknown>> {
   }
 }
 
+function earlierUpload(v: unknown): EarlierUpload | null {
+  if (!v || typeof v !== 'object') return null
+  const e = v as Record<string, unknown>
+  return typeof e.id === 'string' && typeof e.fileName === 'string' && typeof e.submittedAt === 'string'
+    ? { id: e.id, fileName: e.fileName, submittedAt: e.submittedAt }
+    : null
+}
+
 function failure(res: Response, body: Record<string, unknown>): UploadOutcome {
+  const repeatOf = body.code === 'ASK_REPEAT' ? earlierUpload(body.earlier) : null
+  if (repeatOf) return { ok: false, error: 'This file was already uploaded.', repeatOf }
   if (typeof body.error === 'string' && body.error) return { ok: false, error: body.error }
   if (res.status === 413) return { ok: false, error: TOO_LARGE }
   return { ok: false, error: 'The upload did not finish. Try again.' }
@@ -64,6 +84,7 @@ async function viaRoute(file: File, meta: UploadMeta, fetchImpl: Fetch): Promise
   form.append('documentType', meta.documentType)
   const end = isoDate(meta.reportingPeriodEnd)
   if (end) form.append('reportingPeriodEnd', end)
+  if (meta.allowRepeat) form.append('allowRepeat', 'true')
 
   const res = await fetchImpl('/api/documents/upload', { method: 'POST', body: form })
   const body = await readBody(res)
@@ -100,6 +121,7 @@ async function viaStorage(file: File, meta: UploadMeta, fetchImpl: Fetch): Promi
       fileName: file.name,
       documentType: meta.documentType,
       reportingPeriodEnd: isoDate(meta.reportingPeriodEnd),
+      ...(meta.allowRepeat ? { allowRepeat: true } : {}),
     }),
   })
   const body = await readBody(finished)
