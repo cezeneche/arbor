@@ -108,3 +108,27 @@ describe('the database refuses a fact whose value does not match its type', () =
     expect(sql).toMatch(/"confidenceScore" BETWEEN 0 AND 1/)
   })
 })
+
+// Found in 4C.3: a regular expression on a NULL currency is NULL, and a CHECK
+// whose result is NULL passes, so money with no currency was accepted.
+describe('the follow-up that makes money carry its currency', () => {
+  const fix = readdirSync(MIGRATIONS).find(d => d.endsWith('_fact_money_needs_currency'))
+  const fixSql = fix
+    ? readFileSync(join(MIGRATIONS, fix, 'migration.sql'), 'utf8').replace(/--.*$/gm, '')
+    : ''
+
+  it('exists, and only replaces the fact value check', () => {
+    expect(fix).toBeDefined()
+    const statements = fixSql
+      .split(/;\s*$/m)
+      .map(s => s.trim())
+      .filter(Boolean)
+    expect(statements).toHaveLength(2)
+    expect(statements[0]).toBe('ALTER TABLE "Fact" DROP CONSTRAINT "Fact_value_matches_type"')
+    expect(statements[1]).toMatch(/^ALTER TABLE "Fact" ADD CONSTRAINT "Fact_value_matches_type" CHECK/)
+  })
+
+  it('requires the currency to be present, not only well formed', () => {
+    expect(fixSql).toMatch(/"currency" IS NOT NULL AND "currency" ~ '\^\[A-Z\]\{3\}\$'/)
+  })
+})
