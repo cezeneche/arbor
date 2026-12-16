@@ -46,6 +46,8 @@ export interface SheetSummary {
   columns: { index: number; letter: string; header: string; sample: string[] }[]
   suggestion: MappingSuggestion
   counts: { data: number; total: number; repeated: number; blank: number }
+  /** The columns are the ones this organisation confirmed for this layout before (4B.5). */
+  remembered?: true
 }
 
 const SAMPLES = 3

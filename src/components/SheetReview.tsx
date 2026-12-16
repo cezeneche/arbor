@@ -153,6 +153,12 @@ export function SheetReview({ document, sheets, fields, savedRows }: Props) {
         )}
       </p>
 
+      {sheet.remembered && (
+        <p style={{ ...small, margin: `${spacing[2]} 0 0` }}>
+          The columns are set as you confirmed them for this layout before. Check them, then save.
+        </p>
+      )}
+
       {sheet.suggestion.question && (
         <p style={{ ...textStyles.rowTitle, margin: `${spacing[2]} 0 0` }}>{sheet.suggestion.question}</p>
       )}

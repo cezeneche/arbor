@@ -43,6 +43,7 @@ import { toExtractedFieldRows } from '@/lib/nucleos/field-mapper'
 import { extractionJurisdiction, resolveJurisdiction } from '@/lib/nucleos/jurisdiction'
 import { logError } from '@/lib/log'
 import { readSheets, tableKindOfFile } from '@/lib/sheets/read-sheet'
+import { applyRemembered, type RememberedColumn } from '@/lib/sheets/remembered'
 import type { DocumentType, Prisma } from '@prisma/client'
 
 // What kind of document this reads as, beside what the person chose (refocus
@@ -194,7 +195,34 @@ export const extractDocumentFunction = inngest.createFunction(
         }
       }
       const sheetRead = await step.run('read-sheet', async () => {
-        const read = readSheets(new Uint8Array(Buffer.from(base64, 'base64')), tableKind, documentType)
+        const first = readSheets(new Uint8Array(Buffer.from(base64, 'base64')), tableKind, documentType)
+        // A layout this organisation has confirmed before is read with its
+        // columns, with nothing to match (4B.5). A different layout is not.
+        const read =
+          'unreadable' in first
+            ? first
+            : {
+                ...first,
+                sheets: await Promise.all(
+                  first.sheets.map(async sheet => {
+                    const known = await prisma.layoutMapping.findFirst({
+                      where: {
+                        ownerEntityId: entityId,
+                        documentType: documentType as DocumentType,
+                        layoutKey: sheet.layoutKey,
+                        isActive: true,
+                      },
+                      orderBy: { confirmedAt: 'desc' },
+                      select: { columns: true },
+                    })
+                    return applyRemembered(
+                      sheet,
+                      documentType,
+                      (known?.columns as unknown as RememberedColumn[] | undefined) ?? null,
+                    )
+                  }),
+                ),
+              }
         await prisma.extractionJob.update({
           where: { id: job.id },
           data:

@@ -463,11 +463,12 @@ Each item is its own pull request. First search for every import, route caller, 
   - record and field for DBF.
   - Done when: every stored value from these formats names its place.
   - Evidence (14 Dec 2026): every value from these formats is stored with its place, in the source text the audit entry covers and, for facts, as a structured `sourceRef`: sheet and cell (`Deliveries Q1!E5`), XML or JSON path (`XML!/GoodsReceipts/Receipt[1]/Quantity`), line and columns for fixed-width text (`line 2, columns 49-53`), segment and element for EDI (`QTY in line 1, element 1.2`), record and field for DBF (`record 3, field QTY_KG`). The preview shows each value with its place. Tests in #296, #298 and #300.
-- [ ] **4B.5 Reusable mappings for unfamiliar layouts** (L, after 4B.3). This rebuilds the schema-discovery capability. Code suggests a mapping from columns or elements to fields, and a person confirms it.
+- [x] **4B.5 Reusable mappings for unfamiliar layouts** (L, after 4B.3). This rebuilds the schema-discovery capability. Code suggests a mapping from columns or elements to fields, and a person confirms it.
   - The mapping is saved per organisation and source layout.
   - If unsure, ask one plain question. Never ask for a domain.
   - **Fields that match nothing are kept**, shown as "not organised yet", and stored as typed facts once 4C exists. Never dropped.
   - Done when: the second file with the same layout needs no matching, a changed layout is never matched silently, and no column is lost silently.
+  - Evidence (14 Dec 2026): code suggests the columns from the sheet's headings (`column-mapping.ts`, English, German, French and Dutch headings, one slip allowed in a long word); the person confirms them on `SheetReview.tsx`; the confirmed mapping is saved per organisation, document type and layout (`LayoutMapping`, migration `20261215000000_layout_mapping`) and used for the next file of that layout, which opens with its columns set and no question. Unsure: one plain question ("Which column holds the quantity?"), never a domain. A column that matches nothing is kept as "not organised yet" and saved as a typed fact with its cell. A changed layout is never matched silently: the layout key is every heading in order, and a remembered mapping is used only if each heading and field still fits (tests: a one-word change in one heading, a field the type no longer holds).
 - [x] **4B.6 Preview and check** (L, after 4B.5).
   - Show what will be saved, what will be skipped and why.
   - Detect total rows and repeated rows.

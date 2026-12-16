@@ -132,6 +132,7 @@ model Entity {
   products                   Product[]
   sites                      Site[]
   aliases                    Alias[]
+  layoutMappings             LayoutMapping[]
 }
 
 // USER
@@ -179,6 +180,7 @@ model User {
   eventSubmissions        Event[]
   factSubmissions         Fact[]
   aliasConfirmations      Alias[]
+  layoutMappings          LayoutMapping[]
   requests                DataRequest[]
   passwordResetTokens     PasswordResetToken[]
   emailVerificationTokens EmailVerificationToken[]
@@ -1681,4 +1683,27 @@ model PilotEnquiry {
   updatedAt   DateTime @updatedAt
 
   @@index([status, createdAt])
+}
+
+// LAYOUT MAPPING — which column of a sheet holds which field, as a person
+// confirmed it for one layout (refocus 4B.5). The next file with the same
+// headings in the same order is read with it, with nothing to match; a file
+// whose headings differ in any way has another layout and is never matched
+// to this one. A new confirmation replaces the active one and keeps it.
+// Not certified data: what is read with it is.
+model LayoutMapping {
+  id            String       @id @default(cuid())
+  ownerEntityId String
+  owner         Entity       @relation(fields: [ownerEntityId], references: [id])
+  documentType  DocumentType
+  // The sheet's headings, normalised and joined: findLayout's layoutKey.
+  layoutKey     String       @db.Text
+  // [{ column, header, field }]: field null means kept as written.
+  columns       Json
+  confirmedById String
+  confirmedBy   User         @relation(fields: [confirmedById], references: [id])
+  confirmedAt   DateTime     @default(now())
+  isActive      Boolean      @default(true)
+
+  @@index([ownerEntityId, documentType, layoutKey, isActive])
 }
