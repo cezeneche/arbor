@@ -41,3 +41,20 @@ describe('shareRecordWhere', () => {
     expect(isFrozenShare({ isSnapshot: false, recordIds: [] })).toBe(false)
   })
 })
+
+// Refocus 4G.1: a share freezes the typed facts that went with its records,
+// and a share issued before that shows none, exactly as it froze.
+import { shareFactWhere } from '../share-records'
+
+describe('shareFactWhere', () => {
+  it('a share shows the facts it was issued with, of its own organisation', () => {
+    expect(shareFactWhere({ entityId: 'e1', factIds: ['f1', 'f2'] })).toEqual({
+      entityId: 'e1',
+      id: { in: ['f1', 'f2'] },
+    })
+  })
+
+  it('a share issued before facts were frozen, or with none in scope, shows none', () => {
+    expect(shareFactWhere({ entityId: 'e1', factIds: [] })).toBeNull()
+  })
+})

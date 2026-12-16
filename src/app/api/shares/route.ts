@@ -66,6 +66,8 @@ export async function POST(req: NextRequest) {
       // the scope was empty, rather than whatever arrives in it later.
       isSnapshot: true,
       recordIds: pkg.dataRecords.map(r => r.id),
+      // And the typed facts that went out with them (refocus 4G.1), frozen too.
+      factIds: (pkg.facts ?? []).map(f => f.id),
       createdById,
       expiresAt,
     },

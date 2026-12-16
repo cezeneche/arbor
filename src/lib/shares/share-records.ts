@@ -32,3 +32,13 @@ export function shareRecordWhere(share: ShareScope): Prisma.DataRecordWhereInput
     ...(share.periodEnd ? { periodEnd: { lte: share.periodEnd } } : {}),
   }
 }
+
+/**
+ * Which typed facts a share shows (refocus 4G.1): exactly those it was issued
+ * with, which went out with its records. A share issued before facts were
+ * frozen has none, and shows none: what it froze. Null means show nothing.
+ */
+export function shareFactWhere(share: { entityId: string; factIds: string[] }): Prisma.FactWhereInput | null {
+  if (share.factIds.length === 0) return null
+  return { entityId: share.entityId, id: { in: share.factIds } }
+}
