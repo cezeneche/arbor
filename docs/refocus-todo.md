@@ -826,8 +826,13 @@ Each item is its own pull request. First search for every import, route caller, 
 
 - [ ] **4H.1 Inbox** (L). What arrived, what failed, what is being read. Add files is the one main action.
   - Done when: a file can be followed from arrival to saved in one place.
-- [ ] **4H.2 Review** (M, after 4H.1). Everything waiting for a person: fields to check, values marked unreadable, mappings to confirm, repeated files. Assigning to a colleague and deadlines stay.
+- [x] **4H.2 Review** (M, after 4H.1). Everything waiting for a person: fields to check, values marked unreadable, mappings to confirm, repeated files. Assigning to a colleague and deadlines stay.
   - Done when: nothing waiting for a person is anywhere else.
+  - Evidence (16 Dec 2026):
+    - **Review leaves nothing out.** Before, it silently left out any waiting document with no figures to check. Those were on no screen at all: a spreadsheet whose columns need matching, a certificate's facts, a file that could not be read.
+    - **"Also waiting for you"** (`src/lib/review/waiting.ts`, `WaitingList`) lists every such document with why it waits and a way to it. It also lists the questions only a person can answer: a repeated file, several documents in one file, and the kind of document.
+    - **Unchanged:** figures to check, saved records with open flags, and the assignment and deadlines on those flags.
+    - This applies to everyone, not only the preview: it is a correction.
 - [ ] **4H.3 Data** (M, after 4A.2, 4E.5). Records and typed facts, search, and data shared with you, for every role.
   - Done when: an SME finds a figure, a supplier and a line item without help.
 - [ ] **4H.4 Export** (M, after 4G.1–4G.3). Downloads, share links, who has access, revoke, API keys and webhooks.
