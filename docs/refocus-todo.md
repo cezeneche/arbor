@@ -849,8 +849,12 @@ Each item is its own pull request. First search for every import, route caller, 
 
 ### 4H. One workspace for every role (sprints 19–20; needs O7)
 
-- [ ] **4H.1 Inbox** (L). What arrived, what failed, what is being read. Add files is the one main action.
+- [x] **4H.1 Inbox** (L). What arrived, what failed, what is being read. Add files is the one main action.
   - Done when: a file can be followed from arrival to saved in one place.
+  - Evidence (16 Dec 2026, #327):
+    - **`/inbox`.** Add files is the one main action. Each of the latest 50 files is followed from arrival to saved (`src/lib/workspace/journey.ts`): a sentence for where it is, when it arrived, was read and was saved, and the one thing to do next. Failures are named ("Could not be read").
+    - **Tests** cover the six stages and the list.
+    - **Reach:** in the preview menu until 4H.6 ships it to everyone.
 - [x] **4H.2 Review** (M, after 4H.1). Everything waiting for a person: fields to check, values marked unreadable, mappings to confirm, repeated files. Assigning to a colleague and deadlines stay.
   - Done when: nothing waiting for a person is anywhere else.
   - Evidence (16 Dec 2026):
@@ -868,6 +872,7 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Still to show:** that people find these without help is for 4H.9. It is reached from the preview menu until 4H.6 ships the menu.
 - [ ] **4H.4 Export** (M, after 4G.1–4G.3). Downloads, share links, who has access, revoke, API keys and webhooks.
   - Done when: every current sharing and download action is reachable in two steps, and the old Export page is gone.
+  - Built (16 Dec 2026, #327): the Export hub puts every download, share link, access and revoke, API key and webhook action two steps from the menu, and buyers keep their supplier export. A test checks every action is there. Still open: the old Export page goes when 4H.6 ships the new menu, after O7.
 - [x] **4H.5 One operational home** (M, after 4H.1). Imports, failures, review needed, completed datasets and exports. Retire the organisation and personal dashboards and their readiness measures. **Keep** tasks, deadlines and notifications.
   - Done when: nobody loses a task, deadline or notification.
   - Evidence (16 Dec 2026):
