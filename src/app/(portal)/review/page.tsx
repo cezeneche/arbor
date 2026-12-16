@@ -9,6 +9,8 @@ import { selectReviewableFields } from '@/lib/review/reviewable-fields'
 import { ReviewQueue, type ReviewDoc } from '@/components/ReviewQueue'
 import { FlaggedRecords } from '@/components/FlaggedRecords'
 import { toFlaggedRecordItems, type FlaggedRecordRow } from '@/lib/review/flagged-records'
+import { WaitingList, type WaitingItem } from '@/components/WaitingList'
+import { whyWaiting } from '@/lib/review/waiting'
 
 export default async function ReviewPage() {
   const session = await requirePageSession()
@@ -54,10 +56,15 @@ export default async function ReviewPage() {
       autoAcceptedAt: true,
       fileName: true,
       documentType: true,
+      fileType: true,
+      repeatOf: true,
+      status: true,
       extractionJobs: {
         orderBy: { completedAt: 'desc' },
         take: 1,
         select: {
+          status: true,
+          rawOutput: true,
           extractedFields: {
             select: {
               fieldName: true,
@@ -76,6 +83,21 @@ export default async function ReviewPage() {
 
   let flaggedTotal = 0
   const items: ReviewDoc[] = []
+  // Everything else waiting for a person (refocus 4H.2): never left off Review.
+  const waiting: WaitingItem[] = []
+  for (const doc of documents) {
+    if (doc.status !== 'REVIEW_REQUIRED') continue
+    const job = doc.extractionJobs[0] ?? null
+    const reasons = whyWaiting({
+      fileType: doc.fileType,
+      repeatOf: doc.repeatOf,
+      job: job ? { status: job.status, rawOutput: job.rawOutput } : null,
+      hasFiguresToCheck: selectReviewableFields(job?.extractedFields ?? []).length > 0,
+    })
+    // A document in the queue below needs listing here only for a question.
+    if (reasons.length === 1 && reasons[0] === 'Figures to check') continue
+    waiting.push({ documentId: doc.id, fileName: doc.fileName, reasons })
+  }
   for (const doc of documents) {
     const fields = doc.extractionJobs[0]?.extractedFields ?? []
     const values: Record<string, string | null> = {}
@@ -126,12 +148,15 @@ export default async function ReviewPage() {
         }}
       >
         {items.length === 0
-          ? flaggedItems.length === 0
+          ? flaggedItems.length === 0 && waiting.length === 0
             ? 'Everything is up to date. Nothing needs checking.'
-            : 'No documents to check. Some saved records need a decision; they are listed below.'
+            : waiting.length > 0
+              ? 'No figures to check. Other documents are waiting for you, below.'
+              : 'No documents to check. Some saved records need a decision; they are listed below.'
           : `${totalFields} value${totalFields === 1 ? '' : 's'} across ${items.length} document${items.length === 1 ? '' : 's'} to check, about ${estimatedMinutes} minute${estimatedMinutes === 1 ? '' : 's'}.${flaggedTotal > 0 ? ` ${flaggedTotal} we weren't sure about are highlighted.` : ''}`}
       </p>
 
+      <WaitingList items={waiting} />
       <ReviewQueue
         initial={items}
         {...(flaggedItems.length > 0 ? { emptyText: 'No documents to check.' } : {})}
