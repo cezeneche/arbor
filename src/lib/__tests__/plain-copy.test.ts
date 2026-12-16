@@ -43,6 +43,21 @@ const SUPPLIER_SCREENS = [
   'src/app/(portal)/settings/api-keys/page.tsx',
   'src/app/supplier',
   'src/app/submit',
+  // The new workspace (refocus 4H.7): its screens and what they are built from.
+  'src/app/(portal)/inbox',
+  'src/app/(portal)/data',
+  'src/app/(portal)/export/page.tsx',
+  'src/app/(portal)/upload/[id]/source',
+  'src/components/InboxList.tsx',
+  'src/components/HomeTasks.tsx',
+  'src/components/WaitingList.tsx',
+  'src/components/ExportHub.tsx',
+  'src/components/SourceView.tsx',
+  'src/components/SeveralDocuments.tsx',
+  'src/components/ReadAgain.tsx',
+  'src/components/TypeQuestion.tsx',
+  'src/components/EmailNotices.tsx',
+  'src/components/ExtractionReview.tsx',
 ]
 
 const JARGON = [

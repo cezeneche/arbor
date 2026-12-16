@@ -37,6 +37,7 @@ const db = {
           periodStart: new Date('2026-03-01T00:00:00Z'),
           periodEnd: new Date('2026-03-31T00:00:00Z'),
           eventId: 'ev1',
+          trustTier: 'A',
         },
       ]
     },
@@ -58,7 +59,7 @@ it('finds a supplier, a product, a line item and a reference, each linking to it
 it('finds a figure by what it is', async () => {
   const out = await searchData(db as never, 'e1', 'electricity')
   expect(out.figures[0]).toEqual({
-    label: 'Energy used: 48,250 kWh, 1 Mar 2026 to 31 Mar 2026',
+    label: 'Energy used: 48,250 kWh, 1 Mar 2026 to 31 Mar 2026 (Verified)',
     href: '/records?record=r1',
   })
 })

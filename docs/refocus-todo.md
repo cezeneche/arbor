@@ -886,8 +886,14 @@ Each item is its own pull request. First search for every import, route caller, 
   - **Parked pages** say plainly that they are switched off.
   - **Also update:** emails, notifications, back links, the sign-in landing page and tests.
   - Done when: every link in every past email still arrives somewhere right.
-- [ ] **4H.7 Plain words first** (S, after 4H.1). "Check this date", "You typed this in", "Could not be read". Confidence and audit detail on request for suppliers; full detail stays for buyers.
+- [x] **4H.7 Plain words first** (S, after 4H.1). "Check this date", "You typed this in", "Could not be read". Confidence and audit detail on request for suppliers; full detail stays for buyers.
   - Done when: `plain-copy.test.ts` covers the new screens, and trust labels are still visible everywhere.
+  - Evidence (16 Dec 2026):
+    - **Each value says its state in words** (`src/lib/review/field-status.ts`): "Could not be read", "You typed this in", "Check this date", "Check this".
+    - **Review's header** reads "Saved as:" (not "Trust tier on submit") and "values read · needed and missing".
+    - **Suppliers see confidence as a word** (High, Moderate, Low), with the figure on request (on hover). Buyers keep the figure.
+    - **`plain-copy.test.ts`** now covers Inbox, Data, Export, the source view, and every component the new screens are built from. Two lines of jargon it found are reworded.
+    - **Trust labels:** every figure the new screens show carries its label. Data search results now say Verified, Declared or Estimated, Inbox's saved data counts each, and shares and records keep their badges.
 - [ ] **4H.8 Put "bring files, check, use" first** (S, after 4H.6). Onboarding, empty states and first-use screens.
   - Done when: a new organisation reaches its first saved record within 10 minutes of signing up (PRD §24).
 - [ ] **4H.9 Watch three people use it** (M, after 4H.8). Real office managers, their own files, no help.
