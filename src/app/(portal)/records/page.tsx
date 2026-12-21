@@ -553,7 +553,7 @@ export default async function RecordsPage({
                     : 'No records yet.'}
                 </p>
                 <Link
-                  href="/upload"
+                  href="/inbox"
                   style={{
                     display: 'inline-block',
                     marginTop: spacing[2],
@@ -686,7 +686,7 @@ export default async function RecordsPage({
                               <TierBadge tier={record.trustTier} plain={isSupplier} />
                               {record.trustTier === 'B' && (
                                 <Link
-                                  href="/upload"
+                                  href="/inbox"
                                   style={{
                                     display: 'block',
                                     marginTop: '4px',

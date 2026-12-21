@@ -1,6 +1,6 @@
 // Where every sub-page goes back to.
 //
-// The nav (src/lib/nav.ts) is deliberately flat — six or eight entries, no tabs,
+// The nav (src/lib/nav.ts) is deliberately flat: five entries for everyone, no tabs,
 // no nesting. That leaves the screens reached *from* a nav page (a questionnaire,
 // a webhook list, one supplier's records) with no visible way home. This map is
 // that way home: one declared parent per sub-page, so the wording is identical
@@ -18,7 +18,9 @@ export interface ParentLink {
 
 const REQUESTS: ParentLink = { href: '/requests', label: 'Requests' }
 const SETTINGS: ParentLink = { href: '/settings', label: 'Settings' }
-const RECORDS: ParentLink = { href: '/records', label: 'Records' }
+// The new workspace's sections (refocus 4H.6).
+const DATA: ParentLink = { href: '/data', label: 'Data' }
+const EXPORT: ParentLink = { href: '/export', label: 'Export' }
 const SUPPLY_CHAIN: ParentLink = { href: '/supply-chain', label: 'Entity network' }
 const QUESTIONNAIRES: ParentLink = { href: '/questionnaires', label: 'Questionnaires' }
 const REVIEW: ParentLink = { href: '/review', label: 'Review' }
@@ -28,23 +30,26 @@ const REVIEW: ParentLink = { href: '/review', label: 'Review' }
  * the key itself or a route beneath it.
  */
 export const PORTAL_PARENTS: Record<string, ParentLink> = {
-  // Records group — what the stored figures mean.
-  '/definitions': RECORDS,
+  // Data: the full table of figures, and what they mean.
+  '/records': DATA,
+  '/definitions': DATA,
 
-  // Request family — everything a customer can ask for.
+  // Request family — everything a customer can ask for (parked with the buyer network).
   '/requests/data': REQUESTS,
   '/inbound-requests': REQUESTS,
-  '/shares': REQUESTS,
   '/questionnaires': REQUESTS,
 
+  // Export: every way data leaves Arbor.
+  '/shares': EXPORT,
+  '/access': EXPORT,
+  '/settings/api-keys': EXPORT,
+  '/settings/webhooks': EXPORT,
+
   // Settings group, including the reads-not-fills tools linked from Settings.
-  '/settings/api-keys': SETTINGS,
   '/settings/integrations': SETTINGS,
   '/settings/sso': SETTINGS,
   '/settings/stewards': SETTINGS,
-  '/settings/webhooks': SETTINGS,
   '/activity': SETTINGS,
-  '/access': SETTINGS,
 
   // Buyer surfaces.
   '/supply-chain/request': SUPPLY_CHAIN,
@@ -54,7 +59,7 @@ export const PORTAL_PARENTS: Record<string, ParentLink> = {
 const PATTERN_PARENTS: { test: RegExp; parent: ParentLink }[] = [
   { test: /^\/questionnaires\/[^/]+$/, parent: QUESTIONNAIRES },
   { test: /^\/supply-chain\/[^/]+\/records$/, parent: SUPPLY_CHAIN },
-  { test: /^\/upload\/[^/]+\/review$/, parent: REVIEW },
+  { test: /^\/upload\/[^/]+\/(review|source)$/, parent: REVIEW },
 ]
 
 function normalise(pathname: string): string {

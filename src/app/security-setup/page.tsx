@@ -23,7 +23,7 @@ export default async function SecuritySetupPage() {
 
   // Only unenrolled admins belong here. Everyone else goes to the app;
   // non-admins manage optional 2FA from Settings.
-  if (me.twoFactorEnabled || role !== 'ADMIN') redirect('/dashboard')
+  if (me.twoFactorEnabled || role !== 'ADMIN') redirect('/inbox')
 
   return (
     <div

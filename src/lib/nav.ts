@@ -1,8 +1,9 @@
-import { parkedFor, visibleLinks } from '@/lib/switches'
+import { visibleLinks } from '@/lib/switches'
+import { workspaceLinkActive, workspaceLinks } from '@/lib/workspace/workspace'
 
-// Home is the decision surface. Uploads contains the upload form and document history;
-// Review contains documents awaiting confirmation. Records contains reusable data.
-// Shared links belong to the Requests workflow.
+// The menu (refocus 4H.6): one workspace for every role. Inbox is the home
+// (files, tasks, notices), Review is everything waiting for a person, Data is
+// what was saved, and Export is every way it leaves. src/lib/workspace/.
 
 export type EntityType = 'SUPPLIER' | 'BUYER'
 
@@ -12,13 +13,6 @@ export type NavLink = {
   /** Additional path prefixes that also mark this link active (grouped routes). */
   match?: string[]
 }
-
-const REQUESTS_GROUP = ['/inbound-requests', '/questionnaires', '/shares']
-
-// Definitions describes what the stored records mean, so it folds into Records
-// rather than claiming a seventh slot — the same treatment Query and Data quality
-// already get. Reached from the Records page and from a notification link.
-const RECORDS_GROUP = ['/definitions']
 
 // CBAM is its own section, and its screens are views of one section rather than
 // separate destinations — the same quiet ?view= toggle Records uses for Trends
@@ -35,40 +29,6 @@ const RECORDS_GROUP = ['/definitions']
 // record model.
 const CBAM: NavLink = { href: '/cbam', label: 'CBAM' }
 
-// Requests held sharing (REQUESTS_GROUP). While the buyer network is parked
-// (refocus 2.5), Sharing takes its place, so shares stay one click away.
-function requestsOrSharing(): NavLink {
-  return parkedFor('/requests')
-    ? { href: '/shares', label: 'Sharing' }
-    : { href: '/requests', label: 'Requests', match: REQUESTS_GROUP }
-}
-
-function supplierLinks(showCbam: boolean): NavLink[] {
-  return [
-    { href: '/dashboard', label: 'Home' },
-    { href: '/records', label: 'Records', match: RECORDS_GROUP },
-    { href: '/upload', label: 'Uploads', match: ['/documents'] },
-    { href: '/review', label: 'Review' },
-    requestsOrSharing(),
-    ...(showCbam ? [CBAM] : []),
-    { href: '/settings', label: 'Settings', match: ['/access'] },
-  ]
-}
-
-function buyerLinks(showCbam: boolean): NavLink[] {
-  return [
-    { href: '/dashboard', label: 'Home' },
-    { href: '/records', label: 'Records', match: RECORDS_GROUP },
-    { href: '/upload', label: 'Uploads', match: ['/documents'] },
-    { href: '/review', label: 'Review' },
-    requestsOrSharing(),
-    { href: '/supply-chain', label: 'Suppliers' },
-    ...(showCbam ? [CBAM] : []),
-    { href: '/export', label: 'Export' },
-    { href: '/settings', label: 'Settings', match: ['/access'] },
-  ]
-}
-
 /**
  * Whether CBAM belongs in this organisation's navigation. Most suppliers never
  * import CBAM goods, and a section that means nothing to them is exactly what
@@ -80,32 +40,23 @@ export function showsCbam(org: { enabled: boolean; cbamDocuments: number; caseLi
   return org.enabled || org.cbamDocuments > 0 || org.caseLinks > 0
 }
 
+/**
+ * The menu (refocus 4H.6): the same for every role. Inbox, Review, Data,
+ * Export, Settings; operators keep Enquiries and Matches; CBAM, while it is
+ * switched on and in use, before Settings. Parked links never show.
+ */
 export function getNavLinks(
-  entityType: EntityType,
+  _entityType: EntityType,
   opts: { showCbam?: boolean; isPlatformAdmin?: boolean } = {},
 ): NavLink[] {
-  const showCbam = opts.showCbam ?? false
-  // A parked feature's links never show (refocus to-do 2.1).
-  const links = visibleLinks(entityType === 'BUYER' ? buyerLinks(showCbam) : supplierLinks(showCbam))
-  // Operators review pilot and institutional enquiries, and proposed company
-  // matches, which pair entities across organisations; nobody else sees either.
-  if (opts.isPlatformAdmin) {
-    const settingsIndex = links.findIndex(link => link.href === '/settings')
+  const links = workspaceLinks({ isPlatformAdmin: opts.isPlatformAdmin ?? false })
+  if (opts.showCbam)
     links.splice(
-      settingsIndex,
+      links.findIndex(l => l.href === '/settings'),
       0,
-      { href: '/admin/enquiries', label: 'Enquiries' },
-      { href: '/admin/matches', label: 'Matches' },
+      CBAM,
     )
-  }
-  return links
+  return visibleLinks(links)
 }
 
-export function isLinkActive(link: NavLink, pathname: string): boolean {
-  // Individual reviews retain their upload URLs but belong to the Review section.
-  if (/^\/upload\/[^/]+\/review(?:\/|$)/.test(pathname)) {
-    return link.href === '/review'
-  }
-  const prefixes = [link.href, ...(link.match ?? [])]
-  return prefixes.some(p => pathname === p || (p !== '/dashboard' && pathname.startsWith(p + '/')))
-}
+export const isLinkActive = workspaceLinkActive

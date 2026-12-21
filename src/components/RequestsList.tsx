@@ -342,7 +342,7 @@ export function RequestsList({ incoming, outgoing }: Props) {
                   >
                     <p style={{ ...textStyles.rowTitle, margin: `0 0 ${spacing[2]}` }}>
                       Upload the requested data at{' '}
-                      <a href="/upload" style={{ color: colours.navy }}>
+                      <a href="/inbox" style={{ color: colours.navy }}>
                         Upload documents
                       </a>
                       , then confirm the request below.

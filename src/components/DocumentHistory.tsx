@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import { prisma } from '@/lib/prisma'
 import { Pagination, PAGE_SIZE } from '@/components/Pagination'
 import { dashboardDate } from '@/lib/layer3/dashboard'
-import { dashboardTokens } from '@/components/overview/Dashboard'
+import { dashboardTokens } from '@/components/overview/tokens'
 import styles from '@/components/overview/Dashboard.module.css'
 import { borders } from '@/lib/design-system'
 import historyStyles from './DocumentHistory.module.css'
@@ -115,7 +115,7 @@ export async function DocumentHistory({
               Upload an energy bill, delivery note or production record. Review extracted values before using
               them in a response.
             </p>
-            {page > 1 && <Link href="/upload?documents=open">Return to the first page</Link>}
+            {page > 1 && <Link href="/inbox?documents=open">Return to the first page</Link>}
           </div>
         ) : (
           <div className={styles.tableWrap}>
@@ -158,7 +158,7 @@ export async function DocumentHistory({
         <Pagination
           page={page}
           totalPages={Math.ceil(total / PAGE_SIZE)}
-          buildUrl={p => `/upload?documents=open&page=${p}`}
+          buildUrl={p => `/inbox?documents=open&page=${p}`}
         />
       </div>
     </details>

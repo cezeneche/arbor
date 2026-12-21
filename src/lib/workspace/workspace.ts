@@ -1,15 +1,8 @@
 // One workspace for every role (refocus 4H). The menu is the same for every
 // role: Inbox, Review, Data, Export, Settings. Operators keep Enquiries and
-// Matches. Shown only to whoever turns the preview on, until the owner approves
-// it (O7); then 4H.6 makes it everyone's menu and redirects the old addresses.
+// Matches. Approved by the owner (O7, 21 December 2026) and everyone's menu
+// since 4H.6, which also moved the old addresses.
 import type { NavLink } from '@/lib/nav'
-
-/** The preview is per person: a cookie its owner sets from Settings. */
-export const WORKSPACE_COOKIE = 'arbor_workspace_preview'
-
-export function workspaceOn(cookieValue: string | undefined): boolean {
-  return cookieValue === 'on'
-}
 
 const INBOX: NavLink = { href: '/inbox', label: 'Inbox', match: ['/upload', '/documents'] }
 const REVIEW: NavLink = { href: '/review', label: 'Review' }
@@ -45,4 +38,30 @@ export function workspaceLinkActive(link: NavLink, pathname: string): boolean {
   if (link.href === '/settings' && /^\/settings\/(api-keys|webhooks)(?:\/|$)/.test(pathname)) return false
   const prefixes = [link.href, ...(link.match ?? [])]
   return prefixes.some(p => pathname === p || pathname.startsWith(p + '/'))
+}
+
+/** Where everyone lands: after signing in, and from the old home (refocus 4H.6). */
+export const HOME = '/inbox'
+
+/**
+ * Where an old address now lives (refocus 4H.6), keeping what it was showing,
+ * or null when the page lives on where it was, inside one of the new sections.
+ */
+export function newAddressFor(path: string, params: URLSearchParams): string | null {
+  const keep = (names: string[], extra: Record<string, string> = {}) => {
+    const out = new URLSearchParams(extra)
+    for (const n of names) {
+      const v = params.get(n)
+      if (v) out.set(n, v)
+    }
+    const qs = out.toString()
+    return `${HOME}${qs ? `?${qs}` : ''}`
+  }
+  if (path === '/dashboard') {
+    const q = params.get('q')?.trim()
+    return q ? `/data?q=${encodeURIComponent(q)}` : HOME
+  }
+  if (path === '/upload') return keep(['type', 'documents', 'page'])
+  if (path === '/documents') return keep(['page'], { documents: 'open' })
+  return null
 }

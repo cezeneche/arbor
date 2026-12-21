@@ -42,7 +42,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   })
 
   if (!document) notFound()
-  if (document.entityId !== entityId) redirect('/dashboard')
+  if (document.entityId !== entityId) redirect('/inbox')
 
   const job = document.extractionJobs[0]
 

@@ -1,7 +1,7 @@
 // Refocus 4H: one workspace for every role, previewed first (O7). The menu is
 // the same for every role: Inbox, Review, Data, Export, Settings; operators keep
 // Enquiries and Matches.
-import { workspaceLinks, workspaceLinkActive, WORKSPACE_COOKIE, workspaceOn } from '../workspace'
+import { workspaceLinks, workspaceLinkActive } from '../workspace'
 import { journeyOf } from '../journey'
 
 describe('the menu', () => {
@@ -38,12 +38,6 @@ describe('the menu', () => {
     expect(active('/shares')).toBe('Export')
     expect(active('/settings/api-keys')).toBe('Export')
     expect(active('/settings')).toBe('Settings')
-  })
-
-  it('is on only for whoever turned the preview on', () => {
-    expect(workspaceOn(undefined)).toBe(false)
-    expect(workspaceOn('on')).toBe(true)
-    expect(WORKSPACE_COOKIE).toBe('arbor_workspace_preview')
   })
 })
 

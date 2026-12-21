@@ -7,7 +7,7 @@ import { prisma } from '@/lib/prisma'
 jest.mock('@/lib/prisma', () => ({ prisma: { document: { findMany: jest.fn(), count: jest.fn() } } }))
 jest.mock('../overview/Dashboard.module.css', () => ({}))
 jest.mock('../DocumentHistory.module.css', () => ({}))
-jest.mock('../overview/Dashboard', () => ({ dashboardTokens: {} }))
+jest.mock('../overview/tokens', () => ({ dashboardTokens: {} }))
 
 const findMany = jest.mocked(prisma.document.findMany)
 const count = jest.mocked(prisma.document.count)
@@ -32,6 +32,6 @@ it('keeps history open when navigating pages and retains the review workflow', a
   expect(screen.getByRole('link', { name: 'Open review queue →' })).toHaveAttribute('href', '/review')
   expect(screen.getByRole('link', { name: /previous/i })).toHaveAttribute(
     'href',
-    '/upload?documents=open&page=1',
+    '/inbox?documents=open&page=1',
   )
 })

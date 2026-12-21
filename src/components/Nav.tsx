@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation'
 import { signOut } from 'next-auth/react'
 import { colours, typography, spacing, onNavy } from '@/lib/design-system'
 import { getNavLinks, isLinkActive } from '@/lib/nav'
-import { workspaceLinkActive, workspaceLinks } from '@/lib/workspace/workspace'
 import shellStyles from './PortalShell.module.css'
 
 export function Nav({
@@ -14,21 +13,15 @@ export function Nav({
   recordCount,
   showCbam = false,
   isPlatformAdmin = false,
-  workspace = false,
 }: {
   entityName: string
   entityType?: 'SUPPLIER' | 'BUYER'
   recordCount?: number
   showCbam?: boolean
   isPlatformAdmin?: boolean
-  /** The new workspace menu (refocus 4H), while its owner previews it. */
-  workspace?: boolean
 }) {
   const pathname = usePathname()
-  const links = workspace
-    ? workspaceLinks({ isPlatformAdmin })
-    : getNavLinks(entityType, { showCbam, isPlatformAdmin })
-  const isActive = workspace ? workspaceLinkActive : isLinkActive
+  const links = getNavLinks(entityType, { showCbam, isPlatformAdmin })
 
   return (
     <nav
@@ -75,7 +68,7 @@ export function Nav({
       {/* Navigation links */}
       <div className={shellStyles.links} style={{ paddingTop: spacing[1] }}>
         {links.map(link => {
-          const active = isActive(link, pathname)
+          const active = isLinkActive(link, pathname)
           return (
             <Link
               key={link.href}

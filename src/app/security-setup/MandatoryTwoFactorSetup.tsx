@@ -270,7 +270,7 @@ export function MandatoryTwoFactorSetup() {
             ))}
           </div>
           {/* Full reload so the portal layout re-reads twoFactorEnabled from the DB. */}
-          <a href="/dashboard" style={{ textDecoration: 'none' }}>
+          <a href="/inbox" style={{ textDecoration: 'none' }}>
             <button style={btnPrimary(false)}>I&apos;ve saved my recovery codes — continue</button>
           </a>
         </>

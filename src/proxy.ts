@@ -58,10 +58,10 @@ function route(req: NextRequest & { auth: unknown }): NextResponse | undefined {
     role !== 'VERIFIER' &&
     (path.startsWith('/verifier') || path.startsWith('/api/verifier'))
   ) {
-    return redirectTo(req, '/dashboard')
+    return redirectTo(req, '/inbox')
   }
   if (isAuthed && role && role !== 'AUDITOR' && path.startsWith('/auditor')) {
-    return redirectTo(req, '/dashboard')
+    return redirectTo(req, '/inbox')
   }
 
   // If authenticated but 2FA challenge is pending, keep the user on /2fa-verify.
