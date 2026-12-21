@@ -953,13 +953,42 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Digital PDFs store fewer than at the baseline,** and the reason is CBAM. At the baseline CBAM was on, and goods-line commodity codes and origins went into CBAM cases (80% and 33% stored). With CBAM switched off (2.3), Arbor reads them but no longer stores them. Quantities, dates, suppliers and references now store far more: 68% → 91%, 60% → 75%, 0% → 50% and 10% → 85%.
     - **Every value returned is right**, in every format.
     - **Pictures and email or text still store little.** This is where the real set (1.6) is most needed.
-- [ ] **5.3 PRD v1.5** (M). Covers:
+- [x] **5.3 PRD v1.5** (M). Covers:
   - the purpose;
   - the formats;
   - typed records;
   - the workspace;
   - what is parked and archived, with a change-log reason for each.
   - Done when: no PRD statement is false of the product, and any "later" says later.
+  - Evidence (21 Dec 2026): `docs/PRD.md` is v1.5. The scope note is gone; the purpose heads the document.
+    - **Rewritten to match the code:**
+      - reading (own readers, free OCR, paid AI off);
+      - formats (§11.2, from the formats register);
+      - typed records (§10.2);
+      - the 13 kinds Arbor recognises by their wording;
+      - the workspace (§17.6);
+      - typing a value in while checking (Declared);
+      - filters, exports and the API as they are;
+      - the plans with their real limits;
+      - phases replaced by this to-do (§24).
+    - **Each statement was checked against the code while writing.** Five drafts were caught and corrected before commit:
+      - "30 kinds recognised" (13);
+      - filters by field and document (no such filter);
+      - Settings has "people" (it has no people page);
+      - buyers dispute on screen (API only);
+      - email intake live (it waits for O6).
+    - **What is not built now says later:**
+      - recording a grant's revocation in the audit chain (today it is recorded on the grant, with its date);
+      - the upgrade prompt in the workspace;
+      - multi-user access on the planned Medium plan (today only through single sign-on);
+      - per-package billing;
+      - the governance committee;
+      - the 10-minute and real-set success criteria.
+    - **Parked, each with its reason:** CBAM (§26 has a switched-off banner) and the nine other switches, named in the 1.5 change log.
+    - `src/lib/__tests__/prd.test.ts`:
+      - every switch in `src/lib/switches.ts` is named with a reason in the latest change log, and no other;
+      - the version matches top and bottom;
+      - every planned price is the pricing page's.
 - [ ] **5.4 Admissibility spec** (M, owner approves). Covers:
   - spreadsheets and exports (O4);
   - pictures and unreadable values;
