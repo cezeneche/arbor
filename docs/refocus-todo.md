@@ -969,8 +969,17 @@ Each item is its own pull request. First search for every import, route caller, 
   - Done when: code, spec and tests agree rule by rule.
 - [ ] **5.5 CLAUDE.md, README, API docs and memory** (S).
   - Done when: a fresh session works from them without being corrected.
-- [ ] **5.6 Security and privacy** (M). The risk register, WISP, retention, deletion of a person's data, and the sub-processor list, all covering the new file types, real documents and supplier names. Review each new intake route and parser as an attacker would: XML entities, zip bombs, oversized DBF and EDI, encodings.
+- [x] **5.6 Security and privacy** (M). The risk register, WISP, retention, deletion of a person's data, and the sub-processor list, all covering the new file types, real documents and supplier names. Review each new intake route and parser as an attacker would: XML entities, zip bombs, oversized DBF and EDI, encodings.
   - Done when: no high finding is open.
+  - Evidence (21 Dec 2026): `docs/security/review-2026-12-21.md` reviewed every intake route and reader as an attacker would, with a test for each attack.
+    - **Four high findings, all fixed:**
+      - a dBase header claiming billions of empty records hung the reader;
+      - PNG, TIFF and HEIC files were decoded before their declared size was checked (decompression bombs);
+      - a Word zip bomb was unpacked unchecked;
+      - the API accepted `entity-1/../entity-2/…`.
+    - **Three medium findings stay open,** for the owner and counsel: the retention schedule, how a person's data is erased given the append-only chain, and the email provider joining the sub-processors at O6.
+    - **Updated:** the risk register (rows 11–13), the WISP (intake and parsing; retention and deletion). The sub-processors are unchanged: OCR runs on our own servers.
+    - No high finding is open.
 - [ ] **5.7 Backups** (S). New tables and file types are in the nightly backup and a test restore.
   - Done when: a spreadsheet, a faded photo, an XML file and a typed record come back intact.
 - [ ] **5.8 Public site** (M). Home, How it works and pricing. No CBAM page while it is off.

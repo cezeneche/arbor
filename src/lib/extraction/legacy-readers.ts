@@ -284,6 +284,13 @@ function readDbf(b: Uint8Array): TableReading {
   const headerLength = view.getUint16(8, true)
   const recordLength = view.getUint16(10, true)
   if (headerLength + count * recordLength > b.length) return cut
+  // A header can claim billions of records of length zero (refocus 5.6): the
+  // count is checked against the row limit before a single record is read.
+  if (count > TABLE_LIMITS.rows) {
+    return refuse(
+      `This file has more than ${TABLE_LIMITS.rows.toLocaleString('en-GB')} rows. Split it into smaller files and upload them one by one.`,
+    )
+  }
 
   const decoder = new TextDecoder('windows-1252')
   const fields: { name: string; type: string; length: number }[] = []
@@ -295,6 +302,8 @@ function readDbf(b: Uint8Array): TableReading {
     fields.push({ name, type: String.fromCharCode(b[at + 11]), length: b[at + 16] })
   }
   if (fields.length === 0) return cut
+  // Each record must hold its fields: one deleted-mark byte, then every field.
+  if (recordLength < 1 + fields.reduce((n, f) => n + f.length, 0)) return cut
 
   const rows: ({ text: string; ref: string } | null)[][] = []
   let deleted = 0

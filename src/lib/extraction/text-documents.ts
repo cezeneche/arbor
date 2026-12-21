@@ -4,6 +4,7 @@
 // in, lines out, nothing stored or sent.
 
 import mammoth from 'mammoth'
+import { declaredUnpackedSize, TABLE_LIMITS } from './table-reader'
 import PostalMime from 'postal-mime'
 import type { Cell, Line } from './page-lines'
 import type { DocumentReading } from './read-text'
@@ -73,6 +74,10 @@ export async function readTextDocument(bytes: Uint8Array, kind: TextKind): Promi
   if (kind === 'txt') return reading(textLines(decode(bytes)))
 
   if (kind === 'docx') {
+    // A Word file is a zip: its size unpacked is checked before it is opened
+    // (refocus 5.6), as a spreadsheet's is.
+    const unpacked = declaredUnpackedSize(bytes)
+    if (unpacked === null || unpacked > TABLE_LIMITS.unpackedBytes) return reading([])
     try {
       const { value } = await mammoth.convertToHtml({ buffer: Buffer.from(bytes) })
       return reading(htmlLines(value))

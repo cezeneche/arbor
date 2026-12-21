@@ -15,10 +15,18 @@ declare module 'utif' {
 }
 
 declare module 'heic-decode' {
-  function decode(input: { buffer: ArrayBuffer | Uint8Array }): Promise<{
+  interface Decoded {
     width: number
     height: number
     data: Uint8ClampedArray
-  }>
+  }
+  interface Decode {
+    (input: { buffer: ArrayBuffer | Uint8Array }): Promise<Decoded>
+    /** Each image's size, before any is decoded. */
+    all(input: {
+      buffer: ArrayBuffer | Uint8Array
+    }): Promise<{ width: number; height: number; decode(): Promise<Decoded> }[]>
+  }
+  const decode: Decode
   export default decode
 }

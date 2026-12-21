@@ -17,6 +17,17 @@ const bodySchema = z.object({
   reportingPeriodEnd: z.string().datetime().optional(),
 })
 
+/**
+ * A path inside the organisation's own folder and nowhere else (refocus 5.6):
+ * each segment after it a plain name. "entity-1/../entity-2/bill.pdf" starts
+ * with the right folder but climbs out of it, so starting with it is not enough.
+ */
+const PLAIN_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/
+function withinOwnFolder(path: string, entityId: string): boolean {
+  const [folder, ...rest] = path.split('/')
+  return folder === entityId && rest.length > 0 && rest.every(part => PLAIN_NAME.test(part))
+}
+
 export async function POST(req: NextRequest) {
   const auth = await authenticateApiKeyRequest(req)
   if (!auth.authorized) {
@@ -42,7 +53,7 @@ export async function POST(req: NextRequest) {
 
   // blobUrl must be a storage path owned by the authenticated entity.
   // Stored paths take the form "{entityId}/{timestamp}.{ext}".
-  if (!blobUrl.startsWith(`${auth.entityId!}/`)) {
+  if (!withinOwnFolder(blobUrl, auth.entityId!)) {
     return err('blobUrl does not belong to the authenticated entity', 'FORBIDDEN', 403)
   }
 
