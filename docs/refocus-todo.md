@@ -980,8 +980,19 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Three medium findings stay open,** for the owner and counsel: the retention schedule, how a person's data is erased given the append-only chain, and the email provider joining the sub-processors at O6.
     - **Updated:** the risk register (rows 11–13), the WISP (intake and parsing; retention and deletion). The sub-processors are unchanged: OCR runs on our own servers.
     - No high finding is open.
-- [ ] **5.7 Backups** (S). New tables and file types are in the nightly backup and a test restore.
+- [x] **5.7 Backups** (S). New tables and file types are in the nightly backup and a test restore.
   - Done when: a spreadsheet, a faded photo, an XML file and a typed record come back intact.
+  - Evidence (21 Dec 2026):
+    - **New tables are in production's backup.** Every nightly run from 14 to 21 December passed. On 21 December it restored and checked all 55 of Arbor's tables (1,374 rows) and found no problems. Production holds no typed records yet (0 events, 0 facts), so a test proves those.
+    - **New file types need nothing new.** Every upload, by any route (the upload page, large uploads, email), goes to the one `documents` bucket (`src/lib/storage.ts`), and the documents backup copies every file there byte for byte, whatever its type.
+    - **The drill now reads values, not just counts.** Before, a restore with a value changed would have passed: the chain still links and every hash is still on its entry. Now every certified row of the chain, the figures and the typed records must read exactly as production's row with the same id (`contentProblems` and `certifiedTables` in `scripts/backup/restore-checks.mjs`). A test holds the column list to `schema.prisma`, so a new column is either compared or deliberately left out.
+    - **Round trip, in CI** (`src/lib/__dbtests__/backup-round-trip.dbtest.ts`, 17 tests, in the migrations job):
+      - a spreadsheet (`deliveries.xls`) and an XML export (`goods-receipts.xml`) are read by the real readers and saved;
+      - a faded photo (`faded-receipt.jpg`) gets a typed record with a supplier, the supplier's other name, a product, a site, a figure and every kind of fact value;
+      - `backup.sh` backs them up and its drill finds nothing wrong;
+      - a restored copy holds every row exactly as written, in all nine tables;
+      - `backup-documents.sh`, against a stand-in for both buckets, gives each file back byte for byte after decryption;
+      - with one fact's value changed in the restore, the drill fails and names that fact. Against the old drill, that case passed.
 - [ ] **5.8 Public site** (M). Home, How it works and pricing. No CBAM page while it is off.
   - Done when: each claim has a passing test behind it.
 - [ ] **5.9 Final acceptance** (M). The held-out real set, then a new SME with its own mixed folder in production.

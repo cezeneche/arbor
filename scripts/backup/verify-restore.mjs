@@ -12,7 +12,14 @@
 
 import pg from 'pg'
 import { databaseConnection } from '../../src/lib/db-tls.ts'
-import { chainProblems, countProblems, recordHashProblems, tailProblems } from './restore-checks.mjs'
+import {
+  certifiedTables,
+  chainProblems,
+  contentProblems,
+  countProblems,
+  recordHashProblems,
+  tailProblems,
+} from './restore-checks.mjs'
 
 const { RESTORED_URL, SOURCE_URL, SCHEMAS = 'public', KIND = 'arbor' } = process.env
 if (!RESTORED_URL || !SOURCE_URL) {
@@ -26,7 +33,38 @@ const schemas = SCHEMAS.split(',')
 async function connect(url) {
   const client = new pg.Client(databaseConnection(url))
   await client.connect()
+  // Rows are compared as text, so both sides must print values the same way.
+  await client.query(
+    "SET TIME ZONE 'UTC'; SET DateStyle = 'ISO, MDY'; SET IntervalStyle = 'postgres'; SET extra_float_digits = 1",
+  )
   return client
+}
+
+/** Each row's id and a digest of its certified columns, as {id, h}. */
+const digest = cols => `md5(ROW(${cols.map(c => quote(c)).join(', ')})::text)`
+
+/**
+ * Every certified row in the restore, against production's row with the same
+ * id. Production is asked only for the ids the restore holds, in batches.
+ */
+async function certifiedProblems(restored, source) {
+  const problems = []
+  let compared = 0
+  for (const [kind, { table, certified }] of Object.entries(certifiedTables())) {
+    const { rows } = await restored.query(`SELECT id, ${digest(certified)} AS h FROM ${quote(table)}`)
+    const production = []
+    for (let i = 0; i < rows.length; i += 5000) {
+      const ids = rows.slice(i, i + 5000).map(r => r.id)
+      const found = await source.query(
+        `SELECT id, ${digest(certified)} AS h FROM ${quote(table)} WHERE id = ANY($1::text[])`,
+        [ids],
+      )
+      production.push(...found.rows)
+    }
+    problems.push(...contentProblems(kind, rows, production))
+    compared += rows.length
+  }
+  return { problems, compared }
 }
 
 const quote = name => `"${name.replace(/"/g, '""')}"`
@@ -90,6 +128,12 @@ try {
     problems.push(...recordHashProblems(products, entries, 'product'))
     const { rows: sites } = await restored.query(`SELECT id, "auditHash" FROM "Site"`)
     problems.push(...recordHashProblems(sites, entries, 'site'))
+
+    // Counting rows and linking chains cannot see a value that came back
+    // wrong; this reads every certified row against production (refocus 5.7).
+    const certified = await certifiedProblems(restored, source)
+    problems.push(...certified.problems)
+    summary.certifiedRowsCompared = certified.compared
 
     const { rows: tails } = await restored.query(
       `SELECT DISTINCT ON ("entityId") "entityId", sequence, hash FROM "AuditEntry"

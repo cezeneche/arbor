@@ -119,3 +119,67 @@ describe('countProblems', () => {
     ])
   })
 })
+
+// Refocus 5.7: counting rows and linking chains cannot see a value that came
+// back wrong. Certified rows never change after they are written (only their
+// bookkeeping does: isActive, supersededById), so each one restored must read
+// exactly as production's row with the same id.
+describe('contentProblems', () => {
+  const row = (id: string, h: string) => ({ id, h })
+
+  it('accepts certified rows that read exactly as production', () => {
+    expect(
+      check('contentProblems', 'fact', [row('f1', 'a'), row('f2', 'b')], [row('f2', 'b'), row('f1', 'a')]),
+    ).toEqual([])
+  })
+
+  it('names a row whose certified content differs from production', () => {
+    expect(
+      check('contentProblems', 'fact', [row('f1', 'a'), row('f2', 'x')], [row('f1', 'a'), row('f2', 'b')]),
+    ).toEqual(['fact f2: restored differently from production'])
+  })
+
+  it('names a restored row production does not have', () => {
+    expect(check('contentProblems', 'event', [row('e9', 'a')], [])).toEqual([
+      'event e9: restored, but not in production',
+    ])
+  })
+
+  it('ignores rows production wrote after the dump', () => {
+    expect(check('contentProblems', 'party', [row('p1', 'a')], [row('p1', 'a'), row('p2', 'b')])).toEqual([])
+  })
+})
+
+// The drill compares only certified columns. Every column of these tables must
+// be either certified or named as bookkeeping, so a column added later is
+// either compared or deliberately left out, never missed.
+describe('the certified columns the drill compares', () => {
+  const { readFileSync } = jest.requireActual<typeof import('node:fs')>('node:fs')
+  const schema = readFileSync(`${process.cwd()}/prisma/schema.prisma`, 'utf8')
+  const models = new Set([...schema.matchAll(/^model (\w+) \{/gm)].map(m => m[1]))
+  const columnsOf = (model: string) => {
+    const body = schema.match(new RegExp(`^model ${model} \\{([\\s\\S]*?)^\\}`, 'm'))?.[1] ?? ''
+    return body
+      .split('\n')
+      .map(l => l.trim().match(/^(\w+)\s+(\w+)/))
+      .filter((m): m is RegExpMatchArray => m !== null && !models.has(m[2]))
+      .map(m => m[1])
+      .sort()
+  }
+  const listed =
+    check<Record<string, { table: string; certified: string[]; bookkeeping: string[] }>>('certifiedTables')
+
+  it('covers the audit chain, the figures and every typed record', () => {
+    expect(Object.keys(listed).sort()).toEqual(
+      ['alias', 'entry', 'event', 'fact', 'party', 'product', 'record', 'site'].sort(),
+    )
+  })
+
+  it.each(['entry', 'record', 'event', 'fact', 'party', 'alias', 'product', 'site'])(
+    '%s: every column is certified or bookkeeping',
+    kind => {
+      const { table, certified, bookkeeping } = listed[kind]
+      expect([...certified, ...bookkeeping].sort()).toEqual(columnsOf(table))
+    },
+  )
+})

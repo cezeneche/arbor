@@ -97,8 +97,21 @@ jobs:
       - name: Every table has row-level security
         run: node scripts/ci/check-row-level-security.mjs
 
+      # For the backup round trip (refocus 5.7): pg_dump matching the server, age,
+      # and moto as the stand-in for both buckets. The AWS CLI is on the runner.
+      - name: Install the backup tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -yq postgresql-client-17 age
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+          python3 -m pip install --user --quiet 'moto[server]==5.1.*'
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
       # Writes that only a real transaction can prove: a failure at any step
       # leaves nothing behind, and old and new chain entries verify together.
+      # Also the backup round trip: what Layer 2 wrote comes back intact.
       - name: Writes against the database
         run: npx jest -c jest.db.config.ts
 
