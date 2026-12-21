@@ -996,6 +996,12 @@ Each item is its own pull request. First search for every import, route caller, 
   - legacy formats;
   - the "is it yours?" answer.
   - Done when: code, spec and tests agree rule by rule.
+  - Draft written 21 Dec 2026; **the box stays open until the owner approves it.** `docs/admissibility-spec.md` v1.1 DRAFT:
+    - **Part A** is v1.0's tables, plus what the code already applies: four types v1.0 lacked (audit report, ESG report, land use certificate, supplier questionnaire), the fields behind two v1.0 rules, and three optional scope totals.
+    - **Part B** has the five new rules: B1 spreadsheets and exports always Declared (O4); B2 pictures and unreadable values; B3 typed facts; B4 legacy formats and text documents; B5 "is it yours?" (yes saves, as Declared, with the answer on the chain; no saves nothing).
+    - `src/lib/__tests__/admissibility-spec.test.ts` (32 tests) holds Part A to `field-definitions.ts` field by field, and checks that each Part B rule names code and tests that exist. It failed when one field's admissibility was changed in the spec.
+    - Nothing in the code changed to make the draft agree; the diff found only additions the code had made.
+    - **Owner:** approve Part A's additions and each Part B rule, or say what to change. Then the version drops "DRAFT" and the memory copy becomes a pointer.
 - [x] **5.5 CLAUDE.md, README, API docs and memory** (S).
   - Done when: a fresh session works from them without being corrected.
   - Evidence (21 Dec 2026):
