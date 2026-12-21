@@ -197,6 +197,11 @@ jobs:
       - name: At or above the floor
         run: node scripts/ci/messy-floor.mjs ci-summary.json
 
+      # Refocus 5.1: the supported-formats list is what the proofs show. A kind
+      # whose proof is removed or fails must leave the list in the same change.
+      - name: The formats list matches the proofs
+        run: node scripts/formats/prove.mjs --check
+
   brain:
     runs-on: ubuntu-latest
     steps:

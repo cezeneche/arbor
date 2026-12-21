@@ -1,0 +1,23 @@
+{
+  "exportedBy": "ERP",
+  "receipts": [
+    {
+      "id": "GR-2026-0412",
+      "deliveryNote": "DN-1101",
+      "deliveryDate": "2026-04-14",
+      "supplier": "Borusan Mannesmann",
+      "material": "Welded tube 48.3 x 3.2",
+      "quantity": 4120,
+      "unit": "kg"
+    },
+    {
+      "id": "GR-2026-0413",
+      "deliveryNote": "DN-1102",
+      "deliveryDate": "2026-04-15",
+      "supplier": "Icdas Celik & Co",
+      "material": "Rebar B500C",
+      "quantity": 18.64,
+      "unit": "t"
+    }
+  ]
+}
