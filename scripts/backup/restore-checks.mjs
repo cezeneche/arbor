@@ -70,3 +70,148 @@ export function countProblems(restored, source) {
   }
   return problems
 }
+
+/**
+ * Each certified row restored reads exactly as production's row with the same
+ * id. Rows are {id, h}, h a digest of the row's certified columns. Certified
+ * content never changes after it is written, so any difference is a restore
+ * that came back wrong. Rows production wrote after the dump are not in the
+ * restore and are not looked for.
+ */
+export function contentProblems(kind, restored, source) {
+  const production = new Map(source.map(s => [s.id, s.h]))
+  const problems = []
+  for (const r of restored) {
+    const h = production.get(r.id)
+    if (h === undefined) problems.push(`${kind} ${r.id}: restored, but not in production`)
+    else if (h !== r.h) problems.push(`${kind} ${r.id}: restored differently from production`)
+  }
+  return problems
+}
+
+/**
+ * The tables whose rows are certified, keyed by the word problems name them by.
+ * `certified` columns never change once written; `bookkeeping` ones may
+ * (a row leaving the active set, a correction pointing at its successor, the
+ * calibrated confidence). The drill compares only the certified columns.
+ */
+export function certifiedTables() {
+  return {
+    entry: {
+      table: 'AuditEntry',
+      certified: [
+        'id',
+        'entityId',
+        'recordId',
+        'eventType',
+        'payload',
+        'hash',
+        'previousHash',
+        'sequence',
+        'createdAt',
+      ],
+      bookkeeping: [],
+    },
+    record: {
+      table: 'DataRecord',
+      certified: [
+        'id',
+        'entityId',
+        'documentId',
+        'eventId',
+        'domain',
+        'fieldName',
+        'value',
+        'unit',
+        'originalValue',
+        'originalUnit',
+        'periodStart',
+        'periodEnd',
+        'sourceText',
+        'confidenceScore',
+        'trustTier',
+        'extractionMethod',
+        'submittedAt',
+        'submittedById',
+        'staleAfterDate',
+        'auditHash',
+      ],
+      bookkeeping: ['confidencePosterior', 'supersededById', 'isActive'],
+    },
+    event: {
+      table: 'Event',
+      certified: [
+        'id',
+        'entityId',
+        'documentId',
+        'lineIndex',
+        'kind',
+        'identity',
+        'periodStart',
+        'periodEnd',
+        'partyId',
+        'productId',
+        'siteId',
+        'sourceRef',
+        'submittedAt',
+        'submittedById',
+        'auditHash',
+      ],
+      bookkeeping: ['supersededById', 'isActive'],
+    },
+    fact: {
+      table: 'Fact',
+      certified: [
+        'id',
+        'entityId',
+        'documentId',
+        'eventId',
+        'name',
+        'valueType',
+        'valueText',
+        'valueDate',
+        'valueAmount',
+        'currency',
+        'valueBoolean',
+        'sourceText',
+        'sourceRef',
+        'confidenceScore',
+        'trustTier',
+        'extractionMethod',
+        'submittedAt',
+        'submittedById',
+        'auditHash',
+      ],
+      bookkeeping: ['supersededById', 'isActive'],
+    },
+    party: {
+      table: 'Party',
+      certified: ['id', 'ownerEntityId', 'name', 'identifiers', 'createdAt', 'auditHash'],
+      bookkeeping: ['isActive'],
+    },
+    alias: {
+      table: 'Alias',
+      certified: [
+        'id',
+        'ownerEntityId',
+        'kind',
+        'targetId',
+        'text',
+        'confirmedById',
+        'confirmedAt',
+        'auditHash',
+      ],
+      bookkeeping: ['isActive'],
+    },
+    product: {
+      table: 'Product',
+      certified: ['id', 'ownerEntityId', 'name', 'code', 'createdAt', 'auditHash'],
+      bookkeeping: ['isActive'],
+    },
+    site: {
+      table: 'Site',
+      certified: ['id', 'ownerEntityId', 'name', 'meterRefs', 'createdAt', 'auditHash'],
+      bookkeeping: ['isActive'],
+    },
+  }
+}
