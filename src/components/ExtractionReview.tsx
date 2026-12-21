@@ -459,7 +459,7 @@ export function ExtractionReview({
       }
       // Figures were withdrawn, so send the user where they can see they are
       // gone. A document that never became records has nothing to show there.
-      router.push(data.withdrawn > 0 ? '/records' : '/upload')
+      router.push(data.withdrawn > 0 ? '/records' : '/inbox')
     } catch {
       setError('Could not delete this document. Check your connection.')
       setDeleting(false)

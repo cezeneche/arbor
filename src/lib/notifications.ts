@@ -182,7 +182,7 @@ function notificationSubject(
     case 'DATA_REQUEST_RESPONDED':
       return `Supplier responded to your data request`
     case 'EXTRACTION_COMPLETE':
-      return `Extraction complete — ${(payload as NotificationPayloads['EXTRACTION_COMPLETE']).documentType}`
+      return 'Your document has been read'
     case 'FLAG_RAISED':
       return `Validation flag raised on your data`
     case 'TIER_UPGRADED':
@@ -242,14 +242,15 @@ function notificationHtml(
   switch (type) {
     case 'DATA_REQUEST_RECEIVED': {
       const p = payload as NotificationPayloads['DATA_REQUEST_RECEIVED']
-      return `<p>Data request from <strong>${escapeHtml(p.buyerName)}</strong>.<br>Domain: ${escapeHtml(p.domain)} | Period: ${escapeHtml(p.periodStart)} – ${escapeHtml(p.periodEnd)}<br><a href="${appUrl}/upload">Log in to view and respond to this request</a></p>`
+      return `<p>Data request from <strong>${escapeHtml(p.buyerName)}</strong>.<br>Domain: ${escapeHtml(p.domain)} | Period: ${escapeHtml(p.periodStart)} – ${escapeHtml(p.periodEnd)}<br><a href="${appUrl}/inbox">Log in to view and respond to this request</a></p>`
     }
     case 'DATA_REQUEST_RESPONDED': {
       return `<p>Your supplier has responded to the data request.<br><a href="${appUrl}/supply-chain">View supply chain data</a></p>`
     }
     case 'EXTRACTION_COMPLETE': {
       const p = payload as NotificationPayloads['EXTRACTION_COMPLETE']
-      return `<p>Extraction complete for <strong>${escapeHtml(p.documentType)}</strong>.<br>Trust tier: <strong>${escapeHtml(p.tier)}</strong> | Flags: ${escapeHtml(p.flagCount)} (${escapeHtml(p.criticalCount)} critical)<br><a href="${appUrl}/upload/${escapeHtml(p.documentId)}/review">Review extracted data</a></p>`
+      // Plain words (refocus 4H.7): what happened and what to do, nothing more.
+      return `<p>Your document has been read.${p.flagCount ? ` ${escapeHtml(p.flagCount)} thing${p.flagCount === 1 ? '' : 's'} to check.` : ''}<br><a href="${appUrl}/upload/${escapeHtml(p.documentId)}/review">Check it and save it</a></p>`
     }
     case 'TIER_UPGRADED':
       return `<p>A data record has been upgraded to <strong>Verified</strong>.<br><a href="${appUrl}/records">View records</a></p>`
@@ -257,11 +258,11 @@ function notificationHtml(
       return `<p>A validation flag has been raised on your data.<br><a href="${appUrl}/records">Review records</a></p>`
     case 'CERTIFICATE_EXPIRING': {
       const p = payload as NotificationPayloads['CERTIFICATE_EXPIRING']
-      return `<p>${escapeHtml(p.soonest)}. Upload a renewal to keep ${p.count > 1 ? 'these records' : 'this record'} Verified.<br><a href="${appUrl}/dashboard">View what needs attention</a></p>`
+      return `<p>${escapeHtml(p.soonest)}. Upload a renewal to keep ${p.count > 1 ? 'these records' : 'this record'} Verified.<br><a href="${appUrl}/inbox">View what needs attention</a></p>`
     }
     case 'CERTIFICATE_EXPIRED': {
       const p = payload as NotificationPayloads['CERTIFICATE_EXPIRED']
-      return `<p>${escapeHtml(p.detail)} Upload a renewal to restore Verified status.<br><a href="${appUrl}/dashboard">View what needs attention</a></p>`
+      return `<p>${escapeHtml(p.detail)} Upload a renewal to restore Verified status.<br><a href="${appUrl}/inbox">View what needs attention</a></p>`
     }
     case 'RECORD_SUPERSEDED': {
       const p = payload as NotificationPayloads['RECORD_SUPERSEDED']
@@ -312,7 +313,7 @@ function notificationHtml(
       const kept = p.accepted
         ? `${escapeHtml(p.accepted)} file${p.accepted === 1 ? ' was' : 's were'} taken in and ${p.accepted === 1 ? 'is' : 'are'} being read. `
         : ''
-      return `<p>An email${from}${about} reached your upload address. ${kept}These were not taken in:</p><ul>${items}</ul><p>Nothing was sent back to the sender.<br><a href="${appUrl}/upload">Upload them yourself</a></p>`
+      return `<p>An email${from}${about} reached your upload address. ${kept}These were not taken in:</p><ul>${items}</ul><p>Nothing was sent back to the sender.<br><a href="${appUrl}/inbox">Upload them yourself</a></p>`
     }
     default:
       return `<p><a href="${appUrl}">Log in to arbor</a></p>`

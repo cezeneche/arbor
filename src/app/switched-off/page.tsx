@@ -54,7 +54,7 @@ export default function SwitchedOff() {
           switched off for now. Nothing in it has been deleted.
         </p>
         <Link
-          href="/dashboard"
+          href="/inbox"
           style={{
             display: 'inline-block',
             padding: '10px 20px',

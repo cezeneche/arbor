@@ -2,10 +2,9 @@ import { parkedFor } from '@/lib/switches'
 import { cbamSwitchedOn } from '@/lib/nucleos/cbam-relevance'
 import 'server-only'
 import { prisma } from '@/lib/prisma'
-import { DOMAIN_BY_DOCUMENT_TYPE, type DataDomain } from '@/lib/constants'
+import { DOMAIN_BY_DOCUMENT_TYPE } from '@/lib/constants'
 import { DOMAIN_LABELS } from '@/lib/domain-labels'
-import { fieldLabel } from './field-label'
-import { buildDashboard, dashboardDate, recordHref, requestHref } from './dashboard'
+import { buildDashboard } from './dashboard'
 
 export async function loadDashboard(entityId: string, userId: string, now: Date) {
   // Requests are parked with the buyer network (refocus 2.5): Home reads none,
@@ -229,105 +228,4 @@ export async function loadDashboard(entityId: string, userId: string, now: Date)
     unfinishedCases: handoffs.filter(h => h.status !== 'CREATED').length,
     showCbam: cbamOn && (entity.cbamEnabled || handoffs.length > 0),
   }
-}
-
-export interface DashboardSearchResult {
-  id: string
-  title: string
-  detail: string
-  href: string
-  kind: string
-}
-
-export async function searchDashboard(entityId: string, raw: string): Promise<DashboardSearchResult[]> {
-  const networkOn = parkedFor('/requests') === null
-  const noneWhileParked = networkOn ? undefined : { in: [] as string[] }
-  const query = raw.trim().slice(0, 120)
-  if (!query) return []
-  const matchingDomains = Object.entries(DOMAIN_LABELS)
-    .filter(([key, label]) => `${key} ${label}`.toLowerCase().includes(query.toLowerCase()))
-    .map(([key]) => key as DataDomain)
-  const [records, documents, requests] = await Promise.all([
-    prisma.dataRecord.findMany({
-      where: {
-        entityId,
-        isActive: true,
-        OR: [
-          { fieldName: { contains: query.replace(/\s+/g, '_'), mode: 'insensitive' } },
-          { document: { fileName: { contains: query, mode: 'insensitive' } } },
-          ...(matchingDomains.length ? [{ domain: { in: matchingDomains } }] : []),
-        ],
-      },
-      select: {
-        id: true,
-        fieldName: true,
-        domain: true,
-        periodStart: true,
-        periodEnd: true,
-        trustTier: true,
-      },
-      orderBy: { submittedAt: 'desc' },
-      take: 12,
-    }),
-    prisma.document.findMany({
-      where: { entityId, status: { not: 'WITHDRAWN' }, fileName: { contains: query, mode: 'insensitive' } },
-      select: { id: true, fileName: true, status: true },
-      orderBy: { submittedAt: 'desc' },
-      take: 12,
-    }),
-    prisma.dataRequest.findMany({
-      where: {
-        id: noneWhileParked,
-        AND: [
-          { OR: [{ buyerEntityId: entityId }, { supplierEntityId: entityId }] },
-          {
-            OR: [
-              { buyerEntity: { legalName: { contains: query, mode: 'insensitive' } } },
-              { supplierEntity: { legalName: { contains: query, mode: 'insensitive' } } },
-              ...(matchingDomains.length ? [{ domain: { in: matchingDomains } }] : []),
-            ],
-          },
-        ],
-      },
-      select: {
-        id: true,
-        buyerEntityId: true,
-        buyerEntity: { select: { legalName: true } },
-        supplierEntity: { select: { legalName: true } },
-        domain: true,
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 12,
-    }),
-  ])
-  return [
-    ...records.map(r => ({
-      id: `record-${r.id}`,
-      title: fieldLabel(r.fieldName, r.domain),
-      kind: 'Stored record',
-      detail: `${dashboardDate(r.periodStart)} – ${dashboardDate(r.periodEnd)} · ${{ A: 'Verified', B: 'Declared', C: 'Estimated' }[r.trustTier]}`,
-      href: recordHref(r.id),
-    })),
-    ...documents.map(d => ({
-      id: `document-${d.id}`,
-      title: d.fileName,
-      kind: 'Document',
-      detail: {
-        PENDING: 'Waiting to be read',
-        EXTRACTING: 'Being read',
-        REVIEW_REQUIRED: 'Needs review',
-        ACCEPTED: 'Accepted',
-        REJECTED: 'Needs attention',
-        WITHDRAWN: 'Withdrawn',
-      }[d.status],
-      href: `/upload/${encodeURIComponent(d.id)}/review`,
-    })),
-    ...requests.map(r => ({
-      id: `request-${r.id}`,
-      title: r.buyerEntityId === entityId ? r.supplierEntity.legalName : r.buyerEntity.legalName,
-      kind: r.buyerEntityId === entityId ? 'Sent request' : 'Incoming request',
-      detail: DOMAIN_LABELS[r.domain],
-      href: requestHref(r.id),
-    })),
-  ]
 }

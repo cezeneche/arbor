@@ -82,7 +82,7 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
 - [x] **O5. Review the record design** (4C.1) before any table is created. The approach is decided (D4). The detailed design is the hardest thing to undo.
   - Approved 9 Dec 2026 by the owner, as written in `docs/design/typed-records.md` (PR #285): all six points under "What the owner is asked to approve".
 - [ ] **O6. Email domain.** Choose and own it, and set up inbound email. Needed by 4E.12. (Also `docs/marketing/todo.md` D2 and O-F1.)
-- [ ] **O7. Menu preview.** Approve a clickable preview (4H) before it ships.
+- [x] **O7. Menu preview.** Approve a clickable preview (4H) before it ships. Approved 21 December 2026: the owner said to build the rest of 4H.
   - Ready to try (14 Dec 2026). Sign in as an operator, open Settings, and press "Try the new workspace". It changes only your own menu: Inbox, Review, Data, Export and Settings. Inbox (4H.1) and Export (4H.4) are new; Data opens Records until 4H.3 builds it. Press "Go back to the current menu" to leave. Nobody else sees a change.
 - [ ] **O8. One real run:** upload a PDF over 4.5 MB on a preview. Open since O-F7. Needed by 4B.2.
 - [ ] **O9. Pause the Nucleos production deployment** on Vercel, after 2.3 is live. Keep its database and its backup.
@@ -870,9 +870,9 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Every role** sees the same screen.
     - **Tests:** each kind is found and linked, and only the organisation's own data is searched.
     - **Still to show:** that people find these without help is for 4H.9. It is reached from the preview menu until 4H.6 ships the menu.
-- [ ] **4H.4 Export** (M, after 4G.1–4G.3). Downloads, share links, who has access, revoke, API keys and webhooks.
+- [x] **4H.4 Export** (M, after 4G.1–4G.3). Downloads, share links, who has access, revoke, API keys and webhooks.
   - Done when: every current sharing and download action is reachable in two steps, and the old Export page is gone.
-  - Built (16 Dec 2026, #327): the Export hub puts every download, share link, access and revoke, API key and webhook action two steps from the menu, and buyers keep their supplier export. A test checks every action is there. Still open: the old Export page goes when 4H.6 ships the new menu, after O7.
+  - Built (16 Dec 2026, #327): the Export hub puts every download, share link, access and revoke, API key and webhook action two steps from the menu, and buyers keep their supplier export. A test checks every action is there. Done 21 Dec 2026 with 4H.6: `/export` is the hub for every role, and the buyer-only export page is gone into it (buyers keep their supplier export below the hub).
 - [x] **4H.5 One operational home** (M, after 4H.1). Imports, failures, review needed, completed datasets and exports. Retire the organisation and personal dashboards and their readiness measures. **Keep** tasks, deadlines and notifications.
   - Done when: nobody loses a task, deadline or notification.
   - Evidence (16 Dec 2026):
@@ -885,12 +885,24 @@ Each item is its own pull request. First search for every import, route caller, 
       - the data saved, by area, with its trust labels, and the share links open.
     - **Tests:** every kind of task the dashboards showed (review, request, quality, upload, email, CBAM) is shown with its owner, deadline and link, and so is the work nobody has taken.
     - **Readiness measures are not carried over.** The old dashboards retire when 4H.6 redirects `/dashboard` here, once the owner approves the preview (O7).
-- [ ] **4H.6 Menu and old addresses** (M, after 4H.1–4H.5).
+- [x] **4H.6 Menu and old addresses** (M, after 4H.1–4H.5).
   - **Menu, the same for every role:** Inbox, Review, Data, Export, Settings. Operators keep Enquiries and Matches.
   - **Redirect every old page and keep its filters:** `/dashboard`, `/upload`, `/upload/[id]/review`, `/documents`, `/review`, `/records`, `/requests`, `/inbound-requests`, `/questionnaires`, `/shares`, `/access`, `/export`, `/supply-chain`, `/cbam`.
   - **Parked pages** say plainly that they are switched off.
   - **Also update:** emails, notifications, back links, the sign-in landing page and tests.
   - Done when: every link in every past email still arrives somewhere right.
+  - Evidence (21 Dec 2026):
+    - **One menu for every role:** Inbox, Review, Data, Export, Settings. Operators keep Enquiries and Matches. CBAM shows before Settings only while it is switched on and in use. The preview switch and its cookie are gone.
+    - **Moved addresses keep what they showed** (`newAddressFor`, `src/lib/workspace/workspace.ts`):
+      - `/dashboard` goes to the Inbox, or to Data when it carried a search;
+      - `/upload` goes to the Inbox, keeping the chosen kind and the history's page;
+      - `/documents` goes to the Inbox's history.
+    - **Kept pages, inside the new sections:** `/review`, `/upload/[id]/review` and the source view (Review); `/records` and `/definitions` (Data); `/shares`, `/access` and the API key and webhook settings (Export). The menu lights the right section for each, and back links lead to it.
+    - **Parked pages** (requests, questionnaires, supply chain, CBAM) open "This part of Arbor is switched off".
+    - **The Inbox took everything the Uploads page showed:** the form with a chosen kind, the read-only note, the formats, the email address, the buyer note and the full document history.
+    - **The old dashboards retired** (`components/overview/Dashboard*`). Their tasks and deadlines live on the Inbox (4H.5).
+    - **Also updated:** sign-in, two-factor, SSO, email verification, security set-up and wrong-role redirects land on the Inbox. Emails link to the Inbox. Internal links and back links point at the new sections. The "document read" email is in plain words.
+    - **Tests** (`old-addresses.test.ts`) read every link the email code sends, plus every link earlier emails sent (`/dashboard`, `/upload`, `/upload/…/review`, `/records`, `/review`, `/definitions`, `/supply-chain`, `/documents`), and check each lands on a page that exists, or on the switched-off notice. The menu, active-section and back-link tests are rewritten for the new menu.
 - [x] **4H.7 Plain words first** (S, after 4H.1). "Check this date", "You typed this in", "Could not be read". Confidence and audit detail on request for suppliers; full detail stays for buyers.
   - Done when: `plain-copy.test.ts` covers the new screens, and trust labels are still visible everywhere.
   - Evidence (16 Dec 2026):

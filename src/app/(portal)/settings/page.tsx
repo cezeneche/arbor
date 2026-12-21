@@ -15,9 +15,6 @@ import { logsAndAccessLinks } from '@/lib/settings-links'
 import { parkedFor } from '@/lib/switches'
 import { cbamSwitchedOn } from '@/lib/nucleos/cbam-relevance'
 import { OrganisationIdCard } from '@/components/OrganisationIdCard'
-import { cookies } from 'next/headers'
-import { WorkspacePreviewToggle } from './WorkspacePreviewToggle'
-import { WORKSPACE_COOKIE, workspaceOn } from '@/lib/workspace/workspace'
 
 export default async function SettingsPage() {
   const session = await requirePageSession()
@@ -31,7 +28,7 @@ export default async function SettingsPage() {
   const [user, entity] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
-      select: { name: true, email: true, role: true, twoFactorEnabled: true, isPlatformAdmin: true },
+      select: { name: true, email: true, role: true, twoFactorEnabled: true },
     }),
     prisma.entity.findUnique({
       where: { id: entityId },
@@ -53,7 +50,6 @@ export default async function SettingsPage() {
   })
 
   if (!user || !entity) redirect('/login')
-  const previewOn = workspaceOn((await cookies()).get(WORKSPACE_COOKIE)?.value)
 
   const divider = (
     <div style={{ height: '1px', backgroundColor: colours.border, margin: `${spacing[4]} 0` }} />
@@ -262,13 +258,6 @@ export default async function SettingsPage() {
                 </div>
               ))}
             </div>
-          </div>
-        )}
-
-        {user.isPlatformAdmin && (
-          <div style={{ ...sectionStyle, marginTop: spacing[4] }}>
-            <p style={{ ...textStyles.sectionTitle, margin: `0 0 ${spacing[1]}` }}>New workspace preview</p>
-            <WorkspacePreviewToggle on={previewOn} />
           </div>
         )}
       </div>

@@ -16,13 +16,31 @@ import { HomeTasks } from '@/components/HomeTasks'
 import { EmailNotices } from '@/components/EmailNotices'
 import { emailNoticesFor } from '@/lib/layer3/email-notices'
 import { loadDashboard } from '@/lib/layer3/dashboard-data'
+import { DocumentHistory } from '@/components/DocumentHistory'
+import { parsePage } from '@/lib/pagination'
+import { acceptedFormatsLine } from '@/lib/formats'
+import { uploadAddress } from '@/lib/email/config'
+import { parkedFor } from '@/lib/switches'
 
 const SHOWN = 50
 
-export default async function InboxPage() {
+export default async function InboxPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>
+}) {
   const session = await requirePageSession()
   const user = getSessionUser(session)
   const entityId = user.entityId as string
+  // What the old Uploads page took (refocus 4H.6): a chosen kind, and the history's page.
+  const sp = await searchParams
+  const entity = await prisma.entity.findUnique({
+    where: { id: entityId },
+    select: { uploadEmailToken: true, entityType: true },
+  })
+  // Null until INBOUND_EMAIL_DOMAIN is configured: never show an address that bounces.
+  const uploadEmail = uploadAddress(entity?.uploadEmailToken)
+  const isBuyer = entity?.entityType === 'BUYER'
 
   const documents = await prisma.document.findMany({
     where: { entityId },
@@ -82,19 +100,48 @@ export default async function InboxPage() {
         </p>
       </div>
 
-      {canAdd && (
-        <div
-          style={{
-            backgroundColor: colours.surface,
-            border: `1px solid ${colours.border}`,
-            borderRadius: '8px',
-            padding: spacing[4],
-            marginBottom: spacing[4],
-          }}
-        >
-          <UploadZone cbamOn={cbamSwitchedOn()} />
-        </div>
+      {/* Provenance guard: an ingested document becomes the uploader's own
+          record. While data requests are switched on, a buyer is pointed to
+          them for supplier data, so it keeps the supplier's name and label. */}
+      {isBuyer && parkedFor('/supply-chain') === null && (
+        <p style={{ ...textStyles.caption, margin: `0 0 ${spacing[2]}` }}>
+          Documents you add here are recorded as your organisation&apos;s own data. To obtain a
+          supplier&apos;s data under their name, with its Verified or Declared label,{' '}
+          <Link href="/supply-chain" style={{ color: colours.navy, textDecoration: 'none' }}>
+            send a data request
+          </Link>{' '}
+          instead.
+        </p>
       )}
+
+      <div
+        style={{
+          backgroundColor: colours.surface,
+          border: `1px solid ${colours.border}`,
+          borderRadius: '8px',
+          padding: spacing[4],
+          marginBottom: spacing[1],
+        }}
+      >
+        {canAdd ? (
+          <UploadZone initialType={sp.type ?? ''} cbamOn={cbamSwitchedOn()} />
+        ) : (
+          <p style={{ ...textStyles.caption, margin: 0 }}>
+            Your account can look but not add. The files your organisation added are below.
+          </p>
+        )}
+      </div>
+      <p style={{ ...textStyles.caption, margin: `0 0 ${spacing[4]}` }}>
+        Accepted: {acceptedFormatsLine()}. Up to 50 MB each. A spreadsheet or export is saved as Declared: it
+        is your own record. Only your organisation, and those you give access to, can see your files.
+        {uploadEmail && (
+          <>
+            {' '}
+            Or email them as attachments to{' '}
+            <code style={{ color: colours.textSecondary }}>{uploadEmail}</code>.
+          </>
+        )}
+      </p>
 
       <EmailNotices notices={notices} />
       <HomeTasks tasks={home?.tasks ?? []} unassigned={unassigned} now={now.toISOString()} />
@@ -154,15 +201,14 @@ export default async function InboxPage() {
           </ul>
         </section>
       )}
-      {documents.length === SHOWN && (
-        <p style={{ ...textStyles.caption, marginTop: spacing[2] }}>
-          The latest {SHOWN} files are shown. Older ones are in{' '}
-          <Link href="/upload" style={{ color: colours.navy, textDecoration: 'none' }}>
-            your document history
-          </Link>
-          .
-        </p>
-      )}
+      {/* Every file, page by page: the history the Uploads page held (4H.6). */}
+      <div style={{ marginTop: spacing[4] }}>
+        <DocumentHistory
+          entityId={entityId}
+          page={parsePage(sp.page)}
+          open={sp.documents === 'open' || parsePage(sp.page) > 1}
+        />
+      </div>
     </div>
   )
 }

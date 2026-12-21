@@ -18,9 +18,12 @@ describe('parentOf', () => {
     }
   }
 
-  it('sends a settings sub-page back to Settings', () => {
-    expect(parentOf('/settings/webhooks')).toEqual({ href: '/settings', label: 'Settings' })
-    expect(parentOf('/settings/api-keys')).toEqual({ href: '/settings', label: 'Settings' })
+  it('sends a settings sub-page back to Settings, and the ways data leaves back to Export (4H.6)', () => {
+    expect(parentOf('/settings/sso')).toEqual({ href: '/settings', label: 'Settings' })
+    expect(parentOf('/settings/webhooks')).toEqual({ href: '/export', label: 'Export' })
+    expect(parentOf('/settings/api-keys')).toEqual({ href: '/export', label: 'Export' })
+    expect(parentOf('/shares')).toEqual({ href: '/export', label: 'Export' })
+    expect(parentOf('/access')).toEqual({ href: '/export', label: 'Export' })
   })
 
   it(
@@ -28,7 +31,6 @@ describe('parentOf', () => {
     withNetworkOn(() => {
       expect(parentOf('/questionnaires')?.href).toBe('/requests')
       expect(parentOf('/inbound-requests')?.href).toBe('/requests')
-      expect(parentOf('/shares')?.href).toBe('/requests')
       expect(parentOf('/requests/data')?.href).toBe('/requests')
     }),
   )
@@ -44,8 +46,10 @@ describe('parentOf', () => {
     }),
   )
 
-  it('sends the wordings page back to Records', () => {
-    expect(parentOf('/definitions')).toEqual({ href: '/records', label: 'Records' })
+  it('sends the full table and the wordings back to Data (4H.6)', () => {
+    expect(parentOf('/definitions')).toEqual({ href: '/data', label: 'Data' })
+    expect(parentOf('/records')).toEqual({ href: '/data', label: 'Data' })
+    expect(parentOf('/upload/doc_1/source')?.href).toBe('/review')
   })
 
   it(
@@ -62,20 +66,10 @@ describe('parentOf', () => {
 
   it('sends reads-not-fills screens back to Settings, where they are linked from', () => {
     expect(parentOf('/activity')?.href).toBe('/settings')
-    expect(parentOf('/access')?.href).toBe('/settings')
   })
 
   it('returns null for a top-level nav destination', () => {
-    for (const href of [
-      '/dashboard',
-      '/upload',
-      '/review',
-      '/records',
-      '/requests',
-      '/settings',
-      '/export',
-      '/supply-chain',
-    ]) {
+    for (const href of ['/inbox', '/review', '/data', '/requests', '/settings', '/export', '/supply-chain']) {
       expect(parentOf(href)).toBeNull()
     }
   })
@@ -85,7 +79,7 @@ describe('parentOf', () => {
   })
 
   it('ignores a trailing slash', () => {
-    expect(parentOf('/definitions/')).toEqual({ href: '/records', label: 'Records' })
+    expect(parentOf('/definitions/')).toEqual({ href: '/data', label: 'Data' })
   })
 
   it('never points a sub-page at itself', () => {
@@ -110,7 +104,6 @@ describe('parentOf', () => {
   // Refocus 2.5: Requests is parked, so Sharing (now in the menu) has no back
   // link, and no page offers a way back into a parked feature.
   it('never offers a back link into a parked feature', () => {
-    expect(parentOf('/shares')).toBeNull()
     for (const path of [...Object.keys(PORTAL_PARENTS), '/questionnaires/cbam', '/supply-chain/s1/records']) {
       const parent = parentOf(path)
       if (parent) expect(parkedFor(parent.href, {})).toBeNull()

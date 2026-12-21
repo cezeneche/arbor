@@ -164,7 +164,7 @@ export function FlaggedRecords({ initial }: { initial: FlaggedRecordItem[] }) {
                     </button>
                   )}
                   <a
-                    href="/upload"
+                    href="/inbox"
                     style={{
                       fontSize: typography.sizes.sm,
                       fontWeight: typography.weights.light,

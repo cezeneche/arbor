@@ -1,10 +1,17 @@
+// Existing document links open the history on the Inbox (refocus 4H.6).
 import { redirect } from 'next/navigation'
-import { requirePageSession } from '@/lib/page-auth'
-import { parsePage } from '@/lib/pagination'
+import { newAddressFor } from '@/lib/workspace/workspace'
 
-// Existing document links open the history inside Uploads.
-export default async function DocumentsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
-  await requirePageSession()
-  const { page } = await searchParams
-  redirect(`/upload?documents=open&page=${parsePage(page)}`)
+export default async function DocumentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>
+}) {
+  const sp = await searchParams
+  redirect(
+    newAddressFor(
+      '/documents',
+      new URLSearchParams(Object.entries(sp).filter((e): e is [string, string] => typeof e[1] === 'string')),
+    )!,
+  )
 }

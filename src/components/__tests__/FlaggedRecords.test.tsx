@@ -40,7 +40,7 @@ it('shows the record, the problem, and the three ways to settle it', () => {
   expect(screen.getByText('Two documents disagree.')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Correct it' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Keep this value' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Upload a corrected document' })).toHaveAttribute('href', '/upload')
+  expect(screen.getByRole('link', { name: 'Upload a corrected document' })).toHaveAttribute('href', '/inbox')
 })
 
 it('offers no note for a flag that must be fixed', () => {

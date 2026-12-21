@@ -57,7 +57,7 @@ function SsoCompleteInner() {
   useEffect(() => {
     if (!token) return
     signIn('workos', { token, redirect: false }).then(res => {
-      if (res?.ok) router.push('/dashboard')
+      if (res?.ok) router.push('/inbox')
       else setFailed(true)
     })
   }, [token, router])

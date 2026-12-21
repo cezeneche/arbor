@@ -9,7 +9,7 @@ import { colours, typography, spacing } from '@/lib/design-system'
 export default async function VerifierLayout({ children }: { children: React.ReactNode }) {
   const session = await requirePageSession()
   const role = getSessionUser(session).role
-  if (role !== 'VERIFIER') redirect('/dashboard')
+  if (role !== 'VERIFIER') redirect('/inbox')
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: colours.background }}>

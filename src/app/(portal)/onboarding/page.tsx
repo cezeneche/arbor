@@ -137,7 +137,7 @@ export default async function OnboardingPage({
         </div>
 
         <Link
-          href="/upload"
+          href="/inbox"
           style={{
             display: 'block',
             padding: '14px 24px',
