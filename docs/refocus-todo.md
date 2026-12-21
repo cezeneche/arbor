@@ -1035,6 +1035,7 @@ Each item is its own pull request. First search for every import, route caller, 
     - **For the owner, nothing false on the page:**
       - **Estimated:** nothing produces Estimated records while CBAM is off (the typed writer refuses them). The site defines the label, which stays true as a definition, but no record carries it today.
       - **"Access for several people"** (the planned Medium plan): today a second person joins an organisation only through single sign-on; there is no invite-a-colleague screen.
+      - **"Answering a customer's request is always free"** (Pricing): data requests and their answer form are parked (2.5), so today a supplier answers by sharing records (a share link or an access grant). The register backs the claim with that: no share or grant route touches a plan limit. If requests stay parked, the owner may prefer the page to say "sharing records with a customer".
 - [ ] **5.9 Final acceptance** (M). The held-out real set, then a new SME with its own mixed folder in production.
   - Done when every line is true:
     - the 1.7 targets are met;

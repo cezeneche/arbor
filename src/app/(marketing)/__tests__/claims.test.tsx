@@ -184,14 +184,17 @@ describe('claims proved here', () => {
     expect(readingCopy(true).upload).toContain('up to 50 MB')
   })
 
-  it('answering a request is never capped', () => {
-    for (const route of [
-      'src/app/api/submit/[token]/route.ts',
-      'src/app/api/supplier-form/[token]/route.ts',
-    ]) {
-      const src = read(route)
-      expect(src).not.toMatch(/plan-guard|plan-limits|assertRecordCapacity|assertUploadAllowed/)
-    }
+  it('answering a customer, by sharing records, is never capped', () => {
+    // Data requests and their answer form are parked (refocus 2.5, the
+    // buyer-network switch), so today a supplier answers a customer by sharing
+    // records: a share link or an access grant. Neither touches a plan limit.
+    const routes = [
+      ...filesUnder('src/app/api/shares', f => f.endsWith('route.ts')),
+      ...filesUnder('src/app/api/grants', f => f.endsWith('route.ts')),
+    ]
+    expect(routes.length).toBeGreaterThan(0)
+    for (const route of routes)
+      expect(read(route)).not.toMatch(/plan-guard|plan-limits|assertRecordCapacity|assertUploadAllowed/)
   })
 
   it('an electricity bill gives one figure, a gas bill can give two', () => {

@@ -350,13 +350,13 @@ export const CLAIMS: Claim[] = [
         file: 'src/app/(marketing)/pricing/__tests__/page.test.tsx',
         test: 'says answering a customer’s request is always free',
       },
-      { file: THIS, test: 'answering a request is never capped' },
+      { file: THIS, test: 'answering a customer, by sharing records, is never capped' },
     ],
   },
   {
     pages: ['pricing'],
     says: 'Answer any number of customer requests, for as long as you like.',
-    backedBy: [{ file: THIS, test: 'answering a request is never capped' }],
+    backedBy: [{ file: THIS, test: 'answering a customer, by sharing records, is never capped' }],
   },
   {
     pages: ['pricing'],
