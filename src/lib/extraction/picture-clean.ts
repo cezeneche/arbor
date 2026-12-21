@@ -40,8 +40,31 @@ export interface Pixels {
   data: Uint8Array
 }
 
+/**
+ * The size a picture declares, read before it is decoded (refocus 5.6), or
+ * null when it cannot be told without decoding (JPEG, checked by its decoder).
+ * A small file can declare an enormous picture: decoding it first would try to
+ * take gigabytes of memory.
+ */
+function declaredPixels(bytes: Uint8Array, kind: PictureKind): number | null {
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  if (kind === 'png') {
+    if (bytes.length < 24 || String.fromCharCode(...bytes.subarray(12, 16)) !== 'IHDR') return Infinity
+    return v.getUint32(16) * v.getUint32(20)
+  }
+  if (kind === 'tiff') {
+    const ifd = UTIF.decode(bytes)[0] as { t256?: number[]; t257?: number[] } | undefined
+    const w = ifd?.t256?.[0]
+    const h = ifd?.t257?.[0]
+    return w && h ? w * h : Infinity
+  }
+  return null
+}
+
 export async function decodePicture(bytes: Uint8Array, kind: PictureKind): Promise<Pixels> {
   try {
+    const declared = declaredPixels(bytes, kind)
+    if (declared !== null && declared > MAX_PIXELS) throw new DamagedPicture()
     let out: Pixels
     if (kind === 'jpeg') {
       const d = jpeg.decode(bytes, {
@@ -59,7 +82,10 @@ export async function decodePicture(bytes: Uint8Array, kind: PictureKind): Promi
       UTIF.decodeImage(bytes, ifds[0])
       out = { width: ifds[0].width, height: ifds[0].height, data: UTIF.toRGBA8(ifds[0]) }
     } else {
-      const d = await heicDecode({ buffer: bytes })
+      // The size first, from libheif's list of images; decoded only if it fits.
+      const [image] = await heicDecode.all({ buffer: bytes })
+      if (!image || image.width * image.height > MAX_PIXELS) throw new DamagedPicture()
+      const d = await image.decode()
       out = {
         width: d.width,
         height: d.height,

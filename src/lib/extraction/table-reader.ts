@@ -59,7 +59,8 @@ const refuse = (refused: string): TableReading => ({ refused })
  * The unpacked size a zip-based workbook declares, from its central directory,
  * read before anything is unpacked. Null when there is no readable directory.
  */
-function declaredUnpackedSize(b: Uint8Array): number | null {
+/** What a zip says it unpacks to, from its directory, before it is unpacked. */
+export function declaredUnpackedSize(b: Uint8Array): number | null {
   const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
   for (let i = b.length - 22; i >= Math.max(0, b.length - 65_557); i--) {
     if (view.getUint32(i, true) !== 0x06054b50) continue

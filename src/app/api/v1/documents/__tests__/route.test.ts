@@ -64,3 +64,22 @@ it('registers as before when nothing is stored there yet, for the hourly fill to
   expect(res.status).toBe(201)
   expect(createDocumentWithinQuota.mock.calls[0][2]).toBeUndefined()
 })
+
+// Refocus 5.6: a path that climbs out of the organisation's folder is refused,
+// whatever it starts with.
+it.each([
+  'entity-1/../entity-2/bill.pdf',
+  'entity-1/./../entity-2/bill.pdf',
+  'entity-1//entity-2/bill.pdf',
+  'entity-1/%2e%2e/entity-2/bill.pdf',
+  'entity-1/bill.pdf\u0000.png',
+])('refuses %s', async blobUrl => {
+  const res = await POST(
+    new NextRequest('http://arbor.test/api/v1/documents', {
+      method: 'POST',
+      body: JSON.stringify({ documentType: 'ELECTRICITY_BILL', blobUrl, fileName: 'bill.pdf' }),
+    }),
+  )
+  expect(res.status).toBe(403)
+  expect(createDocumentWithinQuota).not.toHaveBeenCalled()
+})

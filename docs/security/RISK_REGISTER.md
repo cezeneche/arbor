@@ -2,7 +2,7 @@
 
 **Owner:** Nucleos Compliance Ltd
 **Status:** SOC 2 Type I evidence artefact (internal)
-**Last reviewed:** 7 November 2026, after the production-readiness audit (`docs/production-readiness.md`) and the incidents in `docs/postmortems/`
+**Last reviewed:** 21 December 2026, for the new file types, real documents and supplier names (refocus 5.6, `review-2026-12-21.md`). Before that: 7 November 2026, after the production-readiness audit and the incidents in `docs/postmortems/`
 
 Top risks to the confidentiality, integrity and availability of operational data held in Arbor, with mitigations. Likelihood and impact are L/M/H. The owner and the open action say who is moving each risk and what's next.
 
@@ -18,6 +18,9 @@ Top risks to the confidentiality, integrity and availability of operational data
 | 8 | **A production credential is changed, broken or leaked** | M | H | Secrets are held only in Vercel and GitHub as encrypted variables. Backups use a separate read-only database login, so backup work never touches an app credential. New credentials are tested against the real service before they're saved. Happened once, 7 November ([postmortem](../postmortems/2026-11-07-nucleos-database-credential.md)). | Owner | Give Arbor's backup a read-only login too. Write down the credential-change steps: test, change, redeploy, check readiness. |
 | 9 | **A dependency has a known vulnerability** | M | H | CI fails on any high or critical advisory in production dependencies (E5, `scripts/ci/audit-gate.mjs`). Dependabot alerts, security updates and weekly version PRs. The first audit found a critical Next.js RCE, fixed in #162. Accepted until 1 February 2027: zod inside inngest, which has no fixed zod 3. | Engineering | Review the accepted zod advisory by 1 February 2027. |
 | 10 | **A backup can't be restored, or the key is lost** | L | H | Every backup is restored and verified before it's kept. Encrypted to an age key held only by the owner, in a password manager. Restore runbook: `docs/runbooks/restore-database.md`. | Owner | Quarterly decrypt-and-restore drill with the private key (first by February 2027). Only one person holds the key: decide on a second holder or sealed copy. |
+| 11 | **A crafted file exhausts memory or time** (zip bombs, decompression bombs, entity expansion, headers that lie) | M | H | Every reader checks a file's declared size before it opens it: spreadsheets and Word documents by their unpacked size; PNG, TIFF and HEIC by their declared pixels; dBase by its declared records. XML processes no entities. Every format has row, column, size and nesting limits, each with a test (`attacks.test.ts`). The 21 December review found and fixed four such holes. | Engineering | — |
+| 12 | **A path or reference reaches another organisation's file** | L | H | Uploads sign paths inside the organisation's own folder. The API accepts only plain names inside it (fixed 21 December: `..` was accepted). Every document, file and record route checks the organisation. | Engineering | — |
+| 13 | **Real documents carry personal data** (names on bills, contacts on emailed notes, sender addresses) | M | M | Read on our own servers: OCR is in-house and AI is off. Kept only for the organisation that sent it. Email senders are never replied to. | Owner | Set the retention schedule. Choose how a person's data is erased, given the append-only chain (review findings 5 and 6). Add the email provider to the sub-processors at O6. |
 
 ## Review
 

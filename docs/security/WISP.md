@@ -3,7 +3,7 @@
 **Owner:** Nucleos Compliance Ltd
 **Applies to:** Arbor — Operational Data Infrastructure Platform
 **Status:** SOC 2 Type I evidence artefact (internal)
-**Last reviewed:** June 2026
+**Last reviewed:** 21 December 2026 (file intake and parsing, refocus 5.6). Before that: June 2026
 
 This is an internal evidence document for the SOC 2 Type I audit. It is not a
 public-facing document. The public security summary lives at `/security`.
@@ -42,6 +42,19 @@ all sub-processors listed in the DPA.
 - **Audit chain:** every data record is linked by an HMAC-SHA256 chain
   (`AUDIT_CHAIN_SECRET`); any alteration breaks the chain and is detectable.
 - **TOTP secrets** are encrypted with AES-256-GCM before storage.
+
+## 3a. File intake and parsing (refocus 5.6)
+
+- **Routes:** upload, direct upload, email intake (signed, timestamped, replay-refused), the API (paths inside the organisation's own folder only) and the sheet routes. Every file is judged by its bytes, not its name or declared type.
+- **Readers:** each checks a file's declared size before opening it: unpacked size for zips, declared pixels for pictures, declared records for dBase. Each has row, column, size and nesting limits. XML processes no entities. A spreadsheet formula is never run.
+- **Pictures** are read by OCR on our own servers. No document is sent to another company while AI is switched off.
+- **Evidence:** `docs/security/review-2026-12-21.md` and `src/lib/extraction/__tests__/attacks.test.ts`.
+
+## 3b. Retention and deletion
+
+- **Before saving,** a document can be deleted, with its file and its reading.
+- **After saving,** it is withdrawn: its records are deactivated, and the audit chain keeps a withdrawal entry for each.
+- **A person's data** is erased on request, by hand, by the owner. The retention schedule and the erasure approach for values held in the audit chain are open decisions (review findings 5 and 6).
 
 ## 4. System operations (SOC 2 CC7)
 
