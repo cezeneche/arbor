@@ -967,8 +967,26 @@ Each item is its own pull request. First search for every import, route caller, 
   - legacy formats;
   - the "is it yours?" answer.
   - Done when: code, spec and tests agree rule by rule.
-- [ ] **5.5 CLAUDE.md, README, API docs and memory** (S).
+- [x] **5.5 CLAUDE.md, README, API docs and memory** (S).
   - Done when: a fresh session works from them without being corrected.
+  - Evidence (21 Dec 2026):
+    - **What sessions were corrected on, now written down.** Each correction a session needed during phases 2 to 5 is now in CLAUDE.md, under "Working in this repository":
+      - branch names, so Vercel builds no preview;
+      - the database tests and the free test set, with their commands;
+      - formats derived from proofs, never typed in;
+      - migrations wait for the owner;
+      - prettier only on changed files, never `marketing.css`.
+    - CLAUDE.md also now says:
+      - CBAM is switched off (it said "being switched off");
+      - paid AI is off behind `AI_CALLS`, and the Claude key and its code paths are kept;
+      - Layer 2 writes typed records.
+    - **README:** the same CBAM fix; `eval/` and `scripts/` added to the layout; the database tests and the free test set added to "Checking it".
+    - **API doc:** three statements were false, and now are not:
+      - an example event of kind `BILL`, a kind that does not exist;
+      - an `Idempotency-Key` that is really `idempotencyKey` in the body;
+      - the folder rule from 5.6 and its `403`, which was missing.
+      `src/lib/__tests__/api-doc.test.ts` now holds the doc to the code: domains, event kinds, the query parameters of both record routes, the webhook events, the idempotency key and the folder rule. It failed on exactly these three, and passes now.
+    - **Memory:** the refocus note carries phase 5. The messy-data note is marked as history. The tech-stack note no longer says "no Python yet" and now names the typed records.
 - [x] **5.6 Security and privacy** (M). The risk register, WISP, retention, deletion of a person's data, and the sub-processor list, all covering the new file types, real documents and supplier names. Review each new intake route and parser as an attacker would: XML entities, zip bombs, oversized DBF and EDI, encodings.
   - Done when: no high finding is open.
   - Evidence (21 Dec 2026): `docs/security/review-2026-12-21.md` reviewed every intake route and reader as an attacker would, with a test for each attack.

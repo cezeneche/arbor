@@ -19,7 +19,7 @@ Do not begin any task until you have read all three. If the admissibility spec i
 
 Arbor's own layers do not perform sustainability calculations, and it does not produce Scope 3 inventories or ESG disclosures. It holds the verified data those calculations require; they happen in the customer's tools. Arbor is the data source, not the processing engine.
 
-**CBAM is being switched off** (owner's decision, 7 December 2026; `docs/refocus-todo.md` items 2.2–2.4). Nucleos (`nucleos/`) stays in the repository unchanged and is not developed while CBAM is off; Arbor keeps its Nucleos code paths behind the switch. When CBAM is on, a confirmed customs declaration opens a case in Nucleos, a separate, versioned calculation engine that reads what Arbor certified and never writes to Arbor's database. Arbor stores no calculation logic. Nucleos has its own rules in `nucleos/CLAUDE.md`.
+**CBAM is switched off** (owner's decision, 7 December 2026; done in `docs/refocus-todo.md` items 2.2–2.4). Nucleos (`nucleos/`) stays in the repository unchanged and is not developed while CBAM is off; Arbor keeps its Nucleos code paths behind the switch. When CBAM is on, a confirmed customs declaration opens a case in Nucleos, a separate, versioned calculation engine that reads what Arbor certified and never writes to Arbor's database. Arbor stores no calculation logic. Nucleos has its own rules in `nucleos/CLAUDE.md`.
 
 ### The purpose rule
 
@@ -31,8 +31,8 @@ A value that cannot be recovered from a source is marked unreadable, never guess
 
 ## Architecture rules (non-negotiable)
 
-- **Layer 1 — Ingestion:** AI lives here only. Probabilistic. Always returns confidence score and source text. Fields below 0.85 confidence are flagged for human review — never silently accepted. No record is written to the database until the user has confirmed or corrected flagged fields.
-- **Layer 2 — Storage and Certification:** Every confirmed record is written with the full entity model. HMAC audit chain is computed and linked at write time. Records are never overwritten — corrections create new records that supersede the original. Trust tier is assigned at write time and cannot be changed without creating a new record. Unit normalisation to SI base unit happens here.
+- **Layer 1 — Ingestion:** AI lives here only. Probabilistic. Always returns confidence score and source text. Paid AI is off: `src/lib/ai/switch.ts` refuses every model call unless `AI_CALLS=on`, and Arbor reads with its own free readers (text layers, OCR on its own servers, spreadsheet and export readers). Never run paid AI or OCR without the owner's say-so, and never delete the Claude key or the code paths behind the switch. Fields below 0.85 confidence are flagged for human review — never silently accepted. No record is written to the database until the user has confirmed or corrected flagged fields.
+- **Layer 2 — Storage and Certification:** Every confirmed record is written with the full entity model. Besides figures (`DataRecord`), Layer 2 writes typed records: events (a document, or a line of one), facts (text, identifiers, dates, money, yes/no), suppliers (`Party`), the other names a person matched to them (`Alias`), products and sites. Each has its own audit chain entry (`docs/design/typed-records.md`). HMAC audit chain is computed and linked at write time. Records are never overwritten — corrections create new records that supersede the original. Trust tier is assigned at write time and cannot be changed without creating a new record. Unit normalisation to SI base unit happens here.
 - **Layer 3 — Access and Sharing:** Read-only. Query engine, unit conversion on output, and export formatting. No modification of stored data. No calculation logic. Trust tier and plain English certification label travel with every data point in every output.
 - Never mix layers. If a function reads from the DB and also transforms data, it belongs in Layer 3. If it writes to the DB, it belongs in Layer 2. If it uses AI, it belongs in Layer 1.
 
@@ -91,6 +91,19 @@ When determining trust tier from an extraction result, apply these rules (from a
 - No calculation logic in Layer 3 — it translates and formats, nothing more.
 - No AI calls in Layer 2 or Layer 3.
 - No DB reads or writes in Layer 1.
+
+---
+
+## Working in this repository
+
+- **Branches:** name them `refocus/<item>-<words>`; Vercel builds no preview for them. One to-do item per pull request; tick it in `docs/refocus-todo.md` with dated evidence under it.
+- **Tests:**
+  - `npx jest`: the unit suite, no database.
+  - `DATABASE_URL=postgresql://… npx jest -c jest.db.config.ts`: tests against a real Postgres (`**/__dbtests__/*.dbtest.ts`), run by the CI migrations job after every migration is applied. The backup round trip among them also needs the PostgreSQL client, `age`, the AWS CLI and `moto_server` (see its header).
+  - `eval/arbor_messy/run.sh --no-ai`, then `score.py` and `node scripts/ci/messy-floor.mjs`: the free test set and its floor (`eval/arbor_messy/floor.json`). Audits under `eval/arbor_messy/*.audit.ts` run with `NODE_OPTIONS=--experimental-vm-modules npx jest -c eval/arbor_messy/jest.config.ts`.
+- **Supported formats** are derived, never typed in: a format is listed only if a proof in `eval/arbor_messy/proofs.audit.ts` passes. `node scripts/formats/prove.mjs` writes `src/lib/formats.proven.json`, and CI fails if the list and the proofs disagree.
+- **Migrations:** a pull request that adds one waits unmerged until the owner has run `npm run migrate:deploy` against production and said so. Never apply a migration to production yourself.
+- **Formatting:** run prettier only on the files you changed; never on `src/app/(marketing)/marketing.css`.
 
 ---
 

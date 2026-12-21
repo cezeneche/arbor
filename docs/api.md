@@ -57,7 +57,7 @@ Your organisation's current figures, with the facts and events that go with them
                 "sourceText": "Total electricity used: 48,250 kWh", "documentId": "…", "eventId": "…" }],
   "count": 1,
   "facts": [{ "name": "supplier_name", "value": "Severn Valley Energy", "trustLabel": "Verified" }],
-  "events": [{ "kind": "BILL", "identity": "…", "lineIndex": null }]
+  "events": [{ "kind": "METER_PERIOD", "identity": "…", "lineIndex": null }]
 }
 ```
 
@@ -67,11 +67,11 @@ Add up to 500 figures that you entered yourself. They are saved as Declared, and
 
 ### `POST /api/v1/ingest` (`READ_WRITE`)
 
-Figures pushed from an ERP or accounting system. The body is `{ records: [...], idempotencyKey? }`, with up to 500 records, each optionally with a `sourceSystem`. They are saved as Declared, with the extraction method `SYSTEM_INTEGRATION`. Send the same `Idempotency-Key` again to resume a batch safely after a failure.
+Figures pushed from an ERP or accounting system. The body is `{ records: [...], idempotencyKey? }`, with up to 500 records, each optionally with a `sourceSystem`. They are saved as Declared, with the extraction method `SYSTEM_INTEGRATION`. Send the same `idempotencyKey` again to resume a batch safely after a failure.
 
 ### `POST /api/v1/documents` (`READ_WRITE`)
 
-Register a file you have already put in Arbor's storage under your organisation's folder. The body is `{ documentType, blobUrl, fileName, reportingPeriodEnd? }`. Arbor reads the file and keeps it for a person to check.
+Register a file you have already put in Arbor's storage under your organisation's folder. The body is `{ documentType, blobUrl, fileName, reportingPeriodEnd? }`. `blobUrl` is the file's path: your organisation's id, a slash, and a plain file name (letters, digits, dots, dashes and underscores). Any other path, including one that climbs out of your folder, is refused with `403`. Arbor reads the file and keeps it for a person to check.
 
 ## Data other organisations have granted you
 

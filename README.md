@@ -9,7 +9,7 @@ exported, shared or read through the API.
 
 The work is run from [`docs/refocus-todo.md`](docs/refocus-todo.md): phases,
 gates, and what is parked or archived. CBAM, handled by the Nucleos engine in
-`nucleos/`, is being switched off; its code stays in the repository unchanged.
+`nucleos/`, is switched off; its code stays in the repository unchanged.
 
 ## Layout
 
@@ -20,7 +20,9 @@ gates, and what is parked or archived. CBAM, handled by the Nucleos engine in
 | `nucleos/` | The CBAM engine (FastAPI, Python). Switched off: see [docs/archive/README.md](docs/archive/README.md) |
 | `brain/` | Stateless maths service (calibration, fusion, organisation matching, physical checks) — Python |
 | `contract/` | The Arbor–Nucleos contract; TypeScript is generated from it |
-| `docs/` | Deployment, integration rollout, security (WISP, risk register, incident response) |
+| `eval/` | The free test set of messy documents (`eval/arbor_messy/`) and the proofs behind the supported-formats list |
+| `scripts/` | Backups (`scripts/backup/`), CI checks (`scripts/ci/`), the formats proof (`scripts/formats/`) |
+| `docs/` | The PRD, the master to-do, the API, deployment, runbooks, security (WISP, risk register, incident response) |
 
 ## Running it
 
@@ -34,6 +36,8 @@ npm run dev
 
 ```sh
 npx tsc --noEmit && npx eslint src && npx jest     # Arbor
+DATABASE_URL=postgresql://… npx jest -c jest.db.config.ts   # Arbor against a real Postgres
+eval/arbor_messy/run.sh --no-ai                     # the free test set (no AI, no key)
 npm run python:setup                                # once: creates nucleos/.venv
 npm run test:python                                 # Nucleos (set TEST_DATABASE_URL for Postgres — see nucleos/scripts/create_test_db.sh)
 npm run contract:check && npm run verify:boundary   # Arbor–Nucleos contract and HTTP boundary

@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
   const { documentType, blobUrl, fileName, reportingPeriodEnd } = parsed.data
 
   // blobUrl must be a storage path owned by the authenticated entity.
-  // Stored paths take the form "{entityId}/{timestamp}.{ext}".
+  // Stored paths take the form "{entityId}/{uuid}.{ext}" (src/lib/storage.ts).
   if (!withinOwnFolder(blobUrl, auth.entityId!)) {
     return err('blobUrl does not belong to the authenticated entity', 'FORBIDDEN', 403)
   }
