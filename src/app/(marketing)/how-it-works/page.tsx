@@ -33,7 +33,7 @@ const steps = [
   {
     number: '4',
     title: 'Share what you choose',
-    body: 'A buyer sees the records you give them access to, with each label and source. The same records answer the next request, in whatever format it asks for.',
+    body: 'A buyer sees the records you give them access to, with each label and source. The same records answer the next request: download them as CSV or JSON, or read them through the API.',
     detail: 'Labels travel with every record Arbor shares or exports.',
   },
 ]
