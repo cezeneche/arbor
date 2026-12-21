@@ -921,6 +921,7 @@ Each item is its own pull request. First search for every import, route caller, 
       `select e."legalName", e."createdAt", round(extract(epoch from min(r."submittedAt") - e."createdAt") / 60) as minutes from "Entity" e left join "DataRecord" r on r."entityId" = e.id group by e.id order by e."createdAt" desc;`
 - [ ] **4H.9 Watch three people use it** (M, after 4H.8). Real office managers, their own files, no help.
   - Done when: each one finds and downloads their data unaided, or the blocker is fixed and retested.
+  - Ready to run (21 Dec 2026): the session guide is `docs/usability/4H.9-sessions.md` (who, what to say, the five tasks, what to write down). Needs the owner to find three office managers.
 
 **Gate 4H.**
 
