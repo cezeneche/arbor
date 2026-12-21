@@ -939,6 +939,20 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Rule 13 holds:** a format is promised publicly only once every kind in it is proven on real files. PDF keeps its promise from before the rule until O2's real files.
 - [ ] **5.2 Score per format** (S, needs 1.6). The free set and the real set, per format, against the 1.3 and 1.6 baselines.
   - Done when: the table is written here.
+  - **Free test set, written 21 Dec 2026.** The real set waits for 1.6 (O2), so the box stays open. `score.py` now gives this table on every run, with `perFormat` in its summary. Numbers are the 1.3 baseline (7 Dec) → Gate 4E (16 Dec):
+
+    | Format | Cases | Right after one Save | Returned (all right) | Stored of expected |
+    |---|---|---|---|---|
+    | digital PDF | 15 | 12 → 14 | 240 → 242 | 174 → 167 of 252 |
+    | scanned PDF | 1 | 0 → 1 | 0 → 7 | 0 → 5 of 9 |
+    | photo | 3 | 0 → 0 | 0 → 3 | 0 → 1 of 24 |
+    | spreadsheet | 3 | 0 → 3 | 0 → 0 | 0 → 18 of 31 |
+    | email or text | 2 | 0 → 0 | 0 → 2 | 0 → 1 of 17 |
+
+    - **Spreadsheets:** they are saved through the column mapping (4B.6), so no value counts as "returned" for them; their stored values do count.
+    - **Digital PDFs store fewer than at the baseline,** and the reason is CBAM. At the baseline CBAM was on, and goods-line commodity codes and origins went into CBAM cases (80% and 33% stored). With CBAM switched off (2.3), Arbor reads them but no longer stores them. Quantities, dates, suppliers and references now store far more: 68% → 91%, 60% → 75%, 0% → 50% and 10% → 85%.
+    - **Every value returned is right**, in every format.
+    - **Pictures and email or text still store little.** This is where the real set (1.6) is most needed.
 - [ ] **5.3 PRD v1.5** (M). Covers:
   - the purpose;
   - the formats;
