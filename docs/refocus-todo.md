@@ -1011,8 +1011,31 @@ Each item is its own pull request. First search for every import, route caller, 
       - a restored copy holds every row exactly as written, in all nine tables;
       - `backup-documents.sh`, against a stand-in for both buckets, gives each file back byte for byte after decryption;
       - with one fact's value changed in the restore, the drill fails and names that fact. Against the old drill, that case passed.
-- [ ] **5.8 Public site** (M). Home, How it works and pricing. No CBAM page while it is off.
+- [x] **5.8 Public site** (M). Home, How it works and pricing. No CBAM page while it is off.
   - Done when: each claim has a passing test behind it.
+  - Evidence (21 Dec 2026):
+    - **The register:** `src/lib/marketing/claims.ts`. Every sentence on the three pages is either a claim, with the tests that make it true (48), or listed as not a claim, with the reason (32): scenes, invitations, limits, examples, planned plans.
+    - **Its test:** `src/app/(marketing)/__tests__/claims.test.tsx` renders the pages and fails on:
+      - any sentence in neither list;
+      - a registered sentence no longer on its page;
+      - a backing test that no longer exists;
+      - any mention of or link to CBAM.
+      Against a page with the old sentence put back and one backing test renamed, it failed all three ways.
+    - **Proved in the register's own test:**
+      - nothing is stored before a person checks it (the free-set floor's `savedWithoutPerson` is 0, and the reading job reaches no writer);
+      - no request body anywhere in the API can set a trust label;
+      - no update anywhere changes a stored label;
+      - the eight headings are the eight domains;
+      - no screen asks a person for a domain;
+      - the 50 MB limit;
+      - answering a request is never plan-capped;
+      - an electricity bill gives one figure and a gas bill two.
+    - **One sentence was false, and is changed.** "The same records answer the next request, in whatever format it asks for" now reads "…download them as CSV or JSON, or read them through the API".
+    - **Formats:** the pages claim only what `src/lib/formats.ts` allows (PDF, until O2's real samples prove more; rule 13).
+    - **For the owner, nothing false on the page:**
+      - **Estimated:** nothing produces Estimated records while CBAM is off (the typed writer refuses them). The site defines the label, which stays true as a definition, but no record carries it today.
+      - **"Access for several people"** (the planned Medium plan): today a second person joins an organisation only through single sign-on; there is no invite-a-colleague screen.
+      - **"Answering a customer's request is always free"** (Pricing): data requests and their answer form are parked (2.5), so today a supplier answers by sharing records (a share link or an access grant). The register backs the claim with that: no share or grant route touches a plan limit. If requests stay parked, the owner may prefer the page to say "sharing records with a customer".
 - [ ] **5.9 Final acceptance** (M). The held-out real set, then a new SME with its own mixed folder in production.
   - Done when every line is true:
     - the 1.7 targets are met;
