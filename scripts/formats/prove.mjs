@@ -18,7 +18,10 @@ try {
   execFileSync(
     'npx',
     ['jest', '--config', 'eval/arbor_messy/jest.config.ts', 'proofs', '--json', `--outputFile=${results}`],
-    { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, NODE_OPTIONS: '--experimental-vm-modules' } },
+    {
+      stdio: ['ignore', 'ignore', 'inherit'],
+      env: { ...process.env, NODE_OPTIONS: '--experimental-vm-modules' },
+    },
   )
 } catch {
   // A failing proof is a result, not an error: its kind is left off the list.
