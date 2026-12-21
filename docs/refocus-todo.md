@@ -929,8 +929,14 @@ Each item is its own pull request. First search for every import, route caller, 
 
 ## Phase 5. Prove it, and promise only what is tested (sprints 21–22)
 
-- [ ] **5.1 Supported-formats list from the tests** (S). Generated from the test results, not written by hand. Used by the upload page, the public site and the PRD.
+- [x] **5.1 Supported-formats list from the tests** (S). Generated from the test results, not written by hand. Used by the upload page, the public site and the PRD.
   - Done when: removing a format's passing test removes it from the list.
+  - Evidence (21 Dec 2026):
+    - **Proofs** (`eval/arbor_messy/proofs.audit.ts`): one per accepted kind, 16 in all. Each reads one real file through the reader production uses, checks the file is that kind by its bytes, and checks a value a person can see on it.
+    - **Files used:** the free test set's cases 06 (PDF), 13 (photo), 19 (Excel), 20 (CSV), 22 (email) and 23 (text). The rest are samples written to their standards: PNG, HEIC, TIFF, old Excel, OpenDocument, Word, XML, JSON, EDI and dBase. `scripts/formats/make-samples.mjs` writes those with no file before.
+    - **The list is generated.** `scripts/formats/prove.mjs` writes `src/lib/formats.proven.json` from the passing proofs. `src/lib/formats.ts` builds every name, its evidence and its public promise from it. The Inbox's formats line comes from there.
+    - **CI fails while the list differs from the proofs** (`prove.mjs --check` in the free-set job). Tests show that removing a proof removes its format, or its kind from the format's name.
+    - **Rule 13 holds:** a format is promised publicly only once every kind in it is proven on real files. PDF keeps its promise from before the rule until O2's real files.
 - [ ] **5.2 Score per format** (S, needs 1.6). The free set and the real set, per format, against the 1.3 and 1.6 baselines.
   - Done when: the table is written here.
 - [ ] **5.3 PRD v1.5** (M). Covers:
