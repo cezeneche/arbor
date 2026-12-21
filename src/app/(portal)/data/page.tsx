@@ -90,6 +90,16 @@ export default async function DataPage({
         </p>
       </div>
 
+      {figureCount === 0 && !found && (
+        <p style={{ ...textStyles.sectionSubtitle, margin: `0 0 ${spacing[3]}` }}>
+          Nothing is saved yet. Add a file in the{' '}
+          <Link href="/inbox" style={linkStyle}>
+            Inbox
+          </Link>
+          , check what Arbor read, and save it: its figures, suppliers and lines appear here.
+        </p>
+      )}
+
       <form
         action="/data"
         method="get"
