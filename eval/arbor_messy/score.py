@@ -181,7 +181,21 @@ for c in spec["cases"]:
     auto_ok += bool(auto and complete); one_ok += bool(complete)
     cf = r.get("confirm") or {}
     L.append(f"- {c['id']} {c['file']}: {r['status']}{' AUTO' if auto else ''}; qty {q['stored']}/{q['exp']}; date {'-' if not d['exp'] else 'ok' if d['stored']==d['exp'] else 'WRONG/none'}; save-as-shown: {cf.get('outcome','-')}{' ('+cf['reason'][:110]+')' if cf.get('reason') else ''}{' | case: '+'; '.join((cf.get('casePayload') or {}).get('problems') or []) if cf.get('casePayload') and (cf['casePayload'].get('problems')) else ''}{' THREW '+r['threw'][:100] if r.get('threw') else ''}")
-L += ["", f"End to end with no person, all quantities and dates right: {auto_ok}/{n_good}", f"Right after one unedited Save: {one_ok}/{n_good}", "", "Bad inputs:", ""]
+L += ["", f"End to end with no person, all quantities and dates right: {auto_ok}/{n_good}", f"Right after one unedited Save: {one_ok}/{n_good}"]
+# Per format (refocus 5.2): each good case's format, as cases.json names it.
+FMT = {}
+for c in spec["cases"]:
+    if c["kind"] != "good" or c["id"] not in run: continue
+    S = per[c["id"]]; q = S["quantity"]; d = S["date"]
+    f = FMT.setdefault(c.get("format", "unknown"), dict(cases=0, right=0, exp=0, got=0, read=0, stored=0))
+    f["cases"] += 1; f["right"] += bool(q["stored"] == q["exp"] and d["exp"] == d["stored"])
+    for k in K:
+        for m in ("exp", "got", "read", "stored"): f[m] += S[k][m]
+L += ["", "Per format (refocus 5.2):", "", "| Format | Cases | Right after one Save | Returned | Returned right | Stored of expected |", "|---|---|---|---|---|---|"]
+for name in sorted(FMT):
+    f = FMT[name]
+    L.append(f"| {name} | {f['cases']} | {f['right']} | {f['got']} | {pct(f['read'], f['got'])} | {f['stored']} of {f['exp']} |")
+L += ["", "Bad inputs:", ""]
 for c in spec["cases"]:
     if c["kind"] != "bad" or c["id"] not in run: continue
     r = run[c["id"]]; cf = r.get("confirm") or {}
@@ -250,4 +264,5 @@ if os.environ.get("SUMMARY_OUT"):
         goodCases=n_good, oneSaveRight=one_ok, returned=A["got"], readRight=A["read"],
         savedWithoutPerson=sum(1 for r in run.values() if r.get("records")),
         expected=A["exp"], stored=A["stored"], unread=unread,
-        flagsJudged=judged, flagsReal=flag_real, wrongTenfoldUnflagged=len(unflagged10)), indent=2) + "\n")
+        flagsJudged=judged, flagsReal=flag_real, wrongTenfoldUnflagged=len(unflagged10),
+        perFormat=FMT), indent=2) + "\n")
