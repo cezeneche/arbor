@@ -1,171 +1,118 @@
+// First use (refocus 4H.8): bring files, check, use. The upload is here, so a
+// new organisation's first file goes in from the page it lands on after sign-up,
+// and a single file opens straight into its check (UploadZone). The target is
+// the first saved record within ten minutes of signing up (PRD §24).
 import Link from 'next/link'
+import { getSessionUser } from '@/lib/session'
 import { requirePageSession } from '@/lib/page-auth'
-import { colours, typography, spacing } from '@/lib/design-system'
+import { colours, typography, spacing, textStyles } from '@/lib/design-system'
+import { UploadZone } from '@/components/UploadZone'
+import { cbamSwitchedOn } from '@/lib/nucleos/cbam-relevance'
+
+const STEPS = [
+  {
+    title: 'Bring your files',
+    text: 'Bills, invoices, delivery notes, spreadsheets, scans or photos: as they are. Arbor reads them.',
+  },
+  {
+    title: 'Check what was read',
+    text: 'Each value is shown with where it came from. Correct anything that is wrong, then save.',
+  },
+  {
+    title: 'Use it',
+    text: 'Find any figure, supplier or line in Data. Download it or share it from Export.',
+  },
+]
 
 export default async function OnboardingPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | undefined>>
 }) {
-  await requirePageSession()
-
+  const session = await requirePageSession()
+  const role = getSessionUser(session).role
+  const canAdd = role === 'ADMIN' || role === 'CONTRIBUTOR'
   const sp = await searchParams
-  const customerName = sp.from ?? null
+  // Arrived from a customer's invitation: say who, plainly.
+  const customerName = sp.from?.slice(0, 120) ?? null
 
   return (
-    <div
-      style={{
-        maxWidth: '560px',
-        margin: '0 auto',
-        paddingTop: spacing[6],
-      }}
-    >
-      <div
+    <div style={{ width: '100%', maxWidth: '960px' }}>
+      <p
         style={{
-          backgroundColor: colours.surface,
-          border: `1px solid ${colours.border}`,
-          borderRadius: '8px',
-          padding: spacing[6],
+          fontSize: typography.sizes.xs,
+          fontWeight: typography.weights.medium,
+          color: colours.textTertiary,
+          letterSpacing: typography.tracking.wider,
+          textTransform: 'uppercase',
+          margin: 0,
         }}
       >
-        <p
-          style={{
-            fontSize: typography.sizes.xs,
-            fontWeight: typography.weights.medium,
-            color: colours.textTertiary,
-            letterSpacing: typography.tracking.wider,
-            textTransform: 'uppercase',
-            margin: `0 0 ${spacing[3]}`,
-          }}
-        >
-          Welcome to arbor
-        </p>
+        Welcome to Arbor
+      </p>
+      <h1 style={{ ...textStyles.pageTitle, margin: `${spacing[1]} 0 ${spacing[1]}` }}>
+        {customerName ? `${customerName} asked for your data` : 'Turn your documents into data you can use'}
+      </h1>
+      <p style={{ ...textStyles.sectionSubtitle, margin: `0 0 ${spacing[4]}` }}>
+        Three steps. Most people save their first document in a few minutes.
+      </p>
 
-        <h1
-          style={{
-            fontSize: typography.sizes.lg,
-            fontWeight: typography.weights.medium,
-            color: colours.textPrimary,
-            margin: `0 0 ${spacing[2]}`,
-            letterSpacing: typography.tracking.tight,
-          }}
-        >
-          {customerName
-            ? `${customerName} needs some data from you`
-            : 'arbor organises your business documents'}
-        </h1>
-
-        <p
-          style={{
-            fontSize: typography.sizes.base,
-            fontWeight: typography.weights.light,
-            color: colours.textSecondary,
-            margin: `0 0 ${spacing[4]}`,
-            lineHeight: '1.6',
-          }}
-        >
-          {customerName
-            ? `${customerName} has asked for emissions data related to your supplies. arbor helps you respond using documents you already have.`
-            : 'arbor organises your business documents so you can answer customer data requests quickly and accurately. Your customers may ask you for this data. Having it ready means you can respond in minutes instead of days.'}
-        </p>
-
-        <div
-          style={{
-            backgroundColor: colours.background,
-            borderRadius: '6px',
-            padding: spacing[3],
-            marginBottom: spacing[4],
-          }}
-        >
-          <p
+      <ol
+        style={{
+          listStyle: 'none',
+          margin: `0 0 ${spacing[4]}`,
+          padding: 0,
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          gap: spacing[3],
+        }}
+      >
+        {STEPS.map((step, i) => (
+          <li
+            key={step.title}
             style={{
-              fontSize: typography.sizes.xs,
-              fontWeight: typography.weights.medium,
-              color: colours.textTertiary,
-              letterSpacing: typography.tracking.wider,
-              textTransform: 'uppercase',
-              margin: `0 0 ${spacing[2]}`,
+              backgroundColor: colours.surface,
+              border: `1px solid ${colours.border}`,
+              borderRadius: '8px',
+              padding: spacing[3],
             }}
           >
-            Here is what you will do
-          </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {[
-              {
-                n: '1',
-                text: 'Upload the documents you already have: invoices, energy bills, delivery notes, production records.',
-              },
-              {
-                n: '2',
-                text: 'arbor reads them and stores the information. You confirm anything it is not sure about.',
-              },
-              { n: '3', text: 'Share your data when a customer asks. It will already be there.' },
-            ].map(step => (
-              <div key={step.n} style={{ display: 'flex', gap: spacing[2], alignItems: 'flex-start' }}>
-                <span
-                  style={{
-                    flexShrink: 0,
-                    width: '24px',
-                    height: '24px',
-                    borderRadius: '50%',
-                    backgroundColor: colours.navy,
-                    color: colours.surface,
-                    fontSize: typography.sizes.xs,
-                    fontWeight: typography.weights.medium,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {step.n}
-                </span>
-                <p
-                  style={{
-                    fontSize: typography.sizes.sm,
-                    fontWeight: typography.weights.light,
-                    color: colours.textSecondary,
-                    margin: 0,
-                    lineHeight: '1.5',
-                    paddingTop: '3px',
-                  }}
-                >
-                  {step.text}
-                </p>
-              </div>
-            ))}
-          </div>
+            <p style={{ ...textStyles.rowTitle, margin: 0 }}>
+              {i + 1}. {step.title}
+            </p>
+            <p style={{ ...textStyles.caption, margin: `${spacing[1]} 0 0` }}>{step.text}</p>
+          </li>
+        ))}
+      </ol>
+
+      {canAdd ? (
+        <div
+          style={{
+            backgroundColor: colours.surface,
+            border: `1px solid ${colours.border}`,
+            borderRadius: '8px',
+            padding: spacing[4],
+          }}
+        >
+          <UploadZone cbamOn={cbamSwitchedOn()} />
         </div>
-
-        <Link
-          href="/inbox"
-          style={{
-            display: 'block',
-            padding: '14px 24px',
-            backgroundColor: colours.navy,
-            color: colours.surface,
-            fontSize: typography.sizes.base,
-            fontWeight: typography.weights.medium,
-            borderRadius: '4px',
-            textDecoration: 'none',
-            textAlign: 'center',
-            letterSpacing: typography.tracking.wide,
-          }}
-        >
-          Upload your first document
-        </Link>
-
-        <p
-          style={{
-            fontSize: typography.sizes.xs,
-            fontWeight: typography.weights.light,
-            color: colours.textTertiary,
-            textAlign: 'center',
-            margin: `${spacing[2]} 0 0`,
-          }}
-        >
-          No sustainability knowledge required.
+      ) : (
+        <p style={textStyles.sectionSubtitle}>
+          Your account can look but not add files. Ask an admin in your organisation to add one, then find it
+          in the{' '}
+          <Link href="/inbox" style={{ color: colours.navy, textDecoration: 'none' }}>
+            Inbox
+          </Link>
+          .
         </p>
-      </div>
+      )}
+      <p style={{ ...textStyles.caption, margin: `${spacing[2]} 0 0` }}>
+        Or go to the{' '}
+        <Link href="/inbox" style={{ color: colours.navy, textDecoration: 'none' }}>
+          Inbox
+        </Link>{' '}
+        and start there. No knowledge of emissions or reporting is needed.
+      </p>
     </div>
   )
 }

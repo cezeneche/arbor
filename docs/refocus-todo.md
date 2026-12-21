@@ -913,6 +913,12 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Trust labels:** every figure the new screens show carries its label. Data search results now say Verified, Declared or Estimated, Inbox's saved data counts each, and shares and records keep their badges.
 - [ ] **4H.8 Put "bring files, check, use" first** (S, after 4H.6). Onboarding, empty states and first-use screens.
   - Done when: a new organisation reaches its first saved record within 10 minutes of signing up (PRD §24).
+  - Built (21 Dec 2026). The box stays open until real sign-ups show the 10 minutes.
+    - **Onboarding**, where sign-up lands, leads with the three steps (bring your files, check what was read, use it) and has the upload box itself. One file opens straight into its check, so the path is: sign up → add a file → check → Save.
+    - **Reading takes seconds on the free test set** (median under a second, a picture page up to 30 seconds), so the time is the person's checking.
+    - **First use says what to do:** Review says "Nothing to check yet. Add a file in the Inbox…", Data says "Nothing is saved yet…", and the Inbox's empty list says how to start.
+    - **To measure it on real sign-ups,** run this in the Supabase SQL editor (minutes from sign-up to the first saved figure, by organisation):
+      `select e."legalName", e."createdAt", round(extract(epoch from min(r."submittedAt") - e."createdAt") / 60) as minutes from "Entity" e left join "DataRecord" r on r."entityId" = e.id group by e.id order by e."createdAt" desc;`
 - [ ] **4H.9 Watch three people use it** (M, after 4H.8). Real office managers, their own files, no help.
   - Done when: each one finds and downloads their data unaided, or the blocker is fixed and retested.
 

@@ -132,6 +132,11 @@ export default async function ReviewPage() {
     })
   }
 
+  // First use (refocus 4H.8): with nothing ever added, say where to start.
+  const anyFiles =
+    items.length > 0 ||
+    waiting.length > 0 ||
+    (await prisma.document.count({ where: { entityId }, take: 1 })) > 0
   const totalFields = items.reduce((n, d) => n + d.fields.length, 0)
   const { estimatedMinutes } = summariseReviewQueue(totalFields)
 
@@ -149,7 +154,9 @@ export default async function ReviewPage() {
       >
         {items.length === 0
           ? flaggedItems.length === 0 && waiting.length === 0
-            ? 'Everything is up to date. Nothing needs checking.'
+            ? anyFiles
+              ? 'Everything is up to date. Nothing needs checking.'
+              : 'Nothing to check yet. Add a file in the Inbox, and anything Arbor needs you to check appears here.'
             : waiting.length > 0
               ? 'No figures to check. Other documents are waiting for you, below.'
               : 'No documents to check. Some saved records need a decision; they are listed below.'
