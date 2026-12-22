@@ -16,11 +16,15 @@ Three levels, because they differ a great deal:
   stored  it reaches structure: a DataRecord (auto-accepted, or saved by a
           reviewer pressing Save with no edits) or a CBAM case payload.
 """
-import json, math, re, sys, unicodedata, datetime as dt
+import json, math, os, re, sys, unicodedata, datetime as dt
 from pathlib import Path
 H = Path(__file__).parent
-spec = json.loads((H / "expected/cases.json").read_text())
-run = {r["id"]: r for r in json.loads((H / "results" / (sys.argv[1] if len(sys.argv) > 1 else "run.json")).read_text())}
+# The set scored: the free test set by default, or a folder outside the
+# repository (refocus 1.5): SET_DIR holds expected/cases.json, RESULTS_DIR the run.
+SET = Path(os.environ["SET_DIR"]) if os.environ.get("SET_DIR") else H
+R = Path(os.environ["RESULTS_DIR"]) if os.environ.get("RESULTS_DIR") else SET / "results"
+spec = json.loads((SET / "expected/cases.json").read_text())
+run = {r["id"]: r for r in json.loads((R / (sys.argv[1] if len(sys.argv) > 1 else "run.json")).read_text())}
 # SKIP=30,31 leaves cases out, to compare with a run that never read them.
 import os
 for skipped in filter(None, os.environ.get("SKIP", "").split(",")): run.pop(skipped, None)
@@ -44,9 +48,9 @@ def arbor_num(raw):
     t = re.sub(r",(?=\d{3}(\D|$))", "", str(raw).strip()); m = re.match(r"[-+]?\d*\.?\d+([eE][-+]?\d+)?", t)
     return float(m.group()) if m else None
 def close(a, b): return a is not None and abs(a - b) <= max(1e-6, abs(b) * 1e-4)
-SI = {"kg": ("kg", 1), "tonnes": ("kg", 1000), "lbs": ("kg", .453592), "kwh": ("mj", 3.6), "mwh": ("mj", 3600), "litres": ("m3", .001), "bundles": ("count", 1), "pcs": ("count", 1)}
-ALIAS = {"t": "tonnes", "tonne": "tonnes", "tonnes": "tonnes", "mt": "tonnes", "ton": "tonnes", "tons": "tonnes", "kg": "kg", "kgs": "kg", "kgm": "kg", "lbs": "lbs", "lb": "lbs", "kwh": "kwh", "mwh": "mwh", "l": "litres", "ltr": "litres", "litre": "litres", "litres": "litres", "bundles": "bundles", "bundle": "bundles", "pcs": "pcs", "pc": "pcs", "pieces": "pcs"}
-def unit(u): return ALIAS.get(re.sub(r"[^a-z]", "", str(u or "").lower()))
+SI = {"kg": ("kg", 1), "tonnes": ("kg", 1000), "lbs": ("kg", .453592), "kwh": ("mj", 3.6), "mwh": ("mj", 3600), "litres": ("m3", .001), "bundles": ("count", 1), "pcs": ("count", 1), "m3": ("m3", 1)}
+ALIAS = {"t": "tonnes", "tonne": "tonnes", "tonnes": "tonnes", "mt": "tonnes", "ton": "tonnes", "tons": "tonnes", "kg": "kg", "kgs": "kg", "kgm": "kg", "lbs": "lbs", "lb": "lbs", "kwh": "kwh", "mwh": "mwh", "l": "litres", "ltr": "litres", "litre": "litres", "litres": "litres", "bundles": "bundles", "bundle": "bundles", "pcs": "pcs", "pc": "pcs", "pieces": "pcs", "m3": "m3"}
+def unit(u): return ALIAS.get(re.sub(r"[^a-z]", "", str(u or "").lower())) or ALIAS.get(re.sub(r"[^a-z0-9]", "", str(u or "").lower().replace("³", "3")))
 def dates(s):
     s = re.sub(r"(\d)(st|nd|rd|th)\b", r"\1", str(s)); out = set()
     for f in ("%Y-%m-%d", "%d/%m/%Y", "%d.%m.%Y", "%d/%m/%y", "%d %b %Y", "%d %B %Y", "%d %b %y", "%d-%b-%y", "%Y-%m-%dT%H:%M:%S.%fZ"):
@@ -91,7 +95,7 @@ def line_candidates(r):
 
 # The model account ran out of credit part-way: a case with any failed call that
 # left it unread is not a result and is left out.
-_u = [json.loads(x) for x in (H / "results" / ((sys.argv[1] if len(sys.argv) > 1 else "run.json").replace(".json", ".usage.jsonl"))).read_text().splitlines()]
+_u = [json.loads(x) for x in (R / ((sys.argv[1] if len(sys.argv) > 1 else "run.json").replace(".json", ".usage.jsonl"))).read_text().splitlines()]
 unread = [i for i, r in run.items() if r["status"] != "REJECTED_AT_UPLOAD" and (cu := [x for x in _u if r["started"] <= x["t"] <= r["started"] + r["ms"]]) and all(x["status"] != 200 for x in cu)]
 for i in unread: run.pop(i)
 for c in spec["cases"]:
@@ -257,7 +261,7 @@ for c in spec["cases"]:
 judged = flag_real + flag_noise
 L += ["", "Flags worth reading (refocus 4F.5):", f"- of {judged} judged flags, {flag_real} were real problems ({100*flag_real/max(1,judged):.0f}%); {flag_unjudged} not judged",
       f"- values wrong by ten times or more with no flag: {len(unflagged10)} {unflagged10}", f"- flags on values that were right: {noise}"]
-txt = "\n".join(L); Path(os.environ.get("SCORES_OUT") or H / "results/scores.md").write_text(txt + "\n"); print(txt)
+txt = "\n".join(L); Path(os.environ.get("SCORES_OUT") or R / "scores.md").write_text(txt + "\n"); print(txt)
 if os.environ.get("SUMMARY_OUT"):
     # Saved with no person: any case whose pipeline run itself wrote records.
     Path(os.environ["SUMMARY_OUT"]).write_text(json.dumps(dict(
