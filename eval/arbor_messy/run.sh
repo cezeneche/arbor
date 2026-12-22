@@ -13,7 +13,9 @@ else
 fi
 [ "$AI_CALLS" = "on" ] && export ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-$(grep -hE '^ANTHROPIC_API_KEY=' .env .env.local 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"'"'"'')}"
 export OUT="${OUT:-run.json}"
-export USAGE_FILE="$PWD/eval/arbor_messy/results/${OUT%.json}.usage.jsonl"
+# SET_DIR / RESULTS_DIR (refocus 1.5): read a set kept outside the repository.
+RESULTS_DIR="${RESULTS_DIR:-${SET_DIR:-$PWD/eval/arbor_messy}/results}"; mkdir -p "$RESULTS_DIR"; export RESULTS_DIR
+export USAGE_FILE="$RESULTS_DIR/${OUT%.json}.usage.jsonl"
 export PROXY_PORT=8787 ANTHROPIC_BASE_URL=http://127.0.0.1:8787
 export DATABASE_URL=postgresql://none:none@127.0.0.1:1/none AUDIT_CHAIN_SECRET=messy-audit-only-secret-not-real-0001 TZ=UTC
 LOGS="$(mktemp -d)"

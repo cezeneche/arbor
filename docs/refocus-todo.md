@@ -152,6 +152,12 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
   - Evidence (7 Dec 2026, PR #248): new CI job `messy-data`, floor in `eval/arbor_messy/floor.json`, check in `scripts/ci/messy-floor.mjs` with tests. The clean branch passes the job (12 of 24). Throwaway PR #249 read UK dates month-first, and the job failed it: "Right after one unedited Save: 8 of 24, below the floor of 12", exit 1. #249 was closed unmerged. The trap is fixed: `score.py` takes `SCORES_OUT`, and `run.sh` now exits with the pipeline's status.
 - [ ] **1.5 Build the real-document set** (M, needs O2, O3; may run alongside later phases). Keep it **outside the repository**, because `eval/fixtures/` is committed. Record consent, retention and who may open it. Two people label each document separately. Hold back half; nobody tunes on that half.
   - Done when: the two labellers agree on at least 98% of fields, with every difference settled.
+  - Toolkit ready (22 Dec 2026), waiting for O2's documents: `eval/real_set/` (README in plain words).
+    - `setup.mjs` registers a folder outside the repository (it refuses one inside), numbers each document, names repeats and files Arbor cannot read, and holds back half. Each new document joins the smaller half, so the halves stay within one; it writes the consent note and both answer sheets.
+    - `answers.mjs` checks a sheet in plain words, compares the two labellers field by field, and writes `differences.csv` and the scorer's answers.
+    - `measure.sh` reads one half free (no AI) with the free set's own runner and scorer, now pointed at the folder by `SET_DIR`, and writes the 1.6 numbers. Run with no `SET_DIR`, the free set is unchanged: 18 of 24, 192 stored, at the floor.
+    - Tried on the 34 invented documents: 34 registered, the duplicate named, 17 held back and 17 open, the two planted disagreements found and nothing else, and all measured (18 of 24 right after one Save, as in CI).
+    - Logic in `eval/real_set/real-set.ts`, 23 tests.
 - [ ] **1.6 Measure the starting point on real documents** (S, after 1.5). Report:
   - values that reach a usable record;
   - corrections per document;

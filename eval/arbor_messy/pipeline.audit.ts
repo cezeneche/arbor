@@ -10,12 +10,18 @@ import { readFileSync, writeFileSync } from 'fs'
 import path from 'path'
 
 type Any = any
+// The set to read: the free test set by default, or a folder outside the
+// repository (refocus 1.5: SET_DIR holds inputs/ and expected/cases.json;
+// results go to RESULTS_DIR).
+const SET = process.env.SET_DIR ?? path.join(process.cwd(), 'eval/arbor_messy')
+const RESULTS = process.env.RESULTS_DIR ?? path.join(SET, 'results')
+const spec = JSON.parse(readFileSync(path.join(SET, 'expected/cases.json'), 'utf8'))
 const store: Any = { documents: new Map(), jobs: new Map(), records: [], audit: [], flags: [] }
 let seq = 0
 const id = (p: string) => `${p}${++seq}`
 const entity = {
   id: 'ent1',
-  legalName: 'Midland Precision Engineering Ltd',
+  legalName: spec.entity as string,
   sector: 'steel',
   planTier: 'PILOT',
   cbamJurisdiction: 'UK',
@@ -145,8 +151,6 @@ import { tableKindOf } from '@/lib/sheets/read-sheet'
 import { severalUnanswered } from '@/lib/extraction/several-documents'
 import { sha256Hex } from '@/lib/upload/content-hash'
 
-const HERE = path.join(process.cwd(), 'eval/arbor_messy')
-const spec = JSON.parse(readFileSync(path.join(HERE, 'expected/cases.json'), 'utf8'))
 const only = process.env.ONLY?.split(',')
 
 // The picture engine runs in a worker thread: stopped, so the run can end (refocus 4D).
@@ -159,7 +163,7 @@ test('pipeline', async () => {
   const uploaded = new Map<string, string>()
   for (const c of spec.cases) {
     if (only && !only.includes(c.id)) continue
-    const bytes = readFileSync(path.join(HERE, 'inputs', c.file))
+    const bytes = readFileSync(path.join(SET, 'inputs', c.file))
     // As the upload routes do (refocus 4B.2): by content, and only kinds Arbor reads.
     const kind = classifyFile(new Uint8Array(bytes))
     const type = 'kind' in kind && isAdmitted(kind.kind) ? kind.mime : null
@@ -297,7 +301,7 @@ test('pipeline', async () => {
     process.stderr.write(
       `${c.id} ${c.type} ${Date.now() - started}ms -> ${doc.status}${threw ? ' THREW ' + threw.slice(0, 120) : ''}\n`,
     )
-    writeFileSync(path.join(HERE, 'results', process.env.OUT ?? 'run.json'), JSON.stringify(results, null, 1))
+    writeFileSync(path.join(RESULTS, process.env.OUT ?? 'run.json'), JSON.stringify(results, null, 1))
   }
-  writeFileSync(path.join(HERE, 'results', process.env.OUT ?? 'run.json'), JSON.stringify(results, null, 1))
+  writeFileSync(path.join(RESULTS, process.env.OUT ?? 'run.json'), JSON.stringify(results, null, 1))
 })
