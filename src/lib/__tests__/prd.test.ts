@@ -39,3 +39,17 @@ describe('docs/PRD.md', () => {
     }
   })
 })
+
+describe('CLAUDE.md', () => {
+  const claude = readFileSync(path.join(process.cwd(), 'CLAUDE.md'), 'utf8')
+
+  it('sends a new session to the PRD version that exists', () => {
+    const version = prd.match(/^\*\*Version:\*\* (\S+)/m)?.[1]
+    const named = claude.match(/`docs\/PRD\.md` \(v([\d.]+)/)?.[1]
+    expect(named).toBe(version)
+  })
+
+  it('does not say CBAM is still being switched off', () => {
+    expect(claude).not.toMatch(/being switched off/)
+  })
+})
