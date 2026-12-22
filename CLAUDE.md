@@ -1,13 +1,13 @@
 # Arbor — Claude Code Instructions
 
 ## On every initialisation, read this file first:
-`docs/PRD.md` (v1.4 — its scope note at the top wins where the rest disagrees; Section 26 covers CBAM and Nucleos)
+`docs/PRD.md` (v1.5 — it describes the product as it is; anything not built says later, anything switched off says Parked; Section 26 covers CBAM and Nucleos)
 
 Then read the master to-do, which sets the order of all work:
 `docs/refocus-todo.md`
 
 Then read the admissibility spec:
-`/Users/chisom/.claude/projects/-Users-chisom-Documents-Chisom-AI---Technology-arbor-arbor/memory/project_arbor_admissibility.md`
+`/Users/chisom/.claude/projects/-Users-chisom-Documents-Chisom-AI---Technology-arbor-arbor/memory/project_arbor_admissibility.md` (v1.0, the spec in force). A v1.1 draft is in `docs/admissibility-spec.md`, held to the code by a test; it replaces v1.0 only once the owner approves it.
 
 Do not begin any task until you have read all three. If the admissibility spec is unavailable, ask the user to re-paste it before proceeding.
 
@@ -113,5 +113,5 @@ When determining trust tier from an extraction result, apply these rules (from a
 - PRD Section 10 — mandatory attributes for every DataRecord written to the database
 - PRD Section 14 — unit conversion supported dimensions and constraints
 - PRD Section 12 — trust tier determination and upgrade pathway rules
-- PRD Section 26 — CBAM cases: the Arbor/Nucleos split, the case flow, and the two axes (trust tier vs emissions method). CBAM is being switched off; see the note under "What this project is"
+- PRD Section 26 — CBAM cases: the Arbor/Nucleos split, the case flow, and the two axes (trust tier vs emissions method). CBAM is switched off; see the note under "What this project is"
 - `docs/refocus-todo.md` — the master to-do: phases, gates, the purpose rule, and what is parked or archived
