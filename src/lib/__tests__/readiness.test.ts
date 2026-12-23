@@ -8,6 +8,7 @@ const good = {
   database: { ok: true },
   nucleos: { ok: true },
   rateLimiter: { ok: true },
+  migrations: { ok: true as const },
   serviceToken: { expiresAt: null, daysLeft: null, expired: false },
 }
 
@@ -67,5 +68,30 @@ describe('a slow Nucleos', () => {
     })
     expect(r.ready).toBe(true)
     expect(r.warnings).toEqual(['Nucleos did not answer within 3 s. It is probably starting up.'])
+  })
+})
+
+describe('migrations', () => {
+  it('is not ready when the database lacks a migration this build needs, and says which', () => {
+    const r = evaluateReadiness({
+      ...good,
+      migrations: {
+        ok: false,
+        missing: ['20261217000000_email_not_accepted_notification'],
+        detail: 'missing 1',
+      },
+    })
+    expect(r.ready).toBe(false)
+    expect(r.checks.migrations).toEqual({
+      ok: false,
+      missing: ['20261217000000_email_not_accepted_notification'],
+      detail: 'missing 1',
+    })
+  })
+
+  it('stays ready, with a warning, when the migrations table cannot be read', () => {
+    const r = evaluateReadiness({ ...good, migrations: { ok: true as const, warning: 'could not read' } })
+    expect(r.ready).toBe(true)
+    expect(r.warnings).toContain('could not read')
   })
 })

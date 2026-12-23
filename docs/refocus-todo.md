@@ -1088,6 +1088,14 @@ Each item is its own pull request. First search for every import, route caller, 
     - every audit chain, old and new, verifies;
     - no paid AI call was made.
 
+- [x] **5.10 Readiness says when production lacks a migration** (S; not planned in advance, purpose rule (f)). On 23 December the owner found Inbox and Review failing in production. The logs showed the database lacked `20261216000000_document_content_hash` and `20261217000000_email_not_accepted_notification`: they were merged on 16 December while held, and the run of `migrate:deploy` came from a copy without them. Readiness still said ready, and nothing else noticed for a week.
+  - Done when: production missing a migration reads as not ready, naming it.
+  - Evidence (23 Dec 2026):
+    - **The check:** `src/lib/migrations.ts` lists every migration folder (a test holds the list to `prisma/migrations`). `/api/health/ready` compares it with `_prisma_migrations`, and is not ready (503) while any is missing, failed part-way, or rolled back. Operators see which ones and what to run. An unreadable table is a warning, not a failure.
+    - **Tests:** 5 for the check, 2 for readiness, and 1 for the route.
+    - **Against a real Postgres:** with all 66 migrations, ready. With the six December ones left out, not ready, naming all six.
+    - **For the owner:** run `npm run migrate:deploy` from an up-to-date `main`, as CLAUDE.md now says.
+
 **Gate 5.**
 
 ---
