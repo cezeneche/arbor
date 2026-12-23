@@ -102,7 +102,7 @@ When determining trust tier from an extraction result, apply these rules (from a
   - `DATABASE_URL=postgresql://… npx jest -c jest.db.config.ts`: tests against a real Postgres (`**/__dbtests__/*.dbtest.ts`), run by the CI migrations job after every migration is applied. The backup round trip among them also needs the PostgreSQL client, `age`, the AWS CLI and `moto_server` (see its header).
   - `eval/arbor_messy/run.sh --no-ai`, then `score.py` and `node scripts/ci/messy-floor.mjs`: the free test set and its floor (`eval/arbor_messy/floor.json`). Audits under `eval/arbor_messy/*.audit.ts` run with `NODE_OPTIONS=--experimental-vm-modules npx jest -c eval/arbor_messy/jest.config.ts`.
 - **Supported formats** are derived, never typed in: a format is listed only if a proof in `eval/arbor_messy/proofs.audit.ts` passes. `node scripts/formats/prove.mjs` writes `src/lib/formats.proven.json`, and CI fails if the list and the proofs disagree.
-- **Migrations:** a pull request that adds one waits unmerged until the owner has run `npm run migrate:deploy` against production and said so. Never apply a migration to production yourself.
+- **Migrations:** a pull request that adds one waits unmerged until the owner has run `npm run migrate:deploy` against production and said so. Never apply a migration to production yourself. Add the new folder's name to `src/lib/migrations.ts` (a test fails otherwise); `/api/health/ready` then reports not ready while production lacks it. The owner runs `migrate:deploy` from an up-to-date `main`: it applies only the migrations in the copy it runs from.
 - **Formatting:** run prettier only on the files you changed; never on `src/app/(marketing)/marketing.css`.
 
 ---

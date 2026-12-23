@@ -6,7 +6,16 @@ import { NextRequest } from 'next/server'
 // with it.
 
 const queryRaw = jest.fn()
-jest.mock('@/lib/prisma', () => ({ prisma: { $queryRaw: (...a: unknown[]) => queryRaw(...a) } }))
+// The migrations table: every migration this build has, unless a test says otherwise.
+const migrationRows = jest.fn(async () =>
+  MIGRATIONS.map(m => ({ migration_name: m, finished_at: new Date(), rolled_back_at: null })),
+)
+jest.mock('@/lib/prisma', () => ({
+  prisma: {
+    $queryRaw: (strings: TemplateStringsArray, ...a: unknown[]) =>
+      strings.join('').includes('_prisma_migrations') ? migrationRows() : queryRaw(strings, ...a),
+  },
+}))
 jest.mock('@/lib/production-env', () => ({ missingProductionEnv: () => [] }))
 jest.mock('@/lib/rate-limit', () => ({ rateLimiterHealth: async () => ({ ok: true }) }))
 const probe = jest.fn(async () => ({ ok: true }))
@@ -17,6 +26,7 @@ jest.mock('@/lib/nucleos/service-auth', () => ({
 }))
 jest.mock('@/lib/cron', () => ({ isCronRequest: () => true }))
 import { GET } from '../route'
+import { MIGRATIONS } from '@/lib/migrations'
 
 const request = () => new NextRequest('http://localhost/api/health/ready')
 
@@ -54,4 +64,17 @@ it('asks Nucleos while CBAM is switched on', async () => {
   await GET(request())
   delete process.env.ARBOR_FEATURES_ON
   expect(probe).toHaveBeenCalled()
+})
+
+// 23 December 2026: production lacked two migrations for a week, Inbox and
+// Review failed, and readiness said ready.
+it('reports not ready, naming them, when the database lacks a migration this build needs', async () => {
+  queryRaw.mockResolvedValue([{ '?column?': 1 }])
+  migrationRows.mockResolvedValueOnce(
+    MIGRATIONS.slice(0, -2).map(m => ({ migration_name: m, finished_at: new Date(), rolled_back_at: null })),
+  )
+  const res = await GET(request())
+  expect(res.status).toBe(503)
+  const body = await res.json()
+  expect(body.checks.migrations.missing).toEqual(MIGRATIONS.slice(-2))
 })
