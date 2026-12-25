@@ -40,6 +40,9 @@ const FROM_EMAIL_CODE = [
 
 // Links sent in emails before the new workspace (refocus 4H.6).
 const PAST = [
+  '/inbox',
+  '/review',
+  '/data',
   '/dashboard',
   '/upload',
   '/upload/doc-1/review',
@@ -60,22 +63,26 @@ it('every link the emails send, and every link they ever sent, arrives somewhere
   expect(wrong).toEqual([])
 })
 
-it('the old home and uploads go to the Inbox, keeping what they were showing', () => {
-  expect(HOME).toBe('/inbox')
-  expect(newAddressFor('/dashboard', new URLSearchParams())).toBe('/inbox')
-  expect(newAddressFor('/dashboard', new URLSearchParams('view=work'))).toBe('/inbox')
-  expect(newAddressFor('/dashboard', new URLSearchParams('q=borusan'))).toBe('/data?q=borusan')
-  expect(newAddressFor('/upload', new URLSearchParams('type=GAS_BILL'))).toBe('/inbox?type=GAS_BILL')
-  expect(newAddressFor('/upload', new URLSearchParams('documents=open&page=3'))).toBe(
-    '/inbox?documents=open&page=3',
-  )
-  expect(newAddressFor('/documents', new URLSearchParams('page=2'))).toBe('/inbox?documents=open&page=2')
+it('every old address goes to its new place, keeping what it was showing (4H.6, 4H.10)', () => {
+  const to = (path: string, qs = '') => newAddressFor(path, new URLSearchParams(qs))
+  expect(HOME).toBe('/overview')
+  expect(to('/inbox')).toBe('/overview')
+  expect(to('/inbox', 'documents=open&page=3')).toBe('/documents?documents=open&page=3')
+  expect(to('/inbox', 'type=GAS_BILL')).toBe('/documents?type=GAS_BILL')
+  expect(to('/review')).toBe('/documents')
+  expect(to('/data')).toBe('/records')
+  expect(to('/data', 'q=borusan')).toBe('/records?q=borusan')
+  expect(to('/dashboard')).toBe('/overview')
+  expect(to('/dashboard', 'q=borusan')).toBe('/records?q=borusan')
+  expect(to('/upload', 'type=GAS_BILL')).toBe('/documents?type=GAS_BILL')
+  expect(to('/upload', 'documents=open&page=3')).toBe('/documents?documents=open&page=3')
 })
 
 it('pages that live on inside the new sections are not moved', () => {
   for (const p of [
+    '/overview',
+    '/documents',
     '/records',
-    '/review',
     '/upload/doc-1/review',
     '/shares',
     '/access',
@@ -87,6 +94,6 @@ it('pages that live on inside the new sections are not moved', () => {
 })
 
 it('the emails link to the new home', () => {
-  expect(FROM_EMAIL_CODE).not.toContain('/dashboard')
-  expect(FROM_EMAIL_CODE).not.toContain('/upload')
+  for (const old of ['/dashboard', '/upload', '/inbox', '/review', '/data'])
+    expect(FROM_EMAIL_CODE).not.toContain(old)
 })

@@ -18,21 +18,20 @@ export interface ParentLink {
 
 const REQUESTS: ParentLink = { href: '/requests', label: 'Requests' }
 const SETTINGS: ParentLink = { href: '/settings', label: 'Settings' }
-// The new workspace's sections (refocus 4H.6).
-const DATA: ParentLink = { href: '/data', label: 'Data' }
+// The workspace's sections (refocus 4H.6, renamed in 4H.10).
+const RECORDS: ParentLink = { href: '/records', label: 'Records' }
 const EXPORT: ParentLink = { href: '/export', label: 'Export' }
 const SUPPLY_CHAIN: ParentLink = { href: '/supply-chain', label: 'Entity network' }
 const QUESTIONNAIRES: ParentLink = { href: '/questionnaires', label: 'Questionnaires' }
-const REVIEW: ParentLink = { href: '/review', label: 'Review' }
+const DOCUMENTS: ParentLink = { href: '/documents#review', label: 'Documents' }
 
 /**
  * Path prefix → the screen it sits underneath. A path matches a key when it is
  * the key itself or a route beneath it.
  */
 export const PORTAL_PARENTS: Record<string, ParentLink> = {
-  // Data: the full table of figures, and what they mean.
-  '/records': DATA,
-  '/definitions': DATA,
+  // Records: what the figures mean.
+  '/definitions': RECORDS,
 
   // Request family — everything a customer can ask for (parked with the buyer network).
   '/requests/data': REQUESTS,
@@ -59,7 +58,7 @@ export const PORTAL_PARENTS: Record<string, ParentLink> = {
 const PATTERN_PARENTS: { test: RegExp; parent: ParentLink }[] = [
   { test: /^\/questionnaires\/[^/]+$/, parent: QUESTIONNAIRES },
   { test: /^\/supply-chain\/[^/]+\/records$/, parent: SUPPLY_CHAIN },
-  { test: /^\/upload\/[^/]+\/(review|source)$/, parent: REVIEW },
+  { test: /^\/upload\/[^/]+\/(review|source)$/, parent: DOCUMENTS },
 ]
 
 function normalise(pathname: string): string {

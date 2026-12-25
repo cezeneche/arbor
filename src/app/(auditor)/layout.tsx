@@ -8,7 +8,7 @@ import { colours, typography, spacing } from '@/lib/design-system'
 export default async function AuditorLayout({ children }: { children: React.ReactNode }) {
   const session = await requirePageSession()
   const role = getSessionUser(session).role
-  if (role !== 'AUDITOR') redirect('/inbox')
+  if (role !== 'AUDITOR') redirect('/overview')
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: colours.background }}>

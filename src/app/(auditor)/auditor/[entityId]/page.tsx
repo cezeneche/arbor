@@ -13,7 +13,7 @@ export default async function AuditorEntityPage({ params }: { params: Promise<{ 
   const { entityId } = await params
   const session = await requirePageSession()
   const role = getSessionUser(session).role
-  if (role !== 'AUDITOR') redirect('/inbox')
+  if (role !== 'AUDITOR') redirect('/overview')
   const userId = getSessionUser(session).id
 
   const access = await prisma.auditorAccess.findFirst({

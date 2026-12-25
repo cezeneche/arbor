@@ -46,10 +46,10 @@ describe('parentOf', () => {
     }),
   )
 
-  it('sends the full table and the wordings back to Data (4H.6)', () => {
-    expect(parentOf('/definitions')).toEqual({ href: '/data', label: 'Data' })
-    expect(parentOf('/records')).toEqual({ href: '/data', label: 'Data' })
-    expect(parentOf('/upload/doc_1/source')?.href).toBe('/review')
+  it('sends the wordings back to Records, and a source view back to the review list (4H.10)', () => {
+    expect(parentOf('/definitions')).toEqual({ href: '/records', label: 'Records' })
+    expect(parentOf('/records')).toBeNull()
+    expect(parentOf('/upload/doc_1/source')?.href).toBe('/documents#review')
   })
 
   it(
@@ -61,7 +61,7 @@ describe('parentOf', () => {
   )
 
   it('sends an extraction review back to the documents that produced it', () => {
-    expect(parentOf('/upload/doc_123/review')?.href).toBe('/review')
+    expect(parentOf('/upload/doc_123/review')).toEqual({ href: '/documents#review', label: 'Documents' })
   })
 
   it('sends reads-not-fills screens back to Settings, where they are linked from', () => {
@@ -69,7 +69,15 @@ describe('parentOf', () => {
   })
 
   it('returns null for a top-level nav destination', () => {
-    for (const href of ['/inbox', '/review', '/data', '/requests', '/settings', '/export', '/supply-chain']) {
+    for (const href of [
+      '/overview',
+      '/documents',
+      '/records',
+      '/requests',
+      '/settings',
+      '/export',
+      '/supply-chain',
+    ]) {
       expect(parentOf(href)).toBeNull()
     }
   })
@@ -79,7 +87,7 @@ describe('parentOf', () => {
   })
 
   it('ignores a trailing slash', () => {
-    expect(parentOf('/definitions/')).toEqual({ href: '/data', label: 'Data' })
+    expect(parentOf('/definitions/')).toEqual({ href: '/records', label: 'Records' })
   })
 
   it('never points a sub-page at itself', () => {

@@ -29,9 +29,12 @@ it('keeps history open when navigating pages and retains the review workflow', a
   count.mockResolvedValue(100)
   const { container } = render(await DocumentHistory({ entityId: 'our-org', page: 2, open: true }))
   expect(container.querySelector('details')).toHaveAttribute('open')
-  expect(screen.getByRole('link', { name: 'Open review queue →' })).toHaveAttribute('href', '/review')
+  expect(screen.getByRole('link', { name: 'Back to the review list ↑' })).toHaveAttribute(
+    'href',
+    '/documents#review',
+  )
   expect(screen.getByRole('link', { name: /previous/i })).toHaveAttribute(
     'href',
-    '/inbox?documents=open&page=1',
+    '/documents?documents=open&page=1',
   )
 })

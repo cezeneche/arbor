@@ -1,9 +1,10 @@
 import { visibleLinks } from '@/lib/switches'
 import { workspaceLinkActive, workspaceLinks } from '@/lib/workspace/workspace'
 
-// The menu (refocus 4H.6): one workspace for every role. Inbox is the home
-// (files, tasks, notices), Review is everything waiting for a person, Data is
-// what was saved, and Export is every way it leaves. src/lib/workspace/.
+// The menu (refocus 4H.6, 4H.10): one workspace for every role. Overview is
+// the home (what needs you, documents and records at a glance), Documents is
+// adding files with everything waiting for a person below, Records is what was
+// saved, and Export is every way it leaves. src/lib/workspace/.
 
 export type EntityType = 'SUPPLIER' | 'BUYER'
 
@@ -41,15 +42,15 @@ export function showsCbam(org: { enabled: boolean; cbamDocuments: number; caseLi
 }
 
 /**
- * The menu (refocus 4H.6): the same for every role. Inbox, Review, Data,
- * Export, Settings; operators keep Enquiries and Matches; CBAM, while it is
- * switched on and in use, before Settings. Parked links never show.
+ * The menu (refocus 4H.6, 4H.10): the same for every role. Overview,
+ * Documents, Records, Export, Settings; CBAM, while it is switched on and in
+ * use, before Settings. Staff pages are reached from Settings. Parked links never show.
  */
 export function getNavLinks(
   _entityType: EntityType,
   opts: { showCbam?: boolean; isPlatformAdmin?: boolean } = {},
 ): NavLink[] {
-  const links = workspaceLinks({ isPlatformAdmin: opts.isPlatformAdmin ?? false })
+  const links = workspaceLinks()
   if (opts.showCbam)
     links.splice(
       links.findIndex(l => l.href === '/settings'),

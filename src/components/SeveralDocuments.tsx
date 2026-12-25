@@ -71,7 +71,7 @@ export function SeveralDocuments({ documentId, parts }: { documentId: string; pa
         <button
           disabled={busy}
           style={button(true)}
-          onClick={() => act(`/api/documents/${documentId}`, 'DELETE', () => router.push('/inbox'))}
+          onClick={() => act(`/api/documents/${documentId}`, 'DELETE', () => router.push('/documents'))}
         >
           Remove this file
         </button>
