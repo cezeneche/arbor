@@ -537,7 +537,7 @@ Where the document does not give a figure, the user can type it in while checkin
 
 One workspace, the same menu for every role:
 
-**Overview** (home): what needs urgent attention first (overdue deadlines, documents that could not be read, saved figures with a problem, possible duplicates, documents waiting, emailed files not taken in), each with its own button; then documents stored and figures saved; then the last 30 days, measured and never estimated: documents saved, values arbor read rather than a person typed, the middle time from upload to saved, and the oldest document waiting.
+**Overview** (home): what needs urgent attention first (overdue deadlines, documents that could not be read, saved figures with a problem, possible duplicates, documents waiting, emailed files not taken in), each with its own button; then documents stored, figures saved, suppliers and products found; the last 30 days beside the 30 days before (documents saved, values arbor read rather than a person typed, the middle time from upload to saved) and the oldest document waiting; how well backed the saved figures are (the share Verified, Declared, Estimated); what the data covers (each kind of data, up to which month, how many figures); what is shared (share links open, organisations with access); and the latest documents. Every number is measured, never estimated.
 
 **Uploads:** adding files, notices about emailed files, and the history of every document.
 

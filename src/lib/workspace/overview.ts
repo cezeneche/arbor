@@ -106,3 +106,48 @@ export function lastThirtyDays(input: ThirtyDayInput, now: Date) {
     oldestWaiting: input.oldestWaitingSince ? span(now.getTime() - input.oldestWaitingSince.getTime()) : null,
   }
 }
+
+const change = (now: number, before: number) =>
+  now === before
+    ? 'no change'
+    : `${now > before ? '+' : '−'}${Math.abs(now - before).toLocaleString('en-GB')}`
+
+const middle = (spans: number[]) => {
+  const sorted = [...spans].sort((a, b) => a - b)
+  return sorted.length ? span(sorted[Math.floor(sorted.length / 2)]) : null
+}
+
+/**
+ * The last 30 days beside the 30 days before (owner, 25 December 2026):
+ * documents saved, values arbor read, and the middle time from upload to saved.
+ */
+export function compareWindows(
+  input: { saved: { uploadedAt: Date; savedAt: Date }[]; valuesRead: number; valuesReadBefore: number },
+  now: Date,
+) {
+  const start = now.getTime() - 30 * DAY
+  const before = start - 30 * DAY
+  const current = input.saved.filter(s => s.savedAt.getTime() >= start)
+  const previous = input.saved.filter(s => s.savedAt.getTime() >= before && s.savedAt.getTime() < start)
+  const waits = (list: typeof current) => list.map(s => s.savedAt.getTime() - s.uploadedAt.getTime())
+  return {
+    documentsSaved: { now: current.length, change: change(current.length, previous.length) },
+    valuesRead: { now: input.valuesRead, change: change(input.valuesRead, input.valuesReadBefore) },
+    uploadToSaved: { now: middle(waits(current)), before: middle(waits(previous)) },
+  }
+}
+
+/** Each label's share of the saved figures, leaving out labels with none. */
+export function trustShares(tiers: { A: number; B: number; C: number }) {
+  const total = tiers.A + tiers.B + tiers.C
+  if (total === 0) return []
+  return (
+    [
+      ['Verified', 'A'],
+      ['Declared', 'B'],
+      ['Estimated', 'C'],
+    ] as const
+  )
+    .filter(([, t]) => tiers[t] > 0)
+    .map(([label, tier]) => ({ label, tier, share: `${Math.round((100 * tiers[tier]) / total)}%` }))
+}

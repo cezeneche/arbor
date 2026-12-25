@@ -982,6 +982,14 @@ Each item is its own pull request. First search for every import, route caller, 
       - "For arbor staff" sits in a white bordered box like every other Settings section;
       - the foot links on Records are gone. Trends and "What these mean" are removed, and the pack for an auditor moved to Export's download card;
       - the document-type dropdown on Uploads is the same box as the date beneath it (tested).
+    - **The Overview, fuller (owner, same day: "too simple"; chose "Business picture" from a mock-up):**
+      - full page width, like the other screens;
+      - suppliers and products found;
+      - the last 30 days beside the 30 days before;
+      - how well backed the figures are;
+      - what the data covers, by kind and month;
+      - sharing reach, and the latest documents.
+      - All measured: `compareWindows` and `trustShares` in `src/lib/workspace/overview.ts`, 3 tests. The real-database test runs every new query.
     - Gate 4H still waits on 4H.8 and 4H.9.
 
 **Gate 4H.**
