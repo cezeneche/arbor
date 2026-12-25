@@ -20,8 +20,8 @@ describe('parentOf', () => {
 
   it('sends a settings sub-page back to Settings, and the ways data leaves back to Export (4H.6)', () => {
     expect(parentOf('/settings/sso')).toEqual({ href: '/settings', label: 'Settings' })
-    expect(parentOf('/settings/webhooks')).toEqual({ href: '/export', label: 'Export' })
-    expect(parentOf('/settings/api-keys')).toEqual({ href: '/export', label: 'Export' })
+    expect(parentOf('/settings/webhooks')).toEqual({ href: '/settings', label: 'Settings' })
+    expect(parentOf('/settings/api-keys')).toEqual({ href: '/settings', label: 'Settings' })
     expect(parentOf('/shares')).toEqual({ href: '/export', label: 'Export' })
     expect(parentOf('/access')).toEqual({ href: '/export', label: 'Export' })
   })

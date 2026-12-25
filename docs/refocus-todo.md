@@ -977,6 +977,7 @@ Each item is its own pull request. First search for every import, route caller, 
       - Logic: `src/lib/workspace/overview.ts`, 5 tests.
       - A new real-database test (`src/lib/__dbtests__/workspace-queries.dbtest.ts`) runs the Overview's and the review list's exact queries. It finds the waiting document and its possible duplicate, and counts 3 documents stored, 1 figure, 2 values read, 3 days upload to saved, and 6 days oldest waiting.
     - **Old addresses:** `/documents` goes to Uploads, or to the review list when it carried a choice; `/review` goes to `/records#review`. Every emailed link is still checked to arrive.
+    - **Export, then (owner, same day):** two cards, "Download your data" and "Share with a customer" (a share link, or access for an organisation, either revocable). API keys and webhooks moved to "Connect your systems" in Settings: they are set up once, they also send data in, and they were never only an export. The menu and back links follow.
     - Gate 4H still waits on 4H.8 and 4H.9.
 
 **Gate 4H.**

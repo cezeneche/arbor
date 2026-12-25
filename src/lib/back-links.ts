@@ -41,10 +41,11 @@ export const PORTAL_PARENTS: Record<string, ParentLink> = {
   // Export: every way data leaves Arbor.
   '/shares': EXPORT,
   '/access': EXPORT,
-  '/settings/api-keys': EXPORT,
-  '/settings/webhooks': EXPORT,
 
-  // Settings group, including the reads-not-fills tools linked from Settings.
+  // Settings group, including the reads-not-fills tools linked from Settings, and
+  // connecting your own systems (moved from Export in 4H.11).
+  '/settings/api-keys': SETTINGS,
+  '/settings/webhooks': SETTINGS,
   '/settings/integrations': SETTINGS,
   '/settings/sso': SETTINGS,
   '/settings/stewards': SETTINGS,
