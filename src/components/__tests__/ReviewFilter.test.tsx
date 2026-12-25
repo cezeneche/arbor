@@ -6,6 +6,7 @@ import '@testing-library/jest-dom'
 const push = jest.fn()
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push }) }))
 import { ReviewFilter } from '../ReviewFilter'
+import { fieldBox } from '@/lib/field-box'
 
 const options = [
   { value: 'all', label: 'Everything waiting (4)' },
@@ -21,4 +22,17 @@ it('lists everything, then problems and kinds under their headings, and shows th
   expect(screen.getByRole('group', { name: 'Kind of document' })).toHaveTextContent('Gas Bill (1)')
   fireEvent.change(select, { target: { value: 'duplicates' } })
   expect(push).toHaveBeenCalledWith('/records?show=duplicates#review')
+})
+
+// Owner, 25 December 2026: the Show dropdown is the same box as the search bar above it.
+it('is drawn in the same box as the search bar', () => {
+  render(<ReviewFilter options={options} value="all" />)
+  const select = screen.getByLabelText('Show')
+  expect(select).toHaveStyle({
+    height: fieldBox.height,
+    fontSize: fieldBox.fontSize,
+    border: fieldBox.border,
+    borderRadius: fieldBox.borderRadius,
+    appearance: 'none',
+  })
 })

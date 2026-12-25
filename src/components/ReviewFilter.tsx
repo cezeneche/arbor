@@ -5,6 +5,7 @@
 import { useRouter } from 'next/navigation'
 import { colours, spacing, typography } from '@/lib/design-system'
 import type { ReviewOption } from '@/lib/review/review-filter'
+import { fieldBox } from '@/lib/field-box'
 
 export function ReviewFilter({ options, value }: { options: ReviewOption[]; value: string }) {
   const router = useRouter()
@@ -25,42 +26,56 @@ export function ReviewFilter({ options, value }: { options: ReviewOption[]; valu
       >
         Show
       </label>
-      <select
-        id="review-show"
-        name="show"
-        value={value}
-        onChange={e => router.push(`/records?show=${encodeURIComponent(e.target.value)}#review`)}
-        style={{
-          padding: '6px 8px',
-          fontSize: typography.sizes.sm,
-          fontWeight: typography.weights.light,
-          border: `1px solid ${colours.border}`,
-          borderRadius: '4px',
-          backgroundColor: colours.surface,
-          color: colours.textPrimary,
-        }}
-      >
-        {options
-          .filter(o => !o.group)
-          .map(o => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        {groups.map(g =>
-          options.some(o => o.group === g) ? (
-            <optgroup key={g} label={g}>
-              {options
-                .filter(o => o.group === g)
-                .map(o => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-            </optgroup>
-          ) : null,
-        )}
-      </select>
+      <div style={{ position: 'relative' }}>
+        <select
+          id="review-show"
+          name="show"
+          value={value}
+          onChange={e => router.push(`/records?show=${encodeURIComponent(e.target.value)}#review`)}
+          style={{
+            ...fieldBox,
+            appearance: 'none',
+            WebkitAppearance: 'none',
+            paddingRight: '36px',
+            minWidth: '16rem',
+          }}
+        >
+          {options
+            .filter(o => !o.group)
+            .map(o => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          {groups.map(g =>
+            options.some(o => o.group === g) ? (
+              <optgroup key={g} label={g}>
+                {options
+                  .filter(o => o.group === g)
+                  .map(o => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+              </optgroup>
+            ) : null,
+          )}
+        </select>
+        <span
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            right: '12px',
+            top: '50%',
+            transform: 'translateY(-50%)',
+            pointerEvents: 'none',
+            color: colours.textSecondary,
+            fontSize: typography.sizes.sm,
+          }}
+        >
+          ▾
+        </span>
+      </div>
       <noscript>
         <button type="submit">Show</button>
       </noscript>

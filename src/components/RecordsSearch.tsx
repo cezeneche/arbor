@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { colours, spacing, textStyles, typography } from '@/lib/design-system'
 import { searchData, type Found } from '@/lib/layer3/data-search'
+import { fieldBox } from '@/lib/field-box'
 
 const linkStyle = {
   fontSize: typography.sizes.sm,
@@ -42,19 +43,12 @@ export async function RecordsSearch({ entityId, q }: { entityId: string; q: stri
           defaultValue={q}
           aria-label="Find a figure, a supplier or a line item"
           placeholder="A supplier, a product, an invoice number, or what a figure is (electricity, waste…)"
-          style={{
-            flex: 1,
-            maxWidth: '640px',
-            padding: '10px 12px',
-            fontSize: typography.sizes.base,
-            fontWeight: typography.weights.light,
-            border: `1px solid ${colours.border}`,
-            borderRadius: '4px',
-          }}
+          style={{ ...fieldBox, flex: 1, maxWidth: '640px' }}
         />
         <button
           type="submit"
           style={{
+            height: fieldBox.height,
             padding: '10px 20px',
             backgroundColor: colours.surface,
             color: colours.textPrimary,
