@@ -4,7 +4,15 @@ import { colours, spacing, textStyles } from '@/lib/design-system'
 
 export function UploadNotes({ formats, uploadEmail }: { formats: string; uploadEmail: string | null }) {
   return (
-    <ul style={{ ...textStyles.caption, margin: `0 0 ${spacing[4]}`, paddingLeft: spacing[3] }}>
+    // Each point marked with an asterisk, as the owner asked.
+    <ul
+      style={{
+        ...textStyles.caption,
+        margin: `0 0 ${spacing[4]}`,
+        paddingLeft: spacing[3],
+        listStyleType: '"*  "',
+      }}
+    >
       <li>Accepted: {formats}.</li>
       <li>Up to 50 MB each.</li>
       <li>A spreadsheet or export is saved as Declared: it is your own record.</li>

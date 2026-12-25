@@ -5,8 +5,9 @@ import '@testing-library/jest-dom'
 import { UploadNotes } from '../UploadNotes'
 
 // Owner, 25 December 2026: the notes under the upload box, one point per line.
-it('lists each point on its own line', () => {
+it('lists each point on its own line, each marked with an asterisk', () => {
   render(<UploadNotes formats="PDF, photo or scan" uploadEmail={null} />)
+  expect(screen.getByRole('list')).toHaveStyle({ listStyleType: '"*  "' })
   expect(screen.getAllByRole('listitem').map(li => li.textContent)).toEqual([
     'Accepted: PDF, photo or scan.',
     'Up to 50 MB each.',
