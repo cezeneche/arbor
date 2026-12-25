@@ -10,6 +10,7 @@ import { UploadZone } from '@/components/UploadZone'
 import { DocumentHistory } from '@/components/DocumentHistory'
 import { parsePage } from '@/lib/pagination'
 import { EmailNotices } from '@/components/EmailNotices'
+import { UploadNotes } from '@/components/UploadNotes'
 import { emailNoticesFor } from '@/lib/layer3/email-notices'
 import { acceptedFormatsLine } from '@/lib/formats'
 import { uploadAddress } from '@/lib/email/config'
@@ -78,17 +79,7 @@ export default async function UploadsPage({
           </p>
         )}
       </div>
-      <p style={{ ...textStyles.caption, margin: `0 0 ${spacing[4]}` }}>
-        Accepted: {acceptedFormatsLine()}. Up to 50 MB each. A spreadsheet or export is saved as Declared: it
-        is your own record. Only your organisation, and those you give access to, can see your files.
-        {uploadEmail && (
-          <>
-            {' '}
-            Or email them as attachments to{' '}
-            <code style={{ color: colours.textSecondary }}>{uploadEmail}</code>.
-          </>
-        )}
-      </p>
+      <UploadNotes formats={acceptedFormatsLine()} uploadEmail={uploadEmail} />
 
       <div id="notices">
         <EmailNotices notices={notices} />
