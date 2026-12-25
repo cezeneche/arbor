@@ -19,7 +19,7 @@ describe('refused cleanly, before anything is parsed', () => {
     const xxe = `<?xml version="1.0"?><!DOCTYPE r [<!ENTITY x SYSTEM "file:///etc/passwd">]><r><a>&x;</a><a>1</a></r>`
     expect(readTable(enc(xxe), 'xml')).toEqual({
       refused:
-        'This file declares its own entities (a DOCTYPE). Arbor does not read those, for safety. Export it again without one.',
+        'This file declares its own entities (a DOCTYPE). arbor does not read those, for safety. Export it again without one.',
     })
   })
 

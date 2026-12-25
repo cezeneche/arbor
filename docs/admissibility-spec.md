@@ -611,7 +611,7 @@ A spreadsheet (`.xlsx`, `.xls`, OpenDocument, CSV) or a structured or legacy exp
 - Tests:
   - `src/lib/sheets/__tests__/sheet-rows.test.ts`: "makes each of file 19’s four deliveries an event with its figure, all Declared"
   - `src/lib/sheets/__tests__/sheet-rows.test.ts`: "holds back a row whose figure has no date, without blocking the rest"
-  - `src/lib/sheets/__tests__/sheet-rows.test.ts`: "holds back a figure in a unit Arbor does not know, saying which"
+  - `src/lib/sheets/__tests__/sheet-rows.test.ts`: "holds back a figure in a unit arbor does not know, saying which"
   - `src/lib/__tests__/admissibility-spec.test.ts`: "every row a spreadsheet or export saves is Declared"
 
 ### B2. Pictures, and values that cannot be read

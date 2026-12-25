@@ -191,7 +191,7 @@ export function buildCasePayload(input: BuildCasePayloadInput): BuildCasePayload
       if (!CALCULATION_METHODS.has(method)) {
         problems.push(
           `Goods line ${lineIndex + 1} declared an emissions method of "${declared}", ` +
-            'which is not one Arbor can pass on. It was recorded as a supplier measurement instead.',
+            'which is not one arbor can pass on. It was recorded as a supplier measurement instead.',
         )
         method = 'actual'
       }

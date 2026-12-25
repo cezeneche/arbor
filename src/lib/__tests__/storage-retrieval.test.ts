@@ -30,5 +30,5 @@ it('reads the type from the bytes, whatever the storage service says', async () 
 
 it('never takes an unknown file for a JPEG', async () => {
   stored = { type: 'application/octet-stream', bytes: new Uint8Array([0, 1, 2, 3, 250, 0]) }
-  await expect(fetchDocumentAsBase64('e1/a.bin')).rejects.toThrow(/not a kind of file Arbor reads/)
+  await expect(fetchDocumentAsBase64('e1/a.bin')).rejects.toThrow(/not a kind of file arbor reads/)
 })

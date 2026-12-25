@@ -5,9 +5,9 @@ import { CbamExample } from '@/components/marketing/CbamExample'
 import { pilotRequestHref } from '@/lib/marketing/pilot'
 
 export const metadata: Metadata = {
-  title: 'CBAM returns for importers | Arbor',
+  title: 'CBAM returns for importers | arbor',
   description:
-    'Prepare UK and EU CBAM figures from your customs declarations and supplier data, with every figure traceable to its source. Arbor prepares; you submit.',
+    'Prepare UK and EU CBAM figures from your customs declarations and supplier data, with every figure traceable to its source. arbor prepares; you submit.',
 }
 
 const request = pilotRequestHref('importer')
@@ -23,7 +23,7 @@ const steps = [
   {
     number: '1',
     title: 'Upload your customs declarations',
-    body: 'Arbor reads each goods line (commodity code, net mass, country of origin and installation) and shows the text it read each figure from.',
+    body: 'arbor reads each goods line (commodity code, net mass, country of origin and installation) and shows the text it read each figure from.',
     detail:
       'You confirm the figures before a case is opened. A six-digit code or a missing field is flagged, not guessed.',
   },
@@ -44,8 +44,8 @@ const steps = [
   {
     number: '4',
     title: 'Prepare the return',
-    body: 'Arbor prepares the UK return, by consignment and goods line, as a document and a data file, and the figures for your EU declaration, in an XML file, for your declarant to enter in the EU registry.',
-    detail: 'Arbor does not submit to HMRC or the EU registry. You, or your agent, review and submit.',
+    body: 'arbor prepares the UK return, by consignment and goods line, as a document and a data file, and the figures for your EU declaration, in an XML file, for your declarant to enter in the EU registry.',
+    detail: 'arbor does not submit to HMRC or the EU registry. You, or your agent, review and submit.',
   },
 ]
 
@@ -90,7 +90,7 @@ export default function CbamCompliancePage() {
             </div>
             <div>
               <p>
-                UK CBAM charges begin on 1 January 2027, and the first return is due on 31 May 2028. Arbor
+                UK CBAM charges begin on 1 January 2027, and the first return is due on 31 May 2028. arbor
                 turns your customs declarations and supplier emissions data into the figures your UK and EU
                 returns need, with every figure traceable to where it came from.
               </p>
@@ -139,7 +139,7 @@ export default function CbamCompliancePage() {
       <section className="mk-section mk-section-warm" id="how">
         <div className="mk-container">
           <div className="mk-section-head">
-            <h2>What Arbor does with each customs entry.</h2>
+            <h2>What arbor does with each customs entry.</h2>
           </div>
           <div className="mk-detailed-steps">
             {steps.map(step => (
@@ -180,7 +180,7 @@ export default function CbamCompliancePage() {
           <div>
             <h2>The UK and EU cover the same five sectors; the EU adds electricity.</h2>
             <p>
-              Arbor calculates each regime under its own rules. The UK charges direct emissions only; an
+              arbor calculates each regime under its own rules. The UK charges direct emissions only; an
               importer into both gets a separate calculation for each.
             </p>
           </div>

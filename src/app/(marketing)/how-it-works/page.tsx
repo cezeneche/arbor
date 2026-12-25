@@ -5,9 +5,9 @@ import { CorrectionExample } from '@/components/marketing/CorrectionExample'
 import { pilotRequestHref } from '@/lib/marketing/pilot'
 
 export const metadata: Metadata = {
-  title: 'How Arbor works',
+  title: 'How arbor works',
   description:
-    'See how Arbor extracts operational figures, handles review, keeps evidence-quality labels visible and shares records with permission.',
+    'See how arbor extracts operational figures, handles review, keeps evidence-quality labels visible and shares records with permission.',
 }
 
 const steps = [
@@ -34,7 +34,7 @@ const steps = [
     number: '4',
     title: 'Share what you choose',
     body: 'A buyer sees the records you give them access to, with each label and source. The same records answer the next request: download them as CSV or JSON, or read them through the API.',
-    detail: 'Labels travel with every record Arbor shares or exports.',
+    detail: 'Labels travel with every record arbor shares or exports.',
   },
 ]
 
@@ -65,7 +65,7 @@ export default function HowItWorksPage() {
           <h1>How a document becomes a figure you can share.</h1>
           <div>
             <p>
-              Arbor reads the document, you check what it found, and the figure is kept with its label and the
+              arbor reads the document, you check what it found, and the figure is kept with its label and the
               words it was read from, ready for any customer you choose to share it with.
             </p>
             <a className="mk-text-link" href={pilotRequestHref()}>
@@ -122,7 +122,7 @@ export default function HowItWorksPage() {
           <div>
             <h2>A record can change without losing its history.</h2>
             <p>
-              If a figure needs correction, Arbor creates a new record that supersedes it. You can see the
+              If a figure needs correction, arbor creates a new record that supersedes it. You can see the
               current value and every earlier one.
             </p>
             <p>
@@ -151,11 +151,11 @@ export default function HowItWorksPage() {
               <li>A confidence score says how clearly a field was read, not whether the figure is true.</li>
               <li>A supported document type does not mean every figure in it is read.</li>
               <li>
-                The audit chain detects changes to records inside Arbor. It cannot show that a source document
+                The audit chain detects changes to records inside arbor. It cannot show that a source document
                 was accurate.
               </li>
               <li>
-                Labels travel with Arbor’s exports, but a copy changed after download is outside Arbor’s
+                Labels travel with arbor’s exports, but a copy changed after download is outside arbor’s
                 control.
               </li>
             </ul>

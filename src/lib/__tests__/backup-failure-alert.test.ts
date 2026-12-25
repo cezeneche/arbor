@@ -22,7 +22,7 @@ it('raises a critical alert naming the database and linking to the run', () => {
   const message = render(env)
   const text = JSON.stringify(message)
   expect(text).toContain('Action needed')
-  expect(text).toContain('Arbor database backup failed')
+  expect(text).toContain('arbor database backup failed')
   expect(text).toContain('no new copy outside Supabase')
   expect(text).toContain('https://github.com/cezeneche/arbor/actions/runs/1')
 })

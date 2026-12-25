@@ -172,15 +172,15 @@ export function GrantAccessForm({ knownBuyers }: { knownBuyers: Buyer[] }) {
                     {b.legalName}
                   </option>
                 ))}
-                <option value="">Another buyer: enter their Arbor ID below</option>
+                <option value="">Another buyer: enter their arbor ID below</option>
               </select>
             )}
             {(knownBuyers.length === 0 || !buyerEntityId || customBuyerId !== '') && (
               <input
                 type="text"
                 id={knownBuyers.length > 0 ? 'grant-buyer-id' : 'grant-buyer'}
-                aria-label={knownBuyers.length > 0 ? "Buyer's Arbor ID" : undefined}
-                placeholder="The buyer's Arbor ID"
+                aria-label={knownBuyers.length > 0 ? "Buyer's arbor ID" : undefined}
+                placeholder="The buyer's arbor ID"
                 value={customBuyerId}
                 onChange={e => setCustomBuyerId(e.target.value)}
                 style={inputStyle}
@@ -194,7 +194,7 @@ export function GrantAccessForm({ knownBuyers }: { knownBuyers: Buyer[] }) {
                 margin: '4px 0 0',
               }}
             >
-              The buyer finds their Arbor ID in Settings, under Organisation, and can copy it from there.
+              The buyer finds their arbor ID in Settings, under Organisation, and can copy it from there.
             </p>
           </div>
 

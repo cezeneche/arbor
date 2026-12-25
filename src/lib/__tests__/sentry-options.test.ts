@@ -23,14 +23,14 @@ describe('sentryOptions', () => {
 
   // Expected: tagged service=arbor. Reason: the alert receiver names the system
   // from this tag (src/lib/alerts/sentry.ts).
-  it('tags every event as Arbor', () => {
+  it('tags every event as arbor', () => {
     expect(sentryOptions({}).initialScope).toEqual({ tags: { service: 'arbor' } })
   })
 
   // Expected: trace headers only on our own routes and Nucleos. Reason: by
   // default the SDK adds them to every outgoing call (Anthropic, Resend, Slack,
   // customers' webhook URLs); Nucleos is the one downstream that joins the trace.
-  it('propagates traces only to Arbor itself and Nucleos', () => {
+  it('propagates traces only to arbor itself and Nucleos', () => {
     expect(sentryOptions({ NUCLEOS_URL: 'https://nucleos-api.vercel.app/' }).tracePropagationTargets).toEqual(
       [/^\//, 'https://nucleos-api.vercel.app'],
     )

@@ -39,7 +39,7 @@ export interface UploadMeta {
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>
 
 const MAX_MB = Math.round(DOCUMENT_MAX_BYTES / (1024 * 1024))
-const NO_CONNECTION = 'The upload did not reach Arbor. Check your connection and try again.'
+const NO_CONNECTION = 'The upload did not reach arbor. Check your connection and try again.'
 const TOO_LARGE = `This file is too large to upload. Files can be up to ${MAX_MB} MB.`
 
 async function readBody(res: Response): Promise<Record<string, unknown>> {

@@ -5,7 +5,7 @@ import { pilotRequestHref } from '@/lib/marketing/pilot'
 import { readingCopy } from '@/lib/marketing/reading'
 
 export const metadata: Metadata = {
-  title: 'Arbor | Operational records you can reuse',
+  title: 'arbor | Operational records you can reuse',
   description: `Upload the bills, invoices and production logs you already have. ${readingCopy().reads}, shows where each one came from, and keeps them ready to share when a customer asks.`,
 }
 
@@ -16,7 +16,7 @@ const workflow = [
   },
   {
     title: 'Extract and review figures',
-    body: 'Arbor reads the fields and shows where each came from. Nothing is stored until you have checked it, and anything it was unsure of is pointed out.',
+    body: 'arbor reads the fields and shows where each came from. Nothing is stored until you have checked it, and anything it was unsure of is pointed out.',
   },
   {
     title: 'Keep a usable record',
@@ -97,7 +97,7 @@ export default function HomePage() {
               different format.
             </p>
             <p>
-              With Arbor, the second request starts from the figure already on file, beside the bill it was
+              With arbor, the second request starts from the figure already on file, beside the bill it was
               read from and a label saying how well it is backed. Your team checks it and sends it.
             </p>
           </div>
@@ -109,7 +109,7 @@ export default function HomePage() {
           <div>
             <h2>Four steps, once per document.</h2>
             <p>
-              Anything Arbor is unsure of waits for you to check it, and every figure keeps its label when you
+              Anything arbor is unsure of waits for you to check it, and every figure keeps its label when you
               share it.
             </p>
             <Link className="mk-text-link" href="/how-it-works">
@@ -159,7 +159,7 @@ export default function HomePage() {
               <span className="mk-eyebrow">For suppliers</span>
               <h3>Answer from what you already hold.</h3>
               <p>
-                Upload the documents you already keep. Check anything Arbor is unsure of, correct what is
+                Upload the documents you already keep. Check anything arbor is unsure of, correct what is
                 wrong, and share records when a customer asks.
               </p>
               <a className="mk-text-link" href={pilotRequestHref('supplier')}>
@@ -186,8 +186,8 @@ export default function HomePage() {
           <div>
             <h2>Eight kinds of data, each kept in its place.</h2>
             <p>
-              Arbor files every figure under one of eight headings, so you can find it again. You never sort
-              anything yourself. Which figures Arbor can read depends on the document.
+              arbor files every figure under one of eight headings, so you can find it again. You never sort
+              anything yourself. Which figures arbor can read depends on the document.
             </p>
           </div>
           <div className="mk-domain-grid mk-stacked-grid">

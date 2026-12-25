@@ -22,7 +22,7 @@ export default async function QuestionnairesPage() {
           maxWidth: '640px',
         }}
       >
-        Pick a questionnaire and Arbor fills in the answers from the documents you have already uploaded, so
+        Pick a questionnaire and arbor fills in the answers from the documents you have already uploaded, so
         you answer each question once. Each answer shows where it came from and how trustworthy it is.
       </p>
 

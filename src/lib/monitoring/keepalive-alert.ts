@@ -16,7 +16,7 @@ export function keepaliveAlert(
     return {
       ...common,
       title: 'The database and Redis are both not answering',
-      summary: 'Arbor cannot read or write records, and nobody can sign in.',
+      summary: 'arbor cannot read or write records, and nobody can sign in.',
       action: 'Check that the Supabase project and the Upstash database still exist and are not paused.',
     }
   }
@@ -24,7 +24,7 @@ export function keepaliveAlert(
     return {
       ...common,
       title: 'The database is not answering',
-      summary: 'Arbor cannot read or write records until it is back.',
+      summary: 'arbor cannot read or write records until it is back.',
       action: 'Check that the Supabase project still exists and is not paused.',
     }
   }

@@ -4,8 +4,8 @@ import { LegalContents } from '@/components/marketing/LegalContents'
 import { LegalHeader } from '@/components/marketing/LegalHeader'
 
 export const metadata: Metadata = {
-  title: 'Data Processing Agreement | Arbor',
-  description: 'The Arbor data processing terms and sub-processor information.',
+  title: 'Data Processing Agreement | arbor',
+  description: 'The arbor data processing terms and sub-processor information.',
 }
 
 // IMPORTANT: This document must be reviewed by a qualified solicitor before publication.
@@ -16,7 +16,7 @@ export default function DpaPage() {
       <LegalHeader title="Data Processing Agreement">
         <p>Document date: 1 June 2026. Sub-processor appendix updated: {DPA_LAST_UPDATED}.</p>
         <p>
-          This Data Processing Agreement (&quot;DPA&quot;) forms part of the Terms of Service between Arbor
+          This Data Processing Agreement (&quot;DPA&quot;) forms part of the Terms of Service between arbor
           [contracting entity to confirm] (&quot;Processor&quot;) and the entity that has agreed to those
           terms (&quot;Customer&quot;, &quot;Controller&quot;). It applies where arbor processes personal data
           on behalf of the Customer in the course of providing the arbor platform service.

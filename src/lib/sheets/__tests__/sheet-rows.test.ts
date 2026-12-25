@@ -126,7 +126,7 @@ describe('planSheetRows', () => {
     ])
   })
 
-  it('holds back a figure in a unit Arbor does not know, saying which', () => {
+  it('holds back a figure in a unit arbor does not know, saying which', () => {
     const csv = new TextEncoder().encode('Date,Fuel,Qty\n05/04/2026,Diesel,10 jerrycans\n')
     const read = readSheets(csv, 'csv', 'FUEL_RECEIPT')
     if ('unreadable' in read) throw new Error(read.unreadable)

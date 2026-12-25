@@ -63,7 +63,7 @@ it('builds only Nucleos when only Nucleos changed', () => {
   expect(builds(NUCLEOS, join(dir, 'nucleos'), deployed)).toBe(true)
 })
 
-it('builds only Arbor when only Arbor changed', () => {
+it('builds only arbor when only arbor changed', () => {
   const deployed = git('rev-parse', 'HEAD')
   commit('src/page.ts')
   expect(builds(ARBOR, dir, deployed)).toBe(true)

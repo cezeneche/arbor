@@ -16,8 +16,8 @@ describe('CBAM compliance page', () => {
     expect(screen.getAllByText(/31 May 2028/).length).toBeGreaterThan(0)
   })
 
-  it('says Arbor prepares the return and the importer submits it', () => {
-    expect(screen.getAllByText(/Arbor does not submit/i).length).toBeGreaterThan(0)
+  it('says arbor prepares the return and the importer submits it', () => {
+    expect(screen.getAllByText(/arbor does not submit/i).length).toBeGreaterThan(0)
   })
 
   it('says relief counts only with a verifier’s statement', () => {

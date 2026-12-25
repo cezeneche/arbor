@@ -22,7 +22,7 @@ const ACTION: Record<string, AlertSeverity> = {
 }
 
 /** Both SDKs set a `service` tag (arbor / nucleos) so the reader knows which system broke. */
-const SERVICE: Record<string, string> = { arbor: 'Arbor', nucleos: 'Nucleos' }
+const SERVICE: Record<string, string> = { arbor: 'arbor', nucleos: 'Nucleos' }
 
 function tag(event: Json, key: string): string | undefined {
   const tags = Array.isArray(event.tags) ? event.tags : []

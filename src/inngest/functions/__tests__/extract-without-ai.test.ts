@@ -195,7 +195,7 @@ describe('a customs declaration with CBAM switched off', () => {
     'Country of origin: TR Gross mass (kg): 12 480.500 Net mass (kg): 12 200.000',
   ]
 
-  it('is read by Arbor, never sent to Nucleos, and marked as read by Arbor', async () => {
+  it('is read by arbor, never sent to Nucleos, and marked as read by arbor', async () => {
     cbamOn.value = false
     pdf(declaration)
     expect((await run('CUSTOMS_DECLARATION')).success).toBe(true)
@@ -222,7 +222,7 @@ describe('a customs declaration with CBAM switched off', () => {
 
 // Refocus 4A.5: a document Arbor cannot read is never a dead end. The person
 // types the figures in beside it; they are saved as Declared, against it.
-describe('a document Arbor cannot read', () => {
+describe('a document arbor cannot read', () => {
   it('gives an unreadable customs declaration empty goods-line fields to type into, and says why', async () => {
     cbamOn.value = false
     pdf([])

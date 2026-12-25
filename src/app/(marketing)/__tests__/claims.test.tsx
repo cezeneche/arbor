@@ -32,7 +32,7 @@ function sentencesOf(page: Page): string[] {
   container.querySelectorAll('p, li, dd').forEach(el => {
     if (el.querySelector('p, li, dd')) return
     const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim()
-    out.push(...text.split(/(?<=[.!?])\s+(?=[A-Z])/).filter(Boolean))
+    out.push(...text.split(/(?<=[.!?])\s+(?=[A-Z]|arbor\b)/).filter(Boolean))
   })
   unmount()
   return out
@@ -60,7 +60,7 @@ describe('the claims register', () => {
       const known = new Set(registered(page))
       // A sentence registered whole, or as a run of whole sentences ("Current. Read from…").
       const unregistered = sentencesOf(page).filter(
-        s => !known.has(s) && ![...known].some(k => k.split(/(?<=[.!?])\s+(?=[A-Z])/).includes(s)),
+        s => !known.has(s) && ![...known].some(k => k.split(/(?<=[.!?])\s+(?=[A-Z]|arbor\b)/).includes(s)),
       )
       expect(unregistered).toEqual([])
     },

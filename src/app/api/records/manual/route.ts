@@ -16,7 +16,7 @@ const bodySchema = z.object({
   value: z.number().finite(),
   unit: z.string().min(1).refine(isStorableUnit, {
     message:
-      'Arbor does not recognise this unit. Use one listed at /api/records/convert/units, or "count" for a figure with no unit.',
+      'arbor does not recognise this unit. Use one listed at /api/records/convert/units, or "count" for a figure with no unit.',
   }),
   periodStart: z.string().datetime(),
   periodEnd: z.string().datetime(),

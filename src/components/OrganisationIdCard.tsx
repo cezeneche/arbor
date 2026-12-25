@@ -20,7 +20,7 @@ export function OrganisationIdCard({ entityId }: { entityId: string }) {
 
   return (
     <div style={{ marginTop: spacing[3], paddingTop: spacing[3], borderTop: `1px solid ${colours.border}` }}>
-      <p style={textStyles.rowTitle}>Your Arbor ID</p>
+      <p style={textStyles.rowTitle}>Your arbor ID</p>
       <p style={{ ...textStyles.caption, margin: `2px 0 ${spacing[1]}` }}>
         A supplier needs this to share records with you.
       </p>

@@ -90,9 +90,9 @@ test('shows the words each value was read from', () => {
 })
 
 // Refocus 4A.5: an unreadable document says so, and the fields are there to type into.
-test('tells the person to type the figures in when Arbor could not read the document', () => {
+test('tells the person to type the figures in when arbor could not read the document', () => {
   const note =
-    'This is a photo or a scan, and Arbor cannot read pictures of text yet. Type the figures in from the document; they are saved as Declared.'
+    'This is a photo or a scan, and arbor cannot read pictures of text yet. Type the figures in from the document; they are saved as Declared.'
   render(
     <ExtractionReview
       document={

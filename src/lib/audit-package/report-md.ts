@@ -120,7 +120,7 @@ export function renderAuditReportMarkdown(pkg: AuditPackage): string {
   lines.push('```')
   lines.push('')
   lines.push(
-    `The integrity hash of this package is \`${pkg.packageIntegrityHash}\`. Arbor recomputes that hash from whatever you send: if a single figure, tier or date has been changed since the package was produced, \`contentsMatchHash\` comes back false.`,
+    `The integrity hash of this package is \`${pkg.packageIntegrityHash}\`. arbor recomputes that hash from whatever you send: if a single figure, tier or date has been changed since the package was produced, \`contentsMatchHash\` comes back false.`,
   )
   lines.push('')
 
@@ -209,14 +209,14 @@ export function renderAuditReportMarkdown(pkg: AuditPackage): string {
   lines.push('## What this package does and does not certify')
   lines.push('')
   lines.push(
-    'Arbor certifies **provenance**: that a specific document was submitted by this entity on a ' +
+    'arbor certifies **provenance**: that a specific document was submitted by this entity on a ' +
       'specific date, that a specific value was extracted from a specific piece of text in it, the ' +
       'confidence at extraction, and that nothing has been altered since without the original being ' +
       'preserved and a new record created.',
   )
   lines.push('')
   lines.push(
-    "Arbor does **not** certify that the submitted documents accurately reflect the entity's " +
+    "arbor does **not** certify that the submitted documents accurately reflect the entity's " +
       'real-world operations, nor that the figures within them are correct. The entity remains ' +
       'responsible for the accuracy of what it submits, and any party using this data for a ' +
       'calculation, compliance submission or disclosure is responsible for the correctness of that ' +

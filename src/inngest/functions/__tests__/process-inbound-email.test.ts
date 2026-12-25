@@ -58,7 +58,7 @@ beforeEach(() => {
   quotaFrom.value = Infinity
 })
 
-it('each file becomes a document, read as "Let Arbor decide", with the repeat check', async () => {
+it('each file becomes a document, read as "Let arbor decide", with the repeat check', async () => {
   await run({
     entityId: 'entity-1',
     fromEmail: 'a@b.example',

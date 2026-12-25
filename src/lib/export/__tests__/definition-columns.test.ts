@@ -28,7 +28,7 @@ const record: ExportRecord = {
     definition: 'The total electricity your site drew from the supply network.',
     boundary: 'Includes all metered supply. Excludes on-site generation.',
     canonicalUnit: 'mj',
-    sourceStandard: 'Arbor Admissibility Spec v1.0',
+    sourceStandard: 'arbor Admissibility Spec v1.0',
     effectiveFrom: new Date('2026-01-01T00:00:00.000Z'),
   },
   agreement: {

@@ -23,7 +23,7 @@ import { RecordsQueryPanel } from '../RecordsQueryPanel'
 // Exactly what `ok()` puts on the wire: the payload, with no envelope.
 const API_RESPONSE = {
   interpretation: 'All energy records for this company',
-  answer: 'Arbor holds one electricity record of 1,284,500 kWh, marked Verified.',
+  answer: 'arbor holds one electricity record of 1,284,500 kWh, marked Verified.',
   isCalculation: false,
   queryType: 'entity',
   summary: 'Found 1 energy record.',

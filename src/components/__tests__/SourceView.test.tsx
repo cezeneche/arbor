@@ -66,7 +66,7 @@ test('a line of a text file is named, with its text', () => {
   expect(screen.getByText(/Loaded 14.2 tonnes/)).toBeInTheDocument()
 })
 
-test('a value read before Arbor kept places says only its text was kept', () => {
+test('a value read before arbor kept places says only its text was kept', () => {
   render(<SourceView documentId="doc-1" fileKind="pdf" place={null} sourceText="48,250 kWh" />)
   expect(screen.getByText(/only the text it was read from was kept/i)).toBeInTheDocument()
   expect(screen.getByText(/48,250 kWh/)).toBeInTheDocument()

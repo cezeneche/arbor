@@ -34,7 +34,7 @@ export default async function ExportPage() {
         <div style={{ marginBottom: spacing[5] }}>
           <h1 style={textStyles.pageTitle}>Export</h1>
           <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 0` }}>
-            Every way your data leaves Arbor. The trust label travels with every figure.
+            Every way your data leaves arbor. The trust label travels with every figure.
           </p>
         </div>
         <ExportHub auditPackage={auditPackage} />

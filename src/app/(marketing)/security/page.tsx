@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Security | Arbor',
+  title: 'Security | arbor',
   description:
-    'How Arbor protects your records: access grants, required two-factor sign-in for administrators, encrypted connections and backups, and a signed audit chain.',
+    'How arbor protects your records: access grants, required two-factor sign-in for administrators, encrypted connections and backups, and a signed audit chain.',
 }
 
 const nav = [
@@ -22,7 +22,7 @@ export default function SecurityPage() {
       <header className="mk-page-intro">
         <div className="mk-container">
           <span className="mk-eyebrow">Security</span>
-          <h1>How Arbor protects your records.</h1>
+          <h1>How arbor protects your records.</h1>
           <p>
             What is in place today, in plain terms. If your security review needs more detail, write to us and
             we will answer with what exists now, not what is planned.
@@ -48,7 +48,7 @@ export default function SecurityPage() {
               supplier can remove that access at any time.
             </p>
             <p>
-              Removing access stops any further reads through Arbor. Copies downloaded from Arbor are outside
+              Removing access stops any further reads through arbor. Copies downloaded from arbor are outside
               its control, so a buyer who exported records before access was removed still has that copy.
             </p>
           </section>
@@ -73,7 +73,7 @@ export default function SecurityPage() {
             </p>
             <p>
               Every night the database and the uploaded documents are backed up, encrypted with a key held
-              only by Arbor, to storage with a different provider in the EU. Each night&apos;s database backup
+              only by arbor, to storage with a different provider in the EU. Each night&apos;s database backup
               is restored into a separate database and checked, so we know it can be restored.
             </p>
           </section>
@@ -82,11 +82,11 @@ export default function SecurityPage() {
             <p>
               A stored figure is never overwritten. A correction is a new record that replaces the old one,
               and both stay in the history. Every record is linked into a signed audit chain, so a change made
-              to a past record outside Arbor shows up when the chain is checked. Audit packages carry proofs
-              that anyone can check without an Arbor account.
+              to a past record outside arbor shows up when the chain is checked. Audit packages carry proofs
+              that anyone can check without an arbor account.
             </p>
             <p>
-              The chain shows what was submitted, when and by whom. Arbor does not check that a document is
+              The chain shows what was submitted, when and by whom. arbor does not check that a document is
               accurate, or that it reflects what a supplier actually did.
             </p>
           </section>

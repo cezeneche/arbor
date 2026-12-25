@@ -75,9 +75,9 @@ export function ShareVerifyButton({ entityId, packageHash }: { entityId: string;
             }}
           >
             {confirmed
-              ? 'Issued by Arbor · audit chain intact'
+              ? 'Issued by arbor · audit chain intact'
               : result.hashIssuedByArbor
-                ? 'Issued by Arbor · audit chain does not verify'
+                ? 'Issued by arbor · audit chain does not verify'
                 : 'Could not confirm'}
           </p>
           <p

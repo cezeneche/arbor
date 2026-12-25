@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 
 export const metadata: Metadata = {
-  title: 'Create your invited Arbor account',
-  description: 'Complete signup with an Arbor pilot invitation.',
+  title: 'Create your invited arbor account',
+  description: 'Complete signup with an arbor pilot invitation.',
 }
 
 export default function SignupLayout({ children }: { children: React.ReactNode }) {

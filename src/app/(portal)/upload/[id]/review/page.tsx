@@ -286,7 +286,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
             color: colours.amber,
           }}
         >
-          Arbor could not find these figures in this file. Type them in below from the document. Figures you
+          arbor could not find these figures in this file. Type them in below from the document. Figures you
           type in are saved as Declared. A clearer copy, such as the PDF your supplier sent, can be read for
           you instead.
         </div>

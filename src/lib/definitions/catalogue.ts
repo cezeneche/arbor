@@ -35,7 +35,7 @@ export interface SeedDefinition {
   sourceStandard: string
 }
 
-const SPEC = 'Arbor Admissibility Spec v1.0'
+const SPEC = 'arbor Admissibility Spec v1.0'
 
 export const SEED_DEFINITIONS: SeedDefinition[] = [
   // LOGISTICS, added with line items (refocus 4E.1)
@@ -243,9 +243,9 @@ export const SEED_DEFINITIONS: SeedDefinition[] = [
     domain: 'COMPLIANCE',
     label: 'Emissions declared for these goods',
     definition:
-      'The emissions figure stated on this declaration for the goods it covers. Arbor records the figure as declared — it does not calculate or check it.',
+      'The emissions figure stated on this declaration for the goods it covers. arbor records the figure as declared — it does not calculate or check it.',
     boundary:
-      'Includes the total the declarant stated for the commodity and production period named, on the methodology named. Excludes any figure Arbor might derive itself, because Arbor performs no emissions calculation, and excludes emissions from goods outside this declaration.',
+      'Includes the total the declarant stated for the commodity and production period named, on the methodology named. Excludes any figure arbor might derive itself, because arbor performs no emissions calculation, and excludes emissions from goods outside this declaration.',
     canonicalUnit: 'kg_co2e',
     admissibility: 'COMPULSORY',
     sourceStandard: SPEC,
@@ -255,9 +255,9 @@ export const SEED_DEFINITIONS: SeedDefinition[] = [
     domain: 'COMPLIANCE',
     label: 'Emissions per tonne declared',
     definition:
-      'The emissions per tonne of goods stated on this declaration. Arbor records the figure as declared — it does not calculate or check it.',
+      'The emissions per tonne of goods stated on this declaration. arbor records the figure as declared — it does not calculate or check it.',
     boundary:
-      'Includes the intensity figure as printed, on the methodology and calculation tier named on the declaration. Excludes any figure derived by dividing one stored record by another, which would be a calculation Arbor does not perform.',
+      'Includes the intensity figure as printed, on the methodology and calculation tier named on the declaration. Excludes any figure derived by dividing one stored record by another, which would be a calculation arbor does not perform.',
     canonicalUnit: null,
     admissibility: 'COMPULSORY',
     sourceStandard: SPEC,
@@ -283,7 +283,7 @@ export const SEED_DEFINITIONS: SeedDefinition[] = [
     definition:
       'A published conversion factor cited in this document, recorded so the source of any figure calculated from it can be traced.',
     boundary:
-      'Includes the factor as published, for the activity type and reporting year stated by its publisher. Excludes any application of the factor to your own activity data — Arbor stores the factor and the activity separately and never multiplies one by the other.',
+      'Includes the factor as published, for the activity type and reporting year stated by its publisher. Excludes any application of the factor to your own activity data — arbor stores the factor and the activity separately and never multiplies one by the other.',
     canonicalUnit: null,
     admissibility: 'COMPULSORY',
     sourceStandard: SPEC,
@@ -753,7 +753,7 @@ export const FACT_DEFINITIONS: FactDefinition[] = [
     fieldName: 'indirect_emissions_per_tonne',
     label: 'Indirect emissions per tonne, as declared',
     definition:
-      'The emissions from the electricity used to make each tonne, as the supplier declares them. Not calculated by Arbor.',
+      'The emissions from the electricity used to make each tonne, as the supplier declares them. Not calculated by arbor.',
   },
   {
     fieldName: 'installation_name',

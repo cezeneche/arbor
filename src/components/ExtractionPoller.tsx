@@ -71,7 +71,7 @@ export function ExtractionPoller({ documentId }: { documentId: string }) {
       <div style={box}>
         <p style={textStyles.sectionTitle}>This document could not be read</p>
         <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 0` }}>
-          Arbor could not find the figures in it. Check it is a clear PDF or photo of the whole page, then
+          arbor could not find the figures in it. Check it is a clear PDF or photo of the whole page, then
           upload it again.
         </p>
       </div>

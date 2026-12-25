@@ -4,9 +4,9 @@ import Link from 'next/link'
 import { pilotRequestHref } from '@/lib/marketing/pilot'
 
 export const metadata: Metadata = {
-  title: 'About Arbor',
+  title: 'About arbor',
   description:
-    'Why we built Arbor: suppliers answer the same data requests again and again, from documents they already hold.',
+    'Why we built arbor: suppliers answer the same data requests again and again, from documents they already hold.',
 }
 
 const principles = [
@@ -20,7 +20,7 @@ const principles = [
   },
   {
     title: 'The supplier chooses access.',
-    body: 'Buyers see only the records a supplier shares with them. A copy a buyer downloads is outside Arbor’s control.',
+    body: 'Buyers see only the records a supplier shares with them. A copy a buyer downloads is outside arbor’s control.',
   },
 ]
 
@@ -29,11 +29,11 @@ export default function AboutPage() {
     <>
       <section className="mk-hero">
         <div className="mk-container">
-          <span className="mk-eyebrow mk-eyebrow-light">About Arbor</span>
+          <span className="mk-eyebrow mk-eyebrow-light">About arbor</span>
           <h1>Answer each data request once.</h1>
           <p>
             Suppliers are asked for the same figures again and again, and those figures already exist in their
-            bills, production logs and invoices. Arbor reads them once and keeps them, with their sources,
+            bills, production logs and invoices. arbor reads them once and keeps them, with their sources,
             ready for the next request.
           </p>
         </div>
@@ -49,7 +49,7 @@ export default function AboutPage() {
               came from.
             </p>
             <p>
-              Arbor keeps each figure with its label and, where it came from a document, the words it was read
+              arbor keeps each figure with its label and, where it came from a document, the words it was read
               from. The next answer starts from a figure your team can check, not from a search through the
               files.
             </p>
@@ -62,13 +62,13 @@ export default function AboutPage() {
           <div className="mk-section-head">
             <h2>Your business figures and their source documents, kept together.</h2>
             <p>
-              Arbor reads the figures in your documents, stores each with a label, and shares them only with
+              arbor reads the figures in your documents, stores each with a label, and shares them only with
               the customers you choose. {readingCopy().method}
             </p>
           </div>
           <div className="mk-columns">
             <div>
-              <strong>What Arbor helps with</strong>
+              <strong>What arbor helps with</strong>
               <p>
                 Collecting documents, checking figures, keeping a history of corrections, and answering
                 customer requests from records you have already checked.

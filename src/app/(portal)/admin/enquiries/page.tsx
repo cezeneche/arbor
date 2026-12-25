@@ -5,7 +5,7 @@ import { requirePageOperator as requireOperator } from '@/lib/page-auth'
 import { SectionViewNav } from '@/components/SectionViewNav'
 import { colours, controls, spacing, textStyles, typography } from '@/lib/design-system'
 
-export const metadata: Metadata = { title: 'Enquiries | Arbor' }
+export const metadata: Metadata = { title: 'Enquiries | arbor' }
 
 const statuses = ['NEW', 'IN_PROGRESS', 'CLOSED'] as const
 type Status = (typeof statuses)[number]

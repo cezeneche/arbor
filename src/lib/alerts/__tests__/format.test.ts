@@ -34,7 +34,7 @@ describe('alert format (golden cases)', () => {
 describe('alert format limits', () => {
   const base: Alert = {
     severity: 'warning',
-    source: 'Arbor',
+    source: 'arbor',
     environment: 'production',
     title: 'Something',
     summary: 'Something happened.',

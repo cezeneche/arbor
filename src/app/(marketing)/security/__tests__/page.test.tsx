@@ -25,7 +25,7 @@ describe('Security page', () => {
 
   it('keeps the limits it must state', () => {
     expect(screen.getByText(/does not check that a document is accurate/i)).toBeInTheDocument()
-    expect(screen.getByText(/copies downloaded from Arbor are outside its control/i)).toBeInTheDocument()
+    expect(screen.getByText(/copies downloaded from arbor are outside its control/i)).toBeInTheDocument()
   })
 
   it('no longer hedges about its own deployment', () => {

@@ -105,7 +105,7 @@ describe('POST /api/documents/upload/start', () => {
     expect(createDocumentUploadUrl).toHaveBeenCalledWith('entity-1', 'message/rfc822')
   })
 
-  it('refuses a type Arbor does not read', async () => {
+  it('refuses a type arbor does not read', async () => {
     const res = await start(
       // Old Word files have no safe free reader (4B.1).
       post({ fileName: 'letter.doc', size: 6_000_000, contentType: 'application/msword' }),

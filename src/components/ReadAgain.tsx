@@ -38,7 +38,7 @@ export function ReadAgain({ documentId }: { documentId: string }) {
       }}
     >
       <p style={{ ...textStyles.rowTitle, margin: `0 0 ${spacing[1]}` }}>
-        Arbor reads more than it did when this was uploaded.
+        arbor reads more than it did when this was uploaded.
       </p>
       <p style={{ ...textStyles.caption, margin: `0 0 ${spacing[2]}` }}>
         Read it again to see what it finds now. The earlier reading is kept, and nothing is saved until you

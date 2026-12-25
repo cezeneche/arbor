@@ -61,7 +61,7 @@ export default async function InboundRequestsPage() {
           maxWidth: '640px',
         }}
       >
-        When a customer emails a data request to your Arbor address, we read it and match it to your certified
+        When a customer emails a data request to your arbor address, we read it and match it to your certified
         records. Nothing is shared automatically — you review each request here and reply from your records.
       </p>
 

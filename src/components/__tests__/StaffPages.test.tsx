@@ -5,7 +5,7 @@ import '@testing-library/jest-dom'
 import { StaffPages } from '../StaffPages'
 
 // Refocus 4H.10: Enquiries and Matches left the menu; staff reach them from Settings.
-it('shows Arbor staff their two pages', () => {
+it('shows arbor staff their two pages', () => {
   render(<StaffPages isPlatformAdmin />)
   expect(screen.getByRole('link', { name: 'Enquiries' })).toHaveAttribute('href', '/admin/enquiries')
   expect(screen.getByRole('link', { name: 'Matches' })).toHaveAttribute('href', '/admin/matches')

@@ -984,7 +984,7 @@ export function ExtractionReview({
               lineHeight: typography.lineHeight.body,
             }}
           >
-            The names look alike. Arbor only joins them if you say so, and you can undo it later.
+            The names look alike. arbor only joins them if you say so, and you can undo it later.
           </p>
           <div style={{ display: 'flex', gap: spacing[1], flexWrap: 'wrap' }}>
             {(['same', 'different'] as const).map(answer => (
@@ -1120,7 +1120,7 @@ export function ExtractionReview({
                   lineHeight: typography.lineHeight.body,
                 }}
               >
-                It was saved before Arbor kept references, dates and names. Check them above, then save them
+                It was saved before arbor kept references, dates and names. Check them above, then save them
                 beside its figures. Its figures stay exactly as they are.
               </p>
               {organiseError && (

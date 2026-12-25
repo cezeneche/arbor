@@ -49,7 +49,7 @@ export function PublicFooter() {
         </div>
 
         <div className="mk-footer-base">
-          <p>© {year} Arbor</p>
+          <p>© {year} arbor</p>
           <p>Operational data infrastructure</p>
         </div>
       </div>

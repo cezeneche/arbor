@@ -3,7 +3,7 @@ import { renderSlack, type Alert } from '@/lib/alerts/format'
 
 const alert = (severity: Alert['severity']): Alert => ({
   severity,
-  source: 'Arbor',
+  source: 'arbor',
   environment: 'production',
   title: 'Sign-in is failing',
   summary: 'Redis cannot be reached.',
@@ -109,7 +109,7 @@ describe('arborAlert', () => {
   it('fills in the source, environment and time', () => {
     const before = Date.now()
     const a = arborAlert({ severity: 'info', title: 't', summary: 's' }, { VERCEL_ENV: 'preview' })
-    expect(a.source).toBe('Arbor')
+    expect(a.source).toBe('arbor')
     expect(a.environment).toBe('preview')
     expect(a.at.getTime()).toBeGreaterThanOrEqual(before)
   })

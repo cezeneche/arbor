@@ -141,7 +141,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
         <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 ${spacing[3]}` }}>
           {records.length} certified record{records.length === 1 ? '' : 's'}
           {share.domain ? ` · ${DOMAIN_LABELS[share.domain] ?? share.domain}` : ''}
-          {' · shared via Arbor. Every record carries its trust tier and provenance.'}
+          {' · shared via arbor. Every record carries its trust tier and provenance.'}
         </p>
 
         <div
@@ -163,7 +163,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
           >
             {frozen
               ? `These are the records as they stood when this share was issued on ${share.createdAt.toISOString().slice(0, 10)}, and the check below covers exactly them — no account needed.${correctedSince ? ` ${correctedSince} ${correctedSince === 1 ? 'has' : 'have'} been corrected since; the correction is on the audit chain, and the sender can issue a new share.` : ''}`
-              : 'Every record here is part of a cryptographic audit chain. You can check that the chain is intact and that Arbor issued this share — no account needed. This share predates snapshots, so it shows the current records.'}
+              : 'Every record here is part of a cryptographic audit chain. You can check that the chain is intact and that arbor issued this share — no account needed. This share predates snapshots, so it shows the current records.'}
           </p>
           <ShareVerifyButton entityId={share.entityId} packageHash={share.packageHash} />
         </div>

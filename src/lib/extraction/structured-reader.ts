@@ -126,7 +126,7 @@ export function readStructured(bytes: Uint8Array, kind: 'xml' | 'json'): TableRe
 
   if (kind === 'xml' && /<!DOCTYPE|<!ENTITY/i.test(text)) {
     return refuse(
-      'This file declares its own entities (a DOCTYPE). Arbor does not read those, for safety. Export it again without one.',
+      'This file declares its own entities (a DOCTYPE). arbor does not read those, for safety. Export it again without one.',
     )
   }
   if (depthOf(text, kind) > STRUCTURED_LIMITS.depth) {

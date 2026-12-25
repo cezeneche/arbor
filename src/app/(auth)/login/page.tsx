@@ -31,7 +31,7 @@ export default function LoginPage() {
         router.push('/overview')
       }
     } catch {
-      setError('Sign-in did not reach Arbor. Check your connection and try again.')
+      setError('Sign-in did not reach arbor. Check your connection and try again.')
     } finally {
       setLoading(false)
     }

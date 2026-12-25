@@ -47,7 +47,7 @@ export default async function SharesPage() {
         }}
       >
         Share a set of your records as a link. Whoever opens it sees the records, whether each is Verified,
-        Declared or Estimated, and can confirm the data hasn&apos;t been altered. They do not need an Arbor
+        Declared or Estimated, and can confirm the data hasn&apos;t been altered. They do not need an arbor
         account. Revoke any link at any time.
       </p>
 

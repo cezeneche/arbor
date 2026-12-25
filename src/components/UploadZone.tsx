@@ -80,7 +80,7 @@ export function UploadZone({
     const notes: string[] = []
     if (skipped > 0)
       notes.push(
-        `${skipped} file${skipped === 1 ? ' is' : 's are'} not a kind Arbor reads and ${skipped === 1 ? 'was' : 'were'} left out.`,
+        `${skipped} file${skipped === 1 ? ' is' : 's are'} not a kind arbor reads and ${skipped === 1 ? 'was' : 'were'} left out.`,
       )
     if (incoming.length > room)
       notes.push(`Only ${room} more can be added now (${MAX_BATCH} at a time). Upload the rest next.`)
@@ -313,7 +313,7 @@ export function UploadZone({
                 required
                 style={{ ...inputStyle, appearance: 'none', WebkitAppearance: 'none', paddingRight: '36px' }}
               >
-                <option value="OTHER">Let Arbor decide (recommended)</option>
+                <option value="OTHER">Let arbor decide (recommended)</option>
                 {documentTypes
                   .filter(dt => dt.value !== 'OTHER')
                   .map(dt => (

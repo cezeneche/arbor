@@ -77,7 +77,7 @@ export async function writeNarrative(
         ok: false,
         code: 'NOT_ALLOWED',
         message:
-          'Arbor is not yet allowed to write audit narratives. The Nucleos service token needs the narrative:run scope.',
+          'arbor is not yet allowed to write audit narratives. The Nucleos service token needs the narrative:run scope.',
       }
     }
     if (err instanceof NarrativeBlockedError) {

@@ -61,7 +61,7 @@ export function JurisdictionSelector({
       <p style={{ ...textStyles.sectionTitle, marginBottom: '4px' }}>Where you import to</p>
       <p style={{ ...textStyles.sectionSubtitle, marginBottom: spacing[2], lineHeight: '1.6' }}>
         {isAdmin
-          ? 'This decides which rules your imported goods are read under, and which return Arbor can prepare. Changing it applies to documents read from now on — figures already saved are untouched.'
+          ? 'This decides which rules your imported goods are read under, and which return arbor can prepare. Changing it applies to documents read from now on — figures already saved are untouched.'
           : 'Contact your account administrator to change this.'}
       </p>
 

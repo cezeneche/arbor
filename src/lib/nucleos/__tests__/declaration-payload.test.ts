@@ -105,7 +105,7 @@ describe('buildDeclarationPayload', () => {
 })
 
 describe('toProvenanceTier', () => {
-  it('maps Arbor trust tiers onto the contract axis', () => {
+  it('maps arbor trust tiers onto the contract axis', () => {
     expect(toProvenanceTier('A')).toBe('VERIFIED')
     expect(toProvenanceTier('B')).toBe('DECLARED')
     expect(toProvenanceTier('C')).toBe('ESTIMATED')

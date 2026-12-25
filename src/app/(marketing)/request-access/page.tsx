@@ -3,9 +3,9 @@ import { PilotRequestForm } from '@/components/marketing/PilotRequestForm'
 import { planNames } from '@/lib/marketing/plans'
 
 export const metadata: Metadata = {
-  title: 'Request Arbor pilot access',
+  title: 'Request arbor pilot access',
   description:
-    'Tell Arbor about your organisation, your role and the operational data you need to manage or request. Pilot access is by invitation.',
+    'Tell arbor about your organisation, your role and the operational data you need to manage or request. Pilot access is by invitation.',
 }
 
 export default async function RequestAccessPage({

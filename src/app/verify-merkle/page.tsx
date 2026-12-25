@@ -154,7 +154,7 @@ export default function VerifyMerklePage() {
           marginTop: spacing[2],
         }}
       >
-        Paste the inclusion proof from an Arbor audit package below. This page recomputes the record&rsquo;s
+        Paste the inclusion proof from an arbor audit package below. This page recomputes the record&rsquo;s
         Merkle root entirely in your browser and checks it against the committed root. Nothing is uploaded —
         the proof is self-contained, so the check works offline.
       </p>

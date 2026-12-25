@@ -60,7 +60,7 @@ describe('sendTokenExpiryAlert', () => {
     expect(result).toEqual({ sent: 2 })
     expect(sendEmail.mock.calls.map(c => c[0].to)).toEqual(['ops@example.com', 'owner@example.com'])
     expect(sendEmail.mock.calls[0][0].subject).toBe(
-      '[Arbor development] Warning: The Nucleos service token expires in 7 days',
+      '[arbor development] Warning: The Nucleos service token expires in 7 days',
     )
   })
 
