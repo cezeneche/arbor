@@ -107,7 +107,7 @@ export async function afterConfirm(c: CommittedConfirmation): Promise<CbamHandof
       attempted: true,
       caseId: null,
       status: 'PENDING',
-      problems: ['The case has not been opened yet. Your figures are saved, and Arbor will retry.'],
+      problems: ['The case has not been opened yet. Your figures are saved, and arbor will retry.'],
     }
   }
 }

@@ -4,7 +4,7 @@ import { colours, typography, spacing } from '@/lib/design-system'
 // Shown, at the same address, in place of a parked feature's pages
 // (src/lib/switches.ts, refocus to-do 2.1). Plain words only: the feature is
 // switched off and nothing in it was deleted.
-export const metadata = { title: 'Switched off — Arbor', robots: { index: false } }
+export const metadata = { title: 'Switched off — arbor', robots: { index: false } }
 
 export default function SwitchedOff() {
   return (
@@ -39,7 +39,7 @@ export default function SwitchedOff() {
             margin: `0 0 ${spacing[1]}`,
           }}
         >
-          This part of Arbor is switched off
+          This part of arbor is switched off
         </h1>
         <p
           style={{
@@ -50,7 +50,7 @@ export default function SwitchedOff() {
             margin: `0 0 ${spacing[3]}`,
           }}
         >
-          Arbor now concentrates on reading your documents and organising what they contain. This feature is
+          arbor now concentrates on reading your documents and organising what they contain. This feature is
           switched off for now. Nothing in it has been deleted.
         </p>
         <Link

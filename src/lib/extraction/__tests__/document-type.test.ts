@@ -86,7 +86,7 @@ describe('recogniseType', () => {
     expect(recogniseType(text)).toMatchObject({ type, sure: true })
   })
 
-  it('finds no kind of document Arbor reads in a pub menu (case 30)', () => {
+  it('finds no kind of document arbor reads in a pub menu (case 30)', () => {
     expect(
       recogniseType(
         'The Crown Inn - Sunday Menu\nRoast beef 16.50 Nut roast 13.00 Crumble 6.50\nServing 12:00 to 18:00',
@@ -107,11 +107,11 @@ describe('typeQuestion', () => {
     })
   })
 
-  it('says plainly when it is no kind of document Arbor reads (case 30)', () => {
+  it('says plainly when it is no kind of document arbor reads (case 30)', () => {
     expect(typeQuestion('ELECTRICITY_BILL', { type: null, sure: false })).toEqual({
       suggested: null,
       question:
-        'This does not look like an electricity bill, or any document Arbor reads. Check it is the right file.',
+        'This does not look like an electricity bill, or any document arbor reads. Check it is the right file.',
     })
   })
 
@@ -123,7 +123,7 @@ describe('typeQuestion', () => {
     })
     expect(typeQuestion('OTHER', { type: null, sure: false })).toEqual({
       suggested: null,
-      question: 'What kind of document is this? Arbor could not tell.',
+      question: 'What kind of document is this? arbor could not tell.',
     })
   })
 

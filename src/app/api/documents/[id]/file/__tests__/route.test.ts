@@ -32,7 +32,7 @@ it("another organisation's document is not found", async () => {
   expect((await get()).status).toBe(404)
 })
 
-it('a stored file of a kind Arbor does not serve inline is sent as a download', async () => {
+it('a stored file of a kind arbor does not serve inline is sent as a download', async () => {
   bytes.value = Buffer.from('a,b,c\n1,2,3\n')
   const res = await get()
   expect(res.headers.get('content-type')).toBe('application/octet-stream')

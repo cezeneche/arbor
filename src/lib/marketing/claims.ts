@@ -137,17 +137,17 @@ export const CLAIMS: Claim[] = [
   // ── Home ────────────────────────────────────────────────────────────────
   {
     pages: ['home'],
-    says: 'Arbor reads the figures in your PDFs, shows the words each one was read from, and keeps them ready to share when a customer asks.',
+    says: 'arbor reads the figures in your PDFs, shows the words each one was read from, and keeps them ready to share when a customer asks.',
     backedBy: [FORMATS, ...SOURCE_TEXT, ...LABELS_TRAVEL],
   },
   {
     pages: ['home'],
-    says: 'With Arbor, the second request starts from the figure already on file, beside the bill it was read from and a label saying how well it is backed.',
+    says: 'With arbor, the second request starts from the figure already on file, beside the bill it was read from and a label saying how well it is backed.',
     backedBy: [...SOURCE_TEXT, ...LABELS_TRAVEL],
   },
   {
     pages: ['home'],
-    says: 'Anything Arbor is unsure of waits for you to check it, and every figure keeps its label when you share it.',
+    says: 'Anything arbor is unsure of waits for you to check it, and every figure keeps its label when you share it.',
     backedBy: [...UNSURE_IS_SHOWN, ...SAVED_ONLY_BY_A_PERSON, ...LABELS_TRAVEL],
   },
   {
@@ -157,7 +157,7 @@ export const CLAIMS: Claim[] = [
   },
   {
     pages: ['home'],
-    says: 'Arbor reads the fields and shows where each came from.',
+    says: 'arbor reads the fields and shows where each came from.',
     backedBy: SOURCE_TEXT,
   },
   {
@@ -202,7 +202,7 @@ export const CLAIMS: Claim[] = [
   },
   {
     pages: ['home'],
-    says: 'Check anything Arbor is unsure of, correct what is wrong, and share records when a customer asks.',
+    says: 'Check anything arbor is unsure of, correct what is wrong, and share records when a customer asks.',
     backedBy: [...UNSURE_IS_SHOWN, ...SUPERSEDES, ...GRANTS],
   },
   { pages: ['home'], says: 'Suppliers share their records with you directly.', backedBy: GRANTS },
@@ -213,7 +213,7 @@ export const CLAIMS: Claim[] = [
   },
   {
     pages: ['home'],
-    says: 'Arbor files every figure under one of eight headings, so you can find it again.',
+    says: 'arbor files every figure under one of eight headings, so you can find it again.',
     backedBy: [{ file: THIS, test: 'the eight headings are the eight domains' }],
   },
   {
@@ -226,7 +226,7 @@ export const CLAIMS: Claim[] = [
   // ── How it works ────────────────────────────────────────────────────────
   {
     pages: ['how-it-works'],
-    says: 'Arbor reads the document, you check what it found, and the figure is kept with its label and the words it was read from, ready for any customer you choose to share it with.',
+    says: 'arbor reads the document, you check what it found, and the figure is kept with its label and the words it was read from, ready for any customer you choose to share it with.',
     backedBy: [...SAVED_ONLY_BY_A_PERSON, ...SOURCE_TEXT, ...GRANTS],
   },
   {
@@ -240,16 +240,16 @@ export const CLAIMS: Claim[] = [
       { file: THIS, test: 'the upload limit is 50 MB' },
     ],
   },
-  { pages: ['how-it-works'], says: 'Arbor reads a PDF that carries its own text.', backedBy: [FORMATS] },
+  { pages: ['how-it-works'], says: 'arbor reads a PDF that carries its own text.', backedBy: [FORMATS] },
   {
     pages: ['how-it-works'],
-    says: 'Arbor finds the figures, keeps the words each was read from, and marks anything it is unsure of, or any page it could not read, for you to check.',
+    says: 'arbor finds the figures, keeps the words each was read from, and marks anything it is unsure of, or any page it could not read, for you to check.',
     backedBy: [...SOURCE_TEXT, ...UNSURE_IS_SHOWN],
   },
   { pages: ['how-it-works'], says: 'Each field shows the text it was read from.', backedBy: SOURCE_TEXT },
   {
     pages: ['how-it-works'],
-    says: 'A figure Arbor could not find is left empty, and a figure you type in is saved as Declared.',
+    says: 'A figure arbor could not find is left empty, and a figure you type in is saved as Declared.',
     backedBy: [
       {
         file: 'src/lib/review/__tests__/field-status.test.ts',
@@ -300,7 +300,7 @@ export const CLAIMS: Claim[] = [
   },
   {
     pages: ['how-it-works'],
-    says: 'Labels travel with every record Arbor shares or exports.',
+    says: 'Labels travel with every record arbor shares or exports.',
     backedBy: LABELS_TRAVEL,
   },
   {
@@ -312,7 +312,7 @@ export const CLAIMS: Claim[] = [
   { pages: ['how-it-works'], says: 'It can still link to its source.', backedBy: SOURCE_TEXT },
   {
     pages: ['how-it-works'],
-    says: 'If a figure needs correction, Arbor creates a new record that supersedes it.',
+    says: 'If a figure needs correction, arbor creates a new record that supersedes it.',
     backedBy: SUPERSEDES,
   },
   {
@@ -388,7 +388,7 @@ export const CLAIMS: Claim[] = [
   },
   {
     pages: ['pricing'],
-    says: 'Where a plan limit applies, Arbor blocks a new upload or record write that would exceed it; the existing records remain available.',
+    says: 'Where a plan limit applies, arbor blocks a new upload or record write that would exceed it; the existing records remain available.',
     backedBy: [
       { file: PLAN_LIMITS, test: 'MICRO allows under the monthly cap and blocks at it' },
       { file: PLAN_LIMITS, test: 'blocks when the batch would exceed the cap' },
@@ -396,9 +396,9 @@ export const CLAIMS: Claim[] = [
   },
 ]
 
-const WHY_SCENARIO = 'a scene the reader will recognise, not something Arbor does'
+const WHY_SCENARIO = 'a scene the reader will recognise, not something arbor does'
 const WHY_INVITATION = 'an invitation to get in touch'
-const WHY_LIMIT = 'states what Arbor does not claim; it promises nothing'
+const WHY_LIMIT = 'states what arbor does not claim; it promises nothing'
 const WHY_PLANNED = 'a planned plan: the page says above that none can be bought yet'
 const WHY_EXAMPLE = 'labels an illustrative example'
 
@@ -426,7 +426,7 @@ export const NOT_CLAIMS: NotAClaim[] = [
   { pages: ['home'], says: 'Your team checks it and sends it.', why: WHY_SCENARIO },
   { pages: ['home'], says: 'What labels don’t claim.', why: 'a link to the limits' },
   { pages: ['home'], says: 'Upload the documents you already keep.', why: WHY_INVITATION },
-  { pages: ['home'], says: 'Which figures Arbor can read depends on the document.', why: WHY_LIMIT },
+  { pages: ['home'], says: 'Which figures arbor can read depends on the document.', why: WHY_LIMIT },
   {
     pages: ['home'],
     says: 'Tell us which documents you keep and which requests you get.',
@@ -466,13 +466,13 @@ export const NOT_CLAIMS: NotAClaim[] = [
   },
   {
     pages: ['how-it-works'],
-    says: 'The audit chain detects changes to records inside Arbor.',
+    says: 'The audit chain detects changes to records inside arbor.',
     why: 'the limit to the audit-chain claim, which is backed',
   },
   { pages: ['how-it-works'], says: 'It cannot show that a source document was accurate.', why: WHY_LIMIT },
   {
     pages: ['how-it-works'],
-    says: 'Labels travel with Arbor’s exports, but a copy changed after download is outside Arbor’s control.',
+    says: 'Labels travel with arbor’s exports, but a copy changed after download is outside arbor’s control.',
     why: WHY_LIMIT,
   },
   {
@@ -487,7 +487,7 @@ export const NOT_CLAIMS: NotAClaim[] = [
   },
   {
     pages: ['pricing'],
-    says: 'Arbor is in a private pilot.',
+    says: 'arbor is in a private pilot.',
     why: 'the state of the business, stated with the invitation rule',
   },
   {

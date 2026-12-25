@@ -7,7 +7,7 @@ import { decideEntityLink } from '@/lib/entity-resolution/decide'
 import { describeMatch, type MatchIdentity } from '@/lib/entity-resolution/match-view'
 import { colours, controls, spacing, textStyles, typography } from '@/lib/design-system'
 
-export const metadata: Metadata = { title: 'Matches | Arbor' }
+export const metadata: Metadata = { title: 'Matches | arbor' }
 
 // Proposed company matches from the weekly resolution job. Each pair may span
 // two customers' organisations, which is why only operators see this page.

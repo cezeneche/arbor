@@ -81,7 +81,7 @@ describe('overviewTotals', () => {
 })
 
 describe('lastThirtyDays', () => {
-  it('measures what was saved, what Arbor read, how long it took, and what has waited longest', () => {
+  it('measures what was saved, what arbor read, how long it took, and what has waited longest', () => {
     const r = lastThirtyDays(
       {
         saved: [

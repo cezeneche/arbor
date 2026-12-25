@@ -4,8 +4,8 @@ import { LegalContents } from '@/components/marketing/LegalContents'
 import { LegalHeader } from '@/components/marketing/LegalHeader'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Arbor',
-  description: 'How Arbor describes its handling of personal data, rights and contact routes.',
+  title: 'Privacy Policy | arbor',
+  description: 'How arbor describes its handling of personal data, rights and contact routes.',
 }
 
 // IMPORTANT: This document must be reviewed by a qualified solicitor before publication.
@@ -32,12 +32,12 @@ export default function PrivacyPolicyPage() {
 
         <h2 id="privacy-identity">1. Who we are</h2>
         <p>
-          Arbor is operated by arbor. Its company number and registered address are pending confirmation in
+          arbor is operated by arbor. Its company number and registered address are pending confirmation in
           this sample policy. &quot;We&quot;, &quot;us&quot; and &quot;our&quot; refer to arbor. We operate
-          the Arbor operational data platform accessible at arbor.io and related subdomains.
+          the arbor operational data platform accessible at arbor.io and related subdomains.
         </p>
         <p>
-          For the purposes of UK data protection law, the Arbor operator is the data controller for personal
+          For the purposes of UK data protection law, the arbor operator is the data controller for personal
           data collected from visitors to our website and users of our platform. Where we process personal
           data on behalf of our business customers, we act as a data processor. This distinction is addressed
           in our Data Processing Agreement.

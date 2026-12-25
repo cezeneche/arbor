@@ -86,7 +86,7 @@ describe('GrantAccessForm', () => {
     expect(screen.getByRole('button', { name: /grant access/i })).toBeEnabled()
   })
 
-  it("asks for the buyer's Arbor ID and says where the buyer finds it", async () => {
+  it("asks for the buyer's arbor ID and says where the buyer finds it", async () => {
     const user = userEvent.setup()
     render(<GrantAccessForm knownBuyers={[]} />)
     await user.click(screen.getByRole('button', { name: /share data with a buyer/i }))

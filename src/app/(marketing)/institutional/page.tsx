@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 import { InstitutionalEnquiryForm } from '@/components/marketing/InstitutionalEnquiryForm'
 
 export const metadata: Metadata = {
-  title: 'Institutional and research enquiries | Arbor',
+  title: 'Institutional and research enquiries | arbor',
   description:
-    'Explore possible institutional uses of evidence-labelled operational records and sector benchmark data with Arbor.',
+    'Explore possible institutional uses of evidence-labelled operational records and sector benchmark data with arbor.',
 }
 
 const offer = [
@@ -49,7 +49,7 @@ export default function InstitutionalPage() {
           <span className="mk-eyebrow">For governments, regulators, and institutional partners</span>
           <h1>Operational data for research and institutional use</h1>
           <p>
-            Arbor is an operational data platform. Manufacturers and suppliers upload production documents.
+            arbor is an operational data platform. Manufacturers and suppliers upload production documents.
             The platform extracts and stores operational figures with evidence-quality labels.
             Document-derived records include available source evidence; declared and estimated figures are
             labelled separately.

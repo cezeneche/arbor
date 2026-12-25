@@ -36,7 +36,7 @@ test('a retry sends only the files that failed', async () => {
     .mockResolvedValueOnce({ ok: true, documentId: 'doc-a', status: 'PENDING' })
     .mockResolvedValueOnce({
       ok: false,
-      error: 'The upload did not reach Arbor. Check your connection and try again.',
+      error: 'The upload did not reach arbor. Check your connection and try again.',
     })
     .mockResolvedValueOnce({ ok: true, documentId: 'doc-b', status: 'PENDING' })
 

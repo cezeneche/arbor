@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nucleos" / "api" / "ledger_app" / "services"))
 from alert_format import Alert, render_slack  # noqa: E402
 
-NAMES = {"arbor": "Arbor", "nucleos": "Nucleos"}
+NAMES = {"arbor": "arbor", "nucleos": "Nucleos"}  # arbor is written lowercase (owner, 25 December 2026)
 
 
 def main() -> None:

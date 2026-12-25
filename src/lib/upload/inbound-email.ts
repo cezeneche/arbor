@@ -97,7 +97,7 @@ export function sortInboundEmail(
   if (files.length === 0 && refused.length === 0) {
     refused.push({
       name: oneLine(email.subject) || 'An email',
-      reason: 'The email had no file Arbor reads, and its text holds no figures.',
+      reason: 'The email had no file arbor reads, and its text holds no figures.',
     })
   }
   return { files, refused }

@@ -114,7 +114,7 @@ export const extractDocumentFunction = inngest.createFunction(
       // The cause goes to the ops alerts (report-failures). What the person needs
       // is that their document is not at fault.
       const message =
-        'Arbor could not read this document. Nothing is wrong with the file; please upload it again later.'
+        'arbor could not read this document. Nothing is wrong with the file; please upload it again later.'
       logError('extract-document: gave up', error, { documentId })
       await prisma.extractionJob.updateMany({
         where: { documentId, status: 'RUNNING' },

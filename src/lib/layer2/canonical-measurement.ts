@@ -58,7 +58,7 @@ export type ResolvedUnit = { kind: 'measured'; unit: SupportedUnit } | { kind: '
 export class UnsupportedUnitError extends Error {
   constructor(readonly unit: string) {
     super(
-      `Arbor does not recognise the unit "${unit}", so the figure could not be stored in a form every total can use.`,
+      `arbor does not recognise the unit "${unit}", so the figure could not be stored in a form every total can use.`,
     )
     this.name = 'UnsupportedUnitError'
   }

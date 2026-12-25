@@ -46,9 +46,9 @@ describe('verifyTotpCode', () => {
 describe('getTotpUri', () => {
   it('returns an otpauth:// URI containing the email and issuer', () => {
     const secret = generateTotpSecret()
-    const uri = getTotpUri(secret, 'test@example.com', 'Arbor')
+    const uri = getTotpUri(secret, 'test@example.com', 'arbor')
     expect(uri).toMatch(/^otpauth:\/\/totp\//)
-    expect(uri).toContain('Arbor')
+    expect(uri).toContain('arbor')
     expect(uri).toContain('test%40example.com')
   })
 })

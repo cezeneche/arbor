@@ -12,7 +12,7 @@ describe('isCbamRelevant', () => {
     expect(isCbamRelevant('CBAM_DECLARATION')).toBe(true)
   })
 
-  it('leaves everything else on Arbor’s own extraction path', () => {
+  it('leaves everything else on arbor’s own extraction path', () => {
     for (const t of ['ELECTRICITY_BILL', 'PRODUCTION_LOG', 'CROP_YIELD_RECORD', 'OTHER']) {
       expect(isCbamRelevant(t)).toBe(false)
     }

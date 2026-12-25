@@ -12,7 +12,7 @@ import { cbamSwitchedOn } from '@/lib/nucleos/cbam-relevance'
 const STEPS = [
   {
     title: 'Bring your files',
-    text: 'Bills, invoices, delivery notes, spreadsheets, scans or photos: as they are. Arbor reads them.',
+    text: 'Bills, invoices, delivery notes, spreadsheets, scans or photos: as they are. arbor reads them.',
   },
   {
     title: 'Check what was read',
@@ -48,7 +48,7 @@ export default async function OnboardingPage({
           margin: 0,
         }}
       >
-        Welcome to Arbor
+        Welcome to arbor
       </p>
       <h1 style={{ ...textStyles.pageTitle, margin: `${spacing[1]} 0 ${spacing[1]}` }}>
         {customerName ? `${customerName} asked for your data` : 'Turn your documents into data you can use'}

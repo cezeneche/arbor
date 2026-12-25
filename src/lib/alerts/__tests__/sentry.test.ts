@@ -30,7 +30,7 @@ describe('sentryAlert: issue alerts', () => {
   it('turns an issue alert into a critical alert', () => {
     expect(sentryAlert('event_alert', issueAlert)).toEqual({
       severity: 'critical',
-      source: 'Arbor',
+      source: 'arbor',
       environment: 'production',
       title: "TypeError: Cannot read properties of undefined (reading 'id')",
       summary: 'Raised in POST /api/documents/[id].',

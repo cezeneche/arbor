@@ -105,7 +105,7 @@ describe('presentReliefClaims', () => {
     expect(row.basis).toBe('100 tCO₂e at 70.00 EUR per tCO₂e, converted at 0.85 (rate of 15 April 2027)')
   })
 
-  it("links the verifier's statement Arbor holds for a claim", () => {
+  it("links the verifier's statement arbor holds for a claim", () => {
     const [row] = presentReliefClaims(
       [claim({ id: 'c', verification_document_hash: 'a'.repeat(64) })],
       [

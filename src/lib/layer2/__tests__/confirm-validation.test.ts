@@ -59,7 +59,7 @@ describe('validateConfirmFields', () => {
 
   // A unit that cannot be normalised cannot be converted on output, which is the
   // one thing Layer 3 promises every recipient.
-  it('rejects a unit Arbor cannot normalise', () => {
+  it('rejects a unit arbor cannot normalise', () => {
     expect(validateConfirmFields([field({ confirmedUnit: 'squiggles' })])[0].problem).toBe('unsupported_unit')
   })
 

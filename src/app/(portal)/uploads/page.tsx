@@ -44,7 +44,7 @@ export default async function UploadsPage({
       <div style={{ marginBottom: spacing[3] }}>
         <h1 style={textStyles.pageTitle}>Uploads</h1>
         <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 0` }}>
-          Add your files. Arbor reads them; check what it found in Records, and they are saved.
+          Add your files. arbor reads them; check what it found in Records, and they are saved.
         </p>
       </div>
 

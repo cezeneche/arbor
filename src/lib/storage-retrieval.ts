@@ -40,7 +40,7 @@ export async function fetchDocumentAsBase64(storedPath: string): Promise<{
   // uploader declared, and an unknown one used to be read as a JPEG.
   const file = classifyFile(bytes)
   if (!('kind' in file) || !READ_AS.has(file.kind)) {
-    throw new Error('This stored file is not a kind of file Arbor reads yet.')
+    throw new Error('This stored file is not a kind of file arbor reads yet.')
   }
   return { base64: Buffer.from(bytes).toString('base64'), mediaType: file.mime as ReadMediaType }
 }

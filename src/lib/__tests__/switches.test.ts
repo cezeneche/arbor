@@ -96,7 +96,7 @@ describe('the switch rules', () => {
   it('refuses a parked API route with plain JSON, and rewrites a parked page to the switched-off page', async () => {
     const api = parkedResponse(request('/api/sample/7'), {}, sample)!
     expect(api.status).toBe(404)
-    expect(await api.json()).toEqual({ error: 'This part of Arbor is switched off.', code: 'FEATURE_OFF' })
+    expect(await api.json()).toEqual({ error: 'This part of arbor is switched off.', code: 'FEATURE_OFF' })
     const page = parkedResponse(request('/sample/7'), {}, sample)!
     expect(page.headers.get('x-middleware-rewrite')).toBe('https://arbor.test/switched-off')
   })

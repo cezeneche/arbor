@@ -3,8 +3,8 @@ import { LegalContents } from '@/components/marketing/LegalContents'
 import { LegalHeader } from '@/components/marketing/LegalHeader'
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | Arbor',
-  description: 'Terms governing access to and use of the Arbor service.',
+  title: 'Terms of Service | arbor',
+  description: 'Terms governing access to and use of the arbor service.',
 }
 
 // IMPORTANT: This document must be reviewed by a qualified solicitor before publication.
@@ -57,7 +57,7 @@ export default function TermsPage() {
           access.
         </p>
         <p>
-          Arbor [contracting entity to confirm] reserves the right to decline or suspend accounts at its
+          arbor [contracting entity to confirm] reserves the right to decline or suspend accounts at its
           discretion, including where use is inconsistent with these terms or applicable law.
         </p>
 
@@ -66,7 +66,7 @@ export default function TermsPage() {
         <h3>Ownership</h3>
         <p>
           You retain ownership of all data and documents you submit to arbor. By submitting data, you grant
-          Arbor [contracting entity to confirm] a limited, non-exclusive, worldwide licence to store, process,
+          arbor [contracting entity to confirm] a limited, non-exclusive, worldwide licence to store, process,
           and serve that data for the purpose of providing the service to you and to authorised parties you
           designate.
         </p>
@@ -94,8 +94,8 @@ export default function TermsPage() {
           submitting a qualifying source document.
         </p>
         <p>
-          Arbor includes trust tier labels in its record views and supported exports. A copy downloaded or
-          modified outside the service is beyond Arbor&apos;s control.
+          arbor includes trust tier labels in its record views and supported exports. A copy downloaded or
+          modified outside the service is beyond arbor&apos;s control.
         </p>
 
         <h2 id="terms-sharing">5. Sharing and access control</h2>
@@ -131,17 +131,17 @@ export default function TermsPage() {
         <h2>7. Intellectual property</h2>
         <p>
           The arbor platform, including its extraction algorithms, trust certification methodology, audit
-          chain implementation, and user interface, is owned by Arbor [contracting entity to confirm]. Nothing
+          chain implementation, and user interface, is owned by arbor [contracting entity to confirm]. Nothing
           in these terms transfers any intellectual property rights to you.
         </p>
         <p>
-          &quot;arbor&quot;, the arbor wordmark, and associated logos are trademarks of Arbor [contracting
+          &quot;arbor&quot;, the arbor wordmark, and associated logos are trademarks of arbor [contracting
           entity to confirm]. You may not use them without our prior written consent.
         </p>
 
         <h2>8. Limitation of liability</h2>
         <p>
-          To the maximum extent permitted by applicable law, Arbor [contracting entity to confirm] shall not
+          To the maximum extent permitted by applicable law, arbor [contracting entity to confirm] shall not
           be liable for any indirect, incidental, special, consequential, or punitive damages arising from or
           related to your use of the service, including but not limited to loss of data, loss of profits, or
           business interruption.
@@ -157,7 +157,7 @@ export default function TermsPage() {
 
         <h2>9. Indemnification</h2>
         <p>
-          You agree to indemnify and hold harmless Arbor [contracting entity to confirm], its officers,
+          You agree to indemnify and hold harmless arbor [contracting entity to confirm], its officers,
           directors, and employees from any claims, damages, or costs (including reasonable legal fees)
           arising from your violation of these terms, your submitted content, or your use of the service.
         </p>

@@ -121,7 +121,7 @@ test('an email with nothing to keep says so', () => {
   const out = sortInboundEmail({ subject: 'Hello', text: 'Thanks, John', attachments: [] }, limits)
   expect(out.files).toEqual([])
   expect(out.refused).toEqual([
-    { name: 'Hello', reason: 'The email had no file Arbor reads, and its text holds no figures.' },
+    { name: 'Hello', reason: 'The email had no file arbor reads, and its text holds no figures.' },
   ])
 })
 

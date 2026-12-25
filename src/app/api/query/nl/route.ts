@@ -37,7 +37,7 @@ import type { DataDomain, DocumentType, TrustTier } from '@prisma/client'
 export const maxDuration = 75
 
 const NOT_UNDERSTOOD =
-  'Arbor did not follow that. Say what you are looking for and when, for example: electricity in March 2026, or waste records for last year.'
+  'arbor did not follow that. Say what you are looking for and when, for example: electricity in March 2026, or waste records for last year.'
 
 const CALCULATION_NOTE =
   'arbor stores the operational data but does not perform this calculation. ' +

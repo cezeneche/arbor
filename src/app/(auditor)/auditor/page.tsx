@@ -40,7 +40,7 @@ export default async function AuditorHome() {
             color: colours.textTertiary,
           }}
         >
-          You have no active audit access. Access is granted by an Arbor administrator and is scoped to a
+          You have no active audit access. Access is granted by an arbor administrator and is scoped to a
           specific entity and period.
         </p>
       ) : (

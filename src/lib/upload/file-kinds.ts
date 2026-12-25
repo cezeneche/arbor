@@ -106,7 +106,7 @@ export function admittedKindFor(mime: string, fileName = ''): FileKind | null {
 
 /** What an upload refused only because Arbor cannot read its kind yet is told. */
 export const NOT_READ_YET =
-  'Arbor cannot read this kind of file yet. Upload it as a PDF, a photo, a spreadsheet, a CSV, XML, JSON, EDI or dBase export, a Word document, a text file or a saved email.'
+  'arbor cannot read this kind of file yet. Upload it as a PDF, a photo, a spreadsheet, a CSV, XML, JSON, EDI or dBase export, a Word document, a text file or a saved email.'
 
 export function isAdmitted(kind: FileKind): boolean {
   return ADMITTED.has(kind)
@@ -114,11 +114,11 @@ export function isAdmitted(kind: FileKind): boolean {
 
 export const REFUSED = {
   password:
-    'This file is password protected, so Arbor cannot open it. Save a copy without the password and upload that.',
-  doc: 'This is an old Word document, which Arbor cannot read. Save it as .docx and upload that.',
+    'This file is password protected, so arbor cannot open it. Save a copy without the password and upload that.',
+  doc: 'This is an old Word document, which arbor cannot read. Save it as .docx and upload that.',
   html: 'This is a web page, not a document or a data file. Save the figures as a spreadsheet, CSV or PDF and upload that.',
-  program: 'This is a program, not a document. Arbor does not accept programs.',
-  unknown: 'Arbor cannot tell what this file is. Upload it as a PDF, a photo, a spreadsheet or a CSV.',
+  program: 'This is a program, not a document. arbor does not accept programs.',
+  unknown: 'arbor cannot tell what this file is. Upload it as a PDF, a photo, a spreadsheet or a CSV.',
 } as const
 
 const startsWith = (b: Uint8Array, magic: number[], at = 0) =>

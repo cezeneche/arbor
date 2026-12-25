@@ -136,7 +136,7 @@ export function judgePicture(result: OcrResult): { readable: true } | { readable
   if (sure.length < MIN_SURE_WORDS) {
     return {
       readable: false,
-      why: 'The picture is too blurred, faint or dark to read: Arbor found no words it could be sure of.',
+      why: 'The picture is too blurred, faint or dark to read: arbor found no words it could be sure of.',
     }
   }
   return { readable: true }

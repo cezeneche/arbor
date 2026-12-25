@@ -22,7 +22,7 @@ export const OUTBOUND_URL_MESSAGES: Record<OutboundUrlRejection, string> = {
   not_a_url: 'That is not a valid URL.',
   scheme: 'The URL must start with https://.',
   credentials: 'The URL must not contain a username or password.',
-  blocked_host: 'That hostname is not reachable from Arbor.',
+  blocked_host: 'That hostname is not reachable from arbor.',
   private_address: 'The URL must point at a public address, not a private or internal one.',
 }
 

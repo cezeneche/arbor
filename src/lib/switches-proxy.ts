@@ -23,7 +23,7 @@ export function parkedResponse(
   if (!parkedFor(path, env, registry)) return null
   if (path.startsWith('/api/')) {
     return NextResponse.json(
-      { error: 'This part of Arbor is switched off.', code: 'FEATURE_OFF' },
+      { error: 'This part of arbor is switched off.', code: 'FEATURE_OFF' },
       { status: 404 },
     )
   }

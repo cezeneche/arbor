@@ -104,7 +104,7 @@ it('holds back a line with a problem, saying which, without blocking the rest', 
   expect(groups).toHaveLength(2)
   expect(problems).toEqual([
     { line: 1, why: 'Line 1: the quantity "twelve" is not a number.' },
-    { line: 4, why: 'Line 4: Arbor does not know the unit "crates of joy".' },
+    { line: 4, why: 'Line 4: arbor does not know the unit "crates of joy".' },
   ])
 })
 

@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       contentsMatchHash: false,
       hashIssuedByArbor: false,
-      reason: 'This does not look like an Arbor audit package.',
+      reason: 'This does not look like an arbor audit package.',
     })
   }
 
@@ -94,8 +94,8 @@ export async function POST(req: NextRequest) {
     reason: verdict.contentsMatchHash
       ? log
         ? null
-        : 'The package is internally consistent, but Arbor has no record of issuing this hash for this entity.'
-      : 'The contents of this package do not match the integrity hash it carries. It has been altered since Arbor produced it.',
+        : 'The package is internally consistent, but arbor has no record of issuing this hash for this entity.'
+      : 'The contents of this package do not match the integrity hash it carries. It has been altered since arbor produced it.',
   })
 }
 
@@ -137,6 +137,6 @@ export async function GET(req: NextRequest) {
     packageGeneratedAt: log.generatedAt.toISOString(),
     ...chain,
     verifiedAt: new Date().toISOString(),
-    note: 'This confirms Arbor issued a package with this hash. To confirm the package you are holding is that package, POST it to this endpoint.',
+    note: 'This confirms arbor issued a package with this hash. To confirm the package you are holding is that package, POST it to this endpoint.',
   })
 }

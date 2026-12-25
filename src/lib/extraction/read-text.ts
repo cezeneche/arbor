@@ -39,8 +39,8 @@ export interface DocumentReading {
 
 /** What the person is told, for each way a document has no text. */
 export const UNREADABLE_MESSAGE: Record<Unreadable, string> = {
-  picture: 'Arbor could not read this photo or scan: it is too blurred, faint or dark.',
-  unfinished: 'Arbor could not finish reading this picture in time.',
+  picture: 'arbor could not read this photo or scan: it is too blurred, faint or dark.',
+  unfinished: 'arbor could not finish reading this picture in time.',
   damaged: 'This picture is damaged and could not be opened. Take or export it again and upload that.',
   locked: 'This PDF is password protected. Save a copy without the password and upload that.',
   broken: 'This PDF could not be opened. Save it again as a PDF and upload that.',

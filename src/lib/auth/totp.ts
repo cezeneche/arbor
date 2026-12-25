@@ -24,7 +24,7 @@ export function verifyTotpCode(secret: string, code: string): boolean {
   }
 }
 
-export function getTotpUri(secret: string, email: string, issuer = 'Arbor'): string {
+export function getTotpUri(secret: string, email: string, issuer = 'arbor'): string {
   return generateURI({ label: email, issuer, secret })
 }
 

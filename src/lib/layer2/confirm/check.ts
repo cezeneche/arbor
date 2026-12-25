@@ -39,7 +39,7 @@ export function confirmFieldErrors(
         fieldErrors.push({
           fieldName: field.fieldName,
           problem: 'unknown_field',
-          message: 'This is not a field Arbor reads from this kind of document.',
+          message: 'This is not a field arbor reads from this kind of document.',
         })
       }
     }

@@ -21,7 +21,7 @@ const ACTIONS: {
   },
   {
     title: 'Share with a customer',
-    what: 'A fixed copy by link, or ongoing access for an organisation on Arbor. You can revoke either at any time.',
+    what: 'A fixed copy by link, or ongoing access for an organisation on arbor. You can revoke either at any time.',
     links: [
       { href: '/shares', label: 'Send a share link' },
       { href: '/access', label: 'Give or revoke access' },

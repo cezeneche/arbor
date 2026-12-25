@@ -13,7 +13,7 @@ const REMINDER_DAYS = new Set([14, 7, 3, 1, 0])
 
 const RENEW =
   'Mint a new token with cbam:read, cbam:write and narrative:run, set NUCLEOS_INTERNAL_TOKEN in Vercel, and redeploy. ' +
-  'Or end renewals: set NUCLEOS_OIDC_AUDIENCE so Arbor uses its Vercel identity (docs/INTEGRATION-ROLLOUT.md).'
+  'Or end renewals: set NUCLEOS_OIDC_AUDIENCE so arbor uses its Vercel identity (docs/INTEGRATION-ROLLOUT.md).'
 
 export function tokenExpiryAlert(expiry: TokenExpiry): Omit<Alert, 'source' | 'environment' | 'at'> | null {
   const on = expiry.expiresAt?.slice(0, 10) ?? 'unknown'
@@ -21,7 +21,7 @@ export function tokenExpiryAlert(expiry: TokenExpiry): Omit<Alert, 'source' | 'e
     return {
       severity: 'critical',
       title: 'The Nucleos service token has expired',
-      summary: 'Every CBAM call from Arbor is failing until it is replaced.',
+      summary: 'Every CBAM call from arbor is failing until it is replaced.',
       facts: [{ label: 'Expired on', value: on }],
       action: RENEW,
     }
@@ -32,7 +32,7 @@ export function tokenExpiryAlert(expiry: TokenExpiry): Omit<Alert, 'source' | 'e
   return {
     severity: 'warning',
     title: `The Nucleos service token expires ${when}`,
-    summary: 'After that every CBAM call from Arbor will fail.',
+    summary: 'After that every CBAM call from arbor will fail.',
     facts: [{ label: 'Expires on', value: on }],
     action: RENEW,
   }

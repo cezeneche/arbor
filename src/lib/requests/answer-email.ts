@@ -55,9 +55,9 @@ export function provenanceNote(answers: FieldAnswerShape[]): string {
   const tiers = new Set(answers.flatMap(a => a.records.map(r => r.trustTier)))
   if (tiers.size === 0) return ''
   if (tiers.size === 1 && tiers.has('A')) {
-    return 'Every value above is Verified: extracted from a source document held in Arbor.'
+    return 'Every value above is Verified: extracted from a source document held in arbor.'
   }
-  return 'Values marked Verified are extracted from a source document held in Arbor. Declared values were entered by the supplier without a supporting document, and Estimated values use a published default. The label travels with the figure.'
+  return 'Values marked Verified are extracted from a source document held in arbor. Declared values were entered by the supplier without a supporting document, and Estimated values use a published default. The label travels with the figure.'
 }
 
 export function buildAnswerHtml(entityName: string, answers: FieldAnswerShape[]): string {
@@ -75,7 +75,7 @@ export function buildAnswerHtml(entityName: string, answers: FieldAnswerShape[])
     })
     .join('')
 
-  return `<p>${escapeHtml(entityName)} has answered your data request directly from their records in Arbor.</p>
+  return `<p>${escapeHtml(entityName)} has answered your data request directly from their records in arbor.</p>
 <table border="1" cellpadding="6" cellspacing="0"><thead><tr><th>Field</th><th>Value</th><th>Trust tier</th></tr></thead><tbody>${rows}</tbody></table>
 <p>${escapeHtml(provenanceNote(answers))}</p>`
 }

@@ -79,7 +79,7 @@ describe('checkSupplierConnection', () => {
 // entitlement seam rather than a real paywall — see checkAuditPackageAllowed.
 
 describe('checkAuditPackageAllowed', () => {
-  it('allows PILOT, which is uncapped while Arbor is at pilot stage', () => {
+  it('allows PILOT, which is uncapped while arbor is at pilot stage', () => {
     expect(checkAuditPackageAllowed('PILOT').allowed).toBe(true)
   })
 

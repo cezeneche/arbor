@@ -48,7 +48,7 @@ test('confirming all saves what is clear and leaves what is in doubt', async () 
   )
 })
 
-test('a unit Arbor does not know is settled on the document’s own screen', () => {
+test('a unit arbor does not know is settled on the document’s own screen', () => {
   render(
     <ReviewQueue
       initial={[doc('t', { fields: [{ ...doc('x').fields[0], fieldName: 'quantity', unit: 'tons' }] })]}

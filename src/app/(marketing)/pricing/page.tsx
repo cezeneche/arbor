@@ -3,9 +3,9 @@ import { pilotRequestHref } from '@/lib/marketing/pilot'
 import { MARKETING_PLANS, type MarketingPlan, type PlanAudience } from '@/lib/marketing/plans'
 
 export const metadata: Metadata = {
-  title: 'Pilot access and planned pricing | Arbor',
+  title: 'Pilot access and planned pricing | arbor',
   description:
-    'Arbor is in a private pilot with invitation-only access and individually agreed terms. Explore the planned supplier and buyer plans.',
+    'arbor is in a private pilot with invitation-only access and individually agreed terms. Explore the planned supplier and buyer plans.',
 }
 
 function PlanCard({ plan, audience }: { plan: MarketingPlan; audience: PlanAudience }) {
@@ -35,7 +35,7 @@ export default function PricingPage() {
         <div className="mk-container">
           <h1>Pilot terms now. These plans after the pilot.</h1>
           <p>
-            Arbor is in a private pilot. Access is by invitation, and terms are agreed with each organisation.
+            arbor is in a private pilot. Access is by invitation, and terms are agreed with each organisation.
             The plans below are what we expect to offer once the pilot ends; none of them can be bought yet.
           </p>
           <a className="mk-button mk-button-navy" href={pilotRequestHref()}>
@@ -93,7 +93,7 @@ export default function PricingPage() {
               longer active.
             </p>
             <p>
-              Upload limits count documents submitted in a calendar month. Where a plan limit applies, Arbor
+              Upload limits count documents submitted in a calendar month. Where a plan limit applies, arbor
               blocks a new upload or record write that would exceed it; the existing records remain available.
             </p>
           </div>

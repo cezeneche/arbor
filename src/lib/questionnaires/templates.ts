@@ -14,7 +14,7 @@ const cdpClimate: QuestionnaireTemplate = {
   name: 'CDP Climate Change',
   framework: 'CDP',
   description:
-    'The operational data points a CDP Climate Change response draws on — energy, emissions, water and waste. Arbor assembles your stored records; the emission-factor calculations stay in your CDP tool.',
+    'The operational data points a CDP Climate Change response draws on — energy, emissions, water and waste. arbor assembles your stored records; the emission-factor calculations stay in your CDP tool.',
   status: 'available',
   questions: [
     {
@@ -73,7 +73,7 @@ const cdpClimate: QuestionnaireTemplate = {
       domain: 'ENERGY',
       fieldName: 'total_consumption_kwh',
       guidance:
-        'Listed for your CDP tool to apply emission factors. Arbor does not convert energy into emissions.',
+        'Listed for your CDP tool to apply emission factors. arbor does not convert energy into emissions.',
     },
     {
       id: 'w1-water',
@@ -127,7 +127,7 @@ const ecovadis: QuestionnaireTemplate = {
   name: 'EcoVadis',
   framework: 'EcoVadis',
   description:
-    'The Environment-theme figures an EcoVadis scorecard asks for — energy, water, waste and emissions. The policy and management-system questions are answered in EcoVadis itself; Arbor fills the measured ones.',
+    'The Environment-theme figures an EcoVadis scorecard asks for — energy, water, waste and emissions. The policy and management-system questions are answered in EcoVadis itself; arbor fills the measured ones.',
   status: 'available',
   questions: [
     {
@@ -148,7 +148,7 @@ const ecovadis: QuestionnaireTemplate = {
       domain: 'ENERGY',
       fieldName: 'total_consumption_kwh',
       guidance:
-        'Listed so your scorecard can apply its own emission factors. Arbor does not convert energy into emissions.',
+        'Listed so your scorecard can apply its own emission factors. arbor does not convert energy into emissions.',
     },
     {
       id: 'env-water',
@@ -196,7 +196,7 @@ const sedexSmeta: QuestionnaireTemplate = {
   name: 'Sedex SMETA',
   framework: 'Sedex',
   description:
-    'The environment pillar of a SMETA 4-pillar audit — the measured site figures an auditor asks to see evidence for. Labour, health & safety and business ethics are answered in Sedex; Arbor fills the measured ones and points at the documents behind them.',
+    'The environment pillar of a SMETA 4-pillar audit — the measured site figures an auditor asks to see evidence for. Labour, health & safety and business ethics are answered in Sedex; arbor fills the measured ones and points at the documents behind them.',
   status: 'available',
   questions: [
     {
@@ -275,7 +275,7 @@ const bCorp: QuestionnaireTemplate = {
       fieldName: 'quantity_mwh',
       unit: 'kwh',
       guidance:
-        'From your stored renewable energy certificates. The assessment asks for this as a share of total use — it is shown here as the certificated amount, not as a percentage, because Arbor does not divide one figure by another.',
+        'From your stored renewable energy certificates. The assessment asks for this as a share of total use — it is shown here as the certificated amount, not as a percentage, because arbor does not divide one figure by another.',
     },
     {
       id: 'bia-emissions',
@@ -321,7 +321,7 @@ const genericSupplier: QuestionnaireTemplate = {
   name: 'Generic supplier questionnaire',
   framework: 'Generic',
   description:
-    'Everything Arbor holds about your operations, in one list — for a customer request that does not follow a named framework. Copy the figures you need.',
+    'Everything arbor holds about your operations, in one list — for a customer request that does not follow a named framework. Copy the figures you need.',
   status: 'available',
   questions: [
     {
@@ -395,7 +395,7 @@ const genericSupplier: QuestionnaireTemplate = {
       fieldName: 'total_co2e',
       unit: 'tonnes_co2e',
       guidance:
-        'Only figures from a document you have submitted. Arbor does not calculate emissions from your energy use — your customer’s tool does that.',
+        'Only figures from a document you have submitted. arbor does not calculate emissions from your energy use — your customer’s tool does that.',
     },
   ],
 }

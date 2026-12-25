@@ -16,19 +16,10 @@ export function ReviewFilter({ options, value }: { options: ReviewOption[]; valu
       method="get"
       style={{ display: 'flex', gap: spacing[1], alignItems: 'center' }}
     >
-      <label
-        htmlFor="review-show"
-        style={{
-          fontSize: typography.sizes.sm,
-          fontWeight: typography.weights.light,
-          color: colours.textSecondary,
-        }}
-      >
-        Show
-      </label>
       <div style={{ position: 'relative' }}>
         <select
           id="review-show"
+          aria-label="Show"
           name="show"
           value={value}
           onChange={e => router.push(`/records?show=${encodeURIComponent(e.target.value)}#review`)}

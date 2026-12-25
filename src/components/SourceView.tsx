@@ -115,7 +115,7 @@ export function SourceView({
   if (!place) {
     return (
       <p style={textStyles.sectionSubtitle}>
-        This value was read before Arbor kept where on the page each value is, so only the text it was read
+        This value was read before arbor kept where on the page each value is, so only the text it was read
         from was kept: {quote(sourceText)}
       </p>
     )

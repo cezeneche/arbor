@@ -25,7 +25,7 @@ const rows = [
     figure: 'Direct emissions per tonne',
     value: '1.850 tCO2e',
     source: null,
-    from: 'Entered by the supplier on Arbor’s form',
+    from: 'Entered by the supplier on arbor’s form',
   },
 ]
 

@@ -27,7 +27,7 @@ const v1: StoredFieldDefinition = {
   boundary: 'Includes all metered import. Excludes on-site generation consumed directly.',
   canonicalUnit: 'MJ',
   admissibility: 'COMPULSORY',
-  sourceStandard: 'Arbor Admissibility Spec v1.0',
+  sourceStandard: 'arbor Admissibility Spec v1.0',
 }
 
 const v2: StoredFieldDefinition = {

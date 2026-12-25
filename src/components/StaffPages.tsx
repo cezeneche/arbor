@@ -17,7 +17,7 @@ export function StaffPages({ isPlatformAdmin }: { isPlatformAdmin: boolean }) {
   return (
     // A white box with a border, like every other section in Settings.
     <section
-      aria-label="For Arbor staff"
+      aria-label="For arbor staff"
       style={{
         backgroundColor: colours.surface,
         border: `1px solid ${colours.border}`,
@@ -25,7 +25,7 @@ export function StaffPages({ isPlatformAdmin }: { isPlatformAdmin: boolean }) {
         padding: spacing[3],
       }}
     >
-      <p style={{ ...textStyles.sectionTitle, margin: `0 0 ${spacing[2]}` }}>For Arbor staff</p>
+      <p style={{ ...textStyles.sectionTitle, margin: `0 0 ${spacing[2]}` }}>For arbor staff</p>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         {PAGES.map(p => (
           <li key={p.href} style={{ padding: '4px 0' }}>

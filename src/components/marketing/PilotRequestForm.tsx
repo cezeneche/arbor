@@ -142,7 +142,7 @@ export function PilotRequestForm({
                 setError(null)
               }}
             >
-              <option value="general">Exploring Arbor</option>
+              <option value="general">Exploring arbor</option>
               <option value="supplier">Supplier or manufacturer</option>
               <option value="buyer">Buyer or procurement team</option>
             </select>
@@ -164,7 +164,7 @@ export function PilotRequestForm({
           )}
           <div>
             <label htmlFor="pilot-message">
-              What would you like to use Arbor for? <span>(optional)</span>
+              What would you like to use arbor for? <span>(optional)</span>
             </label>
             <textarea
               id="pilot-message"

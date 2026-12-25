@@ -36,3 +36,10 @@ it('is drawn in the same box as the search bar', () => {
     appearance: 'none',
   })
 })
+
+// Owner, 25 December 2026: no visible "Show" label beside the dropdown; screens are decongested.
+it('shows no label beside the dropdown, but still names it for screen readers', () => {
+  render(<ReviewFilter options={options} value="all" />)
+  expect(screen.queryByText('Show')).not.toBeInTheDocument()
+  expect(screen.getByRole('combobox', { name: 'Show' })).toBeInTheDocument()
+})

@@ -143,14 +143,14 @@ export function typeQuestion(
           suggested: reading.type,
           question: `What kind of document is this? It may be ${typeName(reading.type)}.`,
         }
-      : { suggested: null, question: 'What kind of document is this? Arbor could not tell.' }
+      : { suggested: null, question: 'What kind of document is this? arbor could not tell.' }
   }
   // A kind the rules cannot recognise is the person's to say: nothing to ask.
   if (!SIGNALS[chosen]) return null
   if (reading.type === null) {
     return {
       suggested: null,
-      question: `This does not look like ${typeName(chosen)}, or any document Arbor reads. Check it is the right file.`,
+      question: `This does not look like ${typeName(chosen)}, or any document arbor reads. Check it is the right file.`,
     }
   }
   if (!reading.sure || reading.type === chosen) return null

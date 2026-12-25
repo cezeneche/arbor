@@ -162,7 +162,7 @@ describe('renderAuditReportMarkdown', () => {
     expect(verified).toContain('sig123')
   })
 
-  it('states what Arbor does and does not certify', () => {
+  it('states what arbor does and does not certify', () => {
     // PRD §23: provenance certification, not truth certification. A verifier
     // must not infer more from this document than it actually claims.
     expect(md).toContain('provenance')

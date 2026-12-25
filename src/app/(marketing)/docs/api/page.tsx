@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 import { CopyCode } from '@/components/marketing/CopyCode'
 
 export const metadata: Metadata = {
-  title: 'Arbor API guide | Authentication, records and supplier access',
+  title: 'arbor API guide | Authentication, records and supplier access',
   description:
-    'A practical guide to Arbor v1 keys, record ingestion, supplier queries, webhooks and response behaviour.',
+    'A practical guide to arbor v1 keys, record ingestion, supplier queries, webhooks and response behaviour.',
 }
 
 const nav = [
@@ -56,7 +56,7 @@ export default function ApiDocsPage() {
       <header className="mk-page-intro">
         <div className="mk-container">
           <span className="mk-eyebrow">Developer guide</span>
-          <h1>Build on operational records with the Arbor API.</h1>
+          <h1>Build on operational records with the arbor API.</h1>
           <p>
             Use a scoped API key to read your organisation’s active records, ingest structured figures or
             query supplier records shared with you. Examples use a placeholder host and key.
@@ -81,7 +81,7 @@ export default function ApiDocsPage() {
             </p>
             <CopyCode label="First read request" code={readExample} />
             <p>
-              The base URL is the origin of your Arbor deployment. Keep the secret on your server; a
+              The base URL is the origin of your arbor deployment. Keep the secret on your server; a
               browser-visible key can be copied by visitors.
             </p>
           </section>

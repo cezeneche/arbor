@@ -184,7 +184,7 @@ export async function runCbamHandoff(documentId: string, deps: Deps = {}): Promi
   const stored = row.handoffInput as StoredInput | null
   if (!stored?.confirmed || !stored.reportingPeriodEnd) {
     const note =
-      'This case cannot be resumed automatically: it was handed off before Arbor kept what it needs to retry.'
+      'This case cannot be resumed automatically: it was handed off before arbor kept what it needs to retry.'
     return finish(
       row.nucleosCaseId,
       row.nucleosCaseId ? 'PARTIAL' : 'FAILED',

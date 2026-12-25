@@ -79,7 +79,7 @@ export function planSheetRows(input: {
         continue rows
       }
       if (!isStorableUnit(v.unit)) {
-        problems.push({ row: r.row, why: `Arbor does not know the unit "${v.unit}" in ${v.ref}.` })
+        problems.push({ row: r.row, why: `arbor does not know the unit "${v.unit}" in ${v.ref}.` })
         continue rows
       }
       if (v.number < 0 && NON_NEGATIVE_FIELDS.includes(field)) {

@@ -130,7 +130,7 @@ export function planLineItems(input: {
         return
       }
       if (!isStorableUnit(line.unit)) {
-        problems.push({ line: n, why: `Line ${n}: Arbor does not know the unit "${line.unit}".` })
+        problems.push({ line: n, why: `Line ${n}: arbor does not know the unit "${line.unit}".` })
         return
       }
       records.push({

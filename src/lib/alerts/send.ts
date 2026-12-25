@@ -54,7 +54,7 @@ export function arborAlert(
   fields: Omit<Alert, 'source' | 'environment' | 'at'>,
   env: Record<string, string | undefined> = process.env,
 ): Alert {
-  return { ...fields, source: 'Arbor', environment: env.VERCEL_ENV ?? 'development', at: new Date() }
+  return { ...fields, source: 'arbor', environment: env.VERCEL_ENV ?? 'development', at: new Date() }
 }
 
 async function postToSlack(

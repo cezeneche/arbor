@@ -41,8 +41,8 @@ export interface ConfirmFieldError {
 const MESSAGES: Record<ConfirmFieldProblem, string> = {
   not_a_number: 'This needs to be a number.',
   period_end_not_after_start: 'The end of the period must come after the start.',
-  unknown_field: 'This is not a field Arbor reads from this kind of document.',
-  unsupported_unit: 'Arbor does not recognise this unit, so it could not convert the figure later.',
+  unknown_field: 'This is not a field arbor reads from this kind of document.',
+  unsupported_unit: 'arbor does not recognise this unit, so it could not convert the figure later.',
   negative_quantity: 'A quantity cannot be below zero.',
   net_above_gross:
     'The net weight is more than the gross weight, which cannot be. Correct whichever was misread.',

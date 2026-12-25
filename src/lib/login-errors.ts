@@ -12,11 +12,11 @@ const MESSAGES: Record<string, string> = {
     'Company sign-in did not finish, because it was started in another tab or took too long. Try again.',
   sso_exchange_failed: 'Your company sign-in service did not confirm who you are. Try again.',
   sso_incomplete_profile:
-    'Your company sign-in service did not send your email address. Ask your administrator to check the Arbor connection.',
+    'Your company sign-in service did not send your email address. Ask your administrator to check the arbor connection.',
   sso_unknown_org:
-    "Your company's sign-in is not connected to an organisation on Arbor. Ask your administrator to check the Arbor connection.",
+    "Your company's sign-in is not connected to an organisation on arbor. Ask your administrator to check the arbor connection.",
   sso_email_other_org:
-    'This email address already belongs to another organisation on Arbor, so company sign-in cannot use it. Contact Arbor support to move it.',
+    'This email address already belongs to another organisation on arbor, so company sign-in cannot use it. Contact arbor support to move it.',
   sso_account_disabled:
     'This account has been switched off. Ask your organisation’s administrator to switch it back on.',
   account_disabled:

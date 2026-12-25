@@ -302,7 +302,7 @@ export function generateAuditPackage(input: AuditPackageInput): AuditPackage {
     merkle: buildMerkleCommitment([...input.dataRecords, ...(v2 ? [...v2.events, ...v2.facts] : [])]),
     verificationInstructions: {
       description:
-        'To independently verify this package, POST the whole file to the endpoint below as {"package": <this JSON>}. Arbor recomputes the integrity hash from the contents you send and reports whether that hash was one it issued. Sending the hash on its own would only confirm that some package had it — not that this file is that package.',
+        'To independently verify this package, POST the whole file to the endpoint below as {"package": <this JSON>}. arbor recomputes the integrity hash from the contents you send and reports whether that hash was one it issued. Sending the hash on its own would only confirm that some package had it — not that this file is that package.',
       endpoint,
       method: 'POST',
       body: { package: 'the full package JSON, unmodified' },
