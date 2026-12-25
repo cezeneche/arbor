@@ -1,7 +1,7 @@
 // Which organisation a CBAM case belongs to.
 //
-// Every Arbor organisation reaches Nucleos with the same service token, so
-// Nucleos's own tenant check sees one tenant and cannot tell Arbor's
+// Every arbor organisation reaches Nucleos with the same service token, so
+// Nucleos's own tenant check sees one tenant and cannot tell arbor's
 // organisations apart. The link row written when a confirmation opens a case is
 // the only record of ownership, so it is the gate for every case read and write.
 //

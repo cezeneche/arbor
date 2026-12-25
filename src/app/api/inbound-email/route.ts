@@ -27,7 +27,7 @@ import { logError } from '@/lib/log'
 // moved to widen the window, and claimOnce stops a second delivery of the same
 // body inside it.
 
-// A single email cannot be allowed to define how much work Arbor does. Base64
+// A single email cannot be allowed to define how much work arbor does. Base64
 // inflates by ~4/3, so these are limits on what arrives, not on decoded bytes.
 const MAX_BODY_BYTES = 30_000_000
 const MAX_ATTACHMENTS = 50

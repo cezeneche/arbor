@@ -1,4 +1,4 @@
-// Refocus 4G.1: typed facts leave Arbor as a spreadsheet too, with their trust
+// Refocus 4G.1: typed facts leave arbor as a spreadsheet too, with their trust
 // label in plain words on every row, and nothing a spreadsheet would run.
 import { formatFactsAsCSV } from '../csv-formatter'
 

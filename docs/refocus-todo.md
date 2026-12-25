@@ -1,12 +1,12 @@
-# Arbor refocus: the master to-do
+# arbor refocus: the master to-do
 
 Rewritten 7 December 2026, from the merged review of the same day and the owner's decisions. Replaces the 30 November version; every item in that version is mapped at the end, either to a new item or to "left out" with the reason. Code read at `e36c2b0`.
 
 ## Purpose
 
-**Arbor turns difficult source data (messy documents, faded scans and photos, spreadsheets, unstructured text and legacy exports) into structured records, each traceable to the original.**
+**arbor turns difficult source data (messy documents, faded scans and photos, spreadsheets, unstructured text and legacy exports) into structured records, each traceable to the original.**
 
-> Bring any file → Arbor reads what it can and says plainly what it cannot → a person checks → structured data comes out, linked to its source.
+> Bring any file → arbor reads what it can and says plainly what it cannot → a person checks → structured data comes out, linked to its source.
 
 ## The purpose rule
 
@@ -48,7 +48,7 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
 5. Nothing becomes a record until a person confirms it. Automatic saving stays removed.
 6. Records are never overwritten, and every audit hash written before this work must still verify after it.
 7. Every new table gets row-level security in the same migration. Migrations are additive and are applied before the deploy (`docs/DEPLOYMENT.md`). No table is dropped.
-8. **CBAM is switched off** (decision D3). While it is off, nothing in `nucleos/` changes except a security fix the owner approves, and the golden set stays unchanged. Arbor keeps its Nucleos code paths behind the switch and does not delete them.
+8. **CBAM is switched off** (decision D3). While it is off, nothing in `nucleos/` changes except a security fix the owner approves, and the golden set stays unchanged. arbor keeps its Nucleos code paths behind the switch and does not delete them.
 9. Signed-in screens: design-system values only, weights 300 and 500, no modals, no tabs, one primary action, plain English for suppliers.
 10. Done means: `npx tsc --noEmit`, `npx eslint --max-warnings=0 src`, `npm run format:check`, `npx jest --ci`, `npx next build`, `npm run contract:check` and, where touched, `npm run test:python` and `npm run verify:boundary` all pass, with no failures and no skips.
 11. Tick an item only when its "Done when" line has been shown, and write the evidence under it.
@@ -153,7 +153,7 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
 - [ ] **1.5 Build the real-document set** (M, needs O2, O3; may run alongside later phases). Keep it **outside the repository**, because `eval/fixtures/` is committed. Record consent, retention and who may open it. Two people label each document separately. Hold back half; nobody tunes on that half.
   - Done when: the two labellers agree on at least 98% of fields, with every difference settled.
   - Toolkit ready (22 Dec 2026), waiting for O2's documents: `eval/real_set/` (README in plain words).
-    - `setup.mjs` registers a folder outside the repository (it refuses one inside), numbers each document, names repeats and files Arbor cannot read, and holds back half. Each new document joins the smaller half, so the halves stay within one; it writes the consent note and both answer sheets.
+    - `setup.mjs` registers a folder outside the repository (it refuses one inside), numbers each document, names repeats and files arbor cannot read, and holds back half. Each new document joins the smaller half, so the halves stay within one; it writes the consent note and both answer sheets.
     - `answers.mjs` checks a sheet in plain words, compares the two labellers field by field, and writes `differences.csv` and the scorer's answers.
     - `measure.sh` reads one half free (no AI) with the free set's own runner and scorer, now pointed at the folder by `SET_DIR`, and writes the 1.6 numbers. Run with no `SET_DIR`, the free set is unchanged: 18 of 24, 192 stored, at the floor.
     - Tried on the 34 invented documents: 34 registered, the duplicate named, 17 held back and 17 open, the two planted disagreements found and nothing else, and all measured (18 of 24 right after one Save, as in CI).
@@ -196,9 +196,9 @@ Park means switched off, with the code kept. Off means the page is unavailable, 
 - [x] **2.1 One list of switches** (M). One module, off by default, enforced **on the server** as well as hidden in menus. Layer: 3 for reads; the guard applies to every route. A test walks every switch.
   - Done when: a test proves that for each switch the page, the route and the job are all off, and that turning the switch on restores them unchanged.
   - Evidence (8 Dec 2026): PR #251 (and the browser-safe split in it). `src/lib/switches.ts` + `switches-proxy.ts`; `ARBOR_FEATURES_ON` turns a feature on. The switch test walks every entry: page rewritten to `/switched-off`, route JSON 404 `FEATURE_OFF`, job not served, link hidden; on restores all four. Production, 8 Dec: every parked path tried answered as switched off.
-- [x] **2.2 Arbor reads customs declarations and supplier invoices itself** (L, before 2.3). Layer 1.
+- [x] **2.2 arbor reads customs declarations and supplier invoices itself** (L, before 2.3). Layer 1.
   - **Trap:** today `CUSTOMS_DECLARATION`, `SUPPLIER_INVOICE` and `CBAM_DECLARATION` **always** go to Nucleos, whatever the organisation's CBAM setting. See `src/inngest/functions/extract-document.ts` (the `isCbamRelevant` branch), and nine call sites of `isCbamRelevant`: reading, review screen, review policy, confirm, tier, handoff and reuse. If Nucleos is off, these documents cannot be read at all, because the branch fails closed.
-  - Arbor's free label reader has no labels for commodity code, declared, net or gross weight, procedure code or MRN.
+  - arbor's free label reader has no labels for commodity code, declared, net or gross weight, procedure code or MRN.
   - Add them to `src/lib/extraction/label-vocabulary.ts`, taking the **general reading logic only** from `nucleos/api/ledger_app/services/`:
     - `cbam_customs_labels.py`
     - `cbam_customs_parser.py`
@@ -215,21 +215,21 @@ Park means switched off, with the code kept. Off means the page is unavailable, 
   - Evidence (8 Dec 2026): PR #260 (two commits). `src/lib/extraction/goods-line-reader.ts`, in the goods-line names, no CBAM rules (a test forbids emissions, method, route and relief fields). Measured with Nucleos stopped (`eval/arbor_messy/results/scores-cbam-off-2026-12-08.md`): 12 of 24 right after one Save, as at 1.3; 239 values returned, all right; every customs and invoice case right; case 28's 6-digit code still flagged. Emissions are no longer read (CBAM; declared emissions are 4E.2). Stored recall fell from 52% to 37% because codes, origins and references were stored only inside the CBAM case; they become typed records in 4C. Quantities stored as before (68%).
 - [x] **2.3 Switch CBAM off** (M, after 2.1 and 2.2). Layers 1–3.
   - Steps:
-    1. While CBAM is off, `isCbamRelevant` answers no, so all three document types go to Arbor's readers.
+    1. While CBAM is off, `isCbamRelevant` answers no, so all three document types go to arbor's readers.
     2. `CBAM_DECLARATION` is removed from the upload choices. Existing documents of that type still open.
     3. The `/cbam` pages and CBAM routes refuse, and the CBAM section in Settings is hidden.
     4. The `cbam-handoffs` cron comes out of `vercel.json`, and CBAM notifications stop.
     5. `/api/health/ready` stops requiring Nucleos (`src/lib/nucleos/readiness-probe.ts`).
-  - **Trap:** documents read by Nucleos but not yet confirmed (`+nucleos:` in `ExtractionJob.extractorVersion`) are read again by Arbor before review. Every step after reading uses **how the document was actually read**, never the current setting.
+  - **Trap:** documents read by Nucleos but not yet confirmed (`+nucleos:` in `ExtractionJob.extractorVersion`) are read again by arbor before review. Every step after reading uses **how the document was actually read**, never the current setting.
   - Confirmed records and the one case link stay untouched.
   - Done when:
     - with Nucleos stopped, every rule 10 check passes and readiness returns 200;
-    - a customs declaration produces an Arbor reading;
+    - a customs declaration produces an arbor reading;
     - no screen, email or link mentions CBAM;
     - every audit chain verifies;
     - the golden set and `verify:boundary` are unchanged;
     - turning the switch on in a test restores today's behaviour.
-  - Evidence (8 Dec 2026): PR #261. `cbam` parked; `cbamSwitchedOn()` gates reading, the confirm handoff, readiness, production settings, Settings, Home, the menu and the upload types; the `cbam-handoffs` cron is out of `vercel.json`. The trap needed no re-reading: Arbor and Nucleos produce the same field names, and the only later difference (opening a case) is decided by the switch at confirm. Production, 8 Dec: `/api/health/ready` 200 without asking Nucleos; `/cbam` and `/api/cbam/*` switched off. The golden set and `verify:boundary` pass in CI (no Nucleos code changed). Tests describing CBAM run with it switched on, so turning it on restores today's behaviour. Audit-chain code was not touched; a live chain check needs the owner's sign-in.
+  - Evidence (8 Dec 2026): PR #261. `cbam` parked; `cbamSwitchedOn()` gates reading, the confirm handoff, readiness, production settings, Settings, Home, the menu and the upload types; the `cbam-handoffs` cron is out of `vercel.json`. The trap needed no re-reading: arbor and Nucleos produce the same field names, and the only later difference (opening a case) is decided by the switch at confirm. Production, 8 Dec: `/api/health/ready` 200 without asking Nucleos; `/cbam` and `/api/cbam/*` switched off. The golden set and `verify:boundary` pass in CI (no Nucleos code changed). Tests describing CBAM run with it switched on, so turning it on restores today's behaviour. Audit-chain code was not touched; a live chain check needs the owner's sign-in.
 - [x] **2.4 Stop what surrounds CBAM** (S, after 2.3).
   - Disable `.github/workflows/hmrc-rates.yml` with `gh workflow disable`, which can be undone.
   - Close PR #244 with a note.
@@ -283,7 +283,7 @@ Park means switched off, with the code kept. Off means the page is unavailable, 
 - [x] **2.12 Switch off the stand-alone manual-entry endpoint** (S, after 2.1). `src/app/api/records/manual/route.ts` writes a record with no source, beside existing records and without asking. That breaks the traceable link in the purpose. 1.1 found no manual records and no API keys, so nothing depends on it. Typing values in **from a document** returns in 4A.5.
   - Done when: the route refuses, with a test.
   - Evidence (8 Dec 2026): PR #253. `manual-entry` parked. Production, 8 Dec: `POST /api/records/manual` answered `FEATURE_OFF`.
-- [x] **2.13 Keep sector documents readable** (S). Agricultural and environmental types stay uploadable and readable; the old plan's "hide agricultural types" is reversed. The sector must not decide whether Arbor can read a document. Park any sector campaign pages on the public site.
+- [x] **2.13 Keep sector documents readable** (S). Agricultural and environmental types stay uploadable and readable; the old plan's "hide agricultural types" is reversed. The sector must not decide whether arbor can read a document. Park any sector campaign pages on the public site.
   - Done when: the fertiliser document in production still opens, exports and verifies, and no public page sells a parked sector campaign.
   - Evidence (8 Dec 2026): Phase 2 closing PR. A test keeps agricultural and environmental types offered at upload. Production's fertiliser document (read-only check, 8 Dec) is read and awaiting review, with no records yet, so there is nothing to export or verify; nothing in Phase 2 touched it. The public site has no sector campaign page; the home page's "Agriculture: land and crop records" is true.
 - [x] **2.14 Make public claims match** (M, after 2.3–2.13). Covers:
@@ -323,9 +323,9 @@ Each item is its own pull request. First search for every import, route caller, 
 - [x] **3.2 Graph** (S). `src/lib/graph`, `src/app/api/admin/graph`, and `src/app/api/cron/project-graph`, which no schedule calls. **Keep** organisation matching (`entity-resolution`, the Matches screen) and the `GraphNode` and `GraphEdge` tables.
   - Done when: matching still works.
   - Evidence (8 Dec 2026): PR #267. `src/lib/graph`, its admin route and the unscheduled `project-graph` cron route removed. Entity resolution and the Matches screen untouched; their tests pass.
-- [x] **3.3 Flow** (S). `src/lib/flow`, `src/lib/brain/flow-client.ts`, `src/app/api/admin/flow`, and the brain's `/flow/check` endpoint and its tests. Release Arbor first, then the brain.
+- [x] **3.3 Flow** (S). `src/lib/flow`, `src/lib/brain/flow-client.ts`, `src/app/api/admin/flow`, and the brain's `/flow/check` endpoint and its tests. Release arbor first, then the brain.
   - Done when: nothing imports them, all gates pass, and the brain is live and healthy.
-  - Evidence (8 Dec 2026): PRs #268 (Arbor: `src/lib/flow`, the flow client and types, the admin route) and #272 (brain: `/flow/check`, `flow.py`, its tests), merged in that order after #268 was live. A brain test asserts `/flow/check` is gone; the brain suite passes (95).
+  - Evidence (8 Dec 2026): PRs #268 (arbor: `src/lib/flow`, the flow client and types, the admin route) and #272 (brain: `/flow/check`, `flow.py`, its tests), merged in that order after #268 was live. A brain test asserts `/flow/check` is gone; the brain suite passes (95).
 - [x] **3.4 Constraint scan route only** (S). `src/app/api/admin/constraints/scan`. It is the only reader of the brain's missing-value completions. **Keep `run-constraint-validation`** and everything it uses.
   - Done when: confirming a document still raises physical flags, and no customer path reads `completions`.
   - Evidence (8 Dec 2026): PR #269. Only `src/app/api/admin/constraints/scan`, the one reader of the brain's completions. `run-constraint-validation` and its helpers stay; their tests and the confirm tests pass; production still refuses parked routes and confirms run the physical checks.
@@ -351,7 +351,7 @@ Each item is its own pull request. First search for every import, route caller, 
 **Gate 3. Passed 8 December 2026** (reviewed by Claude):
 
 1. Items 3.1–3.8 are ticked, each with evidence.
-2. PRs #266–#273 are merged and live. #272 (the brain) was merged after #268 (Arbor) was in production. Production runs `main` at `fb26ed7`.
+2. PRs #266–#273 are merged and live. #272 (the brain) was merged after #268 (arbor) was in production. Production runs `main` at `fb26ed7`.
 3. Every CI job on `main` at `fb26ed7` passed, including migrations and the Nucleos golden set. `/api/health/ready` returns 200.
 4. The free test set: 12 of 24 right after one Save, 239 of 239 returned values right, 0 saved without a person. At the floor.
 5. The purpose rule holds. Every merge removed code that served none of (a)–(f), or kept a record of it (the register, the 3.7 document move). Nothing new was built. #265 brought the sub-processor appendix in line with what is switched off, on the owner's instruction.
@@ -422,14 +422,14 @@ Each item is its own pull request. First search for every import, route caller, 
     | Format | Reader | Why |
     |---|---|---|
     | `.xlsx`, `.xls`, `.ods` | SheetJS Community Edition **0.20.3**, from the vendor's own release (`https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`), pinned with its integrity hash; Apache-2.0 | npm's `xlsx` stops at 0.18.5 with two high advisories and no fixed npm release; 0.20.3 is outside every advisory range and `npm audit` is clean. The one free reader that also reads old `.xls`. Read file 19 exactly (two header rows, subtotal and total rows, mixed date formats, a number stored as text); formulas are not evaluated, only stored results are read. **Dependabot cannot update a URL dependency, so it is checked by hand at every gate.** |
-    | CSV, fixed-width text | Arbor's own code | RFC 4180 plus separator, text-encoding and decimal detection; files 20 (title row, typo header, units inside cells, total row, repeated row) and 21 (Windows-1252, semicolons, decimal commas) are its tests. No dependency needed. |
+    | CSV, fixed-width text | arbor's own code | RFC 4180 plus separator, text-encoding and decimal detection; files 20 (title row, typo header, units inside cells, total row, repeated row) and 21 (Windows-1252, semicolons, decimal commas) are its tests. No dependency needed. |
     | XML | `fast-xml-parser` **5.12.1**, MIT | Current release is outside every advisory range (the last fixed in 5.12.1). Entities and DOCTYPE processing off; depth and size limits in 4B.9. |
     | JSON | built in | Depth and size limits in 4B.9. |
     | `.docx` | `mammoth` **1.13.1**, BSD-2-Clause | Text and tables; its one advisory affects only < 1.11.0. |
     | `.doc` (old Word binary) | **refused in plain words**: "Save it as .docx and upload that." | No maintained free reader (`word-extractor` last released in 2022). |
     | `.eml` | `postal-mime` **4.2.1**, MIT-0 | Its advisory affects only < 4.0.8; attachments become their own documents (4B.11). |
-    | EDI (X12, EDIFACT) | Arbor's own code | Segments and elements split by the separators the interchange declares; `node-x12` unreleased since 2022. |
-    | DBF (dBase) | Arbor's own code | A small reader of the header and records (character, number, float, date, logical fields) on a buffer; `dbffile` reads only from file paths. |
+    | EDI (X12, EDIFACT) | arbor's own code | Segments and elements split by the separators the interchange declares; `node-x12` unreleased since 2022. |
+    | DBF (dBase) | arbor's own code | A small reader of the header and records (character, number, float, date, logical fields) on a buffer; `dbffile` reads only from file paths. |
 
     Rejected: `exceljs` (no release since December 2024; `.xlsx` only), `read-excel-file` (sound, but `.xlsx` only), `@xmldom/xmldom` (a DOM is not needed). Real-sample measurement waits for O2: each format is claimed only once it passes on a real sample (rule 13).
 - [x] **4B.2 Let the files in safely** (M, after 4B.1, needs O8). Change every place that assumes PDF, JPEG or PNG:
@@ -460,7 +460,7 @@ Each item is its own pull request. First search for every import, route caller, 
   - Handle both Excel date systems, merged cells, hidden sheets and rows, separators, text encodings (including old code pages) and European decimals.
   - Reuse the existing number, unit and date readers, so there is one set of rules. Ambiguous dates and numbers are asked about.
   - Done when: an over-limit or zip-bomb file is refused quickly and cleanly, and nothing is cut off without saying so.
-  - Evidence (9 Dec 2026): PR #284, `src/lib/extraction/table-reader.ts`. A zip bomb is refused before it is unpacked (its declared size, read from the central directory); a sheet over the row, column or sheet limit is refused, not cut short; formulas are read by their stored result and marked; links to other files are never followed; both Excel date systems, merged cells, hidden sheets and rows, separators, Windows-1252 and decimal commas are read, with Arbor's own number and date readers; an ambiguous date or number is marked to be asked about (tests on files 19–21 and built workbooks).
+  - Evidence (9 Dec 2026): PR #284, `src/lib/extraction/table-reader.ts`. A zip bomb is refused before it is unpacked (its declared size, read from the central directory); a sheet over the row, column or sheet limit is refused, not cut short; formulas are read by their stored result and marked; links to other files are never followed; both Excel date systems, merged cells, hidden sheets and rows, separators, Windows-1252 and decimal commas are read, with arbor's own number and date readers; an ambiguous date or number is marked to be asked about (tests on files 19–21 and built workbooks).
 - [x] **4B.4 Keep where each value came from** (M, after 4B.3). Stored with the value, shown in review, and written into the source text so it is inside the audit entry:
   - sheet and cell;
   - XML or JSON path;
@@ -480,7 +480,7 @@ Each item is its own pull request. First search for every import, route caller, 
   - Detect total rows and repeated rows.
   - One problem row must not block the rest.
   - Done when: files 19, 20 and 21 show all 9 rows, no totals, and the repeated row once.
-  - Evidence (14 Dec 2026): `src/lib/extraction/sheet-layout.ts` gives every row below a sheet's header a role (data, total, repeat, blank) with a plain reason; `SheetReview.tsx` shows the columns with samples, the rows that will be saved with each value's cell, and every row that will not, with why. A repeat can be saved after all ("It is another one"). A row with a problem (no date for its figures, a unit Arbor does not know, a negative quantity) is held back with its reason and the rest are saved. Files 19, 20 and 21: all 9 rows, both of file 19's totals and file 20's total left out, and file 20's repeated row once (tests on the files themselves).
+  - Evidence (14 Dec 2026): `src/lib/extraction/sheet-layout.ts` gives every row below a sheet's header a role (data, total, repeat, blank) with a plain reason; `SheetReview.tsx` shows the columns with samples, the rows that will be saved with each value's cell, and every row that will not, with why. A repeat can be saved after all ("It is another one"). A row with a problem (no date for its figures, a unit arbor does not know, a negative quantity) is held back with its reason and the rest are saved. Files 19, 20 and 21: all 9 rows, both of file 19's totals and file 20's total left out, and file 20's repeated row once (tests on the files themselves).
 - [x] **4B.7 Save large files safely** (M, after 4B.6). `MAX_BATCH_ENTRIES` is 200, and a document is confirmed in one transaction. Design batches that can resume:
   - no partly saved file looks complete;
   - no row is saved twice after a retry;
@@ -507,7 +507,7 @@ Each item is its own pull request. First search for every import, route caller, 
   - Evidence (9 Dec 2026): PR #286. `.txt` and `.eml` (`postal-mime`) are read into lines; an email's subject, sender and date come first; its attachments are named in review, to be uploaded on their own (making them documents is email intake, 4E.12). Free test set: cases 22 and 23 are read and opened for review instead of refused at upload. A party's name is never an email address, a quoted reply or a question.
 - [x] **4B.12 Legacy exports** (L, after 4B.5, needs O2's legacy samples). Fixed-width text, EDI and DBF, plus whatever the real samples show, such as Access exports saved as text. Each one goes through the mapping, preview and source place.
   - Done when: each format with a real sample saves correctly, and each format without one is listed as "not yet tested" and is not claimed.
-  - Evidence (14 Dec 2026): `src/lib/extraction/legacy-readers.ts`, Arbor's own code (4B.1). Fixed-width text (told apart from ordinary text by its contents; columns from the header's labels; place "line 4, columns 12-32"); EDI, X12 and EDIFACT (separators from the ISA or UNA; one row per line, with the document's own segments on every row; plain names for the elements partners use most; place "QTY in line 1, element 1.2"); dBase (header and field descriptors; character, number, float, date and logical fields; a deleted record left out and said so; place "record 3, field QTY_KG"). Each goes through the same mapping, preview and batched save, Declared, and a unit named only in a heading ("QTY LITRES", "QTY_KG") is read from it. Tests on samples written to each standard: a fixed-width fuel log, an EDIFACT DESADV and an X12 856, and a dBase goods-in file each map and save with their places.
+  - Evidence (14 Dec 2026): `src/lib/extraction/legacy-readers.ts`, arbor's own code (4B.1). Fixed-width text (told apart from ordinary text by its contents; columns from the header's labels; place "line 4, columns 12-32"); EDI, X12 and EDIFACT (separators from the ISA or UNA; one row per line, with the document's own segments on every row; plain names for the elements partners use most; place "QTY in line 1, element 1.2"); dBase (header and field descriptors; character, number, float, date and logical fields; a deleted record left out and said so; place "record 3, field QTY_KG"). Each goes through the same mapping, preview and batched save, Declared, and a unit named only in a heading ("QTY LITRES", "QTY_KG") is read from it. Tests on samples written to each standard: a fixed-width fuel log, an EDIFACT DESADV and an X12 856, and a dBase goods-in file each map and save with their places.
     - **Not yet tested on a real file, so not claimed (rule 13): fixed-width text, EDI (X12 and EDIFACT) and dBase.** Each is claimed once a real sample from O2 passes.
 - [x] **4B.13 Say so** (S, after 4B.8–4B.12). Upload page, `src/lib/marketing/reading.ts`, How it works, PRD.
   - Done when: the site claims exactly the formats the tests show (rule 13).
@@ -613,7 +613,7 @@ Each item is its own pull request. First search for every import, route caller, 
   - The person can type it in (4A.5), and it is then Declared.
   - Done when: on case 16 and on the faded real samples, no stored value lacks either a readable source or a person who typed it.
   - Evidence (14 Dec 2026): a value from a line the engine was less than 60% sure of is left empty, flagged "Could not be read clearly from the picture. Type it in", never filled (the handwritten "3 410 kWh" read as "2 410" at 59% is now empty); a picture it cannot read gives empty fields with the reason (4A.5), and what is typed in is Declared. Case 16: nothing stored without a readable source or a person typing it. Real faded photos wait for O2.
-- [x] **4D.7 Scanned customs declarations and invoices** (M, after 4D.5 and 2.2). Read by Arbor's own readers, with the real OCR quality carried through, so nothing arrives looking certain.
+- [x] **4D.7 Scanned customs declarations and invoices** (M, after 4D.5 and 2.2). Read by arbor's own readers, with the real OCR quality carried through, so nothing arrives looking certain.
   - Done when: an OCR thousand-fold slip is flagged, never silent.
   - Evidence (14 Dec 2026): a scanned customs declaration or invoice goes through the same goods-line reader, and a figure a picture could turn a thousand-fold ("4.120") names both readings: "This could be 4.12 or 4,120: a picture can turn a comma into a point." (test). Nothing from a picture arrives looking certain: every value is flagged.
 - [x] **4D.8 Keep it reliable** (M, after 4D.5).
@@ -668,13 +668,13 @@ Each item is its own pull request. First search for every import, route caller, 
   - Evidence (14 Dec 2026): the Records screen and its download filter by supplier, product and site (the organisation's own lists) and by reference, beside the dates, through the one `ownRecordsWhere` (`src/lib/layer3/record-scope.ts`, read-only). A supplier, product or site matches by its name and any name a person confirmed for it; a value named on a document covers all its records, one named on a spreadsheet row or a line only that row's. Each result keeps its trust label. Against a real Postgres: with two Borusan documents (March, April), an Icdas one (March) and a March sheet with a row from each, "Borusan in March" returns exactly the March document's 4,120 kg (Verified) and the sheet row's 900 kg (Declared), written there as "BORUSAN MANNESMANN BORU SAN."; another organisation's supplier finds nothing.
 - [x] **4E.6 Recognise the document type** (M). Rules first, no AI. Compare with the user's choice, if one was given. If unsure, ask one plain question, never a menu of 26.
   - Done when: at least 95% right on the held-out real set, and case 30 is caught.
-  - Evidence (14 Dec 2026): `src/lib/extraction/document-type.ts`, rules only: each kind scores the words it prints, a title's words counting twice; a reading is sure only when one kind clearly leads. Compared with the person's choice on every read document; when a sure reading disagrees, one plain question ("This looks like a gas bill, not an electricity bill. Which is it?"); when nothing of any kind matches, "This does not look like an electricity bill, or any document Arbor reads." An unsure reading asks nothing. On the free test set: **29 of 30 recognised right** (the text thread, case 23, is unsure and asks nothing), and only case 30, a pub menu uploaded as an electricity bill, is asked about: **caught**. The held-out real set waits for O2.
+  - Evidence (14 Dec 2026): `src/lib/extraction/document-type.ts`, rules only: each kind scores the words it prints, a title's words counting twice; a reading is sure only when one kind clearly leads. Compared with the person's choice on every read document; when a sure reading disagrees, one plain question ("This looks like a gas bill, not an electricity bill. Which is it?"); when nothing of any kind matches, "This does not look like an electricity bill, or any document arbor reads." An unsure reading asks nothing. On the free test set: **29 of 30 recognised right** (the text thread, case 23, is unsure and asks nothing), and only case 30, a pub menu uploaded as an electricity bill, is asked about: **caught**. The held-out real set waits for O2.
 - [x] **4E.7 Let a person change the type** (M, after 4E.6). A new route that reads the document again as the new type. Before saving only; after saving, withdraw and redo.
   - Done when: an emailed "Other" document can become a bill and be saved.
   - Evidence (14 Dec 2026): `POST /api/documents/[id]/type` changes the kind before saving and reads the document again as it (the earlier reading is kept as its own job); the review shows the question with "It is a … : read it again", or a choice of kind when none is suggested. After saving it refuses: "Remove it, then upload it again as …". Route tests: an emailed "Other" document becomes an electricity bill and is read again as one (it is then saved as any bill is); a saved document, another organisation's, an unknown kind and a change racing another are refused.
 - [x] **4E.8 Upload without choosing a type** (M, after 4E.7). Many files at once, up to a stated limit (20 today), and whole folders.
   - Done when: the 34 test files go in at once with no typing, and each one ends as read, asked about, or refused with a reason.
-  - Evidence (14 Dec 2026): upload defaults to "Let Arbor decide"; many files at once, up to a stated 20 ("Only N more can be added now (20 at a time)"), and whole folders, whose files of other kinds are left out and said so. Undecided, a document's kind is recognised (4E.6) from its text, or a sheet's cells, and used when sure; when not, review asks "What kind of document is this?", with a suggestion if there is one. The free test set uploaded with no type chosen (`CHOOSE=none eval/arbor_messy/run.sh --no-ai`): of 34 files, **28 recognised and read as the right kind (none wrong)**, **5 asked** (the German meter export, the deliveries sheet, the email, the text thread and the menu), and **1 refused with its reason** (the unreadable photo). Every file ends read, asked about, or refused with a reason.
+  - Evidence (14 Dec 2026): upload defaults to "Let arbor decide"; many files at once, up to a stated 20 ("Only N more can be added now (20 at a time)"), and whole folders, whose files of other kinds are left out and said so. Undecided, a document's kind is recognised (4E.6) from its text, or a sheet's cells, and used when sure; when not, review asks "What kind of document is this?", with a suggestion if there is one. The free test set uploaded with no type chosen (`CHOOSE=none eval/arbor_messy/run.sh --no-ai`): of 34 files, **28 recognised and read as the right kind (none wrong)**, **5 asked** (the German meter export, the deliveries sheet, the email, the text thread and the menu), and **1 refused with its reason** (the unreadable photo). Every file ends read, asked about, or refused with a reason.
 - [x] **4E.9 Recognise a repeated file** (M). SHA-256 on every document, per organisation, from every route: upload, direct upload, email and API. Fill it in for existing files from storage. Ask; do not block, because a company may have a reason.
   - Done when:
     - case 33 says "already uploaded" before reading;
@@ -706,20 +706,20 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Saving is refused** with `SEVERAL_DOCUMENTS` until a person answers. The review page says "This file seems to hold 2 documents: page 1 and page 2", and offers "Remove this file" (to upload each on its own) or "It is one document". The answer is kept on the reading, with who gave it and when.
     - **Free test set.** New case 35 holds two bills for the same month (North Works and South Works) in one PDF. It is asked about before saving, where before it was saved as one bill. Case 34, a 4-page customs declaration, stays one document, and no other file in the free set or the holdout is flagged. Scores are unchanged: 18 of 24, 254 of 254, stored 192.
     - Tests cover the reader, the job, the confirm refusal, the answer route and the review question.
-  - Not done: Arbor does not split the file itself. It has no PDF writer, so the person uploads each part.
+  - Not done: arbor does not split the file itself. It has no PDF writer, so the person uploads each part.
 - [x] **4E.12 Email intake** (L, after 4E.7, 4B.3, needs O6). Built and tested; it goes live when O6 gives it an address.
   - Accept the same files as upload, and read useful text from the body.
   - Apply the upload allowance: today email skips it.
   - Run the repeated-file check.
-  - **Trap:** the sender's address can be faked. Report what was not accepted **inside Arbor and to the organisation's own users**. Never send figures to the sender.
+  - **Trap:** the sender's address can be faked. Report what was not accepted **inside arbor and to the organisation's own users**. Never send figures to the sender.
   - Done when: cases 22 and 23 are handled by email, and nothing is dropped silently.
   - Evidence (14 Dec 2026; migration `20261217000000_email_not_accepted_notification`, held with 4E.9 for the owner):
     - **The webhook judges and stores each file, and only where it is goes on.** Before, attachments travelled inside the queued event, which cannot carry a scan, so a real email was lost without a word. If storing or queueing fails, what was stored is removed and the replay claim is given back, so the provider's retry is processed.
     - **The same files as upload are accepted** (`src/lib/upload/inbound-email.ts`), judged by their bytes within the same size limit.
     - **The email's own text is kept when it holds figures**, as the email it was (an `.eml`), so it reads like an uploaded email. A covering note is not kept.
-    - **Each file becomes a document** within the upload allowance, with the repeated-file check (kept and marked), read as "Let Arbor decide".
+    - **Each file becomes a document** within the upload allowance, with the repeated-file check (kept and marked), read as "Let arbor decide".
     - **Everything left out is named with its reason**: a program, an empty file, over the size limit, over 10 in one email, past the allowance, or an email with nothing to keep. It is told to the organisation's own users, by email and on the Uploads page until put away. Nothing goes to the sender.
-    - **Tests use the real case 22 and 23 files.** Case 22 sent as the email itself, case 22 forwarded as an attachment, and case 23's thread as the body each become one document. Through Arbor's reader they read as the uploaded file does. A body-only email has no date line, because the provider does not send the sender's date.
+    - **Tests use the real case 22 and 23 files.** Case 22 sent as the email itself, case 22 forwarded as an attachment, and case 23's thread as the body each become one document. Through arbor's reader they read as the uploaded file does. A body-only email has no date line, because the provider does not send the sender's date.
     - Route, job, notice and sorter tests: 22 in all.
   - Not live: the upload address needs O6 (domain and inbound set-up). The provider's own body limit (4.5 MB on Vercel) still applies to what it can deliver.
 - [x] **4E.13 Connectors only when a real source needs one** (standing). The existing SAP, Oracle, NetSuite and HMRC connectors stay as they are. A connector is built or extended only when real source data from O2, or a customer, requires it, and that need is written here first.
@@ -801,7 +801,7 @@ Each item is its own pull request. First search for every import, route caller, 
 
 ### 4G. Get it out (sprints 17–18)
 
-- [x] **4G.1 Carry typed records out of Arbor** (L, after 4E.5). Organisation and buyer exports, share links, the audit package and the access log. Version the audit-package format so old packages still verify.
+- [x] **4G.1 Carry typed records out of arbor** (L, after 4E.5). Organisation and buyer exports, share links, the audit package and the access log. Version the audit-package format so old packages still verify.
   - Done when: grant tests prove no path shows more than was granted, and old shares still show exactly what they froze.
   - Done 14 Dec 2026, in two parts. Part 2 adds migration `20261218000000_share_fact_ids`, held for the owner.
     - **One rule for every way out** (`src/lib/layer3/typed-out.ts`). A line's facts go with that line's figures, and a document's facts with any of its figures. So no path shows a fact about something it does not also show.
@@ -904,7 +904,7 @@ Each item is its own pull request. First search for every import, route caller, 
       - `/upload` goes to the Inbox, keeping the chosen kind and the history's page;
       - `/documents` goes to the Inbox's history.
     - **Kept pages, inside the new sections:** `/review`, `/upload/[id]/review` and the source view (Review); `/records` and `/definitions` (Data); `/shares`, `/access` and the API key and webhook settings (Export). The menu lights the right section for each, and back links lead to it.
-    - **Parked pages** (requests, questionnaires, supply chain, CBAM) open "This part of Arbor is switched off".
+    - **Parked pages** (requests, questionnaires, supply chain, CBAM) open "This part of arbor is switched off".
     - **The Inbox took everything the Uploads page showed:** the form with a chosen kind, the read-only note, the formats, the email address, the buyer note and the full document history.
     - **The old dashboards retired** (`components/overview/Dashboard*`). Their tasks and deadlines live on the Inbox (4H.5).
     - **Also updated:** sign-in, two-factor, SSO, email verification, security set-up and wrong-role redirects land on the Inbox. Emails link to the Inbox. Internal links and back links point at the new sections. The "document read" email is in plain words.
@@ -948,7 +948,7 @@ Each item is its own pull request. First search for every import, route caller, 
       - **Duplicates** are the same file as an earlier one, and documents whose figures may repeat ones already saved. The second is found with the save's own duplicate check (same field, overlapping period), now asked when the list is built (`src/lib/review/load-review.ts`).
       - Logic: `src/lib/review/review-filter.ts`, 7 tests; the dropdown, 1 test.
     - **Records:** the menu goes to the Records page, which now has the search that was on Data (`src/components/RecordsSearch.tsx`).
-    - **Staff:** Enquiries and Matches are reached from a "For Arbor staff" block in Settings, shown only to staff; 2 tests.
+    - **Staff:** Enquiries and Matches are reached from a "For arbor staff" block in Settings, shown only to staff; 2 tests.
     - **Old addresses:** `/inbox`, `/review`, `/data`, `/dashboard` and `/upload` redirect, keeping what they showed. Every link the emails send, and ever sent, still arrives (`old-addresses.test.ts`). Sign-in, two-factor, single sign-on and the switched-off notice land on the Overview; upload links go to Documents.
     - **Updated with it:** the tests that pinned the old menu, back links and copy; the plain-English check, which now covers the new screens; and the PRD (§15, §16, §17.4, §17.6 and the 1.5 change log).
     - Gate 4H still waits on 4H.8 and 4H.9.
@@ -979,7 +979,7 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Old addresses:** `/documents` goes to Uploads, or to the review list when it carried a choice; `/review` goes to `/records#review`. Every emailed link is still checked to arrive.
     - **Export, then (owner, same day):** two cards, "Download your data" and "Share with a customer" (a share link, or access for an organisation, either revocable). API keys and webhooks moved to "Connect your systems" in Settings: they are set up once, they also send data in, and they were never only an export. The menu and back links follow.
     - **Polish, then (owner, same day):**
-      - "For Arbor staff" sits in a white bordered box like every other Settings section;
+      - "For arbor staff" sits in a white bordered box like every other Settings section;
       - the foot links on Records are gone. Trends and "What these mean" are removed, and the pack for an auditor moved to Export's download card;
       - the document-type dropdown on Uploads is the same box as the date beneath it (tested).
     - Gate 4H still waits on 4H.8 and 4H.9.
@@ -1011,7 +1011,7 @@ Each item is its own pull request. First search for every import, route caller, 
     | email or text | 2 | 0 → 0 | 0 → 2 | 0 → 1 of 17 |
 
     - **Spreadsheets:** they are saved through the column mapping (4B.6), so no value counts as "returned" for them; their stored values do count.
-    - **Digital PDFs store fewer than at the baseline,** and the reason is CBAM. At the baseline CBAM was on, and goods-line commodity codes and origins went into CBAM cases (80% and 33% stored). With CBAM switched off (2.3), Arbor reads them but no longer stores them. Quantities, dates, suppliers and references now store far more: 68% → 91%, 60% → 75%, 0% → 50% and 10% → 85%.
+    - **Digital PDFs store fewer than at the baseline,** and the reason is CBAM. At the baseline CBAM was on, and goods-line commodity codes and origins went into CBAM cases (80% and 33% stored). With CBAM switched off (2.3), arbor reads them but no longer stores them. Quantities, dates, suppliers and references now store far more: 68% → 91%, 60% → 75%, 0% → 50% and 10% → 85%.
     - **Every value returned is right**, in every format.
     - **Pictures and email or text still store little.** This is where the real set (1.6) is most needed.
 - [x] **5.3 PRD v1.5** (M). Covers:
@@ -1026,7 +1026,7 @@ Each item is its own pull request. First search for every import, route caller, 
       - reading (own readers, free OCR, paid AI off);
       - formats (§11.2, from the formats register);
       - typed records (§10.2);
-      - the 13 kinds Arbor recognises by their wording;
+      - the 13 kinds arbor recognises by their wording;
       - the workspace (§17.6);
       - typing a value in while checking (Declared);
       - filters, exports and the API as they are;
@@ -1097,7 +1097,7 @@ Each item is its own pull request. First search for every import, route caller, 
 - [x] **5.7 Backups** (S). New tables and file types are in the nightly backup and a test restore.
   - Done when: a spreadsheet, a faded photo, an XML file and a typed record come back intact.
   - Evidence (21 Dec 2026):
-    - **New tables are in production's backup.** Every nightly run from 14 to 21 December passed. On 21 December it restored and checked all 55 of Arbor's tables (1,374 rows) and found no problems. Production holds no typed records yet (0 events, 0 facts), so a test proves those.
+    - **New tables are in production's backup.** Every nightly run from 14 to 21 December passed. On 21 December it restored and checked all 55 of arbor's tables (1,374 rows) and found no problems. Production holds no typed records yet (0 events, 0 facts), so a test proves those.
     - **New file types need nothing new.** Every upload, by any route (the upload page, large uploads, email), goes to the one `documents` bucket (`src/lib/storage.ts`), and the documents backup copies every file there byte for byte, whatever its type.
     - **The drill now reads values, not just counts.** Before, a restore with a value changed would have passed: the chain still links and every hash is still on its entry. Now every certified row of the chain, the figures and the typed records must read exactly as production's row with the same id (`contentProblems` and `certifiedTables` in `scripts/backup/restore-checks.mjs`). A test holds the column list to `schema.prisma`, so a new column is either compared or deliberately left out.
     - **Round trip, in CI** (`src/lib/__dbtests__/backup-round-trip.dbtest.ts`, 17 tests, in the migrations job):
@@ -1190,7 +1190,7 @@ These fail the purpose rule. They are not built and not extended. If they exist,
 
 | Left out | Why | State |
 |---|---|---|
-| CBAM cases, returns, rates, narrative, "Use this in CBAM", Nucleos reading Arbor's organised rows | Downstream compliance product; switched off (D3) | P |
+| CBAM cases, returns, rates, narrative, "Use this in CBAM", Nucleos reading arbor's organised rows | Downstream compliance product; switched off (D3) | P |
 | Supplier requests, questionnaires, supply-chain map, readiness score, request emails | Collecting data from a network is a different workflow | P |
 | Benchmarks, privacy-benchmark maths, institutional page | Selling insights is a different business | P |
 | Auditor and verifier portals | Specialist assurance workflow; the audit package stays | P |

@@ -4,7 +4,7 @@
 import { aiEnabled } from '@/lib/ai/switch'
 
 export interface ReadingCopy {
-  /** Completes "Arbor reads the figures…". */
+  /** Completes "arbor reads the figures…". */
   reads: string
   method: string
   upload: string

@@ -1,4 +1,4 @@
-// How the browser sends one document to Arbor.
+// How the browser sends one document to arbor.
 //
 // A Vercel Function refuses a request body over 4.5 MB before any of our code
 // runs, and that refusal is plain text, not JSON. So:

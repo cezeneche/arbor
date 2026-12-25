@@ -1,7 +1,7 @@
 import { SUB_PROCESSORS, DPA_LAST_UPDATED } from '../subprocessors'
 import { PARKED } from '@/lib/switches'
 
-// The sub-processor appendix says what each provider does for Arbor. CBAM and
+// The sub-processor appendix says what each provider does for arbor. CBAM and
 // SCIM directory sync are switched off (refocus 2.3, 2.9; owner, 8 December
 // 2026), so the appendix no longer describes processing for them.
 const activityOf = (name: RegExp) => SUB_PROCESSORS.find(s => name.test(s.name))!.activity

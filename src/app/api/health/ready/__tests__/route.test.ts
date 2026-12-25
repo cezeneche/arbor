@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server'
 
 // E4: readiness gives up on a database that does not answer. Without a limit a
 // hung connection hung the check itself, so an uptime monitor saw a timeout,
-// not the 503 that says what is wrong, and Arbor's own check of Nucleos waited
+// not the 503 that says what is wrong, and arbor's own check of Nucleos waited
 // with it.
 
 const queryRaw = jest.fn()

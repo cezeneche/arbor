@@ -1,4 +1,4 @@
-# Prettier formats Arbor's TypeScript only: `npm run format` names the paths.
+# Prettier formats arbor's TypeScript only: `npm run format` names the paths.
 # These are inside those paths and must stay as they are.
 
 # Generated from nucleos/contract by `npm run contract:generate`; the drift

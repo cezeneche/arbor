@@ -1,9 +1,9 @@
-"""Arbor brain — the Python service behind the TypeScript product.
+"""arbor brain — the Python service behind the TypeScript product.
 
 Owns the defensible maths the plan calls for (Pillars A/B/D/E). This first cut
 exposes calibration measurement (Upgrade 1). It is stateless and DB-less by
 design: the TypeScript app feeds it labels and applies the returned calibration
-map, so the brain is never in Arbor's write path.
+map, so the brain is never in arbor's write path.
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ from .models import (
     SchemaInferResponse,
 )
 
-app = FastAPI(title="Arbor Brain", version="0.1.0")
+app = FastAPI(title="arbor Brain", version="0.1.0")
 
 
 def _json_safe(x: float | None) -> float | None:

@@ -1,6 +1,6 @@
 # Rolling out the Nucleos integration
 
-Four stacked PRs, two Arbor migrations, two Nucleos migrations and one new
+Four stacked PRs, two arbor migrations, two Nucleos migrations and one new
 service. The order below is not a preference — two of the steps break production
 if taken out of sequence.
 
@@ -20,7 +20,7 @@ So: migration first, then merge.
 
 ## Order
 
-### 1. Arbor migration for #85
+### 1. arbor migration for #85
 
 ```sh
 DATABASE_URL=<production> npm run migrate:deploy
@@ -43,7 +43,7 @@ together and set the env vars first.
 ### 3. Merge #86
 
 `integration/02-nucleos-into-repo`. A source move: Nucleos arrives at `nucleos/`.
-No Arbor runtime change, no migration. Vercel ignores the directory (`tsconfig`
+No arbor runtime change, no migration. Vercel ignores the directory (`tsconfig`
 and `jest` exclusions, verified on the PR's own preview build).
 
 ### 4. Nucleos migrations
@@ -62,14 +62,14 @@ before anything writes, and check the application role still has INSERT.
 007 indexes the chain on `cbam.audit_log` and documents the divergence that made
 004 a no-op. See `nucleos/RISKS.md` N5.
 
-### 5. Deploy Nucleos on Vercel, and point Arbor at it
+### 5. Deploy Nucleos on Vercel, and point arbor at it
 
 Two Vercel projects, both on this repository:
 
 | Project | Root directory | What it is |
 |---|---|---|
 | `nucleos-api` | `nucleos` | the FastAPI service |
-| `nucleos-web` | `nucleos/web` (removed 27 September) | the tokenised supplier form, now served by Arbor |
+| `nucleos-web` | `nucleos/web` (removed 27 September) | the tokenised supplier form, now served by arbor |
 
 `nucleos/vercel.json` names `api/index.py` as the only build target rather than
 letting the runtime discover functions — Nucleos's packages live inside `api/`,
@@ -78,22 +78,22 @@ service's own modules.
 
 `nucleos-web` exists because `render.yaml` deployed two services, not one, and
 the second hosts the public supplier submission page. Dropping Render without it
-would take that page down. It is a stopgap: Arbor now serves the same form at
+would take that page down. It is a stopgap: arbor now serves the same form at
 `/supplier/[token]`, so once that is confirmed working against real tokens, this
 project can be retired and the emails repointed.
 
 Keep the Render services running until both Vercel projects answer.
 
 **Retiring Render (done last).** Both services are superseded — the API by
-Vercel's `nucleos-api`, the web by Arbor's own `/supplier/[token]`. Delete them
+Vercel's `nucleos-api`, the web by arbor's own `/supplier/[token]`. Delete them
 only after confirming no unexpired supplier token still points at the old host,
-because those links are the one thing Arbor cannot serve in their place. New
-links are unaffected: `WEB_BASE_URL` on `nucleos-api` points at Arbor.
+because those links are the one thing arbor cannot serve in their place. New
+links are unaffected: `WEB_BASE_URL` on `nucleos-api` points at arbor.
 
 `render.yaml` was removed when Render was retired. The two-service topology it
 described is recorded above.
 
-Then, in Arbor's environment:
+Then, in arbor's environment:
 
 ```
 NUCLEOS_URL=https://<the nucleos service>
@@ -104,13 +104,13 @@ Both are required. `isNucleosConfigured()` is false without either, and the
 client throws rather than degrading — CBAM documents fail visibly instead of
 landing in Review looking like documents with no CBAM data in them.
 
-#### 5b. Retire the static token: Arbor's Vercel identity
+#### 5b. Retire the static token: arbor's Vercel identity
 
-The token above is minted by hand and expires after a year. Arbor can instead
-present the OIDC token Vercel gives every Arbor function, exchanged for a
+The token above is minted by hand and expires after a year. arbor can instead
+present the OIDC token Vercel gives every arbor function, exchanged for a
 Nucleos-only audience. It lives about two hours and Vercel refreshes it, so
-nothing needs renewing and Arbor holds no Nucleos secret. Nucleos checks it
-against Vercel's published keys, accepts it only from Arbor's team, project and
+nothing needs renewing and arbor holds no Nucleos secret. Nucleos checks it
+against Vercel's published keys, accepts it only from arbor's team, project and
 production environment, and grants the same scopes as the token
 (`nucleos/api/shared_auth/vercel_service.py`).
 
@@ -135,15 +135,15 @@ Deploy the code first; nothing changes until these are set.
    NUCLEOS_OIDC_AUDIENCE=https://nucleos.arbor.internal
    ```
 
-   Keep `NUCLEOS_INTERNAL_TOKEN` for now. If the exchange fails, Arbor logs
+   Keep `NUCLEOS_INTERNAL_TOKEN` for now. If the exchange fails, arbor logs
    `[nucleos] OIDC token unavailable` and uses the token instead.
 
-3. Prove it: open a CBAM case in production. Nothing in Arbor's logs should
+3. Prove it: open a CBAM case in production. Nothing in arbor's logs should
    say `OIDC token unavailable`, and readiness (with `CRON_SECRET`) should show
    `serviceToken.expiresAt: null`, because the static token is no longer the
    credential in use.
 
-4. After a quiet week, remove `NUCLEOS_INTERNAL_TOKEN` from Arbor, then rotate
+4. After a quiet week, remove `NUCLEOS_INTERNAL_TOKEN` from arbor, then rotate
    Nucleos's `JWT_SECRET` so every token minted by hand stops working.
 
 ### 6. Prove it
@@ -171,7 +171,7 @@ What changed under it since this was written: confirming a CBAM document now
 opens a case (`src/lib/layer2/cbam-handoff.ts`), and three bugs on that path
 that only a real Postgres could show were fixed — see "Known state" below.
 
-### 7. Arbor migration for #87, then merge #87 and #88
+### 7. arbor migration for #87, then merge #87 and #88
 
 ```sh
 DATABASE_URL=<production> npm run migrate:deploy
@@ -183,7 +183,7 @@ Then merge `integration/03-audit-chain-seal` and `integration/04-cbam-section`.
 
 ### 8. Record the Nucleos chain seal
 
-Once #87 is live, seal the Nucleos chain and record it in Arbor. The entries are
+Once #87 is live, seal the Nucleos chain and record it in arbor. The entries are
 not imported; the seal is what makes their absence a documented handover rather
 than an unexplained gap. See `nucleos/api/ledger_app/services/chain_seal.py` and
 `src/lib/audit/foreign-chain-seal.ts`.
@@ -221,7 +221,7 @@ Recorded here so the next person does not have to re-derive it.
   `prev_hmac` column on `public.audit_log` that only one lineage has — more
   evidence the lineages diverge. Not changed.
 - **Readiness:** Nucleos `/ready` and `/health/ready` now serve one check
-  (database plus the tables a case is written to); Arbor has
+  (database plus the tables a case is written to); arbor has
   `/api/health/ready`, which also reports the service token's expiry.
 - **CI** runs the Nucleos suite against Postgres and gates on the four known
   failures below, each listed with its owning decision in
@@ -243,11 +243,11 @@ Recorded here so the next person does not have to re-derive it.
   September).** The condition above was about links pointing at the old host.
   Those tokens lived in the Nucleos database lost in September, so no old link
   can be honoured by any host; new links go to `WEB_BASE_URL`, which points at
-  Arbor's `/supplier/[token]`. The `nucleos-web` Vercel project keeps serving its
+  arbor's `/supplier/[token]`. The `nucleos-web` Vercel project keeps serving its
   last deployment until it is deleted, so nothing goes dark with the code.
   Confirmed 27 September: a supplier link created from a real CBAM case in
-  production points at Arbor's `/supplier/[token]`, and the form loads for that
-  token — so `WEB_BASE_URL` is Arbor's address, and step 6b's form check is done
+  production points at arbor's `/supplier/[token]`, and the form loads for that
+  token — so `WEB_BASE_URL` is arbor's address, and step 6b's form check is done
   (a submission has not yet been made through it). Remaining: delete the
   `nucleos-web` Vercel project, whose builds now fail for want of a root
   directory.

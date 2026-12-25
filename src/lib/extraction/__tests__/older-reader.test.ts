@@ -1,4 +1,4 @@
-// Refocus 4E.10: which readings were made by a reader Arbor has since improved.
+// Refocus 4E.10: which readings were made by a reader arbor has since improved.
 import { readByOlderReader, LABEL_READER_VERSION } from '../extractor-version'
 
 it('the current reader is not older', () => {

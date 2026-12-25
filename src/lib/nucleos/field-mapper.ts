@@ -1,9 +1,9 @@
-// Nucleos extraction result → Arbor ExtractedField rows.
+// Nucleos extraction result → arbor ExtractedField rows.
 //
 // Everything here is a DRAFT. Nothing sets a provenance tier: only a human
-// action in Arbor's Review screen does that, exactly as for every other document
+// action in arbor's Review screen does that, exactly as for every other document
 // type. This mapper's whole job is to present what Nucleos found in the shape
-// Arbor's Review screen already knows how to display.
+// arbor's Review screen already knows how to display.
 //
 // Nucleos's flag strings pass through verbatim. They are the anti-hallucination
 // signals a reviewer acts on — `arbiter_conflict:*` says two extractors
@@ -24,7 +24,7 @@ const ABOUT_EVERY_VALUE = /^(source_truncated|text_not_read)/
 /** A value nothing on the page was cited for. */
 const UNEVIDENCED_CONFIDENCE = 0.5
 
-/** Below this, Arbor flags a field for human review (PRD §13, Layer 1). */
+/** Below this, arbor flags a field for human review (PRD §13, Layer 1). */
 const CONFIDENCE_THRESHOLD = 0.85
 
 export interface ExtractedFieldRow {
@@ -109,7 +109,7 @@ function buildRow(
  *
  * A 6-digit code is the HS heading, not a CN code, and cannot carry a CBAM
  * default value or a sector. The admissibility spec makes this a critical flag.
- * Arbor already had that rule, but it looks for a field called `commodity_code`
+ * arbor already had that rule, but it looks for a field called `commodity_code`
  * and Nucleos emits `lines[N].cn_code`, so it never fired on a CBAM document.
  */
 function cnCodeFlag(code: string | null): string | null {

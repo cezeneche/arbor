@@ -1,4 +1,4 @@
-// Documents already in Arbor that a CBAM case can be built from.
+// Documents already in arbor that a CBAM case can be built from.
 //
 // A customs declaration uploaded last month is the same document a CBAM case
 // needs this month. Making the user upload it again produces a second copy of

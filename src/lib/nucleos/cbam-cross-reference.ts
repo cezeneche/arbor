@@ -1,8 +1,8 @@
-// The one place CBAM reaches into Arbor's record surface.
+// The one place CBAM reaches into arbor's record surface.
 //
 // CBAM objects — cases, consignments, goods lines, installations, declarations —
 // live entirely under the CBAM section. They are not records and are not pushed
-// into Arbor's record model.
+// into arbor's record model.
 //
 // This is the single sanctioned exception, and it is required rather than
 // optional: without it a user can look at a supplier and not know that supplier

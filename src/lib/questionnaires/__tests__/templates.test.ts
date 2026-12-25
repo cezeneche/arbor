@@ -48,7 +48,7 @@ describe('questionnaire templates', () => {
   })
 
   // Collection is the mode for "here are the records, your tool combines them".
-  // Giving it a unit would imply Arbor had assembled a single figure.
+  // Giving it a unit would imply arbor had assembled a single figure.
   it('collection questions declare no unit', () => {
     for (const t of QUESTIONNAIRE_TEMPLATES) {
       for (const q of t.questions.filter(x => x.mode === 'collection')) {

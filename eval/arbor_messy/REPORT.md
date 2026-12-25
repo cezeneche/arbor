@@ -1,4 +1,4 @@
-# Arbor and messy data: pressure test and plan
+# arbor and messy data: pressure test and plan
 
 29 November 2026 · code at `50c5b22` · branch `audit/messy-data-eval` (new files only; no existing code changed)
 
@@ -39,9 +39,9 @@ No capability earned ACHIEVED on this test.
 2. **A UK customs mass can be read 1,000 times too large, above the review threshold.** The text `Net mass (kg): 12200.000` goes through the real Nucleos endpoint as 12,200,000 kg at confidence 0.88, with no flag about it. Three decimals is how I wrote these test declarations; check how your real ones print it.
 3. **The public CBAM page's example prints `24500.000`**, the same format.
 
-## 1. Intent: what Arbor claims
+## 1. Intent: what arbor claims
 
-1. Companies submit documents they already have, and Arbor extracts structured data (PRD §3; README).
+1. Companies submit documents they already have, and arbor extracts structured data (PRD §3; README).
 2. The stated problem is data spread across "accounting software, spreadsheets, email attachments, paper records" (`docs/PRD.md:47`).
 3. Accepts "PDF, image, CSV, XML, spreadsheet" (`docs/PRD.md:384`).
 4. Identifies the document type itself; the user never categorises (`docs/PRD.md:195`, `:546`).
@@ -52,7 +52,7 @@ No capability earned ACHIEVED on this test.
 9. Keeps the exact source text for every value, in a tamper-evident chain (PRD §20).
 10. From a customs declaration, produces the UK and EU CBAM outputs through Nucleos (PRD §26).
 
-History: commits from February 2026 are the Nucleos CBAM invoice extractor; Arbor's own ingestion arrives in June; document text moved to Arbor in August ("Phase 2"). There are no GitHub issues to read. Claims 3, 4, 5 and 6 are false in the running code; 7 and 8 are partly false.
+History: commits from February 2026 are the Nucleos CBAM invoice extractor; arbor's own ingestion arrives in June; document text moved to arbor in August ("Phase 2"). There are no GitHub issues to read. Claims 3, 4, 5 and 6 are false in the running code; 7 and 8 are partly false.
 
 ## 2. The actual pipeline
 
@@ -97,7 +97,7 @@ History: commits from February 2026 are the Nucleos CBAM invoice extractor; Arbo
 | Ordinary extraction | Real |
 | Agreement scoring | Real, in the Python brain; falls back to one sample if it is down |
 | Nucleos extraction | Real. Its golden set is 3 invoice and 6 parser texts, all synthetic, no scans |
-| Nucleos Excel/CSV parser | **Built, unreachable**: `cbam_spreadsheet_parser.py`; Arbor refuses the files before it |
+| Nucleos Excel/CSV parser | **Built, unreachable**: `cbam_spreadsheet_parser.py`; arbor refuses the files before it |
 | Email body text | **Not used** for data on the upload address; only attachments are read |
 | Type re-classification | **Missing**: the code says "let the reviewer reclassify" (`process-inbound-email.ts`), no route does it |
 | `documentTypeConfirmed` | Computed, **never compared** with the user's choice |
@@ -237,13 +237,13 @@ Of 8 tested: 4 caught, 2 half-caught, 2 silently accepted.
 
 ## 6. Verdict
 
-**Partly, and not yet for the goal as stated.** Arbor can read a clean, known, single-figure document, and once a figure is right it protects it well: source text, immutability and the audit chain are real. But the goal was messy data in, reliable structure out. Of 41 quantities on 23 realistic documents, 8 were stored and 2 were stored under the right date; no document got through correctly without a person. The cause is encouraging: the model read what it was allowed to keep almost perfectly, and most of the loss is in parsing, schema and gating code that can be fixed and tested without any AI.
+**Partly, and not yet for the goal as stated.** arbor can read a clean, known, single-figure document, and once a figure is right it protects it well: source text, immutability and the audit chain are real. But the goal was messy data in, reliable structure out. Of 41 quantities on 23 realistic documents, 8 were stored and 2 were stored under the right date; no document got through correctly without a person. The cause is encouraging: the model read what it was allowed to keep almost perfectly, and most of the loss is in parsing, schema and gating code that can be fixed and tested without any AI.
 
 **Three biggest risks if a real SME uploaded tomorrow**
 
 1. **Wrong facts that look certified.** UK-dated bills filed under the wrong months, another company's bill accepted, a negative reading one click from Verified.
 2. **A CBAM return wrong by 1,000×.** It arrives above the confidence threshold and carries real money from January 2027.
-3. **Quiet loss.** Spreadsheets refused, emailed ones dropped, line items discarded, documents rejected when the account is empty. The customer believes Arbor has their data.
+3. **Quiet loss.** Spreadsheets refused, emailed ones dropped, line items discarded, documents rejected when the account is empty. The customer believes arbor has their data.
 
 ---
 
@@ -286,7 +286,7 @@ A–H are Layer 1 (AI only in C and D); I is Layer 2. This keeps the CLAUDE.md l
 |---|---|---|---|
 | Text and position | PDF text layer first; OCR service for scans; model vision for what OCR scores poorly | Model transcription only (today) | Provenance needs coordinates, and code can check a value against real tokens. Cost: a vendor and a data-processing agreement |
 | Spreadsheets | Parse cells in code; model maps columns once per layout; mapping saved per supplier | Convert to PDF and read | Every cell stays exact and addressable; the 1,000th row costs nothing |
-| Extraction | Model with structured output, one schema per type | Regex first (Nucleos today); free JSON (Arbor today) | Regex cannot cover layouts; free JSON caused F3 |
+| Extraction | Model with structured output, one schema per type | Regex first (Nucleos today); free JSON (arbor today) | Regex cannot cover layouts; free JSON caused F3 |
 | Model | Measure `claude-opus-5-5`, `claude-sonnet-5-5` and `claude-haiku-5-5` on the test set; take the cheapest that meets step 9 | Stay on Sonnet 4.6 | Prices per million in/out: $4/$20, $2/$10, $0.10/$0.50, against $3/$15 today. Unmeasured, so no pick yet |
 | Samples | One; a second independent reader only on quantity, unit, code and date | Three of the same (today) | 154 of 157 agreed; same-model samples share mistakes |
 | Queue | Keep Inngest | Move to another queue | Works; the faults are elsewhere |
@@ -452,14 +452,14 @@ The baseline column counts documents in one shared store, the replay each alone;
 
 Also found and fixed on the way: an empty flag list was replaced by a new one, so everything the line merge reported was lost; on customs documents the generic reader's flags were dropped; "12 bundles" could become 12 kg.
 
-Nucleos's frozen golden set passes **unchanged**. Gates: Arbor 2,895 tests; Nucleos 1,399 with Postgres and no skips; brain 104; boundary 38 of 38; contract, lint, types, format and build clean.
+Nucleos's frozen golden set passes **unchanged**. Gates: arbor 2,895 tests; Nucleos 1,399 with Postgres and no skips; brain 104; boundary 38 of 38; contract, lint, types, format and build clean.
 
 **Decided 29 November 2026 (owner took the recommendation):** nothing enters the records database until a person has confirmed it, as PRD section 13 says. Automatic saving is looked at again after step 14, when confidence is rebuilt and real documents show how often it is right.
 
 ## Reading without AI (29 November 2026)
 
 Owner's decision: no paid AI for now, and every Claude path kept for when AI goes
-live. `AI_CALLS` is the one switch, off unless it is exactly `on`, in Arbor
+live. `AI_CALLS` is the one switch, off unless it is exactly `on`, in arbor
 (`src/lib/ai/switch.ts`) and Nucleos (`AppConfig`). Off, no key is needed and no
 client can be made. On, the pipeline is the one measured above.
 

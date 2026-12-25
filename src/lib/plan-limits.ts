@@ -1,7 +1,7 @@
 // Plan-tier limits, which the public pricing page states (src/lib/marketing/plans.ts
 // reads them; PRD 22 sets the buyer limits). Pure and DB-free.
 //
-// PILOT is the default for every entity while Arbor is at demo/pilot stage —
+// PILOT is the default for every entity while arbor is at demo/pilot stage —
 // deliberately uncapped so no demo or pilot customer ever hits a wall. Paid-tier
 // caps become real the moment an entity is assigned one (there is no self-serve
 // tier change; assignment is an operator action until billing exists).

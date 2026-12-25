@@ -1,7 +1,7 @@
 """Upgrade 1 — Bayesian fusion + calibration measurement (pure stdlib).
 
 Confidence displayed to a user is only defensible if it is empirically
-calibrated: when Arbor says 0.8, the extraction should be right ~80% of the
+calibrated: when arbor says 0.8, the extraction should be right ~80% of the
 time. This module measures that and corrects for it.
 
 Input is a stream of ground-truth labels drawn from the GroundTruthLabel table:

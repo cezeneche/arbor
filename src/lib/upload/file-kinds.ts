@@ -2,7 +2,7 @@
 //
 // The name and the type a browser or email claims are chosen by whoever sent the
 // file, so neither decides anything here: the bytes do. A kind is *admitted*
-// only once Arbor has a reader for it (4B.3 onwards); until then an upload of
+// only once arbor has a reader for it (4B.3 onwards); until then an upload of
 // that kind is refused honestly rather than stored and left unread. What cannot
 // be read safely is refused in plain words.
 
@@ -45,7 +45,7 @@ export const MIME: Record<FileKind, string> = {
   dbf: 'application/x-dbf',
 }
 
-/** Kinds Arbor has a reader for. Each item of 4B adds its kinds as its reader lands. */
+/** Kinds arbor has a reader for. Each item of 4B adds its kinds as its reader lands. */
 const ADMITTED: ReadonlySet<FileKind> = new Set<FileKind>([
   'pdf',
   'jpeg',
@@ -104,7 +104,7 @@ export function admittedKindFor(mime: string, fileName = ''): FileKind | null {
   return kind && ADMITTED.has(kind) ? kind : null
 }
 
-/** What an upload refused only because Arbor cannot read its kind yet is told. */
+/** What an upload refused only because arbor cannot read its kind yet is told. */
 export const NOT_READ_YET =
   'arbor cannot read this kind of file yet. Upload it as a PDF, a photo, a spreadsheet, a CSV, XML, JSON, EDI or dBase export, a Word document, a text file or a saved email.'
 
@@ -244,7 +244,7 @@ export function classifyFile(b: Uint8Array): ClassifiedFile {
   return { kind: 'txt', mime: MIME.txt }
 }
 
-/** The file extension Arbor stores a file of this MIME type under. */
+/** The file extension arbor stores a file of this MIME type under. */
 export function extensionOfMime(mime: string): string {
   const kind = (Object.keys(MIME) as FileKind[]).find(k => MIME[k] === mime)
   return kind ? EXTENSION[kind] : 'bin'

@@ -1,6 +1,6 @@
 // Layer 1. Legacy exports as rows and columns (refocus 4B.12). Pure.
 //
-// Three formats old systems still produce, each read by Arbor's own code
+// Three formats old systems still produce, each read by arbor's own code
 // (4B.1): fixed-width text, EDI (X12 and EDIFACT) and dBase (DBF). Each becomes
 // a table, so the same mapping, preview and save as spreadsheets apply, and
 // every value keeps its place in the format's own terms (4B.4):

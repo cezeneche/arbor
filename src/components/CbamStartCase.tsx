@@ -4,7 +4,7 @@ import { describeDocument, type ReusableDocument } from '@/lib/nucleos/reusable-
 
 // Two ways to start a case, because the document may already be here.
 //
-// Re-uploading a customs declaration Arbor already holds creates a second copy
+// Re-uploading a customs declaration arbor already holds creates a second copy
 // of one real-world document, each with its own extraction and audit trail.
 // A certified repository should never hold two records of the same evidence.
 //

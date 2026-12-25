@@ -1,7 +1,7 @@
 // Asking Nucleos what a case's goods lines actually declare.
 //
 // The engine, the contract and the tests for this have existed since the
-// integration landed; nothing in Arbor called it. `CalculatedLine`,
+// integration landed; nothing in arbor called it. `CalculatedLine`,
 // `EmissionsMethod`, `RejectedMethod` and `DecisionAtom` were all in the
 // contract and none of them was ever rendered.
 //

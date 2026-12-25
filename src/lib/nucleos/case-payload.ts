@@ -1,7 +1,7 @@
 // Confirmed CBAM fields → the case Nucleos needs to be told about.
 //
 // This is the producer the CBAM screens never had. Cases, Request data and
-// Carbon price relief all read a list that nothing in Arbor could fill: the
+// Carbon price relief all read a list that nothing in arbor could fill: the
 // extraction endpoint is deliberately stateless and creates nothing, and the
 // confirm route had no handoff at all. Every case in the Nucleos database got
 // there by hand.
@@ -58,7 +58,7 @@ export interface CasePayload {
     reporting_year: number
     reporting_quarter: number
     jurisdiction: CbamJurisdiction
-    /** The Arbor organisation that owns the case. Every organisation reaches
+    /** The arbor organisation that owns the case. Every organisation reaches
      *  Nucleos as one service tenant, so reuse is keyed on this. */
     owner_ref?: string | null
   }
@@ -71,7 +71,7 @@ export interface CasePayload {
     import_date: string | null
   }
   lines: CasePayloadLine[]
-  /** What Arbor read from the document, sent once the goods lines exist so
+  /** What arbor read from the document, sent once the goods lines exist so
    *  "Why this number?" can show the document's own words. */
   evidence?: {
     sourceRef: string

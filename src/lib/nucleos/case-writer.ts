@@ -1,12 +1,12 @@
-// Creating a CBAM case in Nucleos from a confirmed Arbor document.
+// Creating a CBAM case in Nucleos from a confirmed arbor document.
 //
-// The one write across this boundary. Everything else Arbor sends Nucleos is a
+// The one write across this boundary. Everything else arbor sends Nucleos is a
 // question — extract this text, calculate these lines, price this relief — and
 // this is the only call that leaves state behind, which is why it is the only
 // one that has to think about what a half-finished sequence looks like.
 //
 // Four posts, in order: case, shipment, goods line, emissions. Nucleos has no
-// endpoint that takes them together, and adding one would put Arbor's document
+// endpoint that takes them together, and adding one would put arbor's document
 // shape inside Nucleos's API. So the sequence is here, and so is its failure
 // handling.
 //
@@ -17,8 +17,8 @@
 // both. The one thing that is never returned is a case id with no explanation
 // of what is missing from it.
 //
-// Layer: this reads confirmed Arbor records and hands them to the calculation
-// engine. Nothing here writes to Arbor's database and nothing here calculates —
+// Layer: this reads confirmed arbor records and hands them to the calculation
+// engine. Nothing here writes to arbor's database and nothing here calculates —
 // the recording of the resulting case id is the caller's Layer 2 write.
 
 import { NucleosUnavailableError, isNucleosConfigured } from './extraction-client'
@@ -136,7 +136,7 @@ function assertCaseIsOurs(caseRow: Record<string, unknown>, payload: CasePayload
 }
 
 /**
- * Sends what Arbor read from the document, once the goods lines exist.
+ * Sends what arbor read from the document, once the goods lines exist.
  *
  * Advisory: without it the case is complete and the return unaffected, but
  * "Why this number?" has nothing to show — so a failure is reported, not thrown.

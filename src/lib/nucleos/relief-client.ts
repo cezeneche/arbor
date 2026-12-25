@@ -1,9 +1,9 @@
 // The Nucleos calls behind carbon price relief.
 //
 // Which schemes the UK recognises, and the currency each prices carbon in, is
-// Nucleos's reference data. Arbor used to keep its own copy of the list, which
+// Nucleos's reference data. arbor used to keep its own copy of the list, which
 // had already drifted: it had no Swedish carbon tax. The claim itself is
-// calculated and checked by Nucleos; the verifier's statement is an Arbor
+// calculated and checked by Nucleos; the verifier's statement is an arbor
 // document, and Nucleos records a reference to it.
 
 import { NucleosUnavailableError, isNucleosConfigured } from './extraction-client'

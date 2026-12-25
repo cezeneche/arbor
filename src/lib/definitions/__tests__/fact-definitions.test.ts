@@ -1,4 +1,4 @@
-// Refocus 4C.8: every value Arbor now keeps has a plain English name.
+// Refocus 4C.8: every value arbor now keeps has a plain English name.
 //
 // Typed facts (4C.5, 4C.6) are named by their field identifier. Without an
 // entry here, fieldLabel fell back to the identifier with its underscores

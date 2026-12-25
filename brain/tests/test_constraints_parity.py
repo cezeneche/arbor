@@ -1,4 +1,4 @@
-"""Refocus 4F.3: Arbor runs these checks in TypeScript now
+"""Refocus 4F.3: arbor runs these checks in TypeScript now
 (src/lib/constraints/physical-checks.ts), tested against a fixture of this
 module's answers. If check_record changes, the fixture is stale and this fails:
 regenerate it with scripts/constraints/brain-parity.py and port the change."""

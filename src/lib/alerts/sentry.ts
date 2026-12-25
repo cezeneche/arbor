@@ -1,6 +1,6 @@
 // Turns a Sentry webhook into a house-style alert (contract/alerts). Pure.
 //
-// Sentry catches the errors in Arbor and Nucleos; its alert rules decide which
+// Sentry catches the errors in arbor and Nucleos; its alert rules decide which
 // are worth telling someone about and post them to /api/alerts/sentry. This is
 // where they become the same Slack message and email as every other alert.
 // Shapes per Sentry's integration-platform docs: `event_alert` (issue alert

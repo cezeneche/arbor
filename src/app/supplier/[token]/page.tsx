@@ -2,10 +2,10 @@ import { colours, typography, spacing } from '@/lib/design-system'
 import { SupplierForm } from '@/components/SupplierForm'
 import { getSupplierFormContext, SupplierTokenInvalidError } from '@/lib/nucleos/supplier-form-client'
 
-// The public supplier form, now hosted by Arbor.
+// The public supplier form, now hosted by arbor.
 //
 // Outside the (portal) route group on purpose: there is no session and no login.
-// The supplier is not an Arbor user, has no account, and will never have one.
+// The supplier is not an arbor user, has no account, and will never have one.
 // The URL token is the credential and Nucleos validates it.
 //
 // Everything they need to answer has to be on this page. A supplier who cannot

@@ -518,7 +518,7 @@ describe('writeCbamCase — goods of different origins', () => {
   })
 })
 
-// What Arbor read from the document goes to Nucleos once the goods lines exist,
+// What arbor read from the document goes to Nucleos once the goods lines exist,
 // keyed to their ids, so "Why this number?" has the document's own words to
 // show. It is advisory: a failure is reported but costs the case nothing.
 describe('writeCbamCase — evidence', () => {

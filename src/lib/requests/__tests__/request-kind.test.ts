@@ -26,7 +26,7 @@ describe('request kinds', () => {
   })
 
   it('routes CBAM requests into the CBAM section, not DataRequest', () => {
-    // Nucleos's three-field contract is not Arbor's DataRequest shape, and
+    // Nucleos's three-field contract is not arbor's DataRequest shape, and
     // reusing the answer assembly would break when the intensity needs
     // multiplying by mass.
     const cbam = REQUEST_KINDS.find(k => k.id === 'cbam')!

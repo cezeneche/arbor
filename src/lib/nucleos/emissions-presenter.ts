@@ -40,7 +40,7 @@ const METHOD_DETAIL: Record<EmissionsMethod, string> = {
   DEFAULT: 'The published value for this product and production route was applied.',
 }
 
-/** Arbor's provenance axis, in the labels the rest of the product uses. */
+/** arbor's provenance axis, in the labels the rest of the product uses. */
 const PROVENANCE_LABEL: Record<ProvenanceTier, string> = {
   VERIFIED: 'Verified',
   DECLARED: 'Declared',
@@ -190,7 +190,7 @@ export function presentCalculation(result: CalculationResult): PresentedCalculat
   const total = result.total_embedded_tco2e
   const engine = result.engine
 
-  // Named tables, not "calculated by Arbor". A figure that cannot say which
+  // Named tables, not "calculated by arbor". A figure that cannot say which
   // versions of which tables produced it cannot be reproduced once those tables
   // move on, and regulatory tables are versioned precisely because they do.
   const stampParts = [`engine ${engine.engine_version}`]

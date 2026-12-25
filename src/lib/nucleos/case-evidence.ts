@@ -1,4 +1,4 @@
-// What Arbor read from a document, as evidence Nucleos files against the case.
+// What arbor read from a document, as evidence Nucleos files against the case.
 // Pure.
 //
 // "Why this number?" reads this back: the value on the case, the text on the

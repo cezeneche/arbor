@@ -73,7 +73,7 @@ interface Props {
   entityName: string
   existingConflicts?: ConflictRecord[]
   /**
-   * Saved before Arbor kept references, dates and names (refocus 4C.7): the
+   * Saved before arbor kept references, dates and names (refocus 4C.7): the
    * person can check them and save them beside the document's figures.
    */
   needsOrganising?: boolean
@@ -92,7 +92,7 @@ export function ExtractionReview({
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.map(f => [f.fieldName, f.rawValue ?? ''])),
   )
-  // A unit the reviewer gave for a figure whose own was not one Arbor knows.
+  // A unit the reviewer gave for a figure whose own was not one arbor knows.
   const [units, setUnits] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -626,7 +626,7 @@ export function ExtractionReview({
 
   return (
     <div>
-      {/* A document Arbor could not read (refocus 4A.5): why, and that the
+      {/* A document arbor could not read (refocus 4A.5): why, and that the
         figures can be typed in from it. On a completed job this is a note. */}
       {job.errorMessage && (
         <p

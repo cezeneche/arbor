@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-// Each Vercel project builds only when its own code changed: Arbor (root ".")
+// Each Vercel project builds only when its own code changed: arbor (root ".")
 // skips commits that touch only nucleos/, and nucleos-api (root "nucleos")
 // skips commits that touch nothing under it. On 7 November every Dependabot PR
 // built both, and the Hobby plan's build limit stopped production deploys.
@@ -82,7 +82,7 @@ it('compares against the last deployed commit, not just the newest one', () => {
   const deployed = git('rev-parse', 'HEAD')
   commit('nucleos/main.py')
   commit('src/page.ts')
-  // The newest commit touched only Arbor, but Nucleos changed since its last deploy.
+  // The newest commit touched only arbor, but Nucleos changed since its last deploy.
   expect(builds(NUCLEOS, join(dir, 'nucleos'), deployed)).toBe(true)
 })
 
@@ -105,7 +105,7 @@ it('builds when it cannot tell, rather than skipping', () => {
 
 // A branch's first deployment has no previous deployment to compare with.
 // Comparing with the newest commit alone missed earlier ones: #229's second
-// commit touched only Arbor, so its Nucleos preview was skipped although its
+// commit touched only arbor, so its Nucleos preview was skipped although its
 // first commit changed Nucleos (14 November 2026).
 describe('a branch with no deployment yet', () => {
   it('compares with where the branch left main, not just the newest commit', () => {

@@ -1,8 +1,8 @@
-# Arbor
+# arbor
 
-Arbor turns difficult source data (messy documents, faded scans and photos,
+arbor turns difficult source data (messy documents, faded scans and photos,
 spreadsheets, unstructured text and legacy exports) into structured records,
-each traceable to the original. Arbor reads what it can and says plainly what it
+each traceable to the original. arbor reads what it can and says plainly what it
 cannot; a person confirms; each value is stored with its source, a trust tier
 (Verified, Declared or Estimated) and an HMAC-chained audit entry, and can be
 exported, shared or read through the API.
@@ -19,7 +19,7 @@ gates, and what is parked or archived. CBAM, handled by the Nucleos engine in
 | `prisma/` | Schema and migrations |
 | `nucleos/` | The CBAM engine (FastAPI, Python). Switched off: see [docs/archive/README.md](docs/archive/README.md) |
 | `brain/` | Stateless maths service (calibration, fusion, organisation matching, physical checks) — Python |
-| `contract/` | The Arbor–Nucleos contract; TypeScript is generated from it |
+| `contract/` | The arbor–Nucleos contract; TypeScript is generated from it |
 | `eval/` | The free test set of messy documents (`eval/arbor_messy/`) and the proofs behind the supported-formats list |
 | `scripts/` | Backups (`scripts/backup/`), CI checks (`scripts/ci/`), the formats proof (`scripts/formats/`) |
 | `docs/` | The PRD, the master to-do, the API, deployment, runbooks, security (WISP, risk register, incident response) |
@@ -35,12 +35,12 @@ npm run dev
 ## Checking it
 
 ```sh
-npx tsc --noEmit && npx eslint src && npx jest     # Arbor
-DATABASE_URL=postgresql://… npx jest -c jest.db.config.ts   # Arbor against a real Postgres
+npx tsc --noEmit && npx eslint src && npx jest     # arbor
+DATABASE_URL=postgresql://… npx jest -c jest.db.config.ts   # arbor against a real Postgres
 eval/arbor_messy/run.sh --no-ai                     # the free test set (no AI, no key)
 npm run python:setup                                # once: creates nucleos/.venv
 npm run test:python                                 # Nucleos (set TEST_DATABASE_URL for Postgres — see nucleos/scripts/create_test_db.sh)
-npm run contract:check && npm run verify:boundary   # Arbor–Nucleos contract and HTTP boundary
+npm run contract:check && npm run verify:boundary   # arbor–Nucleos contract and HTTP boundary
 ```
 
 CI runs all of these on every pull request.

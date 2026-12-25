@@ -38,7 +38,7 @@ export const PORTAL_PARENTS: Record<string, ParentLink> = {
   '/inbound-requests': REQUESTS,
   '/questionnaires': REQUESTS,
 
-  // Export: every way data leaves Arbor.
+  // Export: every way data leaves arbor.
   '/shares': EXPORT,
   '/access': EXPORT,
 

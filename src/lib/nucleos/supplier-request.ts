@@ -1,6 +1,6 @@
 // Asking a supplier for the emissions intensity a goods line is missing.
 //
-// This has its own shape, deliberately not Arbor's DataRequest. A DataRequest
+// This has its own shape, deliberately not arbor's DataRequest. A DataRequest
 // asks a supplier to share certified records it already holds, and its answer
 // assembly summarises those records. This asks for a figure the supplier has
 // never given anyone — an intensity in tCO2e per tonne — which then has to be
@@ -90,7 +90,7 @@ export function applySupplierSubmission(
 /**
  * What the supplier sees on the form.
  *
- * They are not an Arbor user and have no account, so everything needed to make
+ * They are not an arbor user and have no account, so everything needed to make
  * the request comprehensible has to travel with it. A supplier who cannot tell
  * which shipment is being asked about will not answer.
  */

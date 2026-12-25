@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { colours, typography, spacing } from '@/lib/design-system'
 
 // The share page holds a hash, not the package file, so this button can only ask
-// the hash question: did Arbor issue this, and is the entity's chain intact today.
+// the hash question: did arbor issue this, and is the entity's chain intact today.
 // It deliberately does not claim the package itself has been verified — that needs
 // the contents, and an auditor holding the file POSTs them instead.
 interface Result {

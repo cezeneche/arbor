@@ -7,7 +7,7 @@ Started 30 September 2026. Decisions: CBAM is a **second audience** with its own
 - [x] A1. Commit the existing marketing work unchanged to a branch, so later changes are reviewable on their own.
 - [x] A2. Write a CBAM page for importers at `/cbam-compliance` (`/cbam` is the product's own route). Every claim checked against the code:
   - the problem, with its dates (UK charges from 1 January 2027, first return due 31 May 2028; EU declarations);
-  - what Arbor prepares: UK return figures and document, EU declaration file. It prepares; it does not submit;
+  - what arbor prepares: UK return figures and document, EU declaration file. It prepares; it does not submit;
   - collecting supplier emissions data (supplier form, published defaults when none);
   - verification statements, carbon price relief, "Why this number?", supplier history, audit narrative;
   - boundaries: HMRC-published rates, relief counted only with a verifier's statement, drafts to review before filing.
@@ -49,7 +49,7 @@ Started 30 September 2026. Decisions: CBAM is a **second audience** with its own
   - 30 September 2026: the owner confirmed these are placeholders with no real inboxes yet; they are deferred to launch. Until then the pilot request form is the only working way to reach arbor.
 - [x] D3. Alert on new enquiries (Slack message per pilot/institutional enquiry).
   - Built: `src/lib/marketing/enquiry-alert.ts`. Sends only the organisation, the kind of enquiry and a link to `/admin/enquiries`. Never fails the enquiry.
-  - Live: the owner set **`ENQUIRY_SLACK_WEBHOOK_URL`** on Arbor production and redeployed on 30 September 2026. A labelled test enquiry returned 201 and was then marked closed.
+  - Live: the owner set **`ENQUIRY_SLACK_WEBHOOK_URL`** on arbor production and redeployed on 30 September 2026. A labelled test enquiry returned 201 and was then marked closed.
   - The **arbor ops team** handles the queue.
 - [ ] D4. **Owner + counsel:** retention schedule, then legal review of Privacy, Terms and DPA.
   - Done: Slack is added to `src/lib/legal/subprocessors.ts` with its DPA link. The rest of D4 is deferred to launch (owner's decision).

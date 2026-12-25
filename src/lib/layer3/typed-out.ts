@@ -1,4 +1,4 @@
-// Layer 3. Which typed facts leave Arbor with a set of figures (refocus 4G.1).
+// Layer 3. Which typed facts leave arbor with a set of figures (refocus 4G.1).
 // Read-only, pure.
 //
 // Grants, exports and shares are decided on figures: a domain, a period, a
@@ -55,7 +55,7 @@ function valueOf(f: {
 
 /**
  * The facts and events that go out with these figures, from their own
- * organisations only. Used by every way records leave Arbor (refocus 4G.1).
+ * organisations only. Used by every way records leave arbor (refocus 4G.1).
  */
 export async function typedRecordsGoingOut(
   db: Db,

@@ -2,7 +2,7 @@
 import { enqueueCbamHandoff, runCbamHandoff, supplyCbamHandoffIdentifiers, LEASE_MS } from '../cbam-handoff'
 import type { CaseWriteProgress } from '@/lib/nucleos/case-writer'
 
-// The handoff is the join between a certified Arbor confirmation and a Nucleos
+// The handoff is the join between a certified arbor confirmation and a Nucleos
 // case. It is recorded as PENDING in the confirmation's own transaction, then
 // run — straight away, from the Resume action, or by the sweep. Its whole job
 // under failure is to be honest and resumable: never undo the records, never
@@ -194,7 +194,7 @@ describe('runCbamHandoff', () => {
     })
   })
 
-  // Nucleos reuses a case for the same importer and quarter, and every Arbor
+  // Nucleos reuses a case for the same importer and quarter, and every arbor
   // organisation shares one service identity — so without an owner in the key a
   // second organisation declaring the same EORI got the first one's case back.
   it('names the owning organisation and the document on the case it opens', async () => {

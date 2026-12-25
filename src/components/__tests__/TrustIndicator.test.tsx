@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-// Refocus 4H.7: plain words first. A supplier sees how sure Arbor was in words,
+// Refocus 4H.7: plain words first. A supplier sees how sure arbor was in words,
 // with the figure on request; a buyer sees the figure as well.
 import React from 'react'
 import { render, screen } from '@testing-library/react'

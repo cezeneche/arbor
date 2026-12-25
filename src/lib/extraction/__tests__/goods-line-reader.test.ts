@@ -3,9 +3,9 @@ import { join } from 'node:path'
 import { readGoodsLines } from '../goods-line-reader'
 import type { Line } from '../page-lines'
 
-// Refocus 2.2: Arbor reads customs declarations and supplier invoices itself,
+// Refocus 2.2: arbor reads customs declarations and supplier invoices itself,
 // with no model and no Nucleos. The fixtures are the free test set's documents
-// (eval/arbor_messy), as Arbor's PDF reader lays out their text: cells of one
+// (eval/arbor_messy), as arbor's PDF reader lays out their text: cells of one
 // line joined by " | ". The output uses the goods-line field names review,
 // confirm and the tier policy already know, so nothing after reading changes.
 

@@ -106,10 +106,10 @@ export interface AuditPackageInput {
 }
 
 // instructions an external auditor can follow to verify the package
-// without an Arbor account.
+// without an arbor account.
 //
 // Verification means recomputing the integrity hash from the package they are
-// holding and asking Arbor whether that hash was ever issued. Sending the hash
+// holding and asking arbor whether that hash was ever issued. Sending the hash
 // alone proves only that some package with that hash existed — it says nothing
 // about the file in the auditor's hands, which is the thing under suspicion.
 export interface VerificationInstructions {

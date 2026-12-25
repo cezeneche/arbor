@@ -4,7 +4,7 @@ import { verifyWorkosSignature } from '@/lib/webhooks/verify-signature'
 import { scimWebhookSchema, interpretScimWebhook } from '@/lib/sso/scim-event'
 
 // Directory Sync (SCIM) provisioning webhook from WorkOS. Maps WorkOS directory
-// events onto Arbor accounts: create/reactivate sets isActive true against the
+// events onto arbor accounts: create/reactivate sets isActive true against the
 // entity bound to the WorkOS organisation; deactivation sets isActive false and
 // bumps tokenVersion, revoking the user's live sessions.
 //

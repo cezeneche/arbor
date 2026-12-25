@@ -1,8 +1,8 @@
-# Arbor refocus: the complete to-do
+# arbor refocus: the complete to-do
 
 Created 30 November 2026, from the combined report of the same day. Code read at `e36c2b0`. Nothing below is built yet.
 
-**Goal.** An SME brings a folder of its own files and leaves with a complete, understandable dataset, without needing to understand Arbor or CBAM.
+**Goal.** An SME brings a folder of its own files and leaves with a complete, understandable dataset, without needing to understand arbor or CBAM.
 
 > Bring your files → check the exceptions → find, download or share organised data.
 
@@ -19,7 +19,7 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
 5. Nothing becomes a record until a person confirms it. Automatic saving stays removed.
 6. Records are never overwritten, and every audit hash written before this work must still verify after it.
 7. Every new table gets row-level security in the same migration. Migrations are additive and are applied before the deploy (`docs/DEPLOYMENT.md`).
-8. A Nucleos change needs the owner's approval and an **unchanged golden set**. Arbor has been forked for another product, so keep Nucleos and shared-code changes small (`nucleos/CLAUDE.md`, rules 5 and 7).
+8. A Nucleos change needs the owner's approval and an **unchanged golden set**. arbor has been forked for another product, so keep Nucleos and shared-code changes small (`nucleos/CLAUDE.md`, rules 5 and 7).
 9. Signed-in screens: design-system values only, weights 300 and 500, no modals, no tabs, one primary action, plain English for suppliers.
 10. Done means: `npx tsc --noEmit`, `npx eslint --max-warnings=0 src`, `npm run format:check`, `npx jest --ci`, `npx next build`, `npm run contract:check` and, where touched, `npm run test:python` and `npm run verify:boundary` all pass with no failures and no skips. After a production release, `/api/health/ready` returns 200.
 11. Tick an item only when its "Done when" line has been shown, and write the evidence under it.
@@ -30,10 +30,10 @@ Sizes are estimates: **S** under a day, **M** 2–4 days, **L** 1–2 weeks.
 
 Items that depend on one of these say so. "Recommended" is what the plan assumes; nothing irreversible starts without a yes.
 
-- [ ] **O1. Confirm the direction.** Arbor is an SME data product; CBAM is an add-on. *Recommended: yes.*
+- [ ] **O1. Confirm the direction.** arbor is an SME data product; CBAM is an add-on. *Recommended: yes.*
 - [ ] **O2. Approve switching features off** (section 7A), after the usage check in 0.2. *Recommended: yes.*
 - [ ] **O3. Approve deletions** (section 8). *Recommended: yes, code only; database tables stay.*
-- [ ] **O4. Approve ordinary invoices leaving the CBAM reader** (1.7) and, later, Nucleos receiving Arbor's organised rows (3.14). *Recommended: yes, as two separate approvals.*
+- [ ] **O4. Approve ordinary invoices leaving the CBAM reader** (1.7) and, later, Nucleos receiving arbor's organised rows (3.14). *Recommended: yes, as two separate approvals.*
 - [ ] **O5. Supply 20–30 real documents** from two or three SMEs, with written consent. Include messy ones: photos, spreadsheets, forwarded emails.
 - [ ] **O6. Name a second person** to label those documents with you.
 - [ ] **O7. Free OCR first, paid AI off.** *Recommended: yes.*
@@ -159,7 +159,7 @@ Items that depend on one of these say so. "Recommended" is what the plan assumes
   - Done when: two meters give two sites and one product with two names can be joined by a person.
 - [ ] **3.11 Make it findable** (M, after 3.7, 3.9). Filter and search by supplier, product, site, reference and date. Trust label on every result.
   - Done when: "everything from this supplier in March" returns all and only that.
-- [ ] **3.12 Carry it out of Arbor** (L, after 3.11). Supplier and buyer exports, shares, audit package, API, questionnaires and the access log. Version the audit-package format so old packages still verify.
+- [ ] **3.12 Carry it out of arbor** (L, after 3.11). Supplier and buyer exports, shares, audit package, API, questionnaires and the access log. Version the audit-package format so old packages still verify.
   - Done when: grant tests prove no path shows more than was granted; old shares still show exactly what they froze.
 - [ ] **3.13 Bring existing documents forward** (M, after 3.6). Never rewrite certified records. Offer "Finish organising this document"; a person confirms.
   - Done when: an old document gains its text facts and lines, with its earlier records and hashes unchanged.
@@ -208,7 +208,7 @@ Items that depend on one of these say so. "Recommended" is what the plan assumes
 - [ ] **5.6 Several documents in one PDF** (M, after 5.1). At least detect it and ask.
   - Done when: two bills in one file never become one.
 - [ ] **5.7 Email intake** (L, after 5.2, 2.3, needs O10). Accept the same files as upload, read useful body text, apply the upload allowance (today email skips it), and repeat-file check.
-  - **Trap:** the sender's address can be faked. Report what was not accepted **inside Arbor and to the organisation's own users**. Never send figures to the sender.
+  - **Trap:** the sender's address can be faked. Report what was not accepted **inside arbor and to the organisation's own users**. Never send figures to the sender.
   - Done when: cases 22 and 23 are handled and nothing is dropped silently.
 - [ ] **5.8 Text and saved-email uploads** (S, after 5.7). Plain text and `.eml`.
   - Done when: both are read or refused with a reason, with attachments treated as their own documents.
@@ -298,7 +298,7 @@ Each is its own pull request. First run a search for every import, route caller,
   - Done when: review order is unchanged.
 - [ ] **8.6 Privacy benchmarks** (S). The admin route, its client, `dp-benchmark-input`, `dp-release-ledger`, `entity-canonical`, `public-bounds`. **Keep `sector-benchmark`**, which is only switched off.
   - Done when: ordinary benchmarks can still be switched back on.
-- [ ] **8.7 Their brain endpoints** (S, after 8.3, 8.5, 8.6). Flow, privacy and schema inference in `brain/`, with their tests. Release Arbor first, then the brain. Keep calibration, fusion, resolution and constraints: fusion is needed when AI returns.
+- [ ] **8.7 Their brain endpoints** (S, after 8.3, 8.5, 8.6). Flow, privacy and schema inference in `brain/`, with their tests. Release arbor first, then the brain. Keep calibration, fusion, resolution and constraints: fusion is needed when AI returns.
   - Done when: both are live and healthy.
 - [ ] **8.8 Unused dashboard parts** (S, after 1.5). `AttentionBlock`, `ProvenanceBar`, `SetupChecklist`, `overview-attention`, `overview-totals`. Check `unit-integrity` first: it finds records in the wrong unit and is reached only through `overview-attention`. Either use it in 6.1 or record why not.
   - Done when: nothing imports them and no check was lost by accident.

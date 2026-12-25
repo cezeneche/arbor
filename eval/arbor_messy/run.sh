@@ -20,7 +20,7 @@ export PROXY_PORT=8787 ANTHROPIC_BASE_URL=http://127.0.0.1:8787
 export DATABASE_URL=postgresql://none:none@127.0.0.1:1/none AUDIT_CHAIN_SECRET=messy-audit-only-secret-not-real-0001 TZ=UTC
 LOGS="$(mktemp -d)"
 node eval/arbor_messy/usage-proxy.mjs > "$LOGS/proxy.log" 2>&1 & P1=$!
-# Nucleos runs only while CBAM is switched on (refocus 2.3). With it off, Arbor
+# Nucleos runs only while CBAM is switched on (refocus 2.3). With it off, arbor
 # reads customs declarations and invoices itself and nothing may reach Nucleos:
 # its address is one that refuses every connection.
 CBAM_ON=no; case ",${ARBOR_FEATURES_ON:-}," in *,cbam,*) CBAM_ON=yes;; esac

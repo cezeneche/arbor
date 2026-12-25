@@ -1,6 +1,6 @@
 import { acceptRequestId, currentRequestId, REQUEST_ID_HEADER } from '../request-id'
 
-// E6: every request carries one ID, from the proxy through Arbor's logs to
+// E6: every request carries one ID, from the proxy through arbor's logs to
 // Nucleos (which logs X-Request-Id), so one action can be followed end to end.
 // An ID a caller sends is kept only if it is plainly an ID: it is echoed into
 // logs and response headers, so anything else is replaced.

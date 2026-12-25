@@ -3,7 +3,7 @@
     "name": "critical alert with every field",
     "alert": {
       "severity": "critical",
-      "source": "Arbor",
+      "source": "arbor",
       "environment": "production",
       "title": "Sign-in is failing",
       "summary": "The rate limiter cannot reach Redis, so every sign-in is refused.",
@@ -33,7 +33,7 @@
           "elements": [
             {
               "type": "mrkdwn",
-              "text": ":red_circle: *Action needed* · Arbor · production"
+              "text": ":red_circle: *Action needed* · arbor · production"
             }
           ]
         },
@@ -91,9 +91,9 @@
       ]
     },
     "email": {
-      "subject": "[Arbor] Action needed: Sign-in is failing",
-      "text": "Action needed · Arbor · production\n\nSign-in is failing\nThe rate limiter cannot reach Redis, so every sign-in is refused.\n\nService: Upstash Redis\nSince: 17 Oct 2026, 13:58 UTC\n\nWhat to do: Check the Upstash database still exists in Vercel → Storage.\n\nOpen readiness: https://arbor.example/api/health/ready\n\n17 Oct 2026, 14:03 UTC · ref cron/keepalive",
-      "html": "<p><strong>Action needed</strong> · Arbor · production</p>\n<p><strong>Sign-in is failing</strong><br>The rate limiter cannot reach Redis, so every sign-in is refused.</p>\n<ul><li><strong>Service:</strong> Upstash Redis</li><li><strong>Since:</strong> 17 Oct 2026, 13:58 UTC</li></ul>\n<p><strong>What to do:</strong> Check the Upstash database still exists in Vercel → Storage.</p>\n<p><a href=\"https://arbor.example/api/health/ready\">Open readiness</a></p>\n<p>17 Oct 2026, 14:03 UTC · ref cron/keepalive</p>"
+      "subject": "[arbor] Action needed: Sign-in is failing",
+      "text": "Action needed · arbor · production\n\nSign-in is failing\nThe rate limiter cannot reach Redis, so every sign-in is refused.\n\nService: Upstash Redis\nSince: 17 Oct 2026, 13:58 UTC\n\nWhat to do: Check the Upstash database still exists in Vercel → Storage.\n\nOpen readiness: https://arbor.example/api/health/ready\n\n17 Oct 2026, 14:03 UTC · ref cron/keepalive",
+      "html": "<p><strong>Action needed</strong> · arbor · production</p>\n<p><strong>Sign-in is failing</strong><br>The rate limiter cannot reach Redis, so every sign-in is refused.</p>\n<ul><li><strong>Service:</strong> Upstash Redis</li><li><strong>Since:</strong> 17 Oct 2026, 13:58 UTC</li></ul>\n<p><strong>What to do:</strong> Check the Upstash database still exists in Vercel → Storage.</p>\n<p><a href=\"https://arbor.example/api/health/ready\">Open readiness</a></p>\n<p>17 Oct 2026, 14:03 UTC · ref cron/keepalive</p>"
     }
   },
   {
@@ -146,7 +146,7 @@
     "name": "outside text is escaped and an unsafe link is dropped",
     "alert": {
       "severity": "warning",
-      "source": "Arbor",
+      "source": "arbor",
       "environment": "preview",
       "title": "New pilot enquiry from A&B <Steel> Ltd <!channel>",
       "summary": "They wrote \"<https://evil.example|click>\" & left.",
@@ -171,7 +171,7 @@
           "elements": [
             {
               "type": "mrkdwn",
-              "text": ":large_orange_circle: *Warning* · Arbor · preview"
+              "text": ":large_orange_circle: *Warning* · arbor · preview"
             }
           ]
         },
@@ -203,16 +203,16 @@
       ]
     },
     "email": {
-      "subject": "[Arbor preview] Warning: New pilot enquiry from A&B <Steel> Ltd <!channel>",
-      "text": "Warning · Arbor · preview\n\nNew pilot enquiry from A&B <Steel> Ltd <!channel>\nThey wrote \"<https://evil.example|click>\" & left.\n\nOrganisation: A&B <Steel> 'Ltd'\n\n31 Dec 2026, 23:59 UTC · ref run<1>",
-      "html": "<p><strong>Warning</strong> · Arbor · preview</p>\n<p><strong>New pilot enquiry from A&amp;B &lt;Steel&gt; Ltd &lt;!channel&gt;</strong><br>They wrote &quot;&lt;https://evil.example|click&gt;&quot; &amp; left.</p>\n<ul><li><strong>Organisation:</strong> A&amp;B &lt;Steel&gt; &#39;Ltd&#39;</li></ul>\n<p>31 Dec 2026, 23:59 UTC · ref run&lt;1&gt;</p>"
+      "subject": "[arbor preview] Warning: New pilot enquiry from A&B <Steel> Ltd <!channel>",
+      "text": "Warning · arbor · preview\n\nNew pilot enquiry from A&B <Steel> Ltd <!channel>\nThey wrote \"<https://evil.example|click>\" & left.\n\nOrganisation: A&B <Steel> 'Ltd'\n\n31 Dec 2026, 23:59 UTC · ref run<1>",
+      "html": "<p><strong>Warning</strong> · arbor · preview</p>\n<p><strong>New pilot enquiry from A&amp;B &lt;Steel&gt; Ltd &lt;!channel&gt;</strong><br>They wrote &quot;&lt;https://evil.example|click&gt;&quot; &amp; left.</p>\n<ul><li><strong>Organisation:</strong> A&amp;B &lt;Steel&gt; &#39;Ltd&#39;</li></ul>\n<p>31 Dec 2026, 23:59 UTC · ref run&lt;1&gt;</p>"
     }
   },
   {
     "name": "an over-long title is cut to 150 characters",
     "alert": {
       "severity": "resolved",
-      "source": "Arbor",
+      "source": "arbor",
       "environment": "production",
       "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
       "summary": "Sign-in works again.",
@@ -226,7 +226,7 @@
           "elements": [
             {
               "type": "mrkdwn",
-              "text": ":large_green_circle: *Resolved* · Arbor · production"
+              "text": ":large_green_circle: *Resolved* · arbor · production"
             }
           ]
         },
@@ -249,9 +249,9 @@
       ]
     },
     "email": {
-      "subject": "[Arbor] Resolved: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
-      "text": "Resolved · Arbor · production\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…\nSign-in works again.\n\n17 Oct 2026, 15:00 UTC",
-      "html": "<p><strong>Resolved</strong> · Arbor · production</p>\n<p><strong>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…</strong><br>Sign-in works again.</p>\n<p>17 Oct 2026, 15:00 UTC</p>"
+      "subject": "[arbor] Resolved: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+      "text": "Resolved · arbor · production\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…\nSign-in works again.\n\n17 Oct 2026, 15:00 UTC",
+      "html": "<p><strong>Resolved</strong> · arbor · production</p>\n<p><strong>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…</strong><br>Sign-in works again.</p>\n<p>17 Oct 2026, 15:00 UTC</p>"
     }
   }
 ]

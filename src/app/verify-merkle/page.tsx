@@ -6,7 +6,7 @@ import { verifyInclusionProofWebCrypto } from '@/lib/layer2/merkle-browser'
 import type { MerkleInclusionProof } from '@/lib/layer2/merkle'
 
 // standalone, offline Merkle inclusion verifier. An external auditor
-// pastes the inclusion proof from an Arbor audit package and this page
+// pastes the inclusion proof from an arbor audit package and this page
 // recomputes the record's root in their own browser, using nothing but the Web
 // Crypto API. No data is fetched and nothing is sent anywhere — the proof is
 // self-contained by design. Buyer/auditor-facing, so full technical detail is

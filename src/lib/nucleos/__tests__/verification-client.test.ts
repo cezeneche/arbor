@@ -8,7 +8,7 @@ import {
 import { NucleosUnavailableError } from '../extraction-client'
 
 // The four Nucleos calls behind a verifier's statement. The statement itself is
-// an Arbor document; what crosses the boundary is a reference and its hash.
+// an arbor document; what crosses the boundary is a reference and its hash.
 
 const ORIGINAL = { ...process.env }
 beforeEach(() => {

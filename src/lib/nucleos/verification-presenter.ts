@@ -4,7 +4,7 @@
 // A supplier's figure goes on a return as actual, verified data only once an
 // accredited verifier's statement has been accepted; otherwise it is reported
 // as unverified. Nucleos holds the status (not_required → pending → submitted
-// → verified | rejected). Arbor holds the statement itself — the file, who
+// → verified | rejected). arbor holds the statement itself — the file, who
 // uploaded it, who decided — and whether Nucleos has been told about it yet.
 
 export interface StatementSummary {

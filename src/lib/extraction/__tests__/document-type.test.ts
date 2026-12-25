@@ -115,7 +115,7 @@ describe('typeQuestion', () => {
     })
   })
 
-  // Refocus 4E.8: uploaded without choosing ("Let Arbor decide").
+  // Refocus 4E.8: uploaded without choosing ("Let arbor decide").
   it('asks what it is when nothing was chosen and the reading is not sure', () => {
     expect(typeQuestion('OTHER', { type: 'DELIVERY_NOTE', sure: false })).toEqual({
       suggested: 'DELIVERY_NOTE',

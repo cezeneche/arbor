@@ -79,7 +79,7 @@ export default async function CbamCasePage({ params }: { params: Promise<{ caseI
   const rawGoodsLines = (record?.goods_lines ?? []) as CaseGoodsLine[]
   const goodsLines = record ? presentGoodsLines(rawGoodsLines) : []
 
-  // Verification: Nucleos holds each line's status, Arbor the statements.
+  // Verification: Nucleos holds each line's status, arbor the statements.
   const statementRows = record
     ? await prisma.cbamVerificationStatement.findMany({
         where: { entityId, nucleosCaseId: caseId, subject: 'EMISSIONS' },

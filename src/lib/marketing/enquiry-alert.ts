@@ -1,6 +1,6 @@
 // Announces a newly saved pilot or institutional enquiry in Slack, so it is not
 // left unseen in the database. Only the organisation, the kind of enquiry and a
-// link to the review page are sent; contact details and messages stay in Arbor.
+// link to the review page are sent; contact details and messages stay in arbor.
 // Does nothing until ENQUIRY_SLACK_WEBHOOK_URL is set, and never throws: a failed
 // alert must not fail the enquiry it announces.
 import { arborAlert, sendAlert } from '@/lib/alerts/send'

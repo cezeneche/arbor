@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 //
-// Seal the Nucleos CBAM audit chain and record it in Arbor. Rollout step 8.
+// Seal the Nucleos CBAM audit chain and record it in arbor. Rollout step 8.
 //
-// Arbor's chain is the only one accepting writes now. Nucleos's was not imported
+// arbor's chain is the only one accepting writes now. Nucleos's was not imported
 // — none of its entries backed a filed declaration or was shown to a supplier or
 // auditor, and its cases were sample data. But a chain that stops with no record
 // of where it stopped is indistinguishable from one that was truncated, and
 // "entries are missing" is the accusation this system exists to answer. So its
-// final state is committed as the origin marker of Arbor's chain.
+// final state is committed as the origin marker of arbor's chain.
 //
 // Nothing here reimplements anything:
 //
@@ -124,7 +124,7 @@ if (DRY_RUN) {
   process.exit(0)
 }
 
-// 3. Record it in Arbor, through Arbor's own guard
+// 3. Record it in arbor, through arbor's own guard
 // The guard refuses to overwrite a differing seal. Compiling the real module is
 // how that refusal stays the one that ships, rather than one written for a script.
 
@@ -185,7 +185,7 @@ try {
     reason: NUCLEOS_SEAL_REASON,
   })
   const fresh = recorded.sealHash === seal.seal_hash && recorded.createdAt
-  console.log(`\n  ✓ Sealed and recorded in Arbor (id ${recorded.id}).`)
+  console.log(`\n  ✓ Sealed and recorded in arbor (id ${recorded.id}).`)
   if (fresh) console.log('    Re-running this with the same chain is safe.\n')
 } catch (err) {
   if (err?.name === 'ChainAlreadySealedError') {

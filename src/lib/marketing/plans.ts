@@ -1,4 +1,4 @@
-// The plans Arbor expects to offer after the pilot. PRD section 22 sets their
+// The plans arbor expects to offer after the pilot. PRD section 22 sets their
 // names, prices and company sizes; capacities come from the limits the product
 // enforces, so the two cannot drift apart.
 //

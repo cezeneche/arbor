@@ -4,7 +4,7 @@ One file per incident, named `YYYY-MM-DD-short-name.md`, written within five wor
 
 | Date | Incident | Users affected | Duration |
 |---|---|---|---|
-| 2026-09-19 | [Arbor's Redis disappeared; every sign-in failed](2026-09-19-upstash-redis-lost.md) | Everyone trying to sign in | Unknown, until found |
+| 2026-09-19 | [arbor's Redis disappeared; every sign-in failed](2026-09-19-upstash-redis-lost.md) | Everyone trying to sign in | Unknown, until found |
 | 2026-09-19 | [Nucleos's database was paused by Supabase](2026-09-19-nucleos-database-paused.md) | CBAM features | Unknown, until found |
 | 2026-11-07 | [A deploy filled Nucleos's disk at start-up](2026-11-07-nucleos-bundle-tmp-full.md) | CBAM features | 17 minutes |
 | 2026-11-07 | [Nucleos deployed with a database password that didn't work](2026-11-07-nucleos-database-credential.md) | CBAM features | About 12 to 21 minutes |

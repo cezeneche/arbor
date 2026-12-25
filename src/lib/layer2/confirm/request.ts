@@ -48,7 +48,7 @@ export const confirmRequestSchema = z
     // another name is their organisation's own (refocus 4A.3).
     ownership: z.literal('ours').optional(),
     // Absent means not asked. Sent after the person says whether the supplier
-    // named on the document is one Arbor proposed (refocus 4E.3).
+    // named on the document is one arbor proposed (refocus 4E.3).
     supplierMatch: z.enum(['same', 'different']).optional(),
   })
   .refine(r => r.fields.length > 0 || (r.context ?? []).some(c => c.confirmedValue.trim() !== ''), {

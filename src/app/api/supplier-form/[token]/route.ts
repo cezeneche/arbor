@@ -9,7 +9,7 @@ import { submitSupplierForm, SupplierTokenInvalidError } from '@/lib/nucleos/sup
 // surface, and keeping it that way means the supplier's browser never learns
 // the service exists.
 //
-// Deliberately unauthenticated: the supplier has no Arbor account. The URL token
+// Deliberately unauthenticated: the supplier has no arbor account. The URL token
 // is the credential, and Nucleos validates it — this route does not try to second
 // guess that, it only refuses input that is obviously unusable. Being public, it
 // is rate limited per IP.

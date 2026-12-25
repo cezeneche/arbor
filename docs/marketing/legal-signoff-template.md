@@ -1,4 +1,4 @@
-# Arbor legal and security sign-off worksheet — SAMPLE, NOT APPROVED
+# arbor legal and security sign-off worksheet — SAMPLE, NOT APPROVED
 
 This is a review template, not a statement of verified company facts or legal advice. Do not replace the placeholders with invented values or mark the website approved until the named owners provide evidence. The current public legal pages are drafts and still require review by qualified counsel.
 

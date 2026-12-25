@@ -9,7 +9,7 @@ import type { SupplierFormContext } from '@/lib/nucleos/supplier-form-client'
 // figure — an intensity, the route it was produced by, and optionally which
 // installation.
 //
-// Plain English throughout: the person filling this in has no Arbor account, no
+// Plain English throughout: the person filling this in has no arbor account, no
 // CBAM background, and no reason to know what "specific embedded emissions"
 // means. The regulatory term appears once, in the hint, so the figure they take
 // off their own paperwork matches what is being asked for.

@@ -134,7 +134,7 @@ describe('recordForeignChainSeal', () => {
 
 describe('listForeignChainSeals', () => {
   it('returns seals oldest first, for the audit package', async () => {
-    // An audit package showing Arbor's chain alone would present it as though it
+    // An audit package showing arbor's chain alone would present it as though it
     // began from nothing.
     mocked.foreignChainSeal.findMany.mockResolvedValue([])
 

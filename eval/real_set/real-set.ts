@@ -5,7 +5,7 @@
 // Node runs this file directly (its types are stripped), so it imports nothing:
 // the command scripts beside it (setup.mjs, answers.mjs) load it as it is.
 
-/** Every kind of document Arbor has, as the schema names them; held to it by a test. */
+/** Every kind of document arbor has, as the schema names them; held to it by a test. */
 export const DOCUMENT_KINDS = [
   'ELECTRICITY_BILL',
   'GAS_BILL',
@@ -94,7 +94,7 @@ export interface FileSeen {
   name: string
   sha256: string
   bytes: number
-  /** The kind Arbor's upload check gives it, or why it refuses it. */
+  /** The kind arbor's upload check gives it, or why it refuses it. */
   kind?: string
   refused?: string
 }
@@ -130,7 +130,7 @@ export interface Case {
 }
 
 /**
- * Half the documents are held back, and nobody tunes Arbor on them. When the
+ * Half the documents are held back, and nobody tunes arbor on them. When the
  * halves are level, a new document's own content decides which it joins, so
  * nobody chooses it.
  */
@@ -303,7 +303,7 @@ export function casesFromAnswers(
       continue
     }
     if (r.document_kind && !(DOCUMENT_KINDS as readonly string[]).includes(r.document_kind))
-      problems.push(`${at}: "${r.document_kind}" is not a kind of document Arbor knows`)
+      problems.push(`${at}: "${r.document_kind}" is not a kind of document arbor knows`)
     if (r.good_or_bad && !['good', 'bad'].includes(r.good_or_bad.toLowerCase()))
       problems.push(`${at}: good_or_bad must be "good" or "bad", not "${r.good_or_bad}"`)
     for (const c of ['date', 'period_start', 'period_end'] as const)
@@ -466,9 +466,9 @@ interface Summary {
  * - values that reach a usable record: stored of expected;
  * - corrections per document: expected values not read right, each one a value
  *   the person types in or fixes, per good document;
- * - Arbor's reading time (a person's checking time is timed in the 4H.9 sessions);
+ * - arbor's reading time (a person's checking time is timed in the 4H.9 sessions);
  * - documents refused, at upload or at Save;
- * - values marked unreadable: fields Arbor asks a person to type in, with nothing read.
+ * - values marked unreadable: fields arbor asks a person to type in, with nothing read.
  */
 export function baseline(run: RunCase[], s: Summary) {
   const ms = run

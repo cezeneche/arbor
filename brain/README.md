@@ -1,4 +1,4 @@
-# Arbor Brain
+# arbor Brain
 
 The Python service behind the TypeScript product. It owns the defensible maths
 of the 12-upgrade plan (Bayesian calibration, entropy, embeddings, optimal
@@ -7,7 +7,7 @@ TypeScript equivalent. The Next.js app is the product; the brain is the maths.
 
 ## Non-negotiable contract
 
-- **Stateless and DB-less.** The brain never reads Arbor's database. Callers pass
+- **Stateless and DB-less.** The brain never reads arbor's database. Callers pass
   data in and get results out. This is what keeps it out of the write path.
 - **Never in the Layer 1/2 critical section.** If the brain is down, ingestion
   and certification degrade (fall back to the raw scalar score); they never block

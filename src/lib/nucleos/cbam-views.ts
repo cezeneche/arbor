@@ -1,7 +1,7 @@
 // The views of the CBAM section.
 //
 // Views of one section rather than separate destinations, reached by the same
-// quiet ?view= toggle Records uses for Trends and Benchmarks. Arbor's design
+// quiet ?view= toggle Records uses for Trends and Benchmarks. arbor's design
 // rules forbid tabs, and a toggle keeps one primary action per screen.
 //
 // Defined here rather than inline so the set is testable and so the section page

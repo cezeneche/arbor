@@ -42,7 +42,7 @@ describe('inngestFailureReport', () => {
   })
 
   // Expected: none of the triggering event's data. Reason: it can carry an
-  // inbound email or a document's figures, which stay in Arbor.
+  // inbound email or a document's figures, which stay in arbor.
   it('sends nothing from the triggering event but its name', () => {
     const text = JSON.stringify(inngestFailureReport(failure))
     expect(text).not.toContain('doc_1')

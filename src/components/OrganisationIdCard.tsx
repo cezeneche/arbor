@@ -1,6 +1,6 @@
 'use client'
 
-// The organisation's Arbor ID, shown so a buyer can give it to a supplier who
+// The organisation's arbor ID, shown so a buyer can give it to a supplier who
 // wants to share records with them (the supplier's sharing form asks for it).
 
 import { useState } from 'react'

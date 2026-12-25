@@ -1,4 +1,4 @@
-# SAP → Arbor field mapping
+# SAP → arbor field mapping
 
 **Scope:** SAP S/4HANA (Cloud and on-premise) via standard OData services. No
 custom ABAP required for the documented services; energy data needs either a
@@ -6,7 +6,7 @@ custom service or SAP Sustainability Management (SuM).
 
 ## Authentication
 SAP OData supports Basic Auth (on-premise) and OAuth 2.0 (S/4HANA Cloud).
-Store credentials in Arbor under Settings → Integrations as a JSON blob, e.g.
+Store credentials in arbor under Settings → Integrations as a JSON blob, e.g.
 
 ```json
 { "baseUrl": "https://my-s4.example.com", "basicAuth": "<base64 user:pass>" }
@@ -16,7 +16,7 @@ Credentials are encrypted at rest (AES-256-GCM) and never returned by the API.
 
 ## Mapped services
 
-| SAP OData service | Arbor domain | Arbor field | Notes |
+| SAP OData service | arbor domain | arbor field | Notes |
 |---|---|---|---|
 | `API_MATERIAL_DOCUMENT_SRV` (goods receipts) | MATERIALS | `quantity` | `QuantityInEntryUnit` → value, `EntryUnit` → unit, `PostingDate` → period |
 | `API_PURCHASEORDER_PROCESS_SRV` | MATERIALS | `quantity` | PO line quantities |

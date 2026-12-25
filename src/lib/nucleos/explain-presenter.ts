@@ -1,13 +1,13 @@
 // "Why this number?" — the words on the document a figure came from. Pure.
 //
-// Nucleos returns the evidence Arbor sent when the case was opened: the value,
+// Nucleos returns the evidence arbor sent when the case was opened: the value,
 // the text it was read from, how confident the reading was, and whether a
 // person corrected it. This turns that into plain English for the importer.
 
 export interface ExplainedSource {
   text: string
   how: string
-  /** The document's review page, when the evidence names an Arbor document. */
+  /** The document's review page, when the evidence names an arbor document. */
   documentHref: string | null
 }
 

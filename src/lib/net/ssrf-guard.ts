@@ -3,7 +3,7 @@
 // network, no DB, so it is unit-testable in isolation; safe-fetch.ts wires it to
 // resolution and the actual request.
 //
-// The threat is server-side request forgery: a tenant supplies a URL, Arbor's
+// The threat is server-side request forgery: a tenant supplies a URL, arbor's
 // server fetches it, and the tenant gets to reach whatever that server can reach
 // — link-local metadata endpoints, databases on the private network, other
 // tenants' internal services. "Starts with https://" stopped none of that.

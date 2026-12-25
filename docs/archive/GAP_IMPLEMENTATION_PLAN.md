@@ -1,4 +1,4 @@
-# Arbor — Gap Implementation Plan v1.1
+# arbor — Gap Implementation Plan v1.1
 
 **Companion to:** `IMPLEMENTATION_PLAN.md` (foundation build sprints)  
 **Covers:** The nine gaps identified in the June 2026 stack review, plus SSO/SAML  
@@ -324,7 +324,7 @@ The audit package generator adds a `verificationInstructions` field to every gen
 }
 ```
 
-This means any auditor receiving the package file has everything they need to verify it without an Arbor account.
+This means any auditor receiving the package file has everything they need to verify it without an arbor account.
 
 **Schema changes:** New `AuditPackageLog`, `AuditorAccess` models; `UserRole` + `AUDITOR`
 
@@ -464,7 +464,7 @@ Triggered by events: `record/certified`, `record/superseded`, `access/granted`, 
 
 For each active `WebhookSubscription` for the relevant entity that includes the event type:
 1. Build the JSON payload
-2. Sign it: `X-Arbor-Signature: sha256=HMAC-SHA256(rawSecret, JSON.stringify(payload))`
+2. Sign it: `x-arbor-signature: sha256=HMAC-SHA256(rawSecret, JSON.stringify(payload))`
 3. POST to the subscriber URL with `Content-Type: application/json` and a 10-second timeout
 4. On failure: retry with exponential backoff, up to 3 attempts. On final failure: update `lastDeliveryStatus = 'error'`
 5. Update `lastDeliveryAt` and `lastDeliveryStatus` on success
@@ -686,10 +686,10 @@ This is a real implementation task, not deferred because it is complex.
 ### 10.1 Provider selection
 
 Use **WorkOS** (not Auth0 or rolling custom SAML). Reasoning:
-- WorkOS is designed specifically for B2B SaaS SSO — the API maps directly to the multi-tenant model Arbor needs
+- WorkOS is designed specifically for B2B SaaS SSO — the API maps directly to the multi-tenant model arbor needs
 - It handles SAML 2.0, OIDC, and social providers under one integration
 - The existing NextAuth setup can integrate WorkOS via a custom WorkOS provider
-- WorkOS charges per connection, which aligns with Arbor's per-buyer/enterprise pricing model
+- WorkOS charges per connection, which aligns with arbor's per-buyer/enterprise pricing model
 
 Install: `npm install @workos-inc/node`
 
@@ -697,11 +697,11 @@ New environment variables: `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`
 
 ### 10.2 WorkOS organisation model
 
-A `WorkOSOrganisation` is linked to an Arbor `Entity`. When an enterprise buyer or large supplier sets up SSO, they create a WorkOS organisation and configure their IdP connection.
+A `WorkOSOrganisation` is linked to an arbor `Entity`. When an enterprise buyer or large supplier sets up SSO, they create a WorkOS organisation and configure their IdP connection.
 
 **Schema change:** `Entity.workosOrganisationId String? @unique`
 
-The WorkOS organisation ID is stored on `Entity` at SSO setup time. When a user authenticates via SSO, the WorkOS callback returns the organisation ID, which is used to look up the Arbor `Entity` and create or retrieve the user account.
+The WorkOS organisation ID is stored on `Entity` at SSO setup time. When a user authenticates via SSO, the WorkOS callback returns the organisation ID, which is used to look up the arbor `Entity` and create or retrieve the user account.
 
 ### 10.3 Auth flow changes
 
@@ -718,11 +718,11 @@ WorkOS authentication flow:
 
 ### 10.4 SCIM provisioning (Phase D, after basic SSO)
 
-WorkOS also supports SCIM for automatic user provisioning and deprovisioning. When an enterprise's IT team removes a user in Okta, SCIM fires a deprovision event. The Arbor SCIM endpoint should:
+WorkOS also supports SCIM for automatic user provisioning and deprovisioning. When an enterprise's IT team removes a user in Okta, SCIM fires a deprovision event. The arbor SCIM endpoint should:
 - Deprovision: set `User.isActive = false` (add this field to `User`), revoke all sessions
 - Provision: create a new `User` with `role: CONTRIBUTOR`
 
-New endpoint: `POST /api/workos/scim` — WorkOS handles the SCIM protocol, Arbor implements the webhook handler.
+New endpoint: `POST /api/workos/scim` — WorkOS handles the SCIM protocol, arbor implements the webhook handler.
 
 New field: `User.isActive Boolean @default(true)` — all auth checks must verify `isActive = true`.
 
@@ -807,9 +807,9 @@ If the entity later uploads the original customs declaration PDF for the same `d
 
 **Scope:** SAP ERP (S/4HANA and ECC) via OData services. Does not require SAP BASIS customisation — uses standard published OData services.
 
-**Data sources mapped to Arbor domains:**
+**Data sources mapped to arbor domains:**
 
-| SAP module | OData service | Arbor domain | Fields |
+| SAP module | OData service | arbor domain | Fields |
 |---|---|---|---|
 | FI-GL energy cost centres | `/sap/opu/odata/sap/ZMM_ENERGY_SRV` (custom, customer must activate) | ENERGY | period, quantity_kwh, cost_centre |
 | MM goods receipt | `/sap/opu/odata/sap/API_MATERIAL_DOCUMENT_SRV` | MATERIALS | material, quantity, unit, posting_date, plant |
@@ -822,9 +822,9 @@ Note: SAP energy data is not exposed via a standard OData service — customers 
 
 **New Inngest function:** `sync-sap-records`
 
-Same pattern as CDS: scheduled daily, fetches delta records (new since `lastSyncAt`), maps to Arbor field schema, posts via ingest pipeline as Tier B.
+Same pattern as CDS: scheduled daily, fetches delta records (new since `lastSyncAt`), maps to arbor field schema, posts via ingest pipeline as Tier B.
 
-**Field mapping documentation:** `docs/integrations/sap-field-mapping.md` — a reference document for the customer's SAP team showing which OData service to activate, which fields map to which Arbor domain fields, and how to configure the connector in Arbor Settings.
+**Field mapping documentation:** `docs/integrations/sap-field-mapping.md` — a reference document for the customer's SAP team showing which OData service to activate, which fields map to which arbor domain fields, and how to configure the connector in arbor Settings.
 
 ### 9.4 NetSuite connector
 
@@ -832,7 +832,7 @@ Same pattern as CDS: scheduled daily, fetches delta records (new since `lastSync
 
 **Data sources:**
 
-| NetSuite record type | REST endpoint | Arbor domain |
+| NetSuite record type | REST endpoint | arbor domain |
 |---|---|---|
 | Vendor bills | `/record/v1/vendorbill` | MATERIALS (purchase records) |
 | Item receipts | `/record/v1/itemreceipt` | MATERIALS (goods received) |
@@ -843,7 +843,7 @@ Same pattern as CDS: scheduled daily, fetches delta records (new since `lastSync
 
 **New Inngest function:** `sync-netsuite-records`
 
-Same pattern as SAP. Fetches records modified since `lastSyncAt` using `lastmodifieddate` filter. Maps to Arbor field schema. Posts as Tier B.
+Same pattern as SAP. Fetches records modified since `lastSyncAt` using `lastmodifieddate` filter. Maps to arbor field schema. Posts as Tier B.
 
 **Field mapping documentation:** `docs/integrations/netsuite-field-mapping.md`
 
@@ -853,7 +853,7 @@ Oracle Cloud ERP uses a different deployment model (per-customer SaaS instance).
 
 - Do not build a pre-configured connector in Phase D
 - Publish `docs/integrations/oracle-field-mapping.md` with the field mapping guide and API authentication pattern (OAuth 2.0 with IDCS)
-- Oracle integration is handled by the customer's Oracle implementation partner using the Arbor `/api/v1/ingest` endpoint and the field mapping guide
+- Oracle integration is handled by the customer's Oracle implementation partner using the arbor `/api/v1/ingest` endpoint and the field mapping guide
 - Revisit pre-built connector if Oracle becomes a common request from enterprise buyers
 
 ### 9.6 Integration management UI

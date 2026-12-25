@@ -5,7 +5,7 @@
 // an unreachable Redis fails the login gate closed, taking sign-in down with it.
 // Reads and writes nothing of substance.
 //
-// It is also the daily check on the Nucleos service token, which Arbor cannot
+// It is also the daily check on the Nucleos service token, which arbor cannot
 // renew itself: the platform admins are emailed as its expiry approaches.
 //
 // Auth and the Sentry cron monitor: src/lib/cron.ts. Scheduled in vercel.json.

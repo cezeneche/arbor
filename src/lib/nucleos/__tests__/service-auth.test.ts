@@ -11,7 +11,7 @@ import { NucleosUnavailableError } from '../extraction-client'
 // Every call to Nucleos carries a credential and a request id, so a failure on
 // one side can be found in the other's logs.
 //
-// The credential is Arbor's Vercel OIDC token, exchanged for Nucleos's
+// The credential is arbor's Vercel OIDC token, exchanged for Nucleos's
 // audience, whenever NUCLEOS_OIDC_AUDIENCE is set: short-lived and refreshed
 // by Vercel, so there is nothing to renew (to-do C3). The year-long
 // NUCLEOS_INTERNAL_TOKEN is the fallback, and while it is the credential in
@@ -51,7 +51,7 @@ describe('nucleosHeaders with the static token', () => {
     expect(getVercelOidcToken).not.toHaveBeenCalled()
   })
 
-  // E6: the ID the proxy gave the browser's request, so Arbor's logs and
+  // E6: the ID the proxy gave the browser's request, so arbor's logs and
   // Nucleos's (which logs X-Request-Id) meet on one value.
   it('sends the current request’s id when there is one', async () => {
     incoming.requestId = 'req_from_proxy_9'

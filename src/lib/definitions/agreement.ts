@@ -1,6 +1,6 @@
 // Bilateral definition agreement. Pure: no DB, no side effects.
 //
-// A published definition is Arbor's declaration of what a field means. An agreed
+// A published definition is arbor's declaration of what a field means. An agreed
 // definition is a fact about two organisations: this supplier and this buyer are
 // both on record that they mean the same thing by it. Only the second makes a
 // number safely comparable across their two systems, which is why the store keeps

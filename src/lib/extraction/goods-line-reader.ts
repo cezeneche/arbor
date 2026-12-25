@@ -447,7 +447,7 @@ export function readGoodsLines(
 }
 
 /**
- * Empty fields for a declaration or invoice Arbor could not read (refocus 4A.5),
+ * Empty fields for a declaration or invoice arbor could not read (refocus 4A.5),
  * so the person can type its figures in. Nothing is read, so nothing is filled.
  */
 export function goodsLineSkeleton(documentType: string): ExtractedFieldResult[] {

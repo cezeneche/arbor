@@ -1,10 +1,10 @@
-// Layer 2 — a verifier's statement for a CBAM goods line: stored in Arbor,
+// Layer 2 — a verifier's statement for a CBAM goods line: stored in arbor,
 // recorded in Nucleos by reference.
 //
 // Order matters. The file is stored and its row written before Nucleos is told,
 // so a Nucleos failure never loses a statement — it is left unsynced and can be
-// retried. Nucleos is never told about a file Arbor did not store. The status
-// the returns read is Nucleos's; Arbor keeps the file, its hash, who uploaded
+// retried. Nucleos is never told about a file arbor did not store. The status
+// the returns read is Nucleos's; arbor keeps the file, its hash, who uploaded
 // it and who decided.
 
 import { createHash } from 'crypto'

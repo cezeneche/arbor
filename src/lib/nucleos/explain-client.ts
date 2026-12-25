@@ -1,7 +1,7 @@
 // Asking Nucleos what a goods line's figure rests on.
 //
-// Nucleos answers from the evidence Arbor sent when the case was opened. A case
-// opened before Arbor sent any has none, and Nucleos says so with a 404: that is
+// Nucleos answers from the evidence arbor sent when the case was opened. A case
+// opened before arbor sent any has none, and Nucleos says so with a 404: that is
 // an answer ("nothing recorded"), not a failure. Anything else fails closed.
 
 import { NucleosUnavailableError, isNucleosConfigured } from './extraction-client'

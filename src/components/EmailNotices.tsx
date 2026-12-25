@@ -1,6 +1,6 @@
 'use client'
 
-// What an email brought to the upload address and Arbor did not take in
+// What an email brought to the upload address and arbor did not take in
 // (refocus 4E.12), named with the reason, until someone puts it away. The
 // sender is shown as the email gave it; nothing is ever sent back to it.
 

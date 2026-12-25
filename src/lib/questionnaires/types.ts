@@ -13,7 +13,7 @@ import type { DataDomain, TrustTier } from '@/lib/constants'
  *                applies a factor or a unit conversion that changes meaning.
  *  - collection: list contributing records for the customer's tool to combine,
  *                used where a real sustainability calculation would be required
- *                (e.g. kWh → tCO2e). Arbor never performs that calculation.
+ *                (e.g. kWh → tCO2e). arbor never performs that calculation.
  */
 export type QuestionMode = 'direct' | 'assemble' | 'collection'
 

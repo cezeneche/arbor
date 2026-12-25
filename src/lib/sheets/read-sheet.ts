@@ -1,4 +1,4 @@
-// Layer 1. A spreadsheet or CSV file as Arbor shows it for review: each
+// Layer 1. A spreadsheet or CSV file as arbor shows it for review: each
 // sheet's columns with a few sample values, the suggested mapping and how many
 // rows are data, totals, repeats or blank; and, for a confirmed mapping, each
 // row's values with their cells (refocus 4B.4–4B.6). Pure: bytes in.

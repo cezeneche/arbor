@@ -1,6 +1,6 @@
 # A deploy filled Nucleos's disk at start-up
 
-**Date:** 7 November 2026 · **Duration:** 17 minutes (13:54 to about 14:11 UTC) · **Severity:** SEV-2 · **Affected:** CBAM features (Nucleos). Arbor kept serving.
+**Date:** 7 November 2026 · **Duration:** 17 minutes (13:54 to about 14:11 UTC) · **Severity:** SEV-2 · **Affected:** CBAM features (Nucleos). arbor kept serving.
 
 ## What happened
 
@@ -10,9 +10,9 @@ After the production-hardening PR (#157) deployed, every request to Nucleos fail
 
 - **13:54:18** #157 merged. Nucleos deploys at 13:54:23.
 - **13:55:15** first failed request in Nucleos's runtime log.
-- **Shortly after** a manual check after the merge finds Arbor's `/api/health/ready` returning 503 and Nucleos's `/ready` returning 500, still failing after a minute of retries, so not a cold start. The runtime log shows pandas failing to unpack: no space left on device. The build logs show the bundle at 447.79 MB, against 447.78 MB for the previous deploy.
+- **Shortly after** a manual check after the merge finds arbor's `/api/health/ready` returning 503 and Nucleos's `/ready` returning 500, still failing after a minute of retries, so not a cold start. The runtime log shows pandas failing to unpack: no space left on device. The build logs show the bundle at 447.79 MB, against 447.78 MB for the previous deploy.
 - **14:10:33** #158 merged, removing five unused packages. Deploy at 14:10:37.
-- **About 14:11** `/ready` returns 200 with `{db: ok, schema: ok}` three times in a row. Arbor is ready again.
+- **About 14:11** `/ready` returns 200 with `{db: ok, schema: ok}` three times in a row. arbor is ready again.
 
 ## Why it happened
 

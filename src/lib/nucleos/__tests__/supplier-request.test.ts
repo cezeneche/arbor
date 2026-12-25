@@ -4,7 +4,7 @@ import {
   SupplierSubmissionError,
 } from '../supplier-request'
 
-// This flow has its own shape, deliberately not Arbor's DataRequest. A
+// This flow has its own shape, deliberately not arbor's DataRequest. A
 // DataRequest asks for certified records the supplier already holds and
 // summarises them; this asks for an intensity that has to be multiplied into a
 // mass-weighted total. Reusing that assembly would break quietly — the number
@@ -76,7 +76,7 @@ describe('applySupplierSubmission', () => {
 
 describe('buildSupplierDisplayContext', () => {
   it('carries everything needed to identify the shipment', () => {
-    // The supplier has no Arbor account. A supplier who cannot tell which
+    // The supplier has no arbor account. A supplier who cannot tell which
     // shipment is being asked about will not answer.
     const ctx = buildSupplierDisplayContext(LINE, 'Northern Steel Stockholders Ltd', 'Q1 2027')
     expect(ctx.importer_name).toBe('Northern Steel Stockholders Ltd')

@@ -1,10 +1,10 @@
 # Product Requirements Document
-## Arbor — Operational Data Infrastructure Platform
+## arbor — Operational Data Infrastructure Platform
 **Version:** 1.5
 **Status:** Describes the product as it is on 21 December 2026 (refocus item 5.3). Anything not built says **later**; anything switched off says **Parked**.
 **Principle:** Every requirement traces to a first principle. No feature exists without a reason rooted in the core problem.
 
-> **Purpose.** Arbor turns difficult source data (messy documents, faded scans and photos, spreadsheets, unstructured text and legacy exports) into structured records, each traceable to the original. The platform reads, a person confirms, and Arbor certifies and stores. **The database is the product.** Work that does not serve this purpose is left out (the purpose rule in `CLAUDE.md`), and the order of work is set by `docs/refocus-todo.md`.
+> **Purpose.** arbor turns difficult source data (messy documents, faded scans and photos, spreadsheets, unstructured text and legacy exports) into structured records, each traceable to the original. The platform reads, a person confirms, and arbor certifies and stores. **The database is the product.** Work that does not serve this purpose is left out (the purpose rule in `CLAUDE.md`), and the order of work is set by `docs/refocus-todo.md`.
 >
 > **Parked** means switched off with its code and data kept; each one can be turned back on (`src/lib/switches.ts`, and `docs/archive/README.md` says how). The parked features are listed, with the reason for each, in the change log under 1.5.
 
@@ -88,11 +88,11 @@ Every product decision must be evaluated against this principle. The platform ex
 
 ## 3. What We Are Building
 
-Arbor is a certified operational data repository for manufacturers, suppliers, and producers.
+arbor is a certified operational data repository for manufacturers, suppliers, and producers.
 
-Companies submit the operational documents and files they already have: energy bills, production logs, delivery notes, invoices, certificates, spreadsheets, exports from their own systems, saved emails, and scans and phone photos. The platform reads the structured data from them, a person checks it, and Arbor certifies its provenance and stores it permanently in a relational database with a cryptographic audit chain. It stores figures, and also the facts around them: suppliers, references, dates, money, products, sites and the lines of a document (Section 10).
+Companies submit the operational documents and files they already have: energy bills, production logs, delivery notes, invoices, certificates, spreadsheets, exports from their own systems, saved emails, and scans and phone photos. The platform reads the structured data from them, a person checks it, and arbor certifies its provenance and stores it permanently in a relational database with a cryptographic audit chain. It stores figures, and also the facts around them: suppliers, references, dates, money, products, sites and the lines of a document (Section 10).
 
-When any authorised party — a customer, a supplier, an auditor, a regulator — needs that data, the company shares it directly from the store. The data is clean, structured, and provenance-certified. The receiving party uses it for whatever purpose they require: their own sustainability reporting, compliance submissions, supply chain due diligence, benchmarking, or operational analysis. The calculations happen in their systems. Arbor holds the data.
+When any authorised party — a customer, a supplier, an auditor, a regulator — needs that data, the company shares it directly from the store. The data is clean, structured, and provenance-certified. The receiving party uses it for whatever purpose they require: their own sustainability reporting, compliance submissions, supply chain due diligence, benchmarking, or operational analysis. The calculations happen in their systems. arbor holds the data.
 
 **The platform does four things:**
 
@@ -101,9 +101,9 @@ When any authorised party — a customer, a supplier, an auditor, a regulator �
 3. **Stores** every record permanently in a relational database, queryable across entities, periods, and domains
 4. **Shares** structured data on demand to authorised parties in the format they need, with a unit conversion engine that makes data usable across different measurement systems
 
-Arbor does not perform sustainability calculations. It does not produce Scope 3 inventories or ESG disclosures. It holds the verified operational data that those calculations and disclosures require. The calculations happen elsewhere — in the customer's tools, their accountant's models, or regulatory systems. Arbor is the data source, not the processing engine.
+arbor does not perform sustainability calculations. It does not produce Scope 3 inventories or ESG disclosures. It holds the verified operational data that those calculations and disclosures require. The calculations happen elsewhere — in the customer's tools, their accountant's models, or regulatory systems. arbor is the data source, not the processing engine.
 
-**CBAM is switched off** (owner's decision, 7 December 2026). When it is on, a confirmed customs declaration opens a CBAM case, and the UK HMRC return or the EU CBAM declaration is calculated by Nucleos, a separate, versioned engine that reads what Arbor has certified and never writes back to it. While it is off, Arbor still reads and stores customs declarations and supplier invoices itself, and opens no case. See Section 26.
+**CBAM is switched off** (owner's decision, 7 December 2026). When it is on, a confirmed customs declaration opens a CBAM case, and the UK HMRC return or the EU CBAM declaration is calculated by Nucleos, a separate, versioned engine that reads what arbor has certified and never writes back to it. While it is off, arbor still reads and stores customs declarations and supplier invoices itself, and opens no case. See Section 26.
 
 ---
 
@@ -134,12 +134,12 @@ Every piece of work must get a new kind of source in, recover more of what a sou
 **UK SME manufacturers and suppliers**
 Companies with 5–249 employees across all sectors: manufacturing, processing, agricultural production, chemicals and logistics among them. Their operational data is already being generated — energy bills, production logs, delivery records, invoices. It is not being captured in any organised, accessible form.
 
-What they need from Arbor: one place where their operational data lives permanently, so they can answer any customer data request from records already on file, without reconstructing the same information repeatedly.
+What they need from arbor: one place where their operational data lives permanently, so they can answer any customer data request from records already on file, without reconstructing the same information repeatedly.
 
 The person using the platform is typically an office manager, accounts administrator, or business owner. No sustainability background. No prior knowledge of emissions frameworks or regulatory requirements. The platform must be usable by this person without training.
 
 **SME importers in CBAM sectors**
-UK businesses importing steel, aluminium, cement, fertiliser, or hydrogen. Their customs declarations, freight invoices and supplier invoices contain the data their customers and regulators will need. Arbor reads and stores these documents. The CBAM return itself is parked (Section 26).
+UK businesses importing steel, aluminium, cement, fertiliser, or hydrogen. Their customs declarations, freight invoices and supplier invoices contain the data their customers and regulators will need. arbor reads and stores these documents. The CBAM return itself is parked (Section 26).
 
 **Agricultural producers and processors**
 Farms, cooperatives, and agri-food processors whose customers — food and beverage companies, retailers — are increasingly requesting verified operational data on crop yields, inputs, land use, and processing. Currently answered informally or not at all.
@@ -149,7 +149,7 @@ Farms, cooperatives, and agri-food processors whose customers — food and bever
 **Large company buyers and importers**
 Manufacturers, retailers, and trading companies that need verified operational data from their supply chains — for their own sustainability reporting, for compliance submissions, for supply chain due diligence. They are the demand-side pressure that pulls SME suppliers onto the platform.
 
-What they need from Arbor: structured, certified data from each supplier, queryable across the supply chain, with provenance visible, without chasing each supplier individually by email.
+What they need from arbor: structured, certified data from each supplier, queryable across the supply chain, with provenance visible, without chasing each supplier individually by email.
 
 **Corporate sustainability and procurement teams**
 Teams responsible for supply chain data collection, ESG disclosure preparation, and regulatory compliance. They need verified, structured, auditable data at scale. Currently blocked by the quality and consistency of what suppliers provide.
@@ -173,7 +173,7 @@ Fragmented documents in filing cabinets → Certified, permanently accessible op
 A small steel stockholder receives a data request from their largest customer. The customer needs energy consumption and production volumes for the last two quarters. The office manager searches through utility bills in one folder, production records in a spreadsheet, and delivery notes in an email archive. Three days later they send a spreadsheet. The figures cannot be verified. Three months later, a different customer asks for overlapping data. The process starts again. The figures are slightly different.
 
 **After:**
-The same office manager uploads the documents and files they already have — utility bills, delivery notes, production spreadsheets, a photo of a fuel receipt — to Arbor. The platform reads them, extracts the data, flags anything uncertain, and asks for confirmation. Everything is stored with full provenance. When the first customer requests Q3 data, the office manager shares a structured, certified data record in seconds. When the second customer asks three months later, the same certified record is already there. It has not changed. It is the same fact it was the first time.
+The same office manager uploads the documents and files they already have — utility bills, delivery notes, production spreadsheets, a photo of a fuel receipt — to arbor. The platform reads them, extracts the data, flags anything uncertain, and asks for confirmation. Everything is stored with full provenance. When the first customer requests Q3 data, the office manager shares a structured, certified data record in seconds. When the second customer asks three months later, the same certified record is already there. It has not changed. It is the same fact it was the first time.
 
 The company does not change its operations. It changes where its operational data lives.
 
@@ -196,7 +196,7 @@ Nothing else. Not domains. Not trust tiers. Not unit systems. Not frameworks. Th
 
 - Every screen has one primary action. If it has two, remove one.
 - Every label is plain English. No technical jargon, no regulatory terminology, no acronyms without explanation.
-- The user is never asked to categorise their own data. The platform categorises it. If uncertain, it asks one specific plain English question — not a menu of options. (The one exception: the first time a spreadsheet or export of a new layout arrives, the person matches its columns once; Arbor remembers the layout.)
+- The user is never asked to categorise their own data. The platform categorises it. If uncertain, it asks one specific plain English question — not a menu of options. (The one exception: the first time a spreadsheet or export of a new layout arrives, the person matches its columns once; arbor remembers the layout.)
 - If a feature requires an explanation to use, it is redesigned, not documented.
 - Trust tier labels visible to the SME user are: **Verified** (Tier A), **Declared** (Tier B), **Estimated** (Tier C). The underlying architecture remains intact; the labels the user sees are plain English.
 - The buyer-facing interface uses full technical detail — trust tiers, confidence scores, source text, domain classification — because buyers are sophisticated users who need that detail to make decisions.
@@ -208,7 +208,7 @@ Could the office manager of a five-person steel stockholder, with no sustainabil
 
 ## 8. System Architecture
 
-Arbor is a three-layer system sitting on top of a relational database and an audit chain.
+arbor is a three-layer system sitting on top of a relational database and an audit chain.
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -226,7 +226,7 @@ Arbor is a three-layer system sitting on top of a relational database and an aud
 **Layer 1 — Ingestion**
 Takes raw documents and files as input. Recognises the kind of document, extracts structured data fields, assigns confidence scores, and records source text. Assigns each figure to a data domain. Marks anything uncertain for human review. Writes nothing to the database until a person has checked it.
 
-Arbor reads with its own readers: the text layer of a PDF, OCR on its own servers for scans and photos (with a clean-up step for faded ones), and readers for spreadsheets, structured exports, Word, plain text and email. Paid AI is switched off (`AI_CALLS`); its code is kept behind the switch, and no model is called while it is off.
+arbor reads with its own readers: the text layer of a PDF, OCR on its own servers for scans and photos (with a clean-up step for faded ones), and readers for spreadsheets, structured exports, Word, plain text and email. Paid AI is switched off (`AI_CALLS`); its code is kept behind the switch, and no model is called while it is off.
 
 **Layer 2 — Storage and Certification**
 The relational database. Every confirmed record is written with its full attribute set — entity, domain, value, unit, period, source text, confidence score, trust tier, extraction method, timestamp, and audit hash. Typed records (events, facts, suppliers, products, sites) are written the same way. Records are never overwritten. The HMAC audit chain links every record to the previous one. Any tampering breaks the chain.
@@ -237,7 +237,7 @@ The query engine, unit conversion layer, and export formatter. Authorised partie
 **What is not in the architecture:**
 There is no calculation engine in the three layers. They do not compute sustainability metrics, compliance figures, or emissions inventories. They store the operational facts that others use to compute those things. The distinction is absolute and enforced at the architecture level.
 
-CBAM calculation, when CBAM is switched on, sits outside the three layers, in Nucleos (Section 26). Nucleos reads certified records over a service boundary and holds its own case state. It never writes to Arbor's database, and none of its logic runs inside Layers 1–3. CBAM is switched off.
+CBAM calculation, when CBAM is switched on, sits outside the three layers, in Nucleos (Section 26). Nucleos reads certified records over a service boundary and holds its own case state. It never writes to arbor's database, and none of its logic runs inside Layers 1–3. CBAM is switched off.
 
 ---
 
@@ -256,7 +256,7 @@ The platform organises all figures across eight domains. Every figure is assigne
 | Waste and water | Disposal, treatment, and water flows | Waste type, quantity, disposal method, water source, volume |
 | Compliance | Regulatory declarations and certifications | Customs declarations, regulatory filings, certificates, audit reports |
 
-**Note on the Emissions domain:** This domain stores emissions figures that appear in submitted documents — a carbon footprint report, an emissions declaration, a certified LCA. It does not store figures calculated by the platform. Arbor does not calculate emissions. It stores what companies have declared or had certified.
+**Note on the Emissions domain:** This domain stores emissions figures that appear in submitted documents — a carbon footprint report, an emissions declaration, a certified LCA. It does not store figures calculated by the platform. arbor does not calculate emissions. It stores what companies have declared or had certified.
 
 ---
 
@@ -279,11 +279,11 @@ value_original     — the value as it appeared in the source document before no
 period_start       — start of the period this data covers
 period_end         — end of the period this data covers
 source_text        — the exact verbatim text from the source document
-confidence_score   — extraction confidence (1.00 = confirmed by a person, <1.00 = as read by Arbor)
+confidence_score   — extraction confidence (1.00 = confirmed by a person, <1.00 = as read by arbor)
 trust_tier         — A (document-verified), B (supplier-declared), C (default factor applied)
 submitted_at       — timestamp of submission
 submitted_by       — user account that submitted
-extraction_method  — document_ai (read from the document by Arbor's readers), manual_entry, or system_integration
+extraction_method  — document_ai (read from the document by arbor's readers), manual_entry, or system_integration
 superseded_by      — points to the record that replaced this one (null if current)
 is_active          — false if superseded, true if current
 audit_hash         — HMAC of all above fields, chained to the prior record's hash
@@ -293,7 +293,7 @@ audit_hash         — HMAC of all above fields, chained to the prior record's h
 
 ### 10.2 Typed records
 
-A document holds more than figures. Beside each figure, Arbor stores what the document says around it, as typed records. The design is `docs/design/typed-records.md`; the writer is `src/lib/layer2/typed-writer.ts`.
+A document holds more than figures. Beside each figure, arbor stores what the document says around it, as typed records. The design is `docs/design/typed-records.md`; the writer is `src/lib/layer2/typed-writer.ts`.
 
 | Record | What it is |
 |---|---|
@@ -312,7 +312,7 @@ Each typed record carries the same provenance as a figure: its document, the tex
 
 ### 11.1 Kinds of document
 
-A person can upload without choosing the kind of document. Arbor recognises 13 common kinds by their wording (electricity and gas bills, fuel receipts, supplier and freight invoices, delivery notes, goods-in records, purchase orders, customs declarations, supplier emissions statements, renewable energy certificates, waste transfer notes and production logs; `src/lib/extraction/document-type.ts`). Where it is unsure, or disagrees with the kind chosen, it asks; for the other kinds below, the person chooses. Which fields are read for each kind, and which are compulsory, conditional or optional, is set by the admissibility spec and `src/lib/extraction/field-definitions.ts`.
+A person can upload without choosing the kind of document. arbor recognises 13 common kinds by their wording (electricity and gas bills, fuel receipts, supplier and freight invoices, delivery notes, goods-in records, purchase orders, customs declarations, supplier emissions statements, renewable energy certificates, waste transfer notes and production logs; `src/lib/extraction/document-type.ts`). Where it is unsure, or disagrees with the kind chosen, it asks; for the other kinds below, the person chooses. Which fields are read for each kind, and which are compulsory, conditional or optional, is set by the admissibility spec and `src/lib/extraction/field-definitions.ts`.
 
 - **Energy and fuel:** electricity bills, gas bills, fuel receipts, renewable energy certificates.
 - **Production and materials:** production logs and batch records, material intake records, bills of materials, process data sheets.
@@ -327,7 +327,7 @@ A document type does not mean every figure in it is read.
 
 ### 11.2 Files and formats
 
-Arbor reads PDFs (with a text layer, or scanned), photos (JPEG, PNG, HEIC, TIFF), spreadsheets (Excel `.xlsx` and `.xls`, OpenDocument, CSV), structured exports (XML, JSON), legacy exports (EDI, dBase, and fixed-width tables in text files), Word documents, plain text and saved emails. A file Arbor cannot read is refused with a plain English reason. Spreadsheets and exports are saved row by row, through a column mapping a person confirms once per layout; a company's own spreadsheets and exports are always Declared.
+arbor reads PDFs (with a text layer, or scanned), photos (JPEG, PNG, HEIC, TIFF), spreadsheets (Excel `.xlsx` and `.xls`, OpenDocument, CSV), structured exports (XML, JSON), legacy exports (EDI, dBase, and fixed-width tables in text files), Word documents, plain text and saved emails. A file arbor cannot read is refused with a plain English reason. Spreadsheets and exports are saved row by row, through a column mapping a person confirms once per layout; a company's own spreadsheets and exports are always Declared.
 
 One register, `src/lib/formats.ts`, says how each format is read and what it has been tested on. It is built from the proofs that pass (`eval/arbor_messy/proofs.audit.ts`); CI fails if the two disagree. A format is promised publicly only once it passes on real files (refocus rule 13). Today the public site promises PDF only; the others wait for real samples (refocus item O2).
 
@@ -396,7 +396,7 @@ Rules:
 - Any AI lives here only (and paid AI is switched off)
 - Always outputs confidence score and exact source text for every field read
 - Every figure is checked by a person before any record is written; fields read with low confidence, or not read, are marked
-- A file Arbor cannot read is refused with a plain English reason — never partially processed
+- A file arbor cannot read is refused with a plain English reason — never partially processed
 - Domain assignment happens here — users never assign domains manually
 - No record is written to the database until Layer 1 output has been reviewed and confirmed
 - Layer 1 reads no database and writes none
@@ -454,7 +454,7 @@ The conversion engine converts units of measurement. It does not:
 - Perform any calculation that changes the meaning of the data
 - Derive a new value from stored values
 
-Any conversion that requires a factor, a formula, or domain knowledge is a calculation. Calculations are not performed by Arbor.
+Any conversion that requires a factor, a formula, or domain knowledge is a calculation. Calculations are not performed by arbor.
 
 ### 14.4 Conversion transparency
 
@@ -508,7 +508,7 @@ If a user needs to ask for help to complete a task, the task must be redesigned.
 
 ### 17.2 Onboarding — plain English first
 
-Before asking for any document, the platform explains in plain English what Arbor does, why the user is here, and what they will do — in three sentences or fewer. Then it asks them to upload their first document.
+Before asking for any document, the platform explains in plain English what arbor does, why the user is here, and what they will do — in three sentences or fewer. Then it asks them to upload their first document.
 
 No jargon. No regulatory context. No mention of frameworks, categories, or compliance requirements on the onboarding screen.
 
@@ -520,13 +520,13 @@ A company is invited to the pilot, signs up, and builds its own data record from
 
 ### 17.4 Document upload flow
 
-1. Uploads asks for files in plain English and lists what Arbor reads.
-2. The user uploads documents: drag and drop, several at once, up to 50 MB each. No file type knowledge required. Documents can also arrive by email at the organisation's own upload address, once Arbor's email domain is set up (later: owner item O6).
-3. Arbor recognises the kind of document (Section 11.1). If confident, it proceeds; if not, it asks one plain English question.
+1. Uploads asks for files in plain English and lists what arbor reads.
+2. The user uploads documents: drag and drop, several at once, up to 50 MB each. No file type knowledge required. Documents can also arrive by email at the organisation's own upload address, once arbor's email domain is set up (later: owner item O6).
+3. arbor recognises the kind of document (Section 11.1). If confident, it proceeds; if not, it asks one plain English question.
 4. Reading runs. A file that repeats an earlier one, or a PDF that holds several documents, is pointed out.
 5. Results are shown as a plain English field list: what was found, and the text each was read from. Anything uncertain or not read is marked.
 6. The user confirms or corrects. A spreadsheet or export of a new layout first asks the user to match its columns, once.
-7. Arbor confirms in plain English that the document has been saved.
+7. arbor confirms in plain English that the document has been saved.
 8. Checks inside the document and across documents run as it is read; anything they find waits in the review list on Records.
 
 ### 17.5 Typing a value in
@@ -537,7 +537,7 @@ Where the document does not give a figure, the user can type it in while checkin
 
 One workspace, the same menu for every role:
 
-**Overview** (home): what needs urgent attention first (overdue deadlines, documents that could not be read, saved figures with a problem, possible duplicates, documents waiting, emailed files not taken in), each with its own button; then documents stored and figures saved; then the last 30 days, measured and never estimated: documents saved, values Arbor read rather than a person typed, the middle time from upload to saved, and the oldest document waiting.
+**Overview** (home): what needs urgent attention first (overdue deadlines, documents that could not be read, saved figures with a problem, possible duplicates, documents waiting, emailed files not taken in), each with its own button; then documents stored and figures saved; then the last 30 days, measured and never estimated: documents saved, values arbor read rather than a person typed, the middle time from upload to saved, and the oldest document waiting.
 
 **Uploads:** adding files, notices about emailed files, and the history of every document.
 
@@ -545,7 +545,7 @@ One workspace, the same menu for every role:
 
 **Export:** downloads, share links and access granted to customers.
 
-**Settings:** the organisation, the user's profile and two-factor sign-in, API keys, webhooks, integrations and single sign-on. Arbor staff also reach their own pages (enquiries, supplier-name matches) from here; they are not on the menu.
+**Settings:** the organisation, the user's profile and two-factor sign-in, API keys, webhooks, integrations and single sign-on. arbor staff also reach their own pages (enquiries, supplier-name matches) from here; they are not on the menu.
 
 No domain codes or tier codes on supplier screens.
 
@@ -660,22 +660,22 @@ Records can be exported in the following formats. The underlying data does not c
 
 Every export includes trust tier labels and provenance references on every record. These cannot be removed.
 
-### 21.3 What Arbor does not produce
+### 21.3 What arbor does not produce
 
-Arbor does not produce:
+arbor does not produce:
 - Regulatory submission files (the CBAM return and declaration, Section 26, are switched off)
 - Scope 3 inventories or GHG Protocol outputs
 - ESG disclosure documents
 - Carbon footprint calculations
 - Compliance certificates
 
-These outputs are the responsibility of the party receiving the data. Arbor provides the certified operational data those outputs are built from. The calculations and formatting for regulatory or disclosure purposes happen in the recipient's own tools or their advisors' tools.
+These outputs are the responsibility of the party receiving the data. arbor provides the certified operational data those outputs are built from. The calculations and formatting for regulatory or disclosure purposes happen in the recipient's own tools or their advisors' tools.
 
 ---
 
 ## 22. Commercial Model
 
-Arbor is in a private pilot: access is by invitation, terms are agreed with each organisation, and every pilot organisation is uncapped. The plans below are what is planned for after the pilot; none can be bought yet. Their limits are already set in `src/lib/plan-limits.ts`, which the pricing page reads.
+arbor is in a private pilot: access is by invitation, terms are agreed with each organisation, and every pilot organisation is uncapped. The plans below are what is planned for after the pilot; none can be bought yet. Their limits are already set in `src/lib/plan-limits.ts`, which the pricing page reads.
 
 ### 22.1 Free tier — the onboarding mechanism
 
@@ -709,9 +709,9 @@ Parked (Section 16).
 
 ## 23. Data Liability
 
-### 23.1 What Arbor certifies
+### 23.1 What arbor certifies
 
-Arbor certifies the following for every Tier A data record:
+arbor certifies the following for every Tier A data record:
 - A specific document was submitted by a specific registered entity
 - On a specific date and time
 - A specific value was extracted from a specific piece of text in that document
@@ -721,24 +721,24 @@ Arbor certifies the following for every Tier A data record:
 
 This is provenance certification. It is not truth certification.
 
-### 23.2 What Arbor does not certify
+### 23.2 What arbor does not certify
 
-Arbor does not certify that:
+arbor does not certify that:
 - The submitted document accurately reflects the entity's real-world operations
 - The figures in any submitted document are correct
-- Any output produced by a third party using Arbor data is accurate or compliant
+- Any output produced by a third party using arbor data is accurate or compliant
 - The entity has met any regulatory requirement
 - A CBAM return or declaration produced through Section 26, when CBAM is switched on, is complete or correct for filing. The importer or their declarant reviews and files it, and remains responsible for it
 
-The entity remains solely responsible for the accuracy of whatever they submit. The party using Arbor data for any calculation, compliance submission, or disclosure is solely responsible for the correctness of that output. Arbor provides certified data provenance — nothing more.
+The entity remains solely responsible for the accuracy of whatever they submit. The party using arbor data for any calculation, compliance submission, or disclosure is solely responsible for the correctness of that output. arbor provides certified data provenance — nothing more.
 
 ### 23.3 User acknowledgement
 
-At onboarding every entity acknowledges in plain English: "Arbor organises and certifies your business documents. It does not check whether your documents are accurate. You are responsible for ensuring the information you submit is correct." This acknowledgement is recorded in the audit chain.
+At onboarding every entity acknowledges in plain English: "arbor organises and certifies your business documents. It does not check whether your documents are accurate. You are responsible for ensuring the information you submit is correct." This acknowledgement is recorded in the audit chain.
 
 ### 23.4 Error handling
 
-When an extraction error is identified: the original record is preserved with its original hash, a corrected record is created, the correction is logged in the audit chain with the reason, and both the submitting entity and any authorised buyers are notified. Arbor does not silently correct errors. Every correction is visible and auditable.
+When an extraction error is identified: the original record is preserved with its original hash, a corrected record is created, the correction is logged in the audit chain with the reason, and both the submitting entity and any authorised buyers are notified. arbor does not silently correct errors. Every correction is visible and auditable.
 
 ---
 
@@ -760,11 +760,11 @@ The order of work is `docs/refocus-todo.md`: phases with gates, each signed by t
 
 ## 25. Non-Requirements
 
-**A calculation engine in the three layers.** Arbor's own layers do not calculate sustainability metrics, emissions figures, compliance liabilities, or any derived output. Arbor holds the operational data that others calculate from. This is not a limitation — it is the architecture.
+**A calculation engine in the three layers.** arbor's own layers do not calculate sustainability metrics, emissions figures, compliance liabilities, or any derived output. arbor holds the operational data that others calculate from. This is not a limitation — it is the architecture.
 
-**Paid AI or OCR without the owner's say-so.** Arbor reads with free readers on its own servers. The Claude key and the code that uses it are kept, switched off.
+**Paid AI or OCR without the owner's say-so.** arbor reads with free readers on its own servers. The Claude key and the code that uses it are kept, switched off.
 
-**Scope 3 inventories or ESG reports.** Arbor does not produce disclosure outputs. It provides the certified data those outputs require. The output is the responsibility of the entity or advisor producing it. CBAM is the single regulatory output Arbor has produced, only through Nucleos (Section 26), and it is switched off.
+**Scope 3 inventories or ESG reports.** arbor does not produce disclosure outputs. It provides the certified data those outputs require. The output is the responsibility of the entity or advisor producing it. CBAM is the single regulatory output arbor has produced, only through Nucleos (Section 26), and it is switched off.
 
 ---
 
@@ -774,19 +774,19 @@ The order of work is `docs/refocus-todo.md`: phases with gates, each signed by t
 
 ## 26. CBAM Cases
 
-> **Switched off** (owner's decision, 7 December 2026; refocus 2.2–2.4). This section describes the design for when it is switched on. While it is off: Arbor reads and stores customs declarations and supplier invoices itself, opens no case, and calls no part of Nucleos; the CBAM pages, routes, the supplier emissions form and the CBAM settings are parked (the `cbam` switch). Nucleos stays in the repository unchanged.
+> **Switched off** (owner's decision, 7 December 2026; refocus 2.2–2.4). This section describes the design for when it is switched on. While it is off: arbor reads and stores customs declarations and supplier invoices itself, opens no case, and calls no part of Nucleos; the CBAM pages, routes, the supplier emissions form and the CBAM settings are parked (the `cbam` switch). Nucleos stays in the repository unchanged.
 
 ### 26.1 Why it exists
 
-UK and EU importers of iron and steel, aluminium, cement, fertilisers and hydrogen must account for the embedded emissions of those goods. The EU also covers electricity; the UK does not. The customs declarations, supplier invoices and supplier emissions figures that report needs are exactly the documents Arbor already certifies. Producing the return from them serves the first principle directly: the same certified records answer the regulator, with no reconstruction.
+UK and EU importers of iron and steel, aluminium, cement, fertilisers and hydrogen must account for the embedded emissions of those goods. The EU also covers electricity; the UK does not. The customs declarations, supplier invoices and supplier emissions figures that report needs are exactly the documents arbor already certifies. Producing the return from them serves the first principle directly: the same certified records answer the regulator, with no reconstruction.
 
 ### 26.2 How it is divided
 
-| Arbor | Nucleos |
+| arbor | Nucleos |
 |---|---|
 | Login, documents, text extraction, review, provenance, trust tiers, the audit chain | Customs-declaration parsing, CBAM scope, emissions method selection, carbon price relief, free allocation, the return and declaration builders |
-| Writes every certified record | Never writes to Arbor's database; results return over the boundary and Arbor writes them |
-| Decides who may see a case: every case is owned by the Arbor organisation whose confirmed document opened it | Holds case state Arbor has no model for: cases, goods lines, emissions selections |
+| Writes every certified record | Never writes to arbor's database; results return over the boundary and arbor writes them |
+| Decides who may see a case: every case is owned by the arbor organisation whose confirmed document opened it | Holds case state arbor has no model for: cases, goods lines, emissions selections |
 
 Nucleos is versioned. A published golden set freezes what it calculates, and a change to a result is a deliberate, reviewed release.
 
@@ -821,7 +821,7 @@ Neither is derived from the other. The emissions method is never called a tier, 
 **1.5 (21 December 2026, refocus 5.3).** Rewritten to describe the product as it is. Purpose: turn difficult source data into structured records, each traceable to the original.
 - **Formats** (Sections 11.2, 13): spreadsheets, `.xls`, OpenDocument, XML, JSON, EDI, dBase, Word, text, saved emails, scans and photos are read; a format is promised publicly only once it passes on real files.
 - **Typed records** (Section 10.2): events, facts, suppliers, their other names, products and sites, each with its own chain entry.
-- **Reading** (Sections 8, 13): paid AI switched off; Arbor's own readers and free OCR on its own servers.
+- **Reading** (Sections 8, 13): paid AI switched off; arbor's own readers and free OCR on its own servers.
 - **Workspace** (Section 17.6): Overview, Uploads, Records, Export and Settings replace the dashboard, the upload page and the documents list (named and laid out so by the owner on 25 December 2026).
 - **Phases** (Section 24): replaced by `docs/refocus-todo.md`.
 - **Parked, each with its reason** (switched off with code and data kept; `src/lib/switches.ts`):

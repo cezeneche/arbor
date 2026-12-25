@@ -37,7 +37,7 @@ The free test set's pictures, read as they are, with no clean-up (4D.3 comes lat
 
 **Tesseract (`tesseract.js`), inside the extraction job, with its English model shipped in the app and never fetched at run time.**
 
-- It reads printed scans and photos as well as RapidOCR (19 of 20 against 20 of 20). It keeps the spaces between words, which Arbor's label readers depend on.
+- It reads printed scans and photos as well as RapidOCR (19 of 20 against 20 of 20). It keeps the spaces between words, which arbor's label readers depend on.
 - It needs no new service, a fifth of the memory and a third of the time, and fits the current hosting.
 - **Its weakness is handwriting** (4 of 8). It can also return a wrong digit with high confidence, here 88%, above the 0.85 review threshold. So no value from a picture can be trusted on confidence alone, and 4D.5's rule is kept without exception: every quantity, unit, date and code read from a picture is shown to a person beside the image before it is saved.
 - **RapidOCR stays the alternative.** If the owner's real faded and handwritten photos (O2) show Tesseract is not good enough, RapidOCR runs as its own small service. The step that joins its words back into lines would be built then.

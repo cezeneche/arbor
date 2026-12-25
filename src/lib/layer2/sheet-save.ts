@@ -1,4 +1,4 @@
-// Layer 2 — a sheet's rows as what Arbor saves (refocus 4B.4–4B.8).
+// Layer 2 — a sheet's rows as what arbor saves (refocus 4B.4–4B.8).
 //
 // Each data row is one event (kind SPREADSHEET_ROW) with its facts and its
 // figures, written by writeEventGroup. Every value's source text names its

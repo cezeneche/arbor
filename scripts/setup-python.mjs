@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Create the Nucleos virtualenv, so the merged repo has one way to run everything.
 //
-// Before this, `npm test` covered Arbor's TypeScript and nothing covered
+// Before this, `npm test` covered arbor's TypeScript and nothing covered
 // Nucleos's 52 Python test files or its 18 golden cases from a clean checkout —
 // there was no venv, no bootstrap, and no single command. Half the product's
 // test suite was, in effect, opt-in for whoever already had an environment.

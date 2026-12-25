@@ -1,4 +1,4 @@
-// A definition on its own is Arbor's declaration. An *agreed* definition is a
+// A definition on its own is arbor's declaration. An *agreed* definition is a
 // bilateral fact: this supplier and this buyer both went on record that they mean
 // the same thing by a field. That is the difference between metadata and a shared
 // business definition, and it is what makes a number comparable across two

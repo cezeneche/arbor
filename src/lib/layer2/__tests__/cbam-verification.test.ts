@@ -9,9 +9,9 @@ import {
 } from '../cbam-verification'
 import { VerificationRejectedError } from '@/lib/nucleos/verification-client'
 
-// A verifier's statement: stored in Arbor, recorded in Nucleos by reference.
+// A verifier's statement: stored in arbor, recorded in Nucleos by reference.
 // The file must never be lost to a Nucleos failure, Nucleos must never be told
-// about a file Arbor did not store, and a statement is decided once.
+// about a file arbor did not store, and a statement is decided once.
 
 const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25])
 const sha = createHash('sha256').update(PDF).digest('hex')

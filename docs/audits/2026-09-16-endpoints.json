@@ -1,6 +1,6 @@
 [
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/admin/accuracy/health",
     "source": "src/app/api/admin/accuracy/health/route.ts",
@@ -11,7 +11,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/admin/auditor-access",
     "source": "src/app/api/admin/auditor-access/route.ts",
@@ -22,7 +22,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/admin/benchmarks/compute",
     "source": "src/app/api/admin/benchmarks/compute/route.ts",
@@ -33,7 +33,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/admin/benchmarks/dp",
     "source": "src/app/api/admin/benchmarks/dp/route.ts",
@@ -44,7 +44,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/admin/calibration/health",
     "source": "src/app/api/admin/calibration/health/route.ts",
@@ -55,7 +55,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/admin/constraints/scan",
     "source": "src/app/api/admin/constraints/scan/route.ts",
@@ -66,7 +66,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/admin/definitions",
     "source": "src/app/api/admin/definitions/route.ts",
@@ -77,7 +77,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/admin/entity-links/[id]",
     "source": "src/app/api/admin/entity-links/[id]/route.ts",
@@ -88,7 +88,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/admin/entity-links",
     "source": "src/app/api/admin/entity-links/route.ts",
@@ -99,7 +99,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/admin/flow/anomalies",
     "source": "src/app/api/admin/flow/anomalies/route.ts",
@@ -110,7 +110,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/admin/graph/neighbourhood",
     "source": "src/app/api/admin/graph/neighbourhood/route.ts",
@@ -121,7 +121,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/admin/schema-inference",
     "source": "src/app/api/admin/schema-inference/route.ts",
@@ -132,7 +132,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/admin/verification-assignments",
     "source": "src/app/api/admin/verification-assignments/route.ts",
@@ -143,7 +143,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/admin/zk/statement",
     "source": "src/app/api/admin/zk/statement/route.ts",
@@ -154,7 +154,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "DELETE",
     "path": "/api/api-keys/[id]",
     "source": "src/app/api/api-keys/[id]/route.ts",
@@ -165,7 +165,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/api-keys",
     "source": "src/app/api/api-keys/route.ts",
@@ -177,7 +177,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/api-keys",
     "source": "src/app/api/api-keys/route.ts",
@@ -189,7 +189,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/audit/[entityId]",
     "source": "src/app/api/audit/[entityId]/route.ts",
@@ -200,7 +200,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/audit/[entityId]/verify",
     "source": "src/app/api/audit/[entityId]/verify/route.ts",
@@ -211,7 +211,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/audit/verify-public",
     "source": "src/app/api/audit/verify-public/route.ts",
@@ -222,7 +222,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/audit/verify-public",
     "source": "src/app/api/audit/verify-public/route.ts",
@@ -233,7 +233,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/audit-package/[entityId]",
     "source": "src/app/api/audit-package/[entityId]/route.ts",
@@ -244,7 +244,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/audit-package/me",
     "source": "src/app/api/audit-package/me/route.ts",
@@ -255,7 +255,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/auth/2fa/complete",
     "source": "src/app/api/auth/2fa/complete/route.ts",
@@ -266,7 +266,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/auth/2fa/disable",
     "source": "src/app/api/auth/2fa/disable/route.ts",
@@ -278,7 +278,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/auth/2fa/enable",
     "source": "src/app/api/auth/2fa/enable/route.ts",
@@ -289,7 +289,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/auth/2fa/setup",
     "source": "src/app/api/auth/2fa/setup/route.ts",
@@ -301,7 +301,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/auth/[...nextauth]",
     "source": "src/app/api/auth/[...nextauth]/route.ts",
@@ -310,7 +310,7 @@
     "note": "not exercised: framework/external flow"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/auth/[...nextauth]",
     "source": "src/app/api/auth/[...nextauth]/route.ts",
@@ -319,7 +319,7 @@
     "note": "not exercised: framework/external flow"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/auth/forgot-password",
     "source": "src/app/api/auth/forgot-password/route.ts",
@@ -330,7 +330,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/auth/reset-password",
     "source": "src/app/api/auth/reset-password/route.ts",
@@ -341,7 +341,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/benchmarks",
     "source": "src/app/api/benchmarks/route.ts",
@@ -352,7 +352,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/cbam/cases/[caseId]/calculate",
     "source": "src/app/api/cbam/cases/[caseId]/calculate/route.ts",
@@ -363,7 +363,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/cbam/cases/[caseId]/return",
     "source": "src/app/api/cbam/cases/[caseId]/return/route.ts",
@@ -374,7 +374,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/cbam/cases/[caseId]",
     "source": "src/app/api/cbam/cases/[caseId]/route.ts",
@@ -385,7 +385,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/cbam/cpr-calculate",
     "source": "src/app/api/cbam/cpr-calculate/route.ts",
@@ -396,7 +396,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/cbam/cpr-claims",
     "source": "src/app/api/cbam/cpr-claims/route.ts",
@@ -407,7 +407,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/cbam/default-value",
     "source": "src/app/api/cbam/default-value/route.ts",
@@ -418,7 +418,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/cbam/scope-check",
     "source": "src/app/api/cbam/scope-check/route.ts",
@@ -429,7 +429,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/cbam/supplier-token",
     "source": "src/app/api/cbam/supplier-token/route.ts",
@@ -440,7 +440,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/cron/accuracy",
     "source": "src/app/api/cron/accuracy/route.ts",
@@ -449,7 +449,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/cron/calibrate",
     "source": "src/app/api/cron/calibrate/route.ts",
@@ -458,7 +458,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/cron/escalate-flags",
     "source": "src/app/api/cron/escalate-flags/route.ts",
@@ -467,7 +467,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/cron/keepalive",
     "source": "src/app/api/cron/keepalive/route.ts",
@@ -476,7 +476,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/cron/project-graph",
     "source": "src/app/api/cron/project-graph/route.ts",
@@ -485,7 +485,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/cron/resolve-entities",
     "source": "src/app/api/cron/resolve-entities/route.ts",
@@ -494,7 +494,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/definitions/agreements/[id]/respond",
     "source": "src/app/api/definitions/agreements/[id]/respond/route.ts",
@@ -505,7 +505,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/definitions/agreements",
     "source": "src/app/api/definitions/agreements/route.ts",
@@ -516,7 +516,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/definitions",
     "source": "src/app/api/definitions/route.ts",
@@ -527,7 +527,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/documents/[id]/confirm",
     "source": "src/app/api/documents/[id]/confirm/route.ts",
@@ -538,7 +538,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/documents/[id]",
     "source": "src/app/api/documents/[id]/route.ts",
@@ -550,7 +550,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "DELETE",
     "path": "/api/documents/[id]",
     "source": "src/app/api/documents/[id]/route.ts",
@@ -562,7 +562,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/documents/upload",
     "source": "src/app/api/documents/upload/route.ts",
@@ -573,7 +573,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "PATCH",
     "path": "/api/entities/[entityId]/benchmark-consent",
     "source": "src/app/api/entities/[entityId]/benchmark-consent/route.ts",
@@ -584,7 +584,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "PATCH",
     "path": "/api/entity",
     "source": "src/app/api/entity/route.ts",
@@ -595,7 +595,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/flags/mine",
     "source": "src/app/api/flags/mine/route.ts",
@@ -606,7 +606,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "DELETE",
     "path": "/api/grants/[id]",
     "source": "src/app/api/grants/[id]/route.ts",
@@ -617,7 +617,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/grants/revoke-all",
     "source": "src/app/api/grants/revoke-all/route.ts",
@@ -628,7 +628,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/grants",
     "source": "src/app/api/grants/route.ts",
@@ -640,7 +640,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/grants",
     "source": "src/app/api/grants/route.ts",
@@ -652,7 +652,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/inbound-email",
     "source": "src/app/api/inbound-email/route.ts",
@@ -661,7 +661,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/inbound-requests/[id]/send",
     "source": "src/app/api/inbound-requests/[id]/send/route.ts",
@@ -672,7 +672,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/inngest",
     "source": "src/app/api/inngest/route.ts",
@@ -681,7 +681,7 @@
     "note": "not exercised: framework/external flow"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/inngest",
     "source": "src/app/api/inngest/route.ts",
@@ -690,7 +690,7 @@
     "note": "not exercised: framework/external flow"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "PUT",
     "path": "/api/inngest",
     "source": "src/app/api/inngest/route.ts",
@@ -699,7 +699,7 @@
     "note": "not exercised: framework/external flow"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/institutional/enquiry",
     "source": "src/app/api/institutional/enquiry/route.ts",
@@ -710,7 +710,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/integrations/[provider]",
     "source": "src/app/api/integrations/[provider]/route.ts",
@@ -721,7 +721,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "DELETE",
     "path": "/api/integrations/[provider]",
     "source": "src/app/api/integrations/[provider]/route.ts",
@@ -732,7 +732,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/integrations/[provider]/sync",
     "source": "src/app/api/integrations/[provider]/sync/route.ts",
@@ -743,7 +743,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/integrations",
     "source": "src/app/api/integrations/route.ts",
@@ -754,7 +754,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/legal/dpa",
     "source": "src/app/api/legal/dpa/route.ts",
@@ -763,7 +763,7 @@
     "note": "not exercised: framework/external flow"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/query/export",
     "source": "src/app/api/query/export/route.ts",
@@ -774,7 +774,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/query/nl",
     "source": "src/app/api/query/nl/route.ts",
@@ -785,7 +785,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/query",
     "source": "src/app/api/query/route.ts",
@@ -797,7 +797,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/questionnaires/[template]/prefill",
     "source": "src/app/api/questionnaires/[template]/prefill/route.ts",
@@ -808,7 +808,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/questionnaires",
     "source": "src/app/api/questionnaires/route.ts",
@@ -819,7 +819,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/records/[id]",
     "source": "src/app/api/records/[id]/route.ts",
@@ -830,7 +830,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/records/convert",
     "source": "src/app/api/records/convert/route.ts",
@@ -842,7 +842,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/records/convert/units",
     "source": "src/app/api/records/convert/units/route.ts",
@@ -851,7 +851,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/records/manual",
     "source": "src/app/api/records/manual/route.ts",
@@ -862,7 +862,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/records",
     "source": "src/app/api/records/route.ts",
@@ -873,7 +873,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "PATCH",
     "path": "/api/requests/[id]",
     "source": "src/app/api/requests/[id]/route.ts",
@@ -884,7 +884,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/requests/[id]/token",
     "source": "src/app/api/requests/[id]/token/route.ts",
@@ -895,7 +895,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/requests",
     "source": "src/app/api/requests/route.ts",
@@ -907,7 +907,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/requests",
     "source": "src/app/api/requests/route.ts",
@@ -919,7 +919,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/settings/benchmark-consent",
     "source": "src/app/api/settings/benchmark-consent/route.ts",
@@ -930,7 +930,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/settings/cbam-jurisdiction",
     "source": "src/app/api/settings/cbam-jurisdiction/route.ts",
@@ -941,7 +941,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "DELETE",
     "path": "/api/shares/[id]",
     "source": "src/app/api/shares/[id]/route.ts",
@@ -952,7 +952,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/shares",
     "source": "src/app/api/shares/route.ts",
@@ -964,7 +964,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/shares",
     "source": "src/app/api/shares/route.ts",
@@ -976,7 +976,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/signup",
     "source": "src/app/api/signup/route.ts",
@@ -987,7 +987,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/stewards",
     "source": "src/app/api/stewards/route.ts",
@@ -999,7 +999,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "PUT",
     "path": "/api/stewards",
     "source": "src/app/api/stewards/route.ts",
@@ -1011,7 +1011,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/submit/[token]",
     "source": "src/app/api/submit/[token]/route.ts",
@@ -1022,7 +1022,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/submit/[token]",
     "source": "src/app/api/submit/[token]/route.ts",
@@ -1033,7 +1033,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/supplier-form/[token]",
     "source": "src/app/api/supplier-form/[token]/route.ts",
@@ -1042,7 +1042,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "PATCH",
     "path": "/api/user/profile",
     "source": "src/app/api/user/profile/route.ts",
@@ -1053,7 +1053,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/v1/documents",
     "source": "src/app/api/v1/documents/route.ts",
@@ -1064,7 +1064,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/v1/ingest",
     "source": "src/app/api/v1/ingest/route.ts",
@@ -1075,7 +1075,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/v1/records/[recordId]/dispute",
     "source": "src/app/api/v1/records/[recordId]/dispute/route.ts",
@@ -1087,7 +1087,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/v1/records",
     "source": "src/app/api/v1/records/route.ts",
@@ -1099,7 +1099,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/v1/records",
     "source": "src/app/api/v1/records/route.ts",
@@ -1111,7 +1111,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/v1/supply-chain/[supplierId]/records",
     "source": "src/app/api/v1/supply-chain/[supplierId]/records/route.ts",
@@ -1123,7 +1123,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/v1/supply-chain/gaps",
     "source": "src/app/api/v1/supply-chain/gaps/route.ts",
@@ -1135,7 +1135,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/v1/supply-chain",
     "source": "src/app/api/v1/supply-chain/route.ts",
@@ -1147,7 +1147,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/verifier/assignments/[id]",
     "source": "src/app/api/verifier/assignments/[id]/route.ts",
@@ -1158,7 +1158,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "DELETE",
     "path": "/api/webhooks/[id]",
     "source": "src/app/api/webhooks/[id]/route.ts",
@@ -1169,7 +1169,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/webhooks",
     "source": "src/app/api/webhooks/route.ts",
@@ -1180,7 +1180,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/webhooks",
     "source": "src/app/api/webhooks/route.ts",
@@ -1191,7 +1191,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/workos/authorize",
     "source": "src/app/api/workos/authorize/route.ts",
@@ -1200,7 +1200,7 @@
     "note": "not exercised: framework/external flow"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "GET",
     "path": "/api/workos/callback",
     "source": "src/app/api/workos/callback/route.ts",
@@ -1211,7 +1211,7 @@
     "note": "not exercised: framework/external flow"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/workos/organization",
     "source": "src/app/api/workos/organization/route.ts",
@@ -1222,7 +1222,7 @@
     "note": "Unauthenticated request only; business success unverified"
   },
   {
-    "service": "Arbor",
+    "service": "arbor",
     "method": "POST",
     "path": "/api/workos/scim",
     "source": "src/app/api/workos/scim/route.ts",

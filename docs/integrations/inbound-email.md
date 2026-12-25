@@ -1,6 +1,6 @@
 # Inbound email — webhook contract
 
-Arbor accepts email at two recipient patterns on the inbound domain. Both are
+arbor accepts email at two recipient patterns on the inbound domain. Both are
 delivered to a **single** webhook; the handler branches on the recipient address.
 
 | Recipient pattern | Purpose | Handler branch |
@@ -45,13 +45,13 @@ mismatch, a timestamp outside the window, or an unset secret returns
 `401 {"error":"Unauthorized","code":"UNAUTHORIZED"}`. The route is reached
 (check `x-matched-path: /api/inbound-email` on the response) but rejected.
 
-> **Clock skew.** The signer's clock must be within 10 minutes of Arbor's. A
+> **Clock skew.** The signer's clock must be within 10 minutes of arbor's. A
 > signing proxy on a host with a drifting clock will fail every delivery with a
 > 401 that looks exactly like a wrong secret.
 
 ### Size limits
 
-A single message cannot decide how much work Arbor does. The route refuses a body
+A single message cannot decide how much work arbor does. The route refuses a body
 over 30 MB with `413`, accepts at most 20 attachments, and caps each attachment's
 base64 payload at 15 MB. `fromEmail` must be a real address.
 
@@ -98,7 +98,7 @@ dropped downstream in the Inngest functions.
 4. **Timestamped HMAC signature** in the `x-inbound-timestamp` and
    `x-inbound-signature` headers, as above. **Neither Postmark nor SendGrid can
    compute a custom HMAC over the body they send**, so a signing step between the
-   provider and Arbor is required — it always was, and it is the piece to update
+   provider and arbor is required — it always was, and it is the piece to update
    for the timestamped contract. `scripts/sign-inbound-email.mjs` is the
    reference implementation; the whole of it is two lines:
 

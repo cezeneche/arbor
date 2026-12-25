@@ -22,15 +22,15 @@ Per good document (status; stored quantities/expected; period right):
 - 05 05_supplier_emissions.pdf: REVIEW_REQUIRED; qty 0/1; date WRONG/none; save-as-shown: refused (No numeric fields with values to confirm. At least one numeric field is required.)
 - 06 06_electricity_uk_dates.pdf: ACCEPTED AUTO; qty 1/1; date WRONG/none; save-as-shown: saved
 - 07 07_electricity_south_works.pdf: REVIEW_REQUIRED; qty 1/1; date WRONG/none; save-as-shown: asks about duplicates
-- 08 08_gas_bill.pdf: REVIEW_REQUIRED; qty 0/1; date WRONG/none; save-as-shown: refused (calorific_value: Arbor does not recognise this unit, so it could not convert the figure later.)
+- 08 08_gas_bill.pdf: REVIEW_REQUIRED; qty 0/1; date WRONG/none; save-as-shown: refused (calorific_value: arbor does not recognise this unit, so it could not convert the figure later.)
 - 09 09_freight_lbs.pdf: ACCEPTED AUTO; qty 1/1; date WRONG/none; save-as-shown: saved
 - 10 10_purchase_order.pdf: REVIEW_REQUIRED; qty 0/3; date WRONG/none; save-as-shown: refused (No numeric fields with values to confirm. At least one numeric field is required.)
-- 11 11_rego_certificate.pdf: REVIEW_REQUIRED; qty 0/1; date WRONG/none; save-as-shown: refused (quantity_mwh: Arbor does not recognise this unit, so it could not convert the figure later.)
+- 11 11_rego_certificate.pdf: REVIEW_REQUIRED; qty 0/1; date WRONG/none; save-as-shown: refused (quantity_mwh: arbor does not recognise this unit, so it could not convert the figure later.)
 - 12 12_waste_note.pdf: ACCEPTED AUTO; qty 1/1; date WRONG/none; save-as-shown: saved
 - 13 13_fuel_receipt_photo.jpg: REVIEW_REQUIRED; qty 1/1; date WRONG/none; save-as-shown: asks about duplicates
 - 14 14_delivery_note_scan.pdf: REVIEW_REQUIRED; qty 0/2; date WRONG/none; save-as-shown: refused (No numeric fields with values to confirm. At least one numeric field is required.)
 - 15 15_invoice_photo.jpg: REVIEW_REQUIRED; qty 0/1; date WRONG/none; save-as-shown: refused (No numeric fields with values to confirm. At least one numeric field is required.)
-- 18 18_production_log_handwritten.jpg: REVIEW_REQUIRED; qty 0/2; date WRONG/none; save-as-shown: refused (quantity_produced: Arbor does not recognise this unit, so it could not convert the figure later.)
+- 18 18_production_log_handwritten.jpg: REVIEW_REQUIRED; qty 0/2; date WRONG/none; save-as-shown: refused (quantity_produced: arbor does not recognise this unit, so it could not convert the figure later.)
 - 19 19_deliveries.xlsx: REJECTED_AT_UPLOAD; qty 0/4; date -; save-as-shown: -
 - 20 20_fuel_log.csv: REJECTED_AT_UPLOAD; qty 0/3; date -; save-as-shown: -
 - 21 21_meter_export_eu.csv: REJECTED_AT_UPLOAD; qty 0/2; date -; save-as-shown: -

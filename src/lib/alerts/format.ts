@@ -9,7 +9,7 @@ export type AlertSeverity = 'critical' | 'warning' | 'info' | 'resolved'
 
 export interface Alert {
   severity: AlertSeverity
-  /** The system that raised it: 'Arbor', 'Nucleos'. */
+  /** The system that raised it: 'arbor', 'Nucleos'. */
   source: string
   environment: string
   /** What is wrong or what happened: a short sentence, sentence case, no full stop. */

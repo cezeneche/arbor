@@ -3,7 +3,7 @@
 // A function that exhausts its retries returns its error to Inngest rather than
 // throwing in a request Sentry sees, so without this nobody hears of it. Only the
 // function, the run and the triggering event's name are sent: the event's data
-// can carry an inbound email or a document's figures, which stay in Arbor.
+// can carry an inbound email or a document's figures, which stay in arbor.
 
 export interface InngestFailure {
   function_id: string

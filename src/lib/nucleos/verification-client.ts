@@ -1,6 +1,6 @@
 // The Nucleos calls behind a verifier's statement.
 //
-// The statement is an Arbor document: Arbor stores the file and computes its
+// The statement is an arbor document: arbor stores the file and computes its
 // SHA-256, and Nucleos records a reference to it — Nucleos holds no documents.
 // Nucleos owns the status the returns read (not_required → pending →
 // submitted → verified | rejected), so every step goes through it.
@@ -19,7 +19,7 @@ export class VerificationRejectedError extends Error {
 export interface StatementReference {
   verifierName: string
   verifierAccreditation: string
-  /** Arbor's reference for the stored statement. */
+  /** arbor's reference for the stored statement. */
   documentRef: string
   sha256: string
 }

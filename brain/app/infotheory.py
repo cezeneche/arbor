@@ -3,7 +3,7 @@
 Two applications ride on these: (a) schema inference at intake — group fields so
 the schema preserves signal (mutual information) and discards noise; (b) active
 learning at review — rank which field to ask the human to confirm next by
-expected information gain, so Arbor stops asking about fields whose confirmation
+expected information gain, so arbor stops asking about fields whose confirmation
 adds nothing and SME review burden falls.
 
 Everything here is base-2 (bits) and dependency-free — no scipy, no numpy. The

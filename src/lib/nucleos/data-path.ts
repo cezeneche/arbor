@@ -13,7 +13,7 @@
 //   data is cheaper than not collecting it.
 //
 // `emissionsMethod` here is Nucleos's axis — how the emissions figure was
-// arrived at. It is NOT Arbor's provenance tier, which describes how the record
+// arrived at. It is NOT arbor's provenance tier, which describes how the record
 // was evidenced. A supplier's figure can be ACTUAL and still be DECLARED if it
 // arrived without a document. Naming a default "Tier C" would merge two axes
 // that have to stay separate, so no tier vocabulary appears in this file.

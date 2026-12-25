@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { classifyFile, isAdmitted } from '../file-kinds'
 
 // Refocus 4B.2: a file is known by its content, never by its name or the type
-// the browser claims. What Arbor cannot read safely is refused in plain words.
+// the browser claims. What arbor cannot read safely is refused in plain words.
 const input = (name: string) => new Uint8Array(readFileSync(`eval/arbor_messy/inputs/${name}`))
 const fixture = (name: string) =>
   new Uint8Array(readFileSync(`src/lib/extraction/__tests__/fixtures/pictures/${name}`))

@@ -4,7 +4,7 @@
 // Each kind scores the signals it carries. The reading is sure only when one
 // kind clearly leads; when it disagrees with the person's choice, the person is
 // asked one plain question, never shown a menu. A document that carries no
-// kind's signals is said to be no document Arbor reads: case 30, a pub menu
+// kind's signals is said to be no document arbor reads: case 30, a pub menu
 // uploaded as an electricity bill.
 
 type Signal = [RegExp, number]
@@ -99,13 +99,13 @@ export function recogniseType(text: string): TypeReading {
     }))
     .sort((a, b) => b.score - a.score)
   const [best, next] = scores
-  // Nothing of any kind Arbor reads: a menu, a letter, the wrong file.
+  // Nothing of any kind arbor reads: a menu, a letter, the wrong file.
   if (!best || best.score === 0) return { type: null, sure: false }
   const sure = best.score >= Math.max(SURE_AT, AT_LEAST) && best.score - (next?.score ?? 0) >= SURE_LEAD
   return { type: best.type, sure }
 }
 
-/** The kinds of document Arbor can recognise, as a person names them. */
+/** The kinds of document arbor can recognise, as a person names them. */
 export const NAMES: Record<string, string> = {
   ELECTRICITY_BILL: 'electricity bill',
   GAS_BILL: 'gas bill',

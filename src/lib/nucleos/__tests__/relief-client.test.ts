@@ -8,7 +8,7 @@ import { VerificationRejectedError } from '../verification-client'
 import { NucleosUnavailableError } from '../extraction-client'
 
 // The Nucleos calls behind carbon price relief. Which schemes the UK recognises
-// is Nucleos's reference data, not a list Arbor keeps.
+// is Nucleos's reference data, not a list arbor keeps.
 
 const ORIGINAL = { ...process.env }
 beforeEach(() => {

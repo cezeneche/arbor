@@ -4,7 +4,7 @@
 //
 // What this does own is the question the screen has to answer before the
 // engine is called at all: what is still missing. Which schemes qualify, and in which currency, is Nucleos's reference
-// data (relief-client, relief-presenter) — Arbor's own copy had drifted.
+// data (relief-client, relief-presenter) — arbor's own copy had drifted.
 
 export interface CprInputs {
   verifiedEmissions: string

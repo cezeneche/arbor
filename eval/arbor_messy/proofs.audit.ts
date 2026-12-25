@@ -1,4 +1,4 @@
-// Proofs that Arbor reads each kind of file it accepts (refocus 5.1). Each test
+// Proofs that arbor reads each kind of file it accepts (refocus 5.1). Each test
 // reads one real file through the reader production uses and checks a value
 // a person can see on it. Its title says which kind it proves and what the
 // file is: "[proves pdf | the free test set] …". The supported-formats list

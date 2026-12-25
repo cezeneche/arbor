@@ -1,4 +1,4 @@
-// Module augmentation for the fields Arbor stores on the session/JWT. The auth
+// Module augmentation for the fields arbor stores on the session/JWT. The auth
 // callbacks (auth.config.ts / auth.ts) populate these from the User row; declaring
 // them here lets routes read session.user.entityId etc. without unknown-casts.
 import type { UserRole } from '@prisma/client'

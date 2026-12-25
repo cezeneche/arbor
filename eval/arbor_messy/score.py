@@ -9,10 +9,10 @@
                       (scripts/ci/messy-floor.mjs, eval/arbor_messy/floor.json)
 
 Three levels, because they differ a great deal:
-  read    Arbor's extraction holds the right value somewhere, read generously
+  read    arbor's extraction holds the right value somewhere, read generously
           (any sensible number format, date format or unit spelling, and inside
           line_items JSON).
-  parsed  the same value after Arbor's own parsing, as its code would use it.
+  parsed  the same value after arbor's own parsing, as its code would use it.
   stored  it reaches structure: a DataRecord (auto-accepted, or saved by a
           reviewer pressing Save with no edits) or a CBAM case payload.
 """
@@ -72,7 +72,7 @@ def blank(): return {k: dict(exp=0, got=0, read=0, parsed=0, stored=0) for k in 
 tot = blank(); per = {}; details = []
 
 def line_candidates(r):
-    """What Arbor read, as goods lines."""
+    """What arbor read, as goods lines."""
     f = {x["name"]: x for x in r["fields"] if x["value"] not in (None, "")}
     out = {}
     for n, x in f.items():
@@ -160,7 +160,7 @@ for c in spec["cases"]:
         add("unit", 1, bool(l.get("unit")), unit(l.get("unit")) in (e["unit"], "kg" if sidim == "kg" and l.get("cbam") else e["unit"]), None, stored)
         if e.get("direct_kg"):
             add("emissions", 1, bool(l.get("direct")), l.get("direct") and any(close(n, e["direct_kg"]) for n in numbers(l["direct"])), None, any(x.get("emissions") and close(x["emissions"]["direct_emissions_kgco2e"], e["direct_kg"]) for x in cplines) or any(x["fieldName"] == "embedded_emissions_tco2e" and close(x["value"], e["direct_kg"]) for x in recs))
-    # values Arbor gave for goods lines that do not exist on the page
+    # values arbor gave for goods lines that do not exist on the page
     for i, l in enumerate(cand):
         if i in used: continue
         if l["qty"] is not None and (l.get("cbam") or l.get("li")): S["quantity"]["got"] += 1

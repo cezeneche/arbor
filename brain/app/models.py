@@ -3,7 +3,7 @@
 The TypeScript app queries the GroundTruthLabel table and posts the labels here
 (one per field review decision) tagged with a `group` — the unit calibration is
 measured over, e.g. a field type like "supplier_identity" or a document class.
-The brain is stateless: it never reads Arbor's database, so it can never sit in
+The brain is stateless: it never reads arbor's database, so it can never sit in
 the write path and can be scaled or restarted freely.
 """
 from __future__ import annotations

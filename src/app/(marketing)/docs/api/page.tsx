@@ -164,7 +164,7 @@ export default function ApiDocsPage() {
             <p>
               Subscribe under Settings → Webhooks to <code>record.certified</code>,{' '}
               <code>record.superseded</code>, <code>access.granted</code> or <code>access.revoked</code>.
-              Deliveries are POST requests. Verify <code>X-Arbor-Signature</code> against the raw body with
+              Deliveries are POST requests. Verify <code>x-arbor-signature</code> against the raw body with
               your signing secret before using the payload.
             </p>
             <CopyCode label="Verify in Node.js" code={nodeExample} />

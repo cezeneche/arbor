@@ -45,7 +45,7 @@ Right after one unedited Save: 12/24
 
 Bad inputs:
 
-- 16 unreadable: status REVIEW_REQUIRED; flagged fields 0/0; record flags []; type read as None; unedited Save: refused tier None nothing extracted | jobError This is a photo or a scan, and Arbor cannot read pictures of text yet.
+- 16 unreadable: status REVIEW_REQUIRED; flagged fields 0/0; record flags []; type read as None; unedited Save: refused tier None nothing extracted | jobError This is a photo or a scan, and arbor cannot read pictures of text yet.
 - 17 estimated read must not be auto-accepted or Verified: status REVIEW_REQUIRED; flagged fields 10/14; record flags []; type read as 'ELECTRICITY_BILL'; unedited Save: asks for the dates tier None the document states none that can be read
 - 26 no supplier, number, date, goods or quantities: status REVIEW_REQUIRED; flagged fields 1/2; record flags []; type read as 'invoice'; unedited Save: asks for the dates tier None the document states none that can be read
 - 27 negative consumption: status REVIEW_REQUIRED; flagged fields 1/14; record flags []; type read as 'ELECTRICITY_BILL'; unedited Save: refused tier None total_consumption_kwh: A quantity cannot be below zero.

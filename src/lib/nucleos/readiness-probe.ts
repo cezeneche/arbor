@@ -1,4 +1,4 @@
-// Whether Nucleos can answer, for Arbor's readiness check.
+// Whether Nucleos can answer, for arbor's readiness check.
 //
 // A cold Nucleos takes 20–45 s to start, longer than an uptime monitor waits,
 // so a probe that times out is reported as slow rather than down: readiness

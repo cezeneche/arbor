@@ -4,7 +4,7 @@ import { readStoredDocument } from '@/lib/storage'
 import { earlierCopy } from '@/lib/document-quota'
 import { fillContentHashes } from '@/lib/upload/fill-hashes'
 
-// Fingerprints for documents uploaded before Arbor kept them (refocus 4E.9), so
+// Fingerprints for documents uploaded before arbor kept them (refocus 4E.9), so
 // a repeated file is noticed whenever it was uploaded. A small batch each hour;
 // once every document has one, each run is a single empty query.
 const BATCH = 10

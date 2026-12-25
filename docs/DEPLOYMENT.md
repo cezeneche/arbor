@@ -1,4 +1,4 @@
-# Deploying Arbor
+# Deploying arbor
 
 ## Migrations are not part of the build
 
@@ -20,10 +20,10 @@ change that must be a deliberate step, not a side effect of pressing "deploy".
 
 ## Each project builds only when its own code changes
 
-Arbor (Vercel project `arbor`, root `.`) and Nucleos (`nucleos-api`, root
+arbor (Vercel project `arbor`, root `.`) and Nucleos (`nucleos-api`, root
 `nucleos`) deploy from the same repository. Each `vercel.json` has an
 `ignoreCommand` that skips the build when nothing of that project changed since
-its last deployment (`VERCEL_GIT_PREVIOUS_SHA`): Arbor skips commits that touch
+its last deployment (`VERCEL_GIT_PREVIOUS_SHA`): arbor skips commits that touch
 only `nucleos/`, and Nucleos skips commits that touch nothing under it. On
 Vercel this shows as the deployment being canceled by the Ignored Build Step.
 

@@ -7,7 +7,7 @@
 // out as "40,012 kWh" — a figure that was never true and that no downstream
 // recipient could detect. Records are now grouped by unit and each unit is
 // reported on its own line. Adding across units would be a calculation, and
-// Arbor does not calculate (PRD §3).
+// arbor does not calculate (PRD §3).
 import { escapeHtml } from '@/lib/email/client'
 
 export interface AnswerRecordValue {
@@ -50,7 +50,7 @@ export function summariseFieldAnswer(records: AnswerRecordValue[]): AnswerLine[]
 /** The provenance sentence the email can honestly make, given what is in it.
  *  Only Tier A records are document-backed; Declared and Estimated are not, and
  *  claiming otherwise in an email to a buyer is a false provenance claim about
- *  the one thing Arbor sells. */
+ *  the one thing arbor sells. */
 export function provenanceNote(answers: FieldAnswerShape[]): string {
   const tiers = new Set(answers.flatMap(a => a.records.map(r => r.trustTier)))
   if (tiers.size === 0) return ''

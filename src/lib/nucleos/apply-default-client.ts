@@ -1,7 +1,7 @@
 // Recording the published default as a goods line's emissions figure.
 //
 // Nucleos works the figure out from its own Annex VI table and records it as
-// method "default", the same figure its calculation shows. Arbor sends no
+// method "default", the same figure its calculation shows. arbor sends no
 // numbers: the figure is Nucleos's to compute. A supplier's figure sent later
 // is a higher version and supersedes it.
 

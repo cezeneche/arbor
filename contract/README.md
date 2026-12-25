@@ -1,4 +1,4 @@
-# The Arbor ↔ Nucleos contract
+# The arbor ↔ Nucleos contract
 
 JSON Schema is the neutral source. Nucleos lives in this repo under `nucleos/`,
 alongside `brain/`, and both sides vendor the same schema files and generate
@@ -7,14 +7,14 @@ without the other's drift check failing.
 
 ```
 contract/schemas/*.json   the source
-contract/generate.py      schemas → Pydantic (Nucleos) and TypeScript (Arbor)
+contract/generate.py      schemas → Pydantic (Nucleos) and TypeScript (arbor)
 contract/DIGEST           sha256 of the schemas, committed in both repos
 ```
 
 ## The boundary
 
 Text and metadata in, structured fields out. **No document blobs cross it, and
-no browser reaches Nucleos.** Arbor owns the browser, auth, documents,
+no browser reaches Nucleos.** arbor owns the browser, auth, documents,
 document→text extraction, provenance and the audit chain; Nucleos owns
 text→CBAM structure, emissions method selection, CPR, free allocation and the
 report builders.
@@ -27,13 +27,13 @@ merely stated.
 
 | Schema | Direction |
 |---|---|
-| `cbam-extraction-request` | Arbor → Nucleos |
-| `cbam-extraction-result` | Nucleos → Arbor |
-| `declaration-payload` | Arbor → Nucleos |
-| `calculation-result` | Nucleos → Arbor |
-| `cpr-query` | Arbor → Nucleos |
-| `cpr-result` | Nucleos → Arbor |
-| `supplier-request` | Arbor → Nucleos |
+| `cbam-extraction-request` | arbor → Nucleos |
+| `cbam-extraction-result` | Nucleos → arbor |
+| `declaration-payload` | arbor → Nucleos |
+| `calculation-result` | Nucleos → arbor |
+| `cpr-query` | arbor → Nucleos |
+| `cpr-result` | Nucleos → arbor |
+| `supplier-request` | arbor → Nucleos |
 
 `INTEGRATION-PLAN.md` §7 says "six payload shapes" and then names seven. The
 named list is the requirement; the count is wrong. Raised rather than resolved
@@ -48,14 +48,14 @@ python contract/generate.py --python api/ledger_app/contract/models.py
 python contract/generate.py --digest > contract/DIGEST
 ```
 
-In Arbor:
+In arbor:
 
 ```bash
 npm run contract:generate
 ```
 
 Changing a schema means: edit it in Nucleos, regenerate the Python, update the
-digest, copy `contract/schemas/*.json` and `contract/DIGEST` into Arbor,
+digest, copy `contract/schemas/*.json` and `contract/DIGEST` into arbor,
 regenerate the TypeScript. Both repos' tests then pass again.
 
 ## What the drift check does and does not prove
@@ -102,4 +102,4 @@ EU 2023/1773 Art. 4 tier numbering travels as `regulation_tier` on a rejection
 reason, and nowhere else.
 
 Nucleos never sets `provenance_tier`. Extraction produces drafts; only a human
-action in Arbor's Review screen sets provenance.
+action in arbor's Review screen sets provenance.

@@ -2,7 +2,7 @@
 //
 // Both builders have existed on the Nucleos side since the integration landed —
 // `hmrc_return_builder`, `eu_xml_builder`, the compliance pack, the report
-// package. None of them had an Arbor route, so the product's one sentence
+// package. None of them had an arbor route, so the product's one sentence
 // stopped at "supplier document → reviewed fields".
 //
 // Two outputs and they are not alternatives to be chosen from a menu. Which one

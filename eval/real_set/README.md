@@ -1,6 +1,6 @@
 # The real-document set (refocus 1.5 and 1.6)
 
-Arbor is measured on real documents, kept **outside this repository**. These
+arbor is measured on real documents, kept **outside this repository**. These
 tools turn a folder of documents into a measured starting point. Nothing here
 calls paid AI, and no document, answer or result is ever written into the
 repository (setup refuses a folder inside it).
@@ -17,7 +17,7 @@ One folder, for example `~/arbor-real-set`:
 | `answers-labeller-2.csv` | The same, typed separately by a second person | The second labeller |
 | `register.json`, `inputs/` | Each document's number, kind, fingerprint and half, and a numbered copy | `setup.mjs` |
 | `expected/cases.json`, `differences.csv` | The answers in the scorer's shape, and where the two sheets disagree | `answers.mjs` |
-| `results/` | What Arbor read, its scores and the starting point | `measure.sh` |
+| `results/` | What arbor read, its scores and the starting point | `measure.sh` |
 
 ## The steps
 
@@ -30,10 +30,10 @@ One folder, for example `~/arbor-real-set`:
 
    Run it again whenever you add documents. Numbers, halves and answers already
    typed never change. A second copy of the same file is not counted twice, and
-   a file Arbor cannot read is listed with the reason.
+   a file arbor cannot read is listed with the reason.
 
    **Half the documents are held back** (`held_back` is `yes`). Nobody looks at
-   what Arbor does with them while improving it; they are read only at gates.
+   what arbor does with them while improving it; they are read only at gates.
    Each new document joins the smaller half; when the halves are level, the
    file's own content decides, so nobody chooses.
 
@@ -46,7 +46,7 @@ One folder, for example `~/arbor-real-set`:
    | Column | What to type |
    |---|---|
    | `document_kind` | What it is, such as `ELECTRICITY_BILL`, `FUEL_RECEIPT`, `SUPPLIER_INVOICE`, `DELIVERY_NOTE` (any kind in `prisma/schema.prisma`; `OTHER` when none fits) |
-   | `good_or_bad` | `good`, or `bad` for a document Arbor should refuse or ask about (blank, unreadable, not yours) |
+   | `good_or_bad` | `good`, or `bad` for a document arbor should refuse or ask about (blank, unreadable, not yours) |
    | `why_bad` | For a bad one, why, in a few words |
    | `supplier` | Who issued it, as printed |
    | `reference` | The invoice, receipt or delivery number |
@@ -79,7 +79,7 @@ One folder, for example `~/arbor-real-set`:
 
    It writes, in `results/`, the starting point: values that reach a usable
    record, documents right after one unedited Save, corrections per document,
-   Arbor's reading time, documents refused, and values marked unreadable. The
+   arbor's reading time, documents refused, and values marked unreadable. The
    full scores, per format, are beside it.
 
 ## Tried on the invented documents

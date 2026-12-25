@@ -24,7 +24,7 @@ export const REQUIRED_PRODUCTION_ENV = [
   'CRON_SECRET', // scheduled jobs, including the CBAM handoff sweep
 ] as const
 
-/** Arbor's Vercel identity or the static token; either authenticates to Nucleos. */
+/** arbor's Vercel identity or the static token; either authenticates to Nucleos. */
 export const NUCLEOS_CREDENTIAL_LABEL = 'NUCLEOS_OIDC_AUDIENCE or NUCLEOS_INTERNAL_TOKEN'
 
 /** Named apart from the list because either pair of names will do. */

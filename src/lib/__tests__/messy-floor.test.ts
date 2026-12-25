@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 // Refocus to-do 1.4: the free messy-data test set runs on every pull request
-// and fails it when Arbor reads or saves worse than the floor. The floor only
+// and fails it when arbor reads or saves worse than the floor. The floor only
 // rises; each phase gate raises it to what that gate measured.
 
 type Summary = {

@@ -2,7 +2,7 @@
 //
 // Two axes travel on every line and they are not the same question:
 //
-//   provenance_tier   — how well evidenced the record is. Arbor's axis, set by a
+//   provenance_tier   — how well evidenced the record is. arbor's axis, set by a
 //                       human in Review, never by Nucleos and never by a model.
 //   emissions_method  — which figure entered the calculation. Nucleos's axis,
 //                       decided by the selector, which may reject the declared
@@ -115,7 +115,7 @@ export function buildDeclarationPayload(input: BuildDeclarationInput): BuildDecl
       direct_embedded_kgco2e: num(raw.direct_kgco2e),
       indirect_embedded_kgco2e: num(raw.indirect_kgco2e),
       // Echoed on to the result so a goods line displays both axes without
-      // Arbor having to re-join them afterwards.
+      // arbor having to re-join them afterwards.
       provenance_tier: input.provenanceTier,
       declared_emissions_method: declaredMethod,
     })
@@ -139,7 +139,7 @@ export function buildDeclarationPayload(input: BuildDeclarationInput): BuildDecl
   }
 }
 
-/** Arbor's trust tier → the contract's provenance axis. */
+/** arbor's trust tier → the contract's provenance axis. */
 export function toProvenanceTier(trustTier: string | null | undefined): ProvenanceTier {
   if (trustTier === 'A') return 'VERIFIED'
   if (trustTier === 'C') return 'ESTIMATED'

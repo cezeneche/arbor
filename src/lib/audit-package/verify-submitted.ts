@@ -1,7 +1,7 @@
 // Verification of a package somebody is holding, as opposed to verification of a
 // hash somebody is quoting. Pure: no DB, no network, no AI.
 //
-// The distinction is the whole point. Confirming that a hash appears in Arbor's
+// The distinction is the whole point. Confirming that a hash appears in arbor's
 // log says a package with that hash was issued; it says nothing about the file in
 // front of the auditor, which is exactly the thing they are checking. So the
 // contents are re-hashed here and compared to the hash the file claims for itself.
@@ -114,7 +114,7 @@ export type SubmittedPackageVerdict =
       recomputedHash: string
       /** The hash the file claims for itself. */
       claimedHash: string
-      /** False means the contents were changed after Arbor produced them. */
+      /** False means the contents were changed after arbor produced them. */
       contentsMatchHash: boolean
       entityId: string
     }

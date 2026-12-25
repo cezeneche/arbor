@@ -46,7 +46,7 @@ BEGIN
 END $$;
 
 -- DropTable: EmissionFactor. Nothing references it, and neither schema.prisma
--- nor any source file mentions it — Arbor stores operational data and does not
+-- nor any source file mentions it — arbor stores operational data and does not
 -- hold emission factors, because it does not calculate (PRD §14.3, §25).
 -- Dropping the table takes its own foreign key with it.
 DROP TABLE IF EXISTS "EmissionFactor";

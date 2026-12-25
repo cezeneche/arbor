@@ -3,7 +3,7 @@
 // The offline calibration job reads GroundTruthLabel rows, turns them into
 // grouped samples here, and posts them to the brain's POST /calibration/fit.
 // The grouping is pure and tested; the network call is a thin, fail-soft
-// wrapper — per the brain contract, the brain is never allowed to block Arbor,
+// wrapper — per the brain contract, the brain is never allowed to block arbor,
 // so callers treat BrainUnavailableError as "skip calibration this run".
 
 import { classifyFieldType } from './field-types'

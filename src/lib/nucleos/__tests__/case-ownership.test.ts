@@ -1,7 +1,7 @@
 import { resolveCaseAccess, ownedCaseIds, goodsLineBelongsToCase } from '../case-ownership'
 
-// Every Arbor organisation reaches Nucleos with the same service token, so
-// Nucleos cannot tell them apart. Arbor's link rows are the only record of which
+// Every arbor organisation reaches Nucleos with the same service token, so
+// Nucleos cannot tell them apart. arbor's link rows are the only record of which
 // organisation a case belongs to, and they are what every case read and write
 // is checked against. A case with no link has no provable owner, and is refused.
 

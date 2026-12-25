@@ -2888,7 +2888,7 @@
    "truncated": false
   },
   "threw": null,
-  "jobError": "Arbor could not read this photo or scan: it is too blurred, faint or dark. Type the figures in from the document; they are saved as Declared.",
+  "jobError": "arbor could not read this photo or scan: it is too blurred, faint or dark. Type the figures in from the document; they are saved as Declared.",
   "confirmedType": "customs_declaration",
   "typeCheck": null,
   "truncated": false,
@@ -4810,7 +4810,7 @@
    "recognised": null,
    "sure": false,
    "suggested": null,
-   "question": "This does not look like an electricity bill, or any document Arbor reads. Check it is the right file."
+   "question": "This does not look like an electricity bill, or any document arbor reads. Check it is the right file."
   },
   "truncated": false,
   "notes": "",

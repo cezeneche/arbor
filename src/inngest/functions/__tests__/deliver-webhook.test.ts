@@ -64,7 +64,7 @@ it('signs the body with the subscription secret and records the delivery', async
   expect(await run()).toEqual({ delivered: true, status: '200' })
   const body = JSON.stringify(payload)
   expect(fetches[0].init.body).toBe(body)
-  expect(fetches[0].init.headers['X-Arbor-Signature']).toBe(
+  expect(fetches[0].init.headers['x-arbor-signature']).toBe(
     'sha256=' + createHmac('sha256', 'whsec_test').update(body).digest('hex'),
   )
   expect(updates.at(-1)!.data).toMatchObject({ lastDeliveryStatus: '200' })

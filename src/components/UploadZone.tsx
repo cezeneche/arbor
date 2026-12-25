@@ -43,7 +43,7 @@ const onDay = (iso: string) =>
     timeZone: 'UTC',
   })
 
-/** The kinds of file Arbor reads, by name: a folder's other files are left out, and said so. */
+/** The kinds of file arbor reads, by name: a folder's other files are left out, and said so. */
 const ACCEPT =
   '.pdf,.jpg,.jpeg,.png,.heic,.heif,.tif,.tiff,.xlsx,.xls,.ods,.csv,.xml,.json,.edi,.x12,.dbf,.docx,.txt,.eml'
 const READABLE = new Set(ACCEPT.split(',').map(e => e.slice(1)))
@@ -60,7 +60,7 @@ export function UploadZone({
   const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [files, setFiles] = useState<File[]>([])
-  // "Let Arbor decide" (refocus 4E.8): the kind is recognised from the document.
+  // "Let arbor decide" (refocus 4E.8): the kind is recognised from the document.
   const [documentType, setDocumentType] = useState(initialType || 'OTHER')
   const folderInputRef = useRef<HTMLInputElement>(null)
   const [note, setNote] = useState<string | null>(null)
@@ -73,7 +73,7 @@ export function UploadZone({
   function addFiles(list: FileList | null) {
     if (!list) return
     const all = Array.from(list)
-    // A folder holds other files too: only the kinds Arbor reads are added.
+    // A folder holds other files too: only the kinds arbor reads are added.
     const incoming = all.filter(f => READABLE.has(f.name.toLowerCase().split('.').pop() ?? ''))
     const skipped = all.length - incoming.length
     const room = Math.max(0, MAX_BATCH - files.length)

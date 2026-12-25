@@ -5,7 +5,7 @@ import { resolveGoodsLineAccess } from '@/lib/nucleos/goods-line-access'
 import { defaultVerificationDeps, submitStatement } from '@/lib/layer2/cbam-verification'
 
 // Add an accredited verifier's statement to a goods line. The file is stored in
-// Arbor and Nucleos is told by reference; if Nucleos cannot be reached the
+// arbor and Nucleos is told by reference; if Nucleos cannot be reached the
 // statement is kept and can be retried. Any user with write access may add one.
 
 const STATUS = { NOT_PDF: 415, TOO_LARGE: 413, INVALID: 400, AWAITING_DECISION: 409 } as const

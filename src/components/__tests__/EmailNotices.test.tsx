@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-// Refocus 4E.12: what an email brought and Arbor did not take in is shown on the
+// Refocus 4E.12: what an email brought and arbor did not take in is shown on the
 // Uploads page, by name and reason, until put away.
 import React from 'react'
 import { render, screen } from '@testing-library/react'

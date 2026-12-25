@@ -5,7 +5,7 @@ import { REQUEST_KINDS } from '@/lib/requests/request-kind'
 // Asking which kind of data, rather than inferring it.
 //
 // The wrong guess sends a supplier a form they cannot answer — a records request
-// to someone who has never seen an Arbor document, or a CBAM intensity form to
+// to someone who has never seen an arbor document, or a CBAM intensity form to
 // someone asked for last quarter's electricity bills. Either way it goes
 // unanswered and nobody finds out why.
 //
