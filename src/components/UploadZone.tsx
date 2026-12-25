@@ -185,6 +185,9 @@ export function UploadZone({
     borderRadius: '4px',
     outline: 'none',
     boxSizing: 'border-box' as const,
+    // The same box for the dropdown and the date (owner, 25 December 2026):
+    // browsers draw a select shorter than a date field unless told otherwise.
+    height: '44px',
   }
 
   return (
@@ -302,22 +305,38 @@ export function UploadZone({
             <label htmlFor="documentType" style={labelStyle}>
               Document type
             </label>
-            <select
-              id="documentType"
-              value={documentType}
-              onChange={e => setDocumentType(e.target.value)}
-              required
-              style={inputStyle}
-            >
-              <option value="OTHER">Let Arbor decide (recommended)</option>
-              {documentTypes
-                .filter(dt => dt.value !== 'OTHER')
-                .map(dt => (
-                  <option key={dt.value} value={dt.value}>
-                    {dt.label}
-                  </option>
-                ))}
-            </select>
+            <div style={{ position: 'relative' }}>
+              <select
+                id="documentType"
+                value={documentType}
+                onChange={e => setDocumentType(e.target.value)}
+                required
+                style={{ ...inputStyle, appearance: 'none', WebkitAppearance: 'none', paddingRight: '36px' }}
+              >
+                <option value="OTHER">Let Arbor decide (recommended)</option>
+                {documentTypes
+                  .filter(dt => dt.value !== 'OTHER')
+                  .map(dt => (
+                    <option key={dt.value} value={dt.value}>
+                      {dt.label}
+                    </option>
+                  ))}
+              </select>
+              <span
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  right: '12px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  pointerEvents: 'none',
+                  color: colours.textSecondary,
+                  fontSize: typography.sizes.sm,
+                }}
+              >
+                ▾
+              </span>
+            </div>
           </div>
 
           <div>

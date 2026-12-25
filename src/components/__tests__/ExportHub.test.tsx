@@ -21,3 +21,10 @@ test('downloading and sharing are each one click from the Export page', () => {
     '/access',
   ])
 })
+
+// Owner, 25 December 2026: the pack for an auditor moved here from Records.
+test('the download card carries the pack for an auditor when the page gives one', () => {
+  render(<ExportHub auditPackage={<button type="button">Pack for an auditor</button>} />)
+  const download = screen.getByRole('region', { name: 'Download your data' })
+  expect(download).toContainElement(screen.getByRole('button', { name: 'Pack for an auditor' }))
+})

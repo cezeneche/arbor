@@ -322,8 +322,9 @@ it.each([
 
 // Refocus 2.6: no screen offers a benchmark that cannot be seen.
 it('pages that offered benchmarks follow the switch', () => {
+  // Records offers no benchmarks or trends at all since 4H.11 (owner, 25 December 2026).
   const records = readFileSync('src/app/(portal)/records/page.tsx', 'utf8')
-  expect(records).toMatch(/const benchmarksOn = parkedFor\('\/benchmarks'\) === null/)
+  expect(records).not.toMatch(/BenchmarksView|view=benchmarks/)
   const settings = readFileSync('src/app/(portal)/settings/page.tsx', 'utf8')
   expect(settings).toMatch(/benchmarksOn && <BenchmarkConsentToggle/)
   // Moved off the API-keys page altogether; Settings holds it.

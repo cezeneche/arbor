@@ -1,6 +1,7 @@
 // The Export hub (refocus 4H.4, reshaped in 4H.11): downloading your data, and
 // sharing it with a customer, each one click from the menu. Connecting your own
 // systems (API keys, webhooks) lives in Settings. Server-renderable: links only.
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { colours, spacing, textStyles, typography } from '@/lib/design-system'
 
@@ -28,7 +29,8 @@ const ACTIONS: {
   },
 ]
 
-export function ExportHub() {
+/** auditPackage: the pack for an auditor, shown in the download card (moved from Records, 4H.11). */
+export function ExportHub({ auditPackage }: { auditPackage?: ReactNode } = {}) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: spacing[3] }}>
       {ACTIONS.map(a => (
@@ -75,6 +77,9 @@ export function ExportHub() {
               ),
             )}
           </div>
+          {a.title === 'Download your data' && auditPackage && (
+            <div style={{ marginTop: spacing[2] }}>{auditPackage}</div>
+          )}
         </section>
       ))}
     </div>

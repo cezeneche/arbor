@@ -280,8 +280,9 @@ export default async function SettingsPage() {
             </div>
           </div>
         )}
+
+        <StaffPages isPlatformAdmin={user.isPlatformAdmin} />
       </div>
-      <StaffPages isPlatformAdmin={user.isPlatformAdmin} />
     </div>
   )
 }
