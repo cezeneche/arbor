@@ -2,7 +2,14 @@
 // from what is stored. Kept apart from the page so a real database test runs
 // these exact queries.
 import { prisma } from '@/lib/prisma'
-import { attentionItems, lastThirtyDays, overviewTotals } from '@/lib/workspace/overview'
+import {
+  attentionItems,
+  compareWindows,
+  lastThirtyDays,
+  overviewTotals,
+  trustShares,
+} from '@/lib/workspace/overview'
+import { recentDocuments } from '@/lib/layer3/recent-documents'
 import { loadDashboard } from '@/lib/layer3/dashboard-data'
 import { emailNoticesFor } from '@/lib/layer3/email-notices'
 import { loadReview } from '@/lib/review/load-review'
@@ -12,6 +19,8 @@ const DAY = 86_400_000
 
 export async function loadOverview(entityId: string, userId: string, now: Date) {
   const since = new Date(now.getTime() - 30 * DAY)
+  // The 30 days before, for the comparison (owner, 25 December 2026).
+  const before = new Date(now.getTime() - 60 * DAY)
   const [
     byStatus,
     figuresSaved,
@@ -31,7 +40,7 @@ export async function loadOverview(entityId: string, userId: string, now: Date) 
     // When each document's records were first written: its save.
     prisma.dataRecord.groupBy({
       by: ['documentId'],
-      where: { entityId, documentId: { not: null }, submittedAt: { gte: since } },
+      where: { entityId, documentId: { not: null }, submittedAt: { gte: before } },
       _min: { submittedAt: true },
     }),
     // Values arbor read, not typed: a read value keeps the text it was read from.
@@ -61,6 +70,35 @@ export async function loadOverview(entityId: string, userId: string, now: Date) 
     }),
   ])
 
+  // The business picture (owner, 25 December 2026).
+  const readBefore = {
+    documentId: { not: null },
+    submittedAt: { gte: before, lt: since },
+    sourceText: { not: null },
+  }
+  const [suppliers, products, byTier, valuesFiguresBefore, valuesFactsBefore, grantees, latest] =
+    await Promise.all([
+      prisma.party.count({ where: { ownerEntityId: entityId, isActive: true } }),
+      prisma.product.count({ where: { ownerEntityId: entityId, isActive: true } }),
+      prisma.dataRecord.groupBy({
+        by: ['trustTier'],
+        where: { entityId, isActive: true },
+        _count: { _all: true },
+      }),
+      prisma.dataRecord.count({
+        where: { entityId, ...readBefore, NOT: [{ sourceText: '' }, { unit: 'acknowledgement' }] },
+      }),
+      prisma.fact.count({
+        where: { entityId, ...readBefore, extractionMethod: 'DOCUMENT_AI', NOT: { sourceText: '' } },
+      }),
+      prisma.dataAccessGrant.findMany({
+        where: { grantorEntityId: entityId, isActive: true, revokedAt: null },
+        distinct: ['granteeEntityId'],
+        select: { granteeEntityId: true },
+      }),
+      recentDocuments(entityId, 5),
+    ])
+
   const uploads = await prisma.document.findMany({
     where: { id: { in: savedDocs.map(d => d.documentId!).filter(Boolean) }, entityId },
     select: { id: true, submittedAt: true },
@@ -69,11 +107,12 @@ export async function loadOverview(entityId: string, userId: string, now: Date) 
 
   const statusCounts = Object.fromEntries(byStatus.map(r => [r.status, r._count._all]))
   const totals = overviewTotals(statusCounts, figuresSaved)
+  const saved = savedDocs
+    .filter(d => d.documentId && uploadedAt.has(d.documentId) && d._min.submittedAt)
+    .map(d => ({ uploadedAt: uploadedAt.get(d.documentId!)!, savedAt: d._min.submittedAt! }))
   const recent = lastThirtyDays(
     {
-      saved: savedDocs
-        .filter(d => d.documentId && uploadedAt.has(d.documentId) && d._min.submittedAt)
-        .map(d => ({ uploadedAt: uploadedAt.get(d.documentId!)!, savedAt: d._min.submittedAt! })),
+      saved,
       valuesRead: valuesFigures + valuesFacts,
       oldestWaitingSince: oldestWaiting?.submittedAt ?? null,
     },
@@ -94,5 +133,28 @@ export async function loadOverview(entityId: string, userId: string, now: Date) 
     emailsNotTaken: notices.length,
   })
 
-  return { attention, totals, recent }
+  const tier = (t: string) => byTier.find(r => r.trustTier === t)?._count._all ?? 0
+  return {
+    attention,
+    totals,
+    recent,
+    found: { suppliers, products },
+    comparison: compareWindows(
+      {
+        saved,
+        valuesRead: valuesFigures + valuesFacts,
+        valuesReadBefore: valuesFiguresBefore + valuesFactsBefore,
+      },
+      now,
+    ),
+    trust: trustShares({ A: tier('A'), B: tier('B'), C: tier('C') }),
+    coverage: (home?.domains ?? []).map(d => ({
+      domain: d.domain,
+      label: d.label,
+      figures: d.count,
+      upTo: d.latestPeriod,
+    })),
+    sharing: { links: home?.shares.length ?? 0, organisations: grantees.length },
+    latest,
+  }
 }

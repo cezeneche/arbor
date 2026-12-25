@@ -1,7 +1,7 @@
 // Refocus 4H.11 (owner, 25 December 2026): the Overview leads with what needs
 // urgent attention, then the totals, then a few measured numbers that save the
 // business time, cost or effort. Nothing on it is estimated.
-import { attentionItems, lastThirtyDays, overviewTotals } from '../overview'
+import { attentionItems, compareWindows, lastThirtyDays, overviewTotals, trustShares } from '../overview'
 
 const NOW = new Date('2026-12-25T12:00:00Z')
 const day = (n: number) => new Date(NOW.getTime() - n * 86_400_000)
@@ -117,5 +117,41 @@ describe('lastThirtyDays', () => {
     expect(
       lastThirtyDays({ saved: [], valuesRead: 0, oldestWaitingSince: null }, NOW).uploadToSaved,
     ).toBeNull()
+  })
+})
+
+// Owner, 25 December 2026: the Overview gives the business picture, so each
+// recent number is set beside the 30 days before.
+describe('compareWindows', () => {
+  const now = NOW
+  const saved = [
+    { uploadedAt: day(3), savedAt: day(2) }, // this window: 1 day
+    { uploadedAt: day(12), savedAt: day(11) }, // this window: 1 day
+    { uploadedAt: day(40), savedAt: day(38) }, // the 30 days before: 2 days
+  ]
+
+  it('sets documents saved, values read and time to save beside the 30 days before', () => {
+    expect(compareWindows({ saved, valuesRead: 412, valuesReadBefore: 272 }, now)).toEqual({
+      documentsSaved: { now: 2, change: '+1' },
+      valuesRead: { now: 412, change: '+140' },
+      uploadToSaved: { now: '1 day', before: '2 days' },
+    })
+  })
+
+  it('says no change, and leaves out what was not measured before', () => {
+    const r = compareWindows({ saved: saved.slice(0, 1), valuesRead: 5, valuesReadBefore: 5 }, now)
+    expect(r.valuesRead.change).toBe('no change')
+    expect(r.documentsSaved.change).toBe('+1')
+    expect(r.uploadToSaved.before).toBeNull()
+  })
+})
+
+describe('trustShares', () => {
+  it('gives each label its share of the saved figures, leaving out empty ones', () => {
+    expect(trustShares({ A: 1100, B: 104, C: 0 })).toEqual([
+      { label: 'Verified', tier: 'A', share: '91%' },
+      { label: 'Declared', tier: 'B', share: '9%' },
+    ])
+    expect(trustShares({ A: 0, B: 0, C: 0 })).toEqual([])
   })
 })

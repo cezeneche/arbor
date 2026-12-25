@@ -9,6 +9,7 @@ import { prisma } from '@/lib/prisma'
 import { runSerializable } from '@/lib/layer2/serializable'
 import { writeRecordWithAuditEntry } from '@/lib/layer2/record-writer'
 import { writeFactWithAuditEntry } from '@/lib/layer2/typed-writer'
+import { createParty, findOrCreateProduct } from '@/lib/parties/write'
 import { loadReview } from '@/lib/review/load-review'
 import { loadOverview } from '@/lib/layer3/overview-data'
 import { MAY_REPEAT } from '@/lib/review/review-filter'
@@ -59,6 +60,8 @@ beforeAll(async () => {
       confidenceScore: 0.95,
       submittedById: userId,
     })
+    await createParty(tx, { ownerEntityId: entityId, name: 'Severn Valley Energy', userId })
+    await findOrCreateProduct(tx, { ownerEntityId: entityId, name: 'Electricity', userId })
     await writeFactWithAuditEntry(tx, {
       entityId,
       documentId: doc('saved'),
@@ -138,4 +141,19 @@ it('the Overview counts what is stored and what needs attention, all measured', 
     uploadToSaved: '3 days',
     oldestWaiting: '6 days',
   })
+})
+
+// The business picture (owner, 25 December 2026): found, compared, covered, shared.
+it('the Overview gives the business picture from what is stored', async () => {
+  const o = await loadOverview(entityId, userId, NOW)
+  expect(o.found).toEqual({ suppliers: 1, products: 1 })
+  expect(o.comparison).toEqual({
+    documentsSaved: { now: 1, change: '+1' },
+    valuesRead: { now: 2, change: '+2' },
+    uploadToSaved: { now: '3 days', before: null },
+  })
+  expect(o.trust).toEqual([{ label: 'Verified', tier: 'A', share: '100%' }])
+  expect(o.coverage).toEqual([expect.objectContaining({ domain: 'ENERGY', figures: 1 })])
+  expect(o.sharing).toEqual({ links: 0, organisations: 0 })
+  expect(o.latest.map(d => d.id).sort()).toEqual([doc('saved'), doc('unread'), doc('waiting')].sort())
 })
