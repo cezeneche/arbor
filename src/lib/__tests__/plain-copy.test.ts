@@ -47,6 +47,7 @@ const SUPPLIER_SCREENS = [
   'src/app/(portal)/overview',
   // Overview, Documents and the Records search (refocus 4H.10).
   'src/components/ReviewFilter.tsx',
+  'src/components/UploadNotes.tsx',
   'src/components/RecordsSearch.tsx',
   'src/lib/review/review-filter.ts',
   'src/lib/workspace/overview.ts',
