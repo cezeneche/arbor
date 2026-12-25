@@ -273,7 +273,7 @@ export default async function QuestionnaireDetailPage({
                   </div>
                   {isGap && (
                     <Link
-                      href="/documents"
+                      href="/uploads"
                       style={{
                         display: 'inline-block',
                         marginTop: spacing[1],

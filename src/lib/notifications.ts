@@ -270,7 +270,7 @@ function notificationHtml(
     }
     case 'REVIEW_DIGEST': {
       const p = payload as NotificationPayloads['REVIEW_DIGEST']
-      return `<p>You have <strong>${escapeHtml(p.fieldCount)}</strong> value${p.fieldCount === 1 ? '' : 's'} across ${escapeHtml(p.documentCount)} document${p.documentCount === 1 ? '' : 's'} waiting to be checked — about ${escapeHtml(p.estimatedMinutes)} minutes of work. Nothing else needs your attention.<br><a href="${appUrl}/documents#review">Open your review list</a></p>`
+      return `<p>You have <strong>${escapeHtml(p.fieldCount)}</strong> value${p.fieldCount === 1 ? '' : 's'} across ${escapeHtml(p.documentCount)} document${p.documentCount === 1 ? '' : 's'} waiting to be checked — about ${escapeHtml(p.estimatedMinutes)} minutes of work. Nothing else needs your attention.<br><a href="${appUrl}/records#review">Open your review list</a></p>`
     }
     case 'DEFINITION_PROPOSED': {
       const p = payload as NotificationPayloads['DEFINITION_PROPOSED']

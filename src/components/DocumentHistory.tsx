@@ -104,8 +104,8 @@ export async function DocumentHistory({
       <div className={historyStyles.content}>
         <div className={styles.sectionHead}>
           <h2>Document history</h2>
-          <Link className={styles.textLink} href="/documents#review">
-            Back to the review list ↑
+          <Link className={styles.textLink} href="/records#review">
+            Go to the review list →
           </Link>
         </div>
         {documents.length === 0 ? (
@@ -115,7 +115,7 @@ export async function DocumentHistory({
               Upload an energy bill, delivery note or production record. Review extracted values before using
               them in a response.
             </p>
-            {page > 1 && <Link href="/documents?documents=open">Return to the first page</Link>}
+            {page > 1 && <Link href="/uploads?documents=open">Return to the first page</Link>}
           </div>
         ) : (
           <div className={styles.tableWrap}>
@@ -158,7 +158,7 @@ export async function DocumentHistory({
         <Pagination
           page={page}
           totalPages={Math.ceil(total / PAGE_SIZE)}
-          buildUrl={p => `/documents?documents=open&page=${p}`}
+          buildUrl={p => `/uploads?documents=open&page=${p}`}
         />
       </div>
     </details>

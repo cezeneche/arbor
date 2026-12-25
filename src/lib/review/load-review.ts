@@ -175,6 +175,7 @@ export async function loadReview(entityId: string) {
     .map(d => ({
       documentId: d.id,
       documentType: d.documentType,
+      fileName: d.fileName,
       reasons: reasonsByDoc.get(d.id) ?? ['Figures to check'],
     }))
 

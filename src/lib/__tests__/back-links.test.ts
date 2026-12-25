@@ -49,7 +49,7 @@ describe('parentOf', () => {
   it('sends the wordings back to Records, and a source view back to the review list (4H.10)', () => {
     expect(parentOf('/definitions')).toEqual({ href: '/records', label: 'Records' })
     expect(parentOf('/records')).toBeNull()
-    expect(parentOf('/upload/doc_1/source')?.href).toBe('/documents#review')
+    expect(parentOf('/upload/doc_1/source')?.href).toBe('/records#review')
   })
 
   it(
@@ -61,7 +61,7 @@ describe('parentOf', () => {
   )
 
   it('sends an extraction review back to the documents that produced it', () => {
-    expect(parentOf('/upload/doc_123/review')).toEqual({ href: '/documents#review', label: 'Documents' })
+    expect(parentOf('/upload/doc_123/review')).toEqual({ href: '/records#review', label: 'Records' })
   })
 
   it('sends reads-not-fills screens back to Settings, where they are linked from', () => {

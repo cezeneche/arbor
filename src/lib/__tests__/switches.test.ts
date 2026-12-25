@@ -333,20 +333,20 @@ it('pages that offered benchmarks follow the switch', () => {
 })
 
 // Refocus 2.5: nothing offers the parked buyer network.
-it('Documents (uploads since 4H.10) follows the buyer-network switch', () => {
-  const upload = readFileSync('src/app/(portal)/documents/page.tsx', 'utf8')
+it('Uploads (since 4H.11) follows the buyer-network switch', () => {
+  const upload = readFileSync('src/app/(portal)/uploads/page.tsx', 'utf8')
   expect(upload).toMatch(/parkedFor\('\/supply-chain'\) === null &&/)
   const home = readFileSync('src/lib/layer3/dashboard-data.ts', 'utf8')
   expect(home).toMatch(/const networkOn = parkedFor\('\/requests'\) === null/)
 })
 
 // Refocus 2.3: with CBAM off, no signed-in screen offers it.
-it('Settings and Documents follow the CBAM switch', () => {
+it('Settings and Uploads follow the CBAM switch', () => {
   expect(readFileSync('src/app/(portal)/settings/page.tsx', 'utf8')).toMatch(/cbamSwitchedOn\(\) &&/)
   expect(readFileSync('src/lib/layer3/dashboard-data.ts', 'utf8')).toMatch(
     /const cbamOn = cbamSwitchedOn\(\)/,
   )
-  expect(readFileSync('src/app/(portal)/documents/page.tsx', 'utf8')).toMatch(/cbamOn=\{cbamSwitchedOn\(\)\}/)
+  expect(readFileSync('src/app/(portal)/uploads/page.tsx', 'utf8')).toMatch(/cbamOn=\{cbamSwitchedOn\(\)\}/)
 })
 
 // Refocus 2.15: every parked feature is in the register, with how to turn it back on.

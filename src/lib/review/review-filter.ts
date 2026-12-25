@@ -9,6 +9,7 @@ export const MAY_REPEAT = 'May repeat a figure already saved'
 export interface ReviewEntry {
   documentId: string
   documentType: string
+  fileName?: string
   /** Why it waits, in the words of src/lib/review/waiting.ts. */
   reasons: string[]
 }

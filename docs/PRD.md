@@ -472,7 +472,7 @@ The relational query engine is the core of Layer 3. It allows authorised users t
 
 **Data shared with a buyer:** through the API (`/api/v1/supply-chain`), a buyer reads the records each supplier has granted, as far as the grant reaches, and lists the supplier and domain pairs with no records, or only Estimated ones, for a period (gap queries). The supply-chain screens are parked (Section 18).
 
-**History:** every record keeps the records it superseded, and each document's history is on Documents.
+**History:** every record keeps the records it superseded, and each document's history is on Uploads.
 
 **Later or parked:** asking questions of the records in plain words is parked; period-over-period views are later.
 
@@ -492,7 +492,7 @@ The query engine retrieves and presents stored records. It does not aggregate re
 
 ## 16. Statistical Modelling and Analytics
 
-**Parked.** Sector benchmarks, the privacy maths behind them, the consent that feeds them, and the institutional page that sells them are switched off (the `benchmarks` switch); stored consents stay as given. The completeness and coverage dashboards were retired when the workspace replaced the dashboard (refocus 4H); what remains is the summary on the Overview, the per-document history on Documents, and the gap query in the API (Section 15).
+**Parked.** Sector benchmarks, the privacy maths behind them, the consent that feeds them, and the institutional page that sells them are switched off (the `benchmarks` switch); stored consents stay as given. The completeness and coverage dashboards were retired when the workspace replaced the dashboard (refocus 4H); what remains is the summary on the Overview, the per-document history on Uploads, and the gap query in the API (Section 15).
 
 If benchmarks return, the rules written for them stand: read-only statistical summaries of stored records, never emission factors or calculations; no benchmark from fewer than 10 entities; no individual entity identifiable in any aggregated output.
 
@@ -520,14 +520,14 @@ A company is invited to the pilot, signs up, and builds its own data record from
 
 ### 17.4 Document upload flow
 
-1. Documents asks for files in plain English and lists what Arbor reads.
+1. Uploads asks for files in plain English and lists what Arbor reads.
 2. The user uploads documents: drag and drop, several at once, up to 50 MB each. No file type knowledge required. Documents can also arrive by email at the organisation's own upload address, once Arbor's email domain is set up (later: owner item O6).
 3. Arbor recognises the kind of document (Section 11.1). If confident, it proceeds; if not, it asks one plain English question.
 4. Reading runs. A file that repeats an earlier one, or a PDF that holds several documents, is pointed out.
 5. Results are shown as a plain English field list: what was found, and the text each was read from. Anything uncertain or not read is marked.
 6. The user confirms or corrects. A spreadsheet or export of a new layout first asks the user to match its columns, once.
 7. Arbor confirms in plain English that the document has been saved.
-8. Checks inside the document and across documents run as it is read; anything they find waits in the review list on Documents.
+8. Checks inside the document and across documents run as it is read; anything they find waits in the review list on Records.
 
 ### 17.5 Typing a value in
 
@@ -537,11 +537,11 @@ Where the document does not give a figure, the user can type it in while checkin
 
 One workspace, the same menu for every role:
 
-**Overview** (home): what needs the person first, with one main button; documents and records at a glance (added, saved, waiting, the same file as an earlier one; figures saved, Verified, Declared); notices, deadlines, the data saved by kind, and the latest documents.
+**Overview** (home): what needs urgent attention first (overdue deadlines, documents that could not be read, saved figures with a problem, possible duplicates, documents waiting, emailed files not taken in), each with its own button; then documents stored and figures saved; then the last 30 days, measured and never estimated: documents saved, values Arbor read rather than a person typed, the middle time from upload to saved, and the oldest document waiting.
 
-**Documents:** upload at the top. Below it, everything waiting for a person, each with the reason in plain words (columns to match, could not be read, same file as an earlier one, may repeat a figure already saved, figures to check), and one dropdown to show a single kind of problem (duplicates among them) or a single kind of document. Then the history of every document.
+**Uploads:** adding files, notices about emailed files, and the history of every document.
 
-**Records:** every saved figure, with one search across everything stored (by supplier, product, line, reference or figure) and filters, each with its plain-English label.
+**Records:** one search across everything stored (by supplier, product, line, reference or figure); then "To review", everything waiting for a person, each with the reason in plain words (columns to match, could not be read, same file as an earlier one, may repeat a figure already saved, figures to check), with one dropdown to show a single kind of problem (duplicates among them) or a single kind of document; then the saved figures, with filters folded away until wanted. What the figures mean, trends and the audit package are quiet links at the foot.
 
 **Export:** downloads, share links and access granted to customers.
 
@@ -822,7 +822,7 @@ Neither is derived from the other. The emissions method is never called a tier, 
 - **Formats** (Sections 11.2, 13): spreadsheets, `.xls`, OpenDocument, XML, JSON, EDI, dBase, Word, text, saved emails, scans and photos are read; a format is promised publicly only once it passes on real files.
 - **Typed records** (Section 10.2): events, facts, suppliers, their other names, products and sites, each with its own chain entry.
 - **Reading** (Sections 8, 13): paid AI switched off; Arbor's own readers and free OCR on its own servers.
-- **Workspace** (Section 17.6): Overview, Documents, Records, Export and Settings replace the dashboard, the upload page and the documents list (named so by the owner on 25 December 2026).
+- **Workspace** (Section 17.6): Overview, Uploads, Records, Export and Settings replace the dashboard, the upload page and the documents list (named and laid out so by the owner on 25 December 2026).
 - **Phases** (Section 24): replaced by `docs/refocus-todo.md`.
 - **Parked, each with its reason** (switched off with code and data kept; `src/lib/switches.ts`):
   - **CBAM cases and returns** (`cbam`; Section 26): a downstream compliance product, switched off entirely by the owner (D3). Customs declarations and supplier invoices are still read and stored.

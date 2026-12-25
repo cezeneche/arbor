@@ -5,7 +5,6 @@ import { DOMAIN_LABELS } from '@/lib/domain-labels'
 import { getSessionUser } from '@/lib/session'
 import { requirePageSession } from '@/lib/page-auth'
 import { prisma } from '@/lib/prisma'
-import { periodOverlapWhere } from '@/lib/layer3/period-filter'
 import { colours, typography, spacing, textStyles } from '@/lib/design-system'
 import { TierBadge } from '@/components/TierBadge'
 import { TrustIndicator } from '@/components/TrustIndicator'
@@ -15,21 +14,20 @@ import { RecordsQueryPanel } from '@/components/RecordsQueryPanel'
 import { parkedFor } from '@/lib/switches'
 import { isoDay, ownRecordsWhere } from '@/lib/layer3/own-records'
 import { recordScopes } from '@/lib/layer3/record-scope'
-import { RecordQualitySummary } from '@/components/RecordQualitySummary'
 import { RecordTrends } from '@/components/RecordTrends'
 import { BenchmarksView } from '@/components/BenchmarksView'
-import { loadRecordQualityRows } from '@/lib/layer3/record-quality-rows'
-import { summariseRecordQuality } from '@/lib/layer3/record-quality'
 import { buildRecordTrends } from '@/lib/layer3/record-trends'
 import { getCompulsoryStorableFieldsByDocumentType } from '@/lib/layer3/compulsory-fields'
 import { buildQuerySuggestions } from '@/lib/layer3/query-suggestions'
 import { tierLabel } from '@/lib/tier-label'
 import { checkAuditPackageAllowed, type PlanTier } from '@/lib/plan-limits'
 import { AuditPackageDownload } from './AuditPackageDownload'
-import { z } from 'zod'
-import { TrustTier } from '@prisma/client'
-import { domainSchema } from '@/lib/constants'
 import { RecordsSearch } from '@/components/RecordsSearch'
+import { ReviewFilter } from '@/components/ReviewFilter'
+import { WaitingList, type WaitingItem } from '@/components/WaitingList'
+import { FlaggedRecords } from '@/components/FlaggedRecords'
+import { loadReview } from '@/lib/review/load-review'
+import { parseShow, reviewOptions, showsDocument, showsSavedFigures } from '@/lib/review/review-filter'
 
 const DOMAINS = [
   'ENERGY',
@@ -56,19 +54,12 @@ export default async function RecordsPage({
   const tierFilter = sp.tier ?? null
   const from = isoDay(sp.from)
   const to = isoDay(sp.to)
-  const period = periodOverlapWhere(from, to)
   const recordFilter = typeof sp.record === 'string' ? sp.record : null
   const page = parsePage(sp.page)
   // Benchmarks are parked (refocus 2.6): no toggle, and the view falls back to the records.
   const benchmarksOn = parkedFor('/benchmarks') === null
   const view =
     sp.view === 'trends' ? 'trends' : sp.view === 'benchmarks' && benchmarksOn ? 'benchmarks' : 'records'
-
-  // Narrowed rather than cast: these come from the query string, so `as never`
-  // was handing an arbitrary string to Prisma as an enum. An unrecognised value
-  // now means "no filter", which is what an unreadable URL should do.
-  const domain = domainSchema.safeParse(domainFilter)
-  const tier = z.nativeEnum(TrustTier).safeParse(tierFilter)
 
   // Supplier, product, site and reference (refocus 4E.5), from this
   // organisation's own lists only.
@@ -112,7 +103,7 @@ export default async function RecordsPage({
     ...Object.fromEntries(Object.entries(find).filter((e): e is [string, string] => Boolean(e[1]))),
   }).toString()
 
-  const [records, total, summaryRecords, entity, suggestionRows] = await Promise.all([
+  const [records, total, entity, suggestionRows, review] = await Promise.all([
     prisma.dataRecord.findMany({
       where,
       include: {
@@ -124,14 +115,6 @@ export default async function RecordsPage({
       take: PAGE_SIZE,
     }),
     prisma.dataRecord.count({ where }),
-    // The data-quality summary covers the full filtered set, grouped and
-    // counted by the database rather than loaded row by row.
-    loadRecordQualityRows({
-      entityId,
-      domain: domain.success ? domain.data : undefined,
-      trustTier: tier.success ? tier.data : undefined,
-      period,
-    }),
     prisma.entity.findUnique({ where: { id: entityId }, select: { entityType: true, planTier: true } }),
     // Unfiltered and newest-first: the query suggestions describe what this
     // entity actually holds, so they must not shift as the table is filtered.
@@ -141,6 +124,7 @@ export default async function RecordsPage({
       orderBy: { periodEnd: 'desc' },
       take: 200,
     }),
+    loadReview(entityId),
   ])
 
   const latestYear = suggestionRows[0] ? new Date(suggestionRows[0].periodEnd).getFullYear() : null
@@ -156,8 +140,6 @@ export default async function RecordsPage({
   const packageEntitlement = checkAuditPackageAllowed((entity?.planTier ?? 'PILOT') as PlanTier)
 
   const totalPages = Math.ceil(total / PAGE_SIZE)
-
-  const quality = summariseRecordQuality(summaryRecords, getCompulsoryStorableFieldsByDocumentType())
 
   // Trends is a secondary view of the same data - fetched only when selected, over
   // the entity's full active history (trends need every quarter, not one page).
@@ -191,13 +173,6 @@ export default async function RecordsPage({
         )
       : null
 
-  const viewToggleStyle = (active: boolean) => ({
-    fontSize: typography.sizes.sm,
-    fontWeight: active ? typography.weights.medium : typography.weights.light,
-    color: active ? colours.textPrimary : colours.textSecondary,
-    textDecoration: 'none',
-  })
-
   const filterLinkStyle = (active: boolean) => ({
     padding: '6px 12px',
     borderRadius: '4px',
@@ -230,6 +205,27 @@ export default async function RecordsPage({
     return `/records${qs.toString() ? '?' + qs.toString() : ''}`
   }
 
+  // Everything waiting for a person (refocus 4H.11): listed here, above the
+  // saved records, with one dropdown for a kind of problem or document.
+  const show = parseShow(sp.show)
+  const shownEntries = review.entries.filter(e => showsDocument(show, e))
+  const reviewRows: WaitingItem[] = shownEntries.map(e => ({
+    documentId: e.documentId,
+    fileName: e.fileName ?? 'Document',
+    reasons: e.reasons,
+  }))
+  const flaggedShown = showsSavedFigures(show) ? review.flaggedItems : []
+  const waitingCount = review.entries.length + review.flaggedItems.length
+  const showFlags = records.some(r => r.validationFlags.length > 0)
+  const filtering = Boolean(domainFilter || tierFilter || from || to || Object.values(find).some(Boolean))
+
+  const quietLink = {
+    fontSize: typography.sizes.sm,
+    fontWeight: typography.weights.light,
+    color: colours.navy,
+    textDecoration: 'none',
+  }
+
   return (
     <RecordsQueryPanel
       off={parkedFor('/api/query/nl') !== null}
@@ -242,7 +238,7 @@ export default async function RecordsPage({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'flex-start',
-            marginBottom: spacing[4],
+            marginBottom: spacing[3],
           }}
         >
           <div>
@@ -252,199 +248,221 @@ export default async function RecordsPage({
                 Browse all records →
               </Link>
             )}
-            <p style={{ ...textStyles.sectionSubtitle, margin: `${spacing[1]} 0 0` }}>
-              {total.toLocaleString()} active record{total !== 1 ? 's' : ''}
-              {domainFilter ? ` · ${DOMAIN_LABELS[domainFilter] ?? domainFilter}` : ''}
-              {tierFilter
-                ? ` · ${isSupplier ? tierLabel(tierFilter as 'A' | 'B' | 'C', { plain: true }) : `Tier ${tierFilter}`}`
-                : ''}
-            </p>
           </div>
-          <div style={{ display: 'flex', gap: spacing[1], alignItems: 'center' }}>
-            {/* What these figures mean — folded into Records rather than a seventh
-              nav slot, since it describes the records on this page. */}
-            <Link
-              href="/definitions"
-              style={{
-                padding: '10px 20px',
-                fontSize: typography.sizes.sm,
-                fontWeight: typography.weights.medium,
-                color: colours.textPrimary,
-                backgroundColor: colours.surface,
-                border: `1px solid ${colours.border}`,
-                borderRadius: '4px',
-                textDecoration: 'none',
-                display: 'inline-block',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              What these mean
-            </Link>
-            {/* The records on this page, with these filters, as a file (refocus 4A.2). */}
-            <a
-              href={`/api/records/export?${downloadQuery}`}
-              download
-              style={{
-                padding: '10px 20px',
-                fontSize: typography.sizes.sm,
-                fontWeight: typography.weights.medium,
-                color: colours.textPrimary,
-                backgroundColor: colours.surface,
-                border: `1px solid ${colours.border}`,
-                borderRadius: '4px',
-                textDecoration: 'none',
-                display: 'inline-block',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              Download these records
-            </a>
-            <AuditPackageDownload
-              plain={isSupplier}
-              allowed={packageEntitlement.allowed}
-              deniedReason={packageEntitlement.reason}
-            />
-          </div>
+          {/* The records shown, with these filters, as a file (refocus 4A.2). */}
+          <a
+            href={`/api/records/export?${downloadQuery}`}
+            download
+            style={{
+              padding: '10px 20px',
+              fontSize: typography.sizes.sm,
+              fontWeight: typography.weights.medium,
+              color: colours.textPrimary,
+              backgroundColor: colours.surface,
+              border: `1px solid ${colours.border}`,
+              borderRadius: '4px',
+              textDecoration: 'none',
+              display: 'inline-block',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Download
+          </a>
         </div>
 
-        {/* One search over everything saved (Data until 4H.10). */}
         <RecordsSearch entityId={entityId} q={(sp.q ?? '').slice(0, 200)} />
 
-        <RecordQualitySummary summary={quality} />
-
-        {/* Records (default), Trends and Benchmarks are views of the same data - a
-          quiet toggle, not tabs. The table stays the primary view. */}
-        <div
-          style={{
-            display: 'flex',
-            gap: spacing[3],
-            marginBottom: spacing[4],
-            paddingBottom: spacing[2],
-            borderBottom: `1px solid ${colours.border}`,
-          }}
-        >
-          <Link href="/records" style={viewToggleStyle(view === 'records')}>
-            Records
-          </Link>
-          <Link href="/records?view=trends" style={viewToggleStyle(view === 'trends')}>
-            Trends
-          </Link>
-          {benchmarksOn && (
-            <Link href="/records?view=benchmarks" style={viewToggleStyle(view === 'benchmarks')}>
-              Benchmarks
-            </Link>
-          )}
-        </div>
+        {waitingCount > 0 && (
+          <section id="review" aria-label="To review" style={{ marginBottom: spacing[4] }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: spacing[2],
+                marginBottom: spacing[2],
+              }}
+            >
+              <h2 style={{ ...textStyles.sectionTitle, margin: 0 }}>To review ({waitingCount})</h2>
+              <ReviewFilter
+                options={reviewOptions(review.entries, review.flaggedItems.length)}
+                value={show}
+              />
+            </div>
+            <WaitingList items={reviewRows} title={null} />
+            <FlaggedRecords key={`saved-${show}`} initial={flaggedShown} />
+            {reviewRows.length === 0 && flaggedShown.length === 0 && (
+              <p style={textStyles.sectionSubtitle}>Nothing of this kind is waiting.</p>
+            )}
+          </section>
+        )}
 
         {view === 'trends' ? (
-          <RecordTrends trends={trends!} />
+          <section aria-label="Trends">
+            <Link href="/records" style={quietLink}>
+              ← Back to the records
+            </Link>
+            <RecordTrends trends={trends!} />
+          </section>
         ) : view === 'benchmarks' ? (
-          <BenchmarksView />
+          <section aria-label="Benchmarks">
+            <Link href="/records" style={quietLink}>
+              ← Back to the records
+            </Link>
+            <BenchmarksView />
+          </section>
         ) : (
-          <>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing[3], marginBottom: spacing[4] }}>
-              <div>
-                <p
-                  style={{
-                    fontSize: typography.sizes.xs,
-                    fontWeight: typography.weights.medium,
-                    color: colours.textTertiary,
-                    letterSpacing: typography.tracking.wider,
-                    textTransform: 'uppercase',
-                    margin: `0 0 6px`,
-                  }}
-                >
-                  Domain
-                </p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                  <Link
-                    href={buildFilterUrl({ domain: null, tier: tierFilter })}
-                    style={filterLinkStyle(!domainFilter)}
-                  >
-                    All
-                  </Link>
-                  {DOMAINS.map(d => (
-                    <Link
-                      key={d}
-                      href={buildFilterUrl({ domain: d, tier: tierFilter })}
-                      style={filterLinkStyle(domainFilter === d)}
+          <section aria-label="Saved records">
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: spacing[2],
+                marginBottom: spacing[2],
+              }}
+            >
+              <h2 style={{ ...textStyles.sectionTitle, margin: 0 }}>
+                Saved ({total.toLocaleString('en-GB')})
+                {domainFilter ? ` · ${DOMAIN_LABELS[domainFilter] ?? domainFilter}` : ''}
+                {tierFilter
+                  ? ` · ${isSupplier ? tierLabel(tierFilter as 'A' | 'B' | 'C', { plain: true }) : `Tier ${tierFilter}`}`
+                  : ''}
+              </h2>
+            </div>
+            {/* Filters stay folded until wanted, or while one is in use. */}
+            <details open={filtering} style={{ marginBottom: spacing[3] }}>
+              <summary style={{ ...quietLink, cursor: 'pointer' }}>Filter</summary>
+              <div style={{ marginTop: spacing[2] }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing[3], marginBottom: spacing[4] }}>
+                  <div>
+                    <p
+                      style={{
+                        fontSize: typography.sizes.xs,
+                        fontWeight: typography.weights.medium,
+                        color: colours.textTertiary,
+                        letterSpacing: typography.tracking.wider,
+                        textTransform: 'uppercase',
+                        margin: `0 0 6px`,
+                      }}
                     >
-                      {DOMAIN_LABELS[d]}
-                    </Link>
-                  ))}
-                </div>
-              </div>
+                      Domain
+                    </p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      <Link
+                        href={buildFilterUrl({ domain: null, tier: tierFilter })}
+                        style={filterLinkStyle(!domainFilter)}
+                      >
+                        All
+                      </Link>
+                      {DOMAINS.map(d => (
+                        <Link
+                          key={d}
+                          href={buildFilterUrl({ domain: d, tier: tierFilter })}
+                          style={filterLinkStyle(domainFilter === d)}
+                        >
+                          {DOMAIN_LABELS[d]}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
 
-              <div>
-                <p
-                  style={{
-                    fontSize: typography.sizes.xs,
-                    fontWeight: typography.weights.medium,
-                    color: colours.textTertiary,
-                    letterSpacing: typography.tracking.wider,
-                    textTransform: 'uppercase',
-                    margin: `0 0 6px`,
-                  }}
-                >
-                  {isSupplier ? 'Certification' : 'Trust tier'}
-                </p>
-                <div style={{ display: 'flex', gap: '6px' }}>
-                  <Link
-                    href={buildFilterUrl({ domain: domainFilter, tier: null })}
-                    style={filterLinkStyle(!tierFilter)}
-                  >
-                    All
-                  </Link>
-                  {TIERS.map(t => (
-                    <Link
-                      key={t}
-                      href={buildFilterUrl({ domain: domainFilter, tier: t })}
-                      style={filterLinkStyle(tierFilter === t)}
+                  <div>
+                    <p
+                      style={{
+                        fontSize: typography.sizes.xs,
+                        fontWeight: typography.weights.medium,
+                        color: colours.textTertiary,
+                        letterSpacing: typography.tracking.wider,
+                        textTransform: 'uppercase',
+                        margin: `0 0 6px`,
+                      }}
                     >
-                      {isSupplier ? tierLabel(t as 'A' | 'B' | 'C', { plain: true }) : `Tier ${t}`}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-              <form action="/records" method="get">
-                {domainFilter && <input type="hidden" name="domain" value={domainFilter} />}
-                {tierFilter && <input type="hidden" name="tier" value={tierFilter} />}
-                <p
-                  style={{
-                    fontSize: typography.sizes.xs,
-                    fontWeight: typography.weights.medium,
-                    color: colours.textTertiary,
-                    letterSpacing: typography.tracking.wider,
-                    textTransform: 'uppercase',
-                    margin: `0 0 6px`,
-                  }}
-                >
-                  Find
-                </p>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    gap: '6px',
-                    marginBottom: '8px',
-                  }}
-                >
-                  {(
-                    [
-                      ['supplier', 'Any supplier', suppliers, find.supplier],
-                      ['product', 'Any product', products, find.product],
-                      ['site', 'Any site', sites, find.site],
-                    ] as const
-                  ).map(([name, any, options, value]) =>
-                    options.length > 0 ? (
-                      <select
-                        key={name}
-                        name={name}
-                        aria-label={any}
-                        defaultValue={value ?? ''}
+                      {isSupplier ? 'Certification' : 'Trust tier'}
+                    </p>
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      <Link
+                        href={buildFilterUrl({ domain: domainFilter, tier: null })}
+                        style={filterLinkStyle(!tierFilter)}
+                      >
+                        All
+                      </Link>
+                      {TIERS.map(t => (
+                        <Link
+                          key={t}
+                          href={buildFilterUrl({ domain: domainFilter, tier: t })}
+                          style={filterLinkStyle(tierFilter === t)}
+                        >
+                          {isSupplier ? tierLabel(t as 'A' | 'B' | 'C', { plain: true }) : `Tier ${t}`}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                  <form action="/records" method="get">
+                    {domainFilter && <input type="hidden" name="domain" value={domainFilter} />}
+                    {tierFilter && <input type="hidden" name="tier" value={tierFilter} />}
+                    <p
+                      style={{
+                        fontSize: typography.sizes.xs,
+                        fontWeight: typography.weights.medium,
+                        color: colours.textTertiary,
+                        letterSpacing: typography.tracking.wider,
+                        textTransform: 'uppercase',
+                        margin: `0 0 6px`,
+                      }}
+                    >
+                      Find
+                    </p>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        gap: '6px',
+                        marginBottom: '8px',
+                      }}
+                    >
+                      {(
+                        [
+                          ['supplier', 'Any supplier', suppliers, find.supplier],
+                          ['product', 'Any product', products, find.product],
+                          ['site', 'Any site', sites, find.site],
+                        ] as const
+                      ).map(([name, any, options, value]) =>
+                        options.length > 0 ? (
+                          <select
+                            key={name}
+                            name={name}
+                            aria-label={any}
+                            defaultValue={value ?? ''}
+                            style={{
+                              padding: '5px 8px',
+                              fontSize: typography.sizes.sm,
+                              fontWeight: typography.weights.light,
+                              color: colours.textPrimary,
+                              backgroundColor: colours.surface,
+                              border: `1px solid ${colours.border}`,
+                              borderRadius: '4px',
+                            }}
+                          >
+                            <option value="">{any}</option>
+                            {options.map(o => (
+                              <option key={o.id} value={o.id}>
+                                {o.name}
+                              </option>
+                            ))}
+                          </select>
+                        ) : null,
+                      )}
+                      <input
+                        type="search"
+                        name="reference"
+                        aria-label="Reference"
+                        placeholder="Invoice, delivery note or order number"
+                        defaultValue={find.reference ?? ''}
                         style={{
                           padding: '5px 8px',
+                          minWidth: '16rem',
                           fontSize: typography.sizes.sm,
                           fontWeight: typography.weights.light,
                           color: colours.textPrimary,
@@ -452,88 +470,63 @@ export default async function RecordsPage({
                           border: `1px solid ${colours.border}`,
                           borderRadius: '4px',
                         }}
-                      >
-                        <option value="">{any}</option>
-                        {options.map(o => (
-                          <option key={o.id} value={o.id}>
-                            {o.name}
-                          </option>
-                        ))}
-                      </select>
-                    ) : null,
-                  )}
-                  <input
-                    type="search"
-                    name="reference"
-                    aria-label="Reference"
-                    placeholder="Invoice, delivery note or order number"
-                    defaultValue={find.reference ?? ''}
-                    style={{
-                      padding: '5px 8px',
-                      minWidth: '16rem',
-                      fontSize: typography.sizes.sm,
-                      fontWeight: typography.weights.light,
-                      color: colours.textPrimary,
-                      backgroundColor: colours.surface,
-                      border: `1px solid ${colours.border}`,
-                      borderRadius: '4px',
-                    }}
-                  />
-                </div>
-                <p
-                  style={{
-                    fontSize: typography.sizes.xs,
-                    fontWeight: typography.weights.medium,
-                    color: colours.textTertiary,
-                    letterSpacing: typography.tracking.wider,
-                    textTransform: 'uppercase',
-                    margin: `0 0 6px`,
-                  }}
-                >
-                  Dates covered
-                </p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
-                  {(
-                    [
-                      ['from', 'From', from],
-                      ['to', 'To', to],
-                    ] as const
-                  ).map(([name, label, value]) => (
-                    <input
-                      key={name}
-                      type="date"
-                      name={name}
-                      aria-label={label}
-                      defaultValue={value ?? ''}
+                      />
+                    </div>
+                    <p
                       style={{
-                        padding: '5px 8px',
-                        fontSize: typography.sizes.sm,
-                        fontWeight: typography.weights.light,
-                        color: colours.textPrimary,
-                        backgroundColor: colours.surface,
-                        border: `1px solid ${colours.border}`,
-                        borderRadius: '4px',
+                        fontSize: typography.sizes.xs,
+                        fontWeight: typography.weights.medium,
+                        color: colours.textTertiary,
+                        letterSpacing: typography.tracking.wider,
+                        textTransform: 'uppercase',
+                        margin: `0 0 6px`,
                       }}
-                    />
-                  ))}
-                  <button
-                    type="submit"
-                    style={{ ...filterLinkStyle(true), fontFamily: 'inherit', cursor: 'pointer' }}
-                  >
-                    Apply
-                  </button>
-                  {(from || to) && (
-                    <Link
-                      href={buildFilterUrl({ domain: domainFilter, tier: tierFilter, dates: 'none' })}
-                      style={filterLinkStyle(false)}
                     >
-                      Clear
-                    </Link>
-                  )}
+                      Dates covered
+                    </p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
+                      {(
+                        [
+                          ['from', 'From', from],
+                          ['to', 'To', to],
+                        ] as const
+                      ).map(([name, label, value]) => (
+                        <input
+                          key={name}
+                          type="date"
+                          name={name}
+                          aria-label={label}
+                          defaultValue={value ?? ''}
+                          style={{
+                            padding: '5px 8px',
+                            fontSize: typography.sizes.sm,
+                            fontWeight: typography.weights.light,
+                            color: colours.textPrimary,
+                            backgroundColor: colours.surface,
+                            border: `1px solid ${colours.border}`,
+                            borderRadius: '4px',
+                          }}
+                        />
+                      ))}
+                      <button
+                        type="submit"
+                        style={{ ...filterLinkStyle(true), fontFamily: 'inherit', cursor: 'pointer' }}
+                      >
+                        Apply
+                      </button>
+                      {(from || to) && (
+                        <Link
+                          href={buildFilterUrl({ domain: domainFilter, tier: tierFilter, dates: 'none' })}
+                          style={filterLinkStyle(false)}
+                        >
+                          Clear
+                        </Link>
+                      )}
+                    </div>
+                  </form>
                 </div>
-              </form>
-            </div>
-
+              </div>
+            </details>
             {total === 0 ? (
               <div
                 style={{
@@ -557,7 +550,7 @@ export default async function RecordsPage({
                     : 'No records yet.'}
                 </p>
                 <Link
-                  href="/documents"
+                  href="/uploads"
                   style={{
                     display: 'inline-block',
                     marginTop: spacing[2],
@@ -595,10 +588,10 @@ export default async function RecordsPage({
                           'Field',
                           'Value',
                           'Period',
-                          'Domain',
-                          isSupplier ? 'Certification' : 'Trust tier',
-                          'Confidence',
-                          'Flags',
+                          ...(isSupplier ? [] : ['Domain']),
+                          isSupplier ? 'Label' : 'Trust tier',
+                          ...(isSupplier ? [] : ['Confidence']),
+                          ...(showFlags ? ['Flags'] : []),
                           'Source',
                         ].map(col => (
                           <th
@@ -675,22 +668,24 @@ export default async function RecordsPage({
                                 year: 'numeric',
                               })}
                             </td>
-                            <td
-                              style={{
-                                padding: '12px 16px',
-                                fontSize: typography.sizes.xs,
-                                fontWeight: typography.weights.light,
-                                color: colours.textSecondary,
-                                textTransform: 'capitalize',
-                              }}
-                            >
-                              {DOMAIN_LABELS[record.domain] ?? record.domain}
-                            </td>
+                            {!isSupplier && (
+                              <td
+                                style={{
+                                  padding: '12px 16px',
+                                  fontSize: typography.sizes.xs,
+                                  fontWeight: typography.weights.light,
+                                  color: colours.textSecondary,
+                                  textTransform: 'capitalize',
+                                }}
+                              >
+                                {DOMAIN_LABELS[record.domain] ?? record.domain}
+                              </td>
+                            )}
                             <td style={{ padding: '12px 16px' }}>
                               <TierBadge tier={record.trustTier} plain={isSupplier} />
                               {record.trustTier === 'B' && (
                                 <Link
-                                  href="/documents"
+                                  href="/uploads"
                                   style={{
                                     display: 'block',
                                     marginTop: '4px',
@@ -705,36 +700,42 @@ export default async function RecordsPage({
                                 </Link>
                               )}
                             </td>
-                            <td style={{ padding: '12px 16px' }}>
-                              <TrustIndicator
-                                confidenceScore={record.confidenceScore}
-                                confidencePosterior={record.confidencePosterior as ConfidencePosterior | null}
-                                detail={!isSupplier}
-                              />
-                            </td>
-                            <td style={{ padding: '12px 16px' }}>
-                              {openFlags.length > 0 ? (
-                                <span
-                                  style={{
-                                    fontSize: typography.sizes.xs,
-                                    fontWeight: typography.weights.medium,
-                                    color: hasCritical ? colours.red : colours.amber,
-                                  }}
-                                >
-                                  {openFlags.length} {hasCritical ? 'critical' : 'warning'}
-                                </span>
-                              ) : (
-                                <span
-                                  style={{
-                                    fontSize: typography.sizes.xs,
-                                    fontWeight: typography.weights.light,
-                                    color: colours.textTertiary,
-                                  }}
-                                >
-                                  none
-                                </span>
-                              )}
-                            </td>
+                            {!isSupplier && (
+                              <td style={{ padding: '12px 16px' }}>
+                                <TrustIndicator
+                                  confidenceScore={record.confidenceScore}
+                                  confidencePosterior={
+                                    record.confidencePosterior as ConfidencePosterior | null
+                                  }
+                                  detail={!isSupplier}
+                                />
+                              </td>
+                            )}
+                            {showFlags && (
+                              <td style={{ padding: '12px 16px' }}>
+                                {openFlags.length > 0 ? (
+                                  <span
+                                    style={{
+                                      fontSize: typography.sizes.xs,
+                                      fontWeight: typography.weights.medium,
+                                      color: hasCritical ? colours.red : colours.amber,
+                                    }}
+                                  >
+                                    {openFlags.length} {hasCritical ? 'critical' : 'warning'}
+                                  </span>
+                                ) : (
+                                  <span
+                                    style={{
+                                      fontSize: typography.sizes.xs,
+                                      fontWeight: typography.weights.light,
+                                      color: colours.textTertiary,
+                                    }}
+                                  >
+                                    none
+                                  </span>
+                                )}
+                              </td>
+                            )}
                             <td style={{ padding: '12px 16px' }}>
                               {record.document ? (
                                 <Link
@@ -790,8 +791,38 @@ export default async function RecordsPage({
                 <Pagination page={page} totalPages={totalPages} buildUrl={buildPageUrl} />
               </>
             )}
-          </>
+          </section>
         )}
+
+        {/* The rest, kept quiet (refocus 4H.11). */}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: spacing[3],
+            marginTop: spacing[4],
+            paddingTop: spacing[2],
+            borderTop: `1px solid ${colours.border}`,
+          }}
+        >
+          <Link href="/definitions" style={quietLink}>
+            What these mean
+          </Link>
+          <Link href="/records?view=trends" style={quietLink}>
+            Trends
+          </Link>
+          {benchmarksOn && (
+            <Link href="/records?view=benchmarks" style={quietLink}>
+              Benchmarks
+            </Link>
+          )}
+          <AuditPackageDownload
+            plain={isSupplier}
+            allowed={packageEntitlement.allowed}
+            deniedReason={packageEntitlement.reason}
+          />
+        </div>
       </div>
     </RecordsQueryPanel>
   )

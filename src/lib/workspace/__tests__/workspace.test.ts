@@ -1,15 +1,15 @@
 // Refocus 4H: one workspace for every role. The owner's changes of 25 December
-// 2026 (4H.10): Overview first, Documents holds upload with the review list
-// below it, Data is called Records, and the staff pages leave the menu for
+// 2026 (4H.10, 4H.11): Overview first; Uploads for adding files; Records holds
+// the review list above the saved records; the staff pages leave the menu for
 // Settings.
 import { workspaceLinks, workspaceLinkActive } from '../workspace'
 import { journeyOf } from '../journey'
 
 describe('the menu', () => {
-  it('is Overview, Documents, Records, Export and Settings, for every role', () => {
+  it('is Overview, Uploads, Records, Export and Settings, for every role', () => {
     expect(workspaceLinks().map(l => l.label)).toEqual([
       'Overview',
-      'Documents',
+      'Uploads',
       'Records',
       'Export',
       'Settings',
@@ -20,9 +20,9 @@ describe('the menu', () => {
     const links = workspaceLinks()
     const active = (path: string) => links.find(l => workspaceLinkActive(l, path))?.label
     expect(active('/overview')).toBe('Overview')
-    expect(active('/documents')).toBe('Documents')
-    expect(active('/upload/doc-1/review')).toBe('Documents')
-    expect(active('/upload/doc-1/source')).toBe('Documents')
+    expect(active('/uploads')).toBe('Uploads')
+    expect(active('/upload/doc-1/review')).toBe('Records')
+    expect(active('/upload/doc-1/source')).toBe('Records')
     expect(active('/records')).toBe('Records')
     expect(active('/definitions')).toBe('Records')
     expect(active('/shares')).toBe('Export')
