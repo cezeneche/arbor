@@ -1,4 +1,4 @@
-// Uploads now live on the Inbox (refocus 4H.6), with everything this page
+// Uploads now live on Documents (refocus 4H.6, 4H.10), with everything this page
 // showed: the upload form, the email address, notices and the document history.
 import { redirect } from 'next/navigation'
 import { newAddressFor } from '@/lib/workspace/workspace'

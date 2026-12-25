@@ -76,7 +76,7 @@ export default function TwoFactorVerifyPage() {
       // Hard navigation so the middleware sees the upgraded session cookie. A soft
       // router.push() races the cookie write and gets bounced back to /2fa-verify.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate hard navigation, see above
-      window.location.href = '/inbox'
+      window.location.href = '/overview'
       return
     }
 
@@ -84,7 +84,7 @@ export default function TwoFactorVerifyPage() {
     // the user is in fact verified — proceed to the dashboard instead of erroring.
     if (res?.status === 400 && data?.error === 'No 2FA challenge is active.') {
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- same hard navigation as above
-      window.location.href = '/inbox'
+      window.location.href = '/overview'
       return
     }
     setError(data?.error ?? 'Something went wrong. Try again.')

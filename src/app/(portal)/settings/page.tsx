@@ -15,6 +15,7 @@ import { logsAndAccessLinks } from '@/lib/settings-links'
 import { parkedFor } from '@/lib/switches'
 import { cbamSwitchedOn } from '@/lib/nucleos/cbam-relevance'
 import { OrganisationIdCard } from '@/components/OrganisationIdCard'
+import { StaffPages } from '@/components/StaffPages'
 
 export default async function SettingsPage() {
   const session = await requirePageSession()
@@ -28,7 +29,7 @@ export default async function SettingsPage() {
   const [user, entity] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
-      select: { name: true, email: true, role: true, twoFactorEnabled: true },
+      select: { name: true, email: true, role: true, twoFactorEnabled: true, isPlatformAdmin: true },
     }),
     prisma.entity.findUnique({
       where: { id: entityId },
@@ -261,6 +262,7 @@ export default async function SettingsPage() {
           </div>
         )}
       </div>
+      <StaffPages isPlatformAdmin={user.isPlatformAdmin} />
     </div>
   )
 }

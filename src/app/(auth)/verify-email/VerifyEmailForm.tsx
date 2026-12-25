@@ -48,7 +48,7 @@ export default function VerifyEmailForm() {
       {state === 'done' ? (
         <p style={{ ...textStyles.sectionSubtitle, marginTop: spacing[2] }}>
           Thank you — your email address is confirmed.{' '}
-          <a href="/inbox" style={{ color: colours.textPrimary }}>
+          <a href="/overview" style={{ color: colours.textPrimary }}>
             Go to arbor
           </a>
         </p>

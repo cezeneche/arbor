@@ -1,43 +1,34 @@
-// Refocus 4H: one workspace for every role, previewed first (O7). The menu is
-// the same for every role: Inbox, Review, Data, Export, Settings; operators keep
-// Enquiries and Matches.
+// Refocus 4H: one workspace for every role. The owner's changes of 25 December
+// 2026 (4H.10): Overview first, Documents holds upload with the review list
+// below it, Data is called Records, and the staff pages leave the menu for
+// Settings.
 import { workspaceLinks, workspaceLinkActive } from '../workspace'
 import { journeyOf } from '../journey'
 
 describe('the menu', () => {
-  it('is the same for a supplier and a buyer', () => {
-    expect(workspaceLinks({ isPlatformAdmin: false }).map(l => l.label)).toEqual([
-      'Inbox',
-      'Review',
-      'Data',
+  it('is Overview, Documents, Records, Export and Settings, for every role', () => {
+    expect(workspaceLinks().map(l => l.label)).toEqual([
+      'Overview',
+      'Documents',
+      'Records',
       'Export',
-      'Settings',
-    ])
-  })
-
-  it('operators keep Enquiries and Matches, before Settings', () => {
-    expect(workspaceLinks({ isPlatformAdmin: true }).map(l => l.label)).toEqual([
-      'Inbox',
-      'Review',
-      'Data',
-      'Export',
-      'Enquiries',
-      'Matches',
       'Settings',
     ])
   })
 
   it('marks the right place active, old addresses included', () => {
-    const links = workspaceLinks({ isPlatformAdmin: false })
+    const links = workspaceLinks()
     const active = (path: string) => links.find(l => workspaceLinkActive(l, path))?.label
-    expect(active('/inbox')).toBe('Inbox')
-    expect(active('/upload')).toBe('Inbox')
-    expect(active('/upload/doc-1/review')).toBe('Review')
-    expect(active('/upload/doc-1/source')).toBe('Review')
-    expect(active('/records')).toBe('Data')
+    expect(active('/overview')).toBe('Overview')
+    expect(active('/documents')).toBe('Documents')
+    expect(active('/upload/doc-1/review')).toBe('Documents')
+    expect(active('/upload/doc-1/source')).toBe('Documents')
+    expect(active('/records')).toBe('Records')
+    expect(active('/definitions')).toBe('Records')
     expect(active('/shares')).toBe('Export')
     expect(active('/settings/api-keys')).toBe('Export')
     expect(active('/settings')).toBe('Settings')
+    expect(active('/admin/enquiries')).toBe('Settings')
   })
 })
 

@@ -29,6 +29,7 @@ import { AuditPackageDownload } from './AuditPackageDownload'
 import { z } from 'zod'
 import { TrustTier } from '@prisma/client'
 import { domainSchema } from '@/lib/constants'
+import { RecordsSearch } from '@/components/RecordsSearch'
 
 const DOMAINS = [
   'ENERGY',
@@ -306,6 +307,9 @@ export default async function RecordsPage({
           </div>
         </div>
 
+        {/* One search over everything saved (Data until 4H.10). */}
+        <RecordsSearch entityId={entityId} q={(sp.q ?? '').slice(0, 200)} />
+
         <RecordQualitySummary summary={quality} />
 
         {/* Records (default), Trends and Benchmarks are views of the same data - a
@@ -553,7 +557,7 @@ export default async function RecordsPage({
                     : 'No records yet.'}
                 </p>
                 <Link
-                  href="/inbox"
+                  href="/documents"
                   style={{
                     display: 'inline-block',
                     marginTop: spacing[2],
@@ -686,7 +690,7 @@ export default async function RecordsPage({
                               <TierBadge tier={record.trustTier} plain={isSupplier} />
                               {record.trustTier === 'B' && (
                                 <Link
-                                  href="/inbox"
+                                  href="/documents"
                                   style={{
                                     display: 'block',
                                     marginTop: '4px',

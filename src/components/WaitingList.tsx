@@ -1,4 +1,4 @@
-// What else waits for a person, on Review (refocus 4H.2): documents with no
+// What else waits for a person, in the review list on Documents (refocus 4H.2, 4H.10): documents with no
 // figures to check, and questions only a person can answer. Server-renderable.
 import Link from 'next/link'
 import { colours, spacing, textStyles, typography } from '@/lib/design-system'

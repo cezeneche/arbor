@@ -929,6 +929,30 @@ Each item is its own pull request. First search for every import, route caller, 
   - Done when: each one finds and downloads their data unaided, or the blocker is fixed and retested.
   - Ready to run (21 Dec 2026): the session guide is `docs/usability/4H.9-sessions.md` (who, what to say, the five tasks, what to write down). Needs the owner to find three office managers.
 
+- [x] **4H.10 The owner's changes to the workspace** (M; owner, 25 December 2026). The owner found "Inbox" the wrong word, and the first screen not showing what matters. Decided that day:
+  - the menu is Overview, Documents, Records, Export and Settings;
+  - the first screen is a summary;
+  - upload and review share one page, review below upload, with a dropdown for the kind of problem or document; duplicates are reviewed there;
+  - Data is called Records;
+  - Enquiries and Matches leave the menu for Settings.
+  - Done when: the menu, the first screen and the review list are as decided, and every old address still arrives somewhere right.
+  - Evidence (25 Dec 2026):
+    - **Overview** (`/overview`, the home):
+      - what needs the person, with one main button ("Check them", or "Upload documents");
+      - documents at a glance (added, saved, waiting, same file as an earlier one, being read, could not be read);
+      - records (figures saved, Verified, Declared);
+      - notices, deadlines, the data saved by kind, and the latest five documents.
+      - Logic: `src/lib/workspace/overview.ts`, 4 tests.
+    - **Documents** (`/documents`): upload at the top, then "To review", then every document.
+      - "To review" has one dropdown: everything, or one problem (Duplicates, Figures to check, Could not be read, Columns to match, Is it the kind you chose?, May hold several documents, Saved figures with a problem), or one kind of document, each with its count.
+      - **Duplicates** are the same file as an earlier one, and documents whose figures may repeat ones already saved. The second is found with the save's own duplicate check (same field, overlapping period), now asked when the list is built (`src/lib/review/load-review.ts`).
+      - Logic: `src/lib/review/review-filter.ts`, 7 tests; the dropdown, 1 test.
+    - **Records:** the menu goes to the Records page, which now has the search that was on Data (`src/components/RecordsSearch.tsx`).
+    - **Staff:** Enquiries and Matches are reached from a "For Arbor staff" block in Settings, shown only to staff; 2 tests.
+    - **Old addresses:** `/inbox`, `/review`, `/data`, `/dashboard` and `/upload` redirect, keeping what they showed. Every link the emails send, and ever sent, still arrives (`old-addresses.test.ts`). Sign-in, two-factor, single sign-on and the switched-off notice land on the Overview; upload links go to Documents.
+    - **Updated with it:** the tests that pinned the old menu, back links and copy; the plain-English check, which now covers the new screens; and the PRD (§15, §16, §17.4, §17.6 and the 1.5 change log).
+    - Gate 4H still waits on 4H.8 and 4H.9.
+
 **Gate 4H.**
 
 ---

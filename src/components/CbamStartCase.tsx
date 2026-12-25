@@ -29,7 +29,7 @@ export function CbamStartCase({ documents }: { documents: ReusableDocument[] }) 
         }}
       >
         {/* Same dashed target as the Upload screen. */}
-        <Link href="/inbox" style={{ textDecoration: 'none' }}>
+        <Link href="/documents" style={{ textDecoration: 'none' }}>
           <div
             style={{
               border: `2px dashed ${colours.border}`,

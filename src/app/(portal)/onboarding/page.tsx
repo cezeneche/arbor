@@ -20,7 +20,7 @@ const STEPS = [
   },
   {
     title: 'Use it',
-    text: 'Find any figure, supplier or line in Data. Download it or share it from Export.',
+    text: 'Find any figure, supplier or line in Records. Download it or share it from Export.',
   },
 ]
 
@@ -99,17 +99,17 @@ export default async function OnboardingPage({
       ) : (
         <p style={textStyles.sectionSubtitle}>
           Your account can look but not add files. Ask an admin in your organisation to add one, then find it
-          in the{' '}
-          <Link href="/inbox" style={{ color: colours.navy, textDecoration: 'none' }}>
-            Inbox
+          in{' '}
+          <Link href="/documents" style={{ color: colours.navy, textDecoration: 'none' }}>
+            Documents
           </Link>
           .
         </p>
       )}
       <p style={{ ...textStyles.caption, margin: `${spacing[2]} 0 0` }}>
-        Or go to the{' '}
-        <Link href="/inbox" style={{ color: colours.navy, textDecoration: 'none' }}>
-          Inbox
+        Or go to{' '}
+        <Link href="/documents" style={{ color: colours.navy, textDecoration: 'none' }}>
+          Documents
         </Link>{' '}
         and start there. No knowledge of emissions or reporting is needed.
       </p>

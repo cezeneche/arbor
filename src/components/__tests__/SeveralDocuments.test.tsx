@@ -36,10 +36,10 @@ test('"It is one document" is kept, then the page reloads', async () => {
   expect(refresh).toHaveBeenCalled()
 })
 
-test('removing it goes back to the Inbox, to send each on its own', async () => {
+test('removing it goes back to Documents, to send each on its own', async () => {
   const user = userEvent.setup()
   render(<SeveralDocuments documentId="doc-1" parts={parts} />)
   await user.click(screen.getByRole('button', { name: /remove this file/i }))
   expect(fetchMock).toHaveBeenCalledWith('/api/documents/doc-1', { method: 'DELETE' })
-  expect(push).toHaveBeenCalledWith('/inbox')
+  expect(push).toHaveBeenCalledWith('/documents')
 })

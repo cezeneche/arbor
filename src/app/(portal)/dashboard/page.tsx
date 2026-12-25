@@ -1,5 +1,5 @@
-// The old home (refocus 4H.6): its tasks, deadlines and saved data now live on
-// the Inbox (4H.5), and a search on it goes to Data.
+// The old home (refocus 4H.6, 4H.10): its tasks, deadlines and saved data now live
+// on the Overview, and a search on it goes to Records.
 import { redirect } from 'next/navigation'
 import { newAddressFor } from '@/lib/workspace/workspace'
 

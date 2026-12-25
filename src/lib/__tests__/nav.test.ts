@@ -1,6 +1,6 @@
-// Refocus 4H.6: one menu for every role. Inbox, Review, Data, Export,
-// Settings; operators keep Enquiries and Matches; CBAM, while it is switched on
-// and in use, before Settings. The old addresses light the section they now
+// Refocus 4H.6, 4H.10: one menu for every role. Overview, Documents, Records,
+// Export, Settings; staff pages are reached from Settings; CBAM, while it is
+// switched on and in use, before Settings. The old addresses light the section they now
 // belong to.
 import { getNavLinks, isLinkActive, showsCbam } from '../nav'
 
@@ -12,18 +12,17 @@ describe('the menu', () => {
   })
 
   it('is the same for a supplier and a buyer', () => {
-    expect(labels(getNavLinks('SUPPLIER'))).toEqual(['Inbox', 'Review', 'Data', 'Export', 'Settings'])
-    expect(labels(getNavLinks('BUYER'))).toEqual(['Inbox', 'Review', 'Data', 'Export', 'Settings'])
+    const menu = ['Overview', 'Documents', 'Records', 'Export', 'Settings']
+    expect(labels(getNavLinks('SUPPLIER'))).toEqual(menu)
+    expect(labels(getNavLinks('BUYER'))).toEqual(menu)
   })
 
-  it('operators keep Enquiries and Matches', () => {
+  it('staff see the same menu: their pages are reached from Settings (4H.10)', () => {
     expect(labels(getNavLinks('SUPPLIER', { isPlatformAdmin: true }))).toEqual([
-      'Inbox',
-      'Review',
-      'Data',
+      'Overview',
+      'Documents',
+      'Records',
       'Export',
-      'Enquiries',
-      'Matches',
       'Settings',
     ])
   })
@@ -32,9 +31,9 @@ describe('the menu', () => {
     expect(labels(getNavLinks('SUPPLIER', { showCbam: true }))).not.toContain('CBAM')
     process.env.ARBOR_FEATURES_ON = 'cbam'
     expect(labels(getNavLinks('SUPPLIER', { showCbam: true }))).toEqual([
-      'Inbox',
-      'Review',
-      'Data',
+      'Overview',
+      'Documents',
+      'Records',
       'Export',
       'CBAM',
       'Settings',
@@ -48,15 +47,14 @@ describe('isLinkActive', () => {
   const active = (path: string) => links.filter(l => isLinkActive(l, path)).map(l => l.label)
 
   it('old addresses light the section they belong to, and only that one', () => {
-    expect(active('/inbox')).toEqual(['Inbox'])
-    expect(active('/upload')).toEqual(['Inbox'])
-    expect(active('/documents')).toEqual(['Inbox'])
-    expect(active('/review')).toEqual(['Review'])
-    expect(active('/upload/doc-1/review')).toEqual(['Review'])
-    expect(active('/upload/doc-1/source')).toEqual(['Review'])
-    expect(active('/records')).toEqual(['Data'])
-    expect(active('/definitions')).toEqual(['Data'])
-    expect(active('/data')).toEqual(['Data'])
+    expect(active('/overview')).toEqual(['Overview'])
+    expect(active('/upload')).toEqual(['Documents'])
+    expect(active('/documents')).toEqual(['Documents'])
+    expect(active('/upload/doc-1/review')).toEqual(['Documents'])
+    expect(active('/upload/doc-1/source')).toEqual(['Documents'])
+    expect(active('/records')).toEqual(['Records'])
+    expect(active('/definitions')).toEqual(['Records'])
+    expect(active('/admin/enquiries')).toEqual(['Settings'])
     expect(active('/shares')).toEqual(['Export'])
     expect(active('/access')).toEqual(['Export'])
     expect(active('/settings/api-keys')).toEqual(['Export'])
@@ -66,8 +64,8 @@ describe('isLinkActive', () => {
   })
 
   it('is not activated by a route that only shares a prefix', () => {
-    expect(active('/inboxes')).toEqual([])
-    expect(active('/database')).toEqual([])
+    expect(active('/overviews')).toEqual([])
+    expect(active('/recordsx')).toEqual([])
   })
 })
 
