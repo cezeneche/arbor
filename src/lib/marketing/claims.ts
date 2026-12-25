@@ -7,7 +7,7 @@
 // what backs each claim; a few are proved in the register's test itself
 // ("this file").
 //
-// Formats are not claimed here: what the site says Arbor reads comes from
+// Formats are not claimed here: what the site says arbor reads comes from
 // src/lib/formats.ts, which follows the proofs (refocus 5.1, rule 13).
 
 export type Page = 'home' | 'how-it-works' | 'pricing'

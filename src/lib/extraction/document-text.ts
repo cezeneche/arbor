@@ -1,8 +1,8 @@
-// Document → text. Arbor owns this; Nucleos receives text, never files.
+// Document → text. arbor owns this; Nucleos receives text, never files.
 //
-// Arbor never needed a transcription before: it sends the document to the model
+// arbor never needed a transcription before: it sends the document to the model
 // and gets structured fields back in one step. Nucleos's contract carries text,
-// so the CBAM path needs the intermediate representation Arbor had skipped.
+// so the CBAM path needs the intermediate representation arbor had skipped.
 //
 // The OCR vendor is deliberately undecided, so this is an adapter seam. What must
 // not vary with that decision is the truncation contract: any adapter that reads

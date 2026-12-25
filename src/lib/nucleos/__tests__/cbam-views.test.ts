@@ -40,7 +40,7 @@ describe('CBAM views', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  // Declarations was removed: it showed built returns, and nothing in Arbor
+  // Declarations was removed: it showed built returns, and nothing in arbor
   // builds one yet. A tab that is always empty teaches a user the section is
   // broken rather than that the feature is not here.
   it('carries the views the section is for', () => {

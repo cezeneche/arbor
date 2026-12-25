@@ -78,7 +78,7 @@ export function readEmissionsStatement(
       const m = re.exec(text)
       if (!m) continue
       const unit = m[2].replace(/\s/g, '')
-      // A figure Arbor keeps as text (not one of its stored figures) keeps its
+      // A figure arbor keeps as text (not one of its stored figures) keeps its
       // unit in the text, so nothing printed is lost.
       if (KEPT_AS_TEXT.has(name)) take(field(name, `${m[1]} ${unit}`, null, text))
       else take(field(name, m[1], unit, text))

@@ -88,7 +88,7 @@ function span(ms: number): string {
 export interface ThirtyDayInput {
   /** Each saved document: when it was uploaded and when its records were written. */
   saved: { uploadedAt: Date; savedAt: Date }[]
-  /** Values saved in the last 30 days that Arbor read (they carry the text they were read from). */
+  /** Values saved in the last 30 days that arbor read (they carry the text they were read from). */
   valuesRead: number
   /** When the document waiting longest arrived; null when none waits. */
   oldestWaitingSince: Date | null

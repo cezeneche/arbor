@@ -1,4 +1,4 @@
-// Arbor staff's own pages (refocus 4H.10, owner, 25 December 2026): off the
+// arbor staff's own pages (refocus 4H.10, owner, 25 December 2026): off the
 // menu, reached from Settings. Customers never see this block.
 import Link from 'next/link'
 import { colours, spacing, textStyles } from '@/lib/design-system'

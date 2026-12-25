@@ -1,4 +1,4 @@
-# Arbor — Claude Code Instructions
+# arbor — Claude Code Instructions
 
 ## On every initialisation, read this file first:
 `docs/PRD.md` (v1.5 — it describes the product as it is; anything not built says later, anything switched off says Parked; Section 26 covers CBAM and Nucleos)
@@ -15,11 +15,11 @@ Do not begin any task until you have read all three. If the admissibility spec i
 
 ## What this project is
 
-**Arbor turns difficult source data (messy documents, faded scans and photos, spreadsheets, unstructured text and legacy exports) into structured records, each traceable to the original.** The platform reads, a person confirms, and Arbor certifies and stores. **The database is the product.**
+**arbor turns difficult source data (messy documents, faded scans and photos, spreadsheets, unstructured text and legacy exports) into structured records, each traceable to the original.** The platform reads, a person confirms, and arbor certifies and stores. **The database is the product.**
 
-Arbor's own layers do not perform sustainability calculations, and it does not produce Scope 3 inventories or ESG disclosures. It holds the verified data those calculations require; they happen in the customer's tools. Arbor is the data source, not the processing engine.
+arbor's own layers do not perform sustainability calculations, and it does not produce Scope 3 inventories or ESG disclosures. It holds the verified data those calculations require; they happen in the customer's tools. arbor is the data source, not the processing engine.
 
-**CBAM is switched off** (owner's decision, 7 December 2026; done in `docs/refocus-todo.md` items 2.2–2.4). Nucleos (`nucleos/`) stays in the repository unchanged and is not developed while CBAM is off; Arbor keeps its Nucleos code paths behind the switch. When CBAM is on, a confirmed customs declaration opens a case in Nucleos, a separate, versioned calculation engine that reads what Arbor certified and never writes to Arbor's database. Arbor stores no calculation logic. Nucleos has its own rules in `nucleos/CLAUDE.md`.
+**CBAM is switched off** (owner's decision, 7 December 2026; done in `docs/refocus-todo.md` items 2.2–2.4). Nucleos (`nucleos/`) stays in the repository unchanged and is not developed while CBAM is off; arbor keeps its Nucleos code paths behind the switch. When CBAM is on, a confirmed customs declaration opens a case in Nucleos, a separate, versioned calculation engine that reads what arbor certified and never writes to arbor's database. arbor stores no calculation logic. Nucleos has its own rules in `nucleos/CLAUDE.md`.
 
 ### The purpose rule
 
@@ -31,7 +31,7 @@ A value that cannot be recovered from a source is marked unreadable, never guess
 
 ## Architecture rules (non-negotiable)
 
-- **Layer 1 — Ingestion:** AI lives here only. Probabilistic. Always returns confidence score and source text. Paid AI is off: `src/lib/ai/switch.ts` refuses every model call unless `AI_CALLS=on`, and Arbor reads with its own free readers (text layers, OCR on its own servers, spreadsheet and export readers). Never run paid AI or OCR without the owner's say-so, and never delete the Claude key or the code paths behind the switch. Fields below 0.85 confidence are flagged for human review — never silently accepted. No record is written to the database until the user has confirmed or corrected flagged fields.
+- **Layer 1 — Ingestion:** AI lives here only. Probabilistic. Always returns confidence score and source text. Paid AI is off: `src/lib/ai/switch.ts` refuses every model call unless `AI_CALLS=on`, and arbor reads with its own free readers (text layers, OCR on its own servers, spreadsheet and export readers). Never run paid AI or OCR without the owner's say-so, and never delete the Claude key or the code paths behind the switch. Fields below 0.85 confidence are flagged for human review — never silently accepted. No record is written to the database until the user has confirmed or corrected flagged fields.
 - **Layer 2 — Storage and Certification:** Every confirmed record is written with the full entity model. Besides figures (`DataRecord`), Layer 2 writes typed records: events (a document, or a line of one), facts (text, identifiers, dates, money, yes/no), suppliers (`Party`), the other names a person matched to them (`Alias`), products and sites. Each has its own audit chain entry (`docs/design/typed-records.md`). HMAC audit chain is computed and linked at write time. Records are never overwritten — corrections create new records that supersede the original. Trust tier is assigned at write time and cannot be changed without creating a new record. Unit normalisation to SI base unit happens here.
 - **Layer 3 — Access and Sharing:** Read-only. Query engine, unit conversion on output, and export formatting. No modification of stored data. No calculation logic. Trust tier and plain English certification label travel with every data point in every output.
 - Never mix layers. If a function reads from the DB and also transforms data, it belongs in Layer 3. If it writes to the DB, it belongs in Layer 2. If it uses AI, it belongs in Layer 1.
@@ -113,5 +113,5 @@ When determining trust tier from an extraction result, apply these rules (from a
 - PRD Section 10 — mandatory attributes for every DataRecord written to the database
 - PRD Section 14 — unit conversion supported dimensions and constraints
 - PRD Section 12 — trust tier determination and upgrade pathway rules
-- PRD Section 26 — CBAM cases: the Arbor/Nucleos split, the case flow, and the two axes (trust tier vs emissions method). CBAM is switched off; see the note under "What this project is"
+- PRD Section 26 — CBAM cases: the arbor/Nucleos split, the case flow, and the two axes (trust tier vs emissions method). CBAM is switched off; see the note under "What this project is"
 - `docs/refocus-todo.md` — the master to-do: phases, gates, the purpose rule, and what is parked or archived

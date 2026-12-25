@@ -5,8 +5,8 @@ import {
   MAX_TRANSCRIBED_PAGES,
 } from '../document-text'
 
-// Arbor owns document→text. Nucleos's contract carries text, and
-// Arbor previously had none: it sent the document straight to the model and got
+// arbor owns document→text. Nucleos's contract carries text, and
+// arbor previously had none: it sent the document straight to the model and got
 // fields back, never a transcription.
 //
 // The adapter seam exists because the OCR vendor is deliberately undecided. What

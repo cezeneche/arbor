@@ -2586,7 +2586,7 @@
    "truncated": false
   },
   "threw": null,
-  "jobError": "Arbor could not read this photo or scan: it is too blurred, faint or dark. Type the figures in from the document; they are saved as Declared.",
+  "jobError": "arbor could not read this photo or scan: it is too blurred, faint or dark. Type the figures in from the document; they are saved as Declared.",
   "confirmedType": "customs_declaration",
   "truncated": false,
   "notes": null,

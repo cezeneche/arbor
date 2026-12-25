@@ -1,4 +1,4 @@
-# Arbor — Comprehensive Implementation Plan v2.0
+# arbor — Comprehensive Implementation Plan v2.0
 
 **Stack:** Next.js 14 · TypeScript · PostgreSQL · Prisma · NextAuth · Inngest · Vercel Blob · Claude API (claude-sonnet-4-6)  
 **Status:** Active — work top to bottom, one sprint at a time  
@@ -2021,7 +2021,7 @@ export async function sendNotification(input: NotificationInput): Promise<void> 
   const html = notificationHtml(input.type, input.payload, appUrl ?? '')
 
   await Promise.allSettled(
-    users.map(u => resend.emails.send({ from: 'Arbor <no-reply@arbor.io>', to: u.email, subject, html }))
+    users.map(u => resend.emails.send({ from: 'arbor <no-reply@arbor.io>', to: u.email, subject, html }))
   )
 }
 
@@ -2031,7 +2031,7 @@ function notificationSubject(type: NotificationType, payload: Record<string, unk
     case 'EXTRACTION_COMPLETE': return `Extraction complete — ${payload.documentType}`
     case 'FLAG_RAISED': return `Validation flag raised on your data`
     case 'TIER_UPGRADED': return `Data record upgraded to Tier A`
-    default: return `Arbor notification`
+    default: return `arbor notification`
   }
 }
 
@@ -2042,7 +2042,7 @@ function notificationHtml(type: NotificationType, payload: Record<string, unknow
     case 'EXTRACTION_COMPLETE':
       return `<p>Extraction complete for <strong>${payload.documentType}</strong>.<br>Trust tier: <strong>${payload.tier}</strong> | Flags: ${payload.flagCount} (${payload.criticalCount} critical)<br><a href="${appUrl}/upload/${payload.documentId}/review">Review extracted data</a></p>`
     default:
-      return `<p><a href="${appUrl}">Log in to Arbor</a></p>`
+      return `<p><a href="${appUrl}">Log in to arbor</a></p>`
   }
 }
 ```

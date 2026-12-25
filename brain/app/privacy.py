@@ -1,6 +1,6 @@
 """Upgrade 10 — differential privacy on cross-tenant aggregates (pure stdlib).
 
-Arbor can publish sector statistics (e.g. median emissions intensity per commodity
+arbor can publish sector statistics (e.g. median emissions intensity per commodity
 per country per quarter) computed across many tenants. Published naively, an
 aggregate can leak an individual contributor — especially in a thin group. ε-
 differential privacy bounds that: the released number is calibrated Laplace noise

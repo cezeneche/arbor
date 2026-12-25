@@ -1,7 +1,7 @@
 import { planUnitCorrections, applyUnitCorrection, type StoredRecord } from '../unit-correction'
 
 // Records written before every path stored canonical units. They are corrected
-// the way every correction in Arbor is: a new record superseding the old one,
+// the way every correction in arbor is: a new record superseding the old one,
 // with its own audit entry. The original is never edited or deleted.
 
 function rec(over: Partial<StoredRecord>): StoredRecord {

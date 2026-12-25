@@ -1,4 +1,4 @@
--- The read-only login the nightly backup uses to read Arbor's database
+-- The read-only login the nightly backup uses to read arbor's database
 -- (ARBOR_BACKUP_DATABASE_URL), so backups never use the app's own login.
 -- Same shape as Nucleos's `arbor_backup` login.
 --

@@ -4,7 +4,7 @@ import { PublicFooter } from '@/components/marketing/PublicFooter'
 import { SkipLink, MAIN_CONTENT_ID } from '@/components/marketing/SkipLink'
 import './marketing.css'
 
-// Libre Franklin is Arbor's voice; IBM Plex Mono sets only what is quoted from a
+// Libre Franklin is arbor's voice; IBM Plex Mono sets only what is quoted from a
 // document, and code. marketing.css says where each is used.
 const marketing = Libre_Franklin({ subsets: ['latin'], weight: ['400', '600'], variable: '--font-marketing' })
 const source = IBM_Plex_Mono({ subsets: ['latin'], weight: '400', variable: '--font-source' })

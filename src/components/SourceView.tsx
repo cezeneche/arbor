@@ -2,7 +2,7 @@
 
 // A value shown where it was read (refocus 4F.4). A PDF page is drawn here, in
 // the browser, with a box over the words; a picture is shown whole, with the
-// line it was read from; a text file's line is named. A value read before Arbor
+// line it was read from; a text file's line is named. A value read before arbor
 // kept places shows the text it was read from, and says so.
 
 import { useEffect, useState } from 'react'

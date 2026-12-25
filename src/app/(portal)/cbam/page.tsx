@@ -41,9 +41,9 @@ export default async function CbamPage({
   )
 
   // Read through the boundary rather than from a local copy: cases are Nucleos's
-  // domain state and Arbor does not mirror them. A failure is shown as a failure
+  // domain state and arbor does not mirror them. A failure is shown as a failure
   // — an empty list would tell an importer they have no declarations to make.
-  // Documents already in Arbor that could back a case. Offered alongside upload
+  // Documents already in arbor that could back a case. Offered alongside upload
   // so the same real-world document is never held twice.
   let reusable: ReturnType<typeof selectReusableDocuments> = []
   if (view === 'cases' && entityId) {

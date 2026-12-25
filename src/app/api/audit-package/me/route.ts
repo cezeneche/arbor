@@ -124,7 +124,7 @@ export async function GET(req: NextRequest) {
       entryCount: auditEntryCount,
       chainIntegrityVerified,
       // Chains that stopped accepting writes before this one began. Without
-      // these the package presents Arbor's chain as though it started from
+      // these the package presents arbor's chain as though it started from
       // nothing, and a reader has no way to tell a deliberate handover from
       // entries that went missing.
       precedingSealedChains: await listForeignChainSeals(),

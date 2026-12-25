@@ -1,5 +1,5 @@
 /**
- * Filling in fingerprints for documents uploaded before Arbor kept them
+ * Filling in fingerprints for documents uploaded before arbor kept them
  * (refocus 4E.9). Oldest first, so each document is compared only with those
  * uploaded before it, and the earliest copy is the one the others point to.
  */

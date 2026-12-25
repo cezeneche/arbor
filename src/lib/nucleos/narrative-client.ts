@@ -2,13 +2,13 @@
 //
 // Nucleos builds the compliance pack: one Claude call writes the prose, the
 // figures are overwritten from the report package, and a deterministic
-// validator decides whether a person must review it. Arbor keeps the narrative,
+// validator decides whether a person must review it. arbor keeps the narrative,
 // the verdict and the pack's hash; the rest of the pack is Nucleos's.
 
 import { NucleosUnavailableError, isNucleosConfigured } from './extraction-client'
 import { nucleosHeaders } from './service-auth'
 
-/** Nucleos refused because Arbor's service token lacks the narrative:run scope. */
+/** Nucleos refused because arbor's service token lacks the narrative:run scope. */
 export class NarrativeNotAllowedError extends Error {
   constructor() {
     super('The service token does not carry the narrative:run scope.')

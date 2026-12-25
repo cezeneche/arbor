@@ -1,6 +1,6 @@
 // Reading CBAM cases from Nucleos.
 //
-// Cases are Nucleos's domain state — Arbor has no model for them and does not
+// Cases are Nucleos's domain state — arbor has no model for them and does not
 // mirror them. These screens read through the boundary rather than from a local
 // copy, so there is nothing to keep in sync and no second version to disagree.
 //
@@ -150,7 +150,7 @@ export interface CbamAuditLog {
 /**
  * The case's chained event history.
  *
- * Separate from Arbor's own audit chain and deliberately so: this one records
+ * Separate from arbor's own audit chain and deliberately so: this one records
  * what happened to the case on the Nucleos side, and the two are joined by the
  * foreign-chain seal rather than merged. Showing them as one list would imply a
  * single chain, which would be a claim about integrity that is not true.

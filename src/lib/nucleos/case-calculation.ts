@@ -4,10 +4,10 @@
 // tested there — reading the case, mapping it to a declaration, calling the
 // engine, presenting the result — so what is left here is the sequence and the
 // two things only this layer knows: whose case it is, and how well evidenced
-// Arbor's records behind it are.
+// arbor's records behind it are.
 //
-// Layer 3. It reads Arbor's database and Nucleos's, transforms, and writes
-// nothing. The calculation itself happens in Nucleos, which is the point: Arbor
+// Layer 3. It reads arbor's database and Nucleos's, transforms, and writes
+// nothing. The calculation itself happens in Nucleos, which is the point: arbor
 // holds the operational data and the engine computes from it.
 
 import { prisma } from '@/lib/prisma'
@@ -38,7 +38,7 @@ export interface CaseCalculation {
 }
 
 /**
- * Whose case this is, and what Arbor's records behind it are worth.
+ * Whose case this is, and what arbor's records behind it are worth.
  *
  * Forbidden unless this entity's link row names the case — including a case
  * with no link at all. See case-ownership.ts for why an unowned case is refused.

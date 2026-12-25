@@ -7,7 +7,7 @@ import { getCbamCase } from '@/lib/nucleos/cases-client'
 import { defaultNarrativeDeps, writeNarrative } from '@/lib/layer2/cbam-narrative'
 
 // Write a CBAM case's audit narrative. Nucleos writes it and checks it against
-// the figures; Arbor keeps it and emails the organisation when it needs review.
+// the figures; arbor keeps it and emails the organisation when it needs review.
 
 // One Claude call of up to a minute, after Nucleos's own cold start.
 export const maxDuration = 120

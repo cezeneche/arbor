@@ -31,7 +31,7 @@
   --mk-red: #a12a2a;
   --mk-red-deep: #7b1616;
 
-  /* Type. Libre Franklin is Arbor's voice. IBM Plex Mono is the document's: it
+  /* Type. Libre Franklin is arbor's voice. IBM Plex Mono is the document's: it
      sets only figures and words quoted from a source, and code. The two font
      variables are set by the layout. */
   --mk-font: var(--font-marketing), -apple-system, sans-serif;

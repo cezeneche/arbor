@@ -1,8 +1,8 @@
 // Prints, as a JSON array, the storage path of every document record in
-// Arbor's database: the files the documents backup must be able to recover.
+// arbor's database: the files the documents backup must be able to recover.
 // Read only, over the same verified TLS the app uses (src/lib/db-tls.ts).
 //
-// Required: SOURCE_URL (Arbor's backup login).
+// Required: SOURCE_URL (arbor's backup login).
 import pg from 'pg'
 import { databaseConnection } from '../../src/lib/db-tls.ts'
 import { toStoragePath } from '../../src/lib/storage-path.ts'

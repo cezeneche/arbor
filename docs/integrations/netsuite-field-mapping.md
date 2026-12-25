@@ -1,4 +1,4 @@
-# NetSuite → Arbor field mapping
+# NetSuite → arbor field mapping
 
 **Scope:** Oracle NetSuite via the SuiteTalk REST Record API.
 
@@ -17,7 +17,7 @@ Credentials are encrypted at rest (AES-256-GCM).
 
 ## Mapped records
 
-| NetSuite record | Arbor domain | Arbor field | Notes |
+| NetSuite record | arbor domain | arbor field | Notes |
 |---|---|---|---|
 | `itemreceipt` | MATERIALS | `quantity` | goods received; `quantity` → value, `tranDate` → period |
 | `vendorbill` | MATERIALS | `quantity` | purchase line quantities |

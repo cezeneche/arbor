@@ -109,7 +109,7 @@ describe('GET /api/cron/keepalive', () => {
     )
   })
 
-  // Arbor cannot renew the Nucleos token itself, so the daily job is where
+  // arbor cannot renew the Nucleos token itself, so the daily job is where
   // someone gets told before it runs out.
   it('checks the Nucleos service token and reports what it sent', async () => {
     const exp = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60 + 60

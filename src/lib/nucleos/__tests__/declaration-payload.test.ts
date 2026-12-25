@@ -36,7 +36,7 @@ describe('buildDeclarationPayload', () => {
     })
   })
 
-  // The two axes are orthogonal. The provenance tier is Arbor's, set by a human
+  // The two axes are orthogonal. The provenance tier is arbor's, set by a human
   // in Review, and travels on the line so the result can display both together.
   it('stamps the human-set provenance tier on every line, whatever the method', () => {
     const { payload } = buildDeclarationPayload({

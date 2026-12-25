@@ -1,7 +1,7 @@
 import { sentryAlert } from '@/lib/alerts/sentry'
 
 // Sentry's alerts arrive by webhook and leave in the house style, so an error in
-// Arbor or Nucleos reads like every other alert. Payload shapes from Sentry's
+// arbor or Nucleos reads like every other alert. Payload shapes from Sentry's
 // integration-platform docs (issue alerts and metric alerts).
 
 const issueAlert = {
@@ -44,7 +44,7 @@ describe('sentryAlert: issue alerts', () => {
     })
   })
 
-  // Expected: the service tag names the system. Reason: both Arbor and Nucleos
+  // Expected: the service tag names the system. Reason: both arbor and Nucleos
   // report to Sentry and the reader must know which one broke.
   it('names Nucleos from its service tag', () => {
     const payload = structuredClone(issueAlert)

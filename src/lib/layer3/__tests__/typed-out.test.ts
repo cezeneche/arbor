@@ -1,4 +1,4 @@
-// Refocus 4G.1: typed records leave Arbor with the figures they belong to, and
+// Refocus 4G.1: typed records leave arbor with the figures they belong to, and
 // never more. A fact goes out only where the records it describes go out:
 // - a fact of a line (a product's description, a row's supplier) with that line's figures;
 // - a fact of the document as a whole (its supplier, its number) with any of its figures.

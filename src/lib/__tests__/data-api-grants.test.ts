@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'fs'
 import { join } from 'path'
 
-// Arbor reads and writes every table through Prisma, connected as the owner.
+// arbor reads and writes every table through Prisma, connected as the owner.
 // Supabase's Data API (/rest/v1/) runs as anon or authenticated, and Supabase
 // used to grant both roles everything on new tables in public. Found on 31
 // October 2026: production still had those grants with RLS off, so anyone with

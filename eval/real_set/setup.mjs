@@ -68,7 +68,7 @@ const files = readdirSync(docsDir)
     const seen = { name, sha256: createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length }
     const kind = classifyFile(new Uint8Array(bytes))
     if ('refused' in kind) return { ...seen, refused: kind.refused }
-    if (!isAdmitted(kind.kind)) return { ...seen, refused: `Arbor does not read ${kind.kind} files yet` }
+    if (!isAdmitted(kind.kind)) return { ...seen, refused: `arbor does not read ${kind.kind} files yet` }
     return { ...seen, kind: kind.kind }
   })
 

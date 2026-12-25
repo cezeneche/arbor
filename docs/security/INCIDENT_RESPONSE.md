@@ -7,7 +7,7 @@
 ## 1. Definitions
 
 An **incident** is any event that compromises the confidentiality, integrity, or
-availability of operational data held in Arbor, or of the systems that hold it.
+availability of operational data held in arbor, or of the systems that hold it.
 
 Severity levels:
 - **SEV-1** — confirmed data breach, audit-chain compromise, or full outage.

@@ -2,7 +2,7 @@ import { explainGoodsLineField } from '../explain-client'
 import { NucleosUnavailableError } from '../extraction-client'
 
 // Asking Nucleos what a goods line's figure rests on. A case opened before
-// Arbor sent its evidence has none, which is an answer, not a failure.
+// arbor sent its evidence has none, which is an answer, not a failure.
 
 const ORIGINAL = { ...process.env }
 beforeEach(() => {

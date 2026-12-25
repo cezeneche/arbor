@@ -1,4 +1,4 @@
-// Checks between documents (refocus 4F.2), rebuilt on what Arbor stores:
+// Checks between documents (refocus 4F.2), rebuilt on what arbor stores:
 // - line figures by product (each line is an event with its product, 4E.1/4E.4);
 // - the references documents give each other (facts: an order number on an
 //   invoice, a delivery note number on an intake record);

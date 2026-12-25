@@ -4,8 +4,8 @@
 // different contracts, and what comes back is stored in different places:
 //
 //   RECORDS — "share the operational data you already hold." The answer becomes
-//   certified Arbor records with a provenance tier, assembled from documents the
-//   supplier uploads. Arbor's DataRequest.
+//   certified arbor records with a provenance tier, assembled from documents the
+//   supplier uploads. arbor's DataRequest.
 //
 //   CBAM — "tell us the emissions intensity of these specific goods." The answer
 //   is one number in tCO2e per tonne, which is multiplied into a mass-weighted
@@ -13,7 +13,7 @@
 //
 // Asking the user which they mean, rather than inferring it, is deliberate. The
 // wrong guess sends a supplier a form they cannot answer — a records request to
-// someone who has never seen an Arbor document, or a CBAM intensity form to
+// someone who has never seen an arbor document, or a CBAM intensity form to
 // someone who was asked for last quarter's electricity bills. Either way the
 // request goes unanswered and nobody finds out why.
 

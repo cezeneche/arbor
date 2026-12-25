@@ -1,6 +1,6 @@
 // The settings every Sentry runtime (server, edge, browser) starts with.
 //
-// Arbor holds certified customer records, so the SDK's defaults collect far too
+// arbor holds certified customer records, so the SDK's defaults collect far too
 // much: request bodies carry document text, database parameters and AI inputs
 // carry certified values, cookies carry the session. Only what is needed to find
 // a bug leaves. URLs are scrubbed as well, because five routes take an access

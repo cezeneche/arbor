@@ -2,8 +2,8 @@
 // the WorkOS callback wires this to Prisma.
 //
 // The IdP proves "this person controls this email in this organisation". It does
-// NOT prove they may act inside whatever Arbor tenant already holds that email,
-// and it does not prove they are still employed. Both of those are Arbor's call,
+// NOT prove they may act inside whatever arbor tenant already holds that email,
+// and it does not prove they are still employed. Both of those are arbor's call,
 // so they are decided here rather than inferred from the profile.
 
 export type SsoProvisionDecision =

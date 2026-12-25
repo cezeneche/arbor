@@ -92,7 +92,7 @@ most motivating line already exists on the page — the supplier card's
   - Eyebrow: "For manufacturers, suppliers & producers"
   - H1: *"Answer any customer's data request in minutes, not days."*
   - Sub: *"Upload the documents you already have — energy bills, invoices,
-    delivery notes. Arbor reads them, certifies the data, and keeps one verified
+    delivery notes. arbor reads them, certifies the data, and keeps one verified
     record you can share the moment a customer, auditor, or regulator asks."*
   - Keeps the two CTAs. Concrete nouns (bills/invoices) land better than
     "operational data" for the office-manager reader.

@@ -45,7 +45,7 @@ Right after one unedited Save: 15/24
 
 Bad inputs:
 
-- 16 unreadable: status REVIEW_REQUIRED; flagged fields 0/7; record flags []; type read as 'customs_declaration'; unedited Save: refused tier None There is nothing to save yet. | jobError Arbor could not read this photo or scan: it is too blurred, faint or dark. Type the figure
+- 16 unreadable: status REVIEW_REQUIRED; flagged fields 0/7; record flags []; type read as 'customs_declaration'; unedited Save: refused tier None There is nothing to save yet. | jobError arbor could not read this photo or scan: it is too blurred, faint or dark. Type the figure
 - 17 estimated read must not be auto-accepted or Verified: status REVIEW_REQUIRED; flagged fields 10/14; record flags []; type read as 'ELECTRICITY_BILL'; unedited Save: saved tier B 
 - 26 no supplier, number, date, goods or quantities: status REVIEW_REQUIRED; flagged fields 1/2; record flags []; type read as 'invoice'; unedited Save: refused tier None Add the date the goods were imported. The import case is filed for the quarter that date falls in.
 - 27 negative consumption: status REVIEW_REQUIRED; flagged fields 1/14; record flags []; type read as 'ELECTRICITY_BILL'; unedited Save: refused tier None total_consumption_kwh: A quantity cannot be below zero.

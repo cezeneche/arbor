@@ -1,9 +1,9 @@
-// Layer 3. What emails brought and Arbor did not take in (refocus 4E.12), for
+// Layer 3. What emails brought and arbor did not take in (refocus 4E.12), for
 // the pages that show it. Read-only.
 import { prisma } from '@/lib/prisma'
 import type { EmailNotice } from '@/components/EmailNotices'
 
-// What emails brought and Arbor did not take in, in the last 30 days, until put
+// What emails brought and arbor did not take in, in the last 30 days, until put
 // away (refocus 4E.12).
 export async function emailNoticesFor(entityId: string): Promise<EmailNotice[]> {
   const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)

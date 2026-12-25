@@ -1,4 +1,4 @@
-**Arbor launch-readiness audit — 16 September 2026**
+**arbor launch-readiness audit — 16 September 2026**
 
 **Decision: do not launch this revision as a public, multi-tenant product.** The application builds and has substantial working functionality, but organisation isolation, certification decisions, and recovery from interrupted workflows have concrete defects. Those defects affect the promises customers would rely on most. Source revision: `317ba28`.
 
@@ -6,7 +6,7 @@ This was a diagnostic review. Application source, dependencies, and database sch
 
 **What the application is about**
 
-Arbor captures operational evidence once and makes it reusable. Suppliers upload bills, invoices, production records, certificates, and customs documents. AI extracts values and source text; people review them; the application stores structured records with provenance, trust tiers, and an audit chain. Buyers request, query, share, and export that information. Auditor and verifier roles support assurance workflows.
+arbor captures operational evidence once and makes it reusable. Suppliers upload bills, invoices, production records, certificates, and customs documents. AI extracts values and source text; people review them; the application stores structured records with provenance, trust tiers, and an audit chain. Buyers request, query, share, and export that information. Auditor and verifier roles support assurance workflows.
 
 The implemented product also includes a CBAM workspace: scope checking, case creation, goods lines, supplier emissions requests, carbon price relief, calculations, and downloadable regulatory outputs. Nucleos provides that engine. Brain provides statistical calibration, constraints, entity matching, and privacy calculations.
 
@@ -14,25 +14,25 @@ The strongest customer promise is: **“Turn supplier documents into reusable, t
 
 **Scope and verification**
 
-The review mapped 618 Arbor TypeScript/TSX files, 55 page files, 99 API route files, 43 Prisma models, 46 Prisma migrations, the two Python services, the legacy Nucleos frontends, and deployment/security documentation. It traced the security and data-writing boundaries and inspected representative implementations throughout the major subsystems. This is broad coverage, not a claim that every line or every possible endpoint input was exhaustively verified.
+The review mapped 618 arbor TypeScript/TSX files, 55 page files, 99 API route files, 43 Prisma models, 46 Prisma migrations, the two Python services, the legacy Nucleos frontends, and deployment/security documentation. It traced the security and data-writing boundaries and inspected representative implementations throughout the major subsystems. This is broad coverage, not a claim that every line or every possible endpoint input was exhaustively verified.
 
 | Check run | Result | What it establishes |
 |---|---|---|
-| Arbor TypeScript | Passed | Main application typechecks |
+| arbor TypeScript | Passed | Main application typechecks |
 | Production Next.js build | Passed | Main application compiles and prerenders; initial sandbox attempt could not fetch Google Fonts |
 | JavaScript tests | 169 suites, 1,718 tests passed | Existing automated tests pass; two initial socket-related failures disappeared with localhost permission |
 | Brain tests | 104 passed | Existing Brain tests pass |
 | Nucleos tests | 1,047 passed, 38 skipped | Database and live narrative workflows remain unproven in this run |
 | Contract generation check | Passed | Generated TypeScript agrees with the checked contract |
-| Arbor–Nucleos boundary check | 23/23 passed | Stateless extraction/calculation and supporting client contracts agree over local HTTP |
+| arbor–Nucleos boundary check | 23/23 passed | Stateless extraction/calculation and supporting client contracts agree over local HTTP |
 | Root lint | Failed: 17 errors, 4 warnings | All reported issues are in `nucleos/web` or `nucleos/marketing` |
-| Arbor API smoke | 105 of 113 operations exercised | 71 login redirects, 25 responses with 401, 4 with 200, 2 with 400, 2 with 404, 1 with 422; no 5xx |
+| arbor API smoke | 105 of 113 operations exercised | 71 login redirects, 25 responses with 401, 4 with 200, 2 with 400, 2 with 404, 1 with 422; no 5xx |
 | Nucleos authentication smoke | All 69 protected operations returned 401 | Missing credentials are rejected; does not establish tenant ownership after login |
 | Brain authentication smoke | All 7 protected operations returned 401 | Internal token gate works for missing credentials |
 | Page smoke | 10 public pages returned 200; 3 portal pages redirected | Public page delivery and anonymous portal gating work |
 | Production npm dependency audit | 45 affected packages: 4 critical, 12 high, 29 moderate | Advisory matches, including transitive packages; not 45 proven exploitable application defects |
 
-The eight unexercised Arbor operations belong to Auth.js, Inngest, WorkOS redirects, and DPA generation. They were inventoried but their complete external flows were not executed. Nucleos public routes were inventoried; protected operations were exercised through FastAPI TestClient using isolated test configuration. Brain includes four public framework documentation routes in addition to health and its seven protected operations.
+The eight unexercised arbor operations belong to Auth.js, Inngest, WorkOS redirects, and DPA generation. They were inventoried but their complete external flows were not executed. Nucleos public routes were inventoried; protected operations were exercised through FastAPI TestClient using isolated test configuration. Brain includes four public framework documentation routes in addition to health and its seven protected operations.
 
 The legacy frontends have no installed app-specific dependencies in this checkout. A root-toolchain typecheck attempt reports missing packages for the legacy web app; that is not a valid independent build certification. The marketing attempt produced no diagnostics but resolved the root toolchain. Neither legacy app received an independently installed build or dependency audit.
 
@@ -42,13 +42,13 @@ The detailed inventory contains 224 explicit operations, including framework rou
 
 Priority here means launch impact, not a CVSS score. P0 blocks any multi-tenant customer launch; P1 blocks dependable use of the affected launch feature; P2 should be addressed before scaling or making the associated promise.
 
-**1. P0 — CBAM reads and writes lose the Arbor tenant identity. Confirmed in code and isolated reproduction.**
+**1. P0 — CBAM reads and writes lose the arbor tenant identity. Confirmed in code and isolated reproduction.**
 
-`src/lib/nucleos/cases-client.ts:58` authenticates every customer with the same `NUCLEOS_INTERNAL_TOKEN`. The list at `src/app/(portal)/cbam/page.tsx:63` supplies no organisation filter. `GET /api/cbam/cases/[caseId]` checks a session and forwards the requested ID without an ownership check. The CPR claim and supplier-token routes also forward customer-selected goods-line identifiers without resolving Arbor ownership.
+`src/lib/nucleos/cases-client.ts:58` authenticates every customer with the same `NUCLEOS_INTERNAL_TOKEN`. The list at `src/app/(portal)/cbam/page.tsx:63` supplies no organisation filter. `GET /api/cbam/cases/[caseId]` checks a session and forwards the requested ID without an ownership check. The CPR claim and supplier-token routes also forward customer-selected goods-line identifiers without resolving arbor ownership.
 
-Some paths use `caseContext`, but `src/lib/nucleos/case-calculation.ts:55` explicitly allows unlinked cases. The return route repeats that fallback. Nucleos can correctly enforce the service token's tenant while still exposing multiple Arbor organisations that share that service identity.
+Some paths use `caseContext`, but `src/lib/nucleos/case-calculation.ts:55` explicitly allows unlinked cases. The return route repeats that fallback. Nucleos can correctly enforce the service token's tenant while still exposing multiple arbor organisations that share that service identity.
 
-An isolated invocation of the actual case route, with session A and a mocked downstream case belonging to B, returned 200 with B's case. This proves the missing Arbor guard; it does not claim a production data breach was observed.
+An isolated invocation of the actual case route, with session A and a mocked downstream case belonging to B, returned 200 with B's case. This proves the missing arbor guard; it does not claim a production data breach was observed.
 
 Change: carry a trusted, server-derived tenant identity across every stateful service request; enforce ownership of cases, shipments, goods lines, claims, and supplier tokens. Deny unlinked legacy records until ownership is backfilled. Scope lists at the database boundary. Add two-organisation tests covering list, detail, calculate, return, claim creation, and supplier-token issuance.
 
@@ -60,11 +60,11 @@ Reproduction: the same complete electricity bill with `read_type=ESTIMATED` gets
 
 Change: one authoritative certification policy at the write boundary, applied to effective reviewed values, document class, substantive quality rules, and unresolved evidence flags. Human confirmation of a number must not turn an estimated source into an actual source. Keep model confidence, document-backed provenance, and independent assurance as distinct facts.
 
-**3. P1 — Public supplier forms cannot submit through Arbor. Confirmed over HTTP.**
+**3. P1 — Public supplier forms cannot submit through arbor. Confirmed over HTTP.**
 
 `/supplier/[token]` is public, but `/api/supplier-form/[token]` is absent from `src/lib/public-paths.ts`. The browser submission receives `307 Location: /login` before its token-authenticated handler runs. This was reproduced against the production build on localhost.
 
-Change: include the precise submission path in the public routing policy, preserve downstream token validation, bound and rate-limit input, and test the real browser-to-Arbor-to-Nucleos submission. The existing boundary check calls the service client directly and therefore misses the proxy failure.
+Change: include the precise submission path in the public routing policy, preserve downstream token validation, bound and rate-limit input, and test the real browser-to-arbor-to-Nucleos submission. The existing boundary check calls the service client directly and therefore misses the proxy failure.
 
 **4. P1 — Failed CBAM handoffs have no usable retry, and partial results are stranded. Confirmed control-flow defect.**
 
@@ -92,7 +92,7 @@ Change: reserve a unique `(entityId, idempotencyKey)` operation before writing; 
 
 The installed main application pins Next.js 16.2.6 and Auth.js 5.0.0-beta.31. The audit reports 45 affected production packages, including transitive/build tooling. Its suggested Next.js remediation is 16.3.5; validate the release's migration requirements and the resolved dependency tree before updating.
 
-Next.js has a [critical AVIF image-optimisation advisory](https://github.com/vercel/next.js/security/advisories/GHSA-2xp9-vwfh-vxw4). Exploitability depends on whether attacker-controlled AVIF content reaches that optimiser; that was not established here. The [single-locale Turbopack proxy-bypass advisory](https://github.com/vercel/next.js/security/advisories/GHSA-6gpp-xcg3-4w24) has a configuration prerequisite not present in the checked `next.config.ts`, so it should not be described as a demonstrated bypass in Arbor.
+Next.js has a [critical AVIF image-optimisation advisory](https://github.com/vercel/next.js/security/advisories/GHSA-2xp9-vwfh-vxw4). Exploitability depends on whether attacker-controlled AVIF content reaches that optimiser; that was not established here. The [single-locale Turbopack proxy-bypass advisory](https://github.com/vercel/next.js/security/advisories/GHSA-6gpp-xcg3-4w24) has a configuration prerequisite not present in the checked `next.config.ts`, so it should not be described as a demonstrated bypass in arbor.
 
 The [Auth.js configuration-error advisory](https://github.com/nextauthjs/next-auth/security/advisories/GHSA-8fpg-xm3f-6cx3) describes the exact truthiness pattern in `src/proxy.ts` (`!!req.auth`). The application's live-session checks provide additional protection on many routes. Patch the affected dependencies and use a concrete session-user check. Do not apply `npm audit fix --force` indiscriminately: some suggested fixes change major versions or propose a Prisma downgrade.
 
@@ -114,13 +114,13 @@ Change: inventory the deployed schema and actual application role, adopt one mig
 
 `next.config.ts` checks four secrets only for Vercel production builds. Login fails closed when Redis is unavailable, but Redis is outside that build gate. Nucleos, Inngest, storage, and email have additional required settings. Local smoke logs showed Redis lookup failures; this is evidence about the local configuration, not the deployed environment.
 
-`/health/ready` in Nucleos unconditionally reports ready, while `/ready` checks only database connectivity. Neither validates required tables or the full handoff capability. Nucleos clients use a static JWT environment variable; the documented token minting path defaults to an expiring token, with no refresh mechanism in Arbor.
+`/health/ready` in Nucleos unconditionally reports ready, while `/ready` checks only database connectivity. Neither validates required tables or the full handoff capability. Nucleos clients use a static JWT environment variable; the documented token minting path defaults to an expiring token, with no refresh mechanism in arbor.
 
 Change: feature-specific startup validation, a single unambiguous readiness contract, schema/version checks, expiring-service-credential monitoring and rotation, and alerting on handoff/extraction failures. Provide per-request IDs across the services. Verify backup restoration and incident ownership; existing security documents describe policies but are not evidence that recovery has been rehearsed.
 
 **Other downfalls, ambiguity, and streamlining**
 
-**11. P2 — Public product scope contradicts the application.** `src/app/(marketing)/about/page.tsx:133` says Arbor does not produce CBAM returns or regulatory outputs. The portal does. `CLAUDE.md` makes the same older scope assertion; newer integration code intentionally implements CBAM. Publish one current product/architecture decision and align marketing, onboarding, support, and tests to it. Do not let different documents silently dictate incompatible designs.
+**11. P2 — Public product scope contradicts the application.** `src/app/(marketing)/about/page.tsx:133` says arbor does not produce CBAM returns or regulatory outputs. The portal does. `CLAUDE.md` makes the same older scope assertion; newer integration code intentionally implements CBAM. Publish one current product/architecture decision and align marketing, onboarding, support, and tests to it. Do not let different documents silently dictate incompatible designs.
 
 **12. P2 — Pricing describes a self-service product that still behaves like an uncapped pilot.** The public page advertises paid plans and annual billing; entities default to unlimited PILOT and there is no self-service billing workflow. Manual invoicing can be a valid launch choice, but admission and plan assignment must be explicit. Use invite-only pilot access or connect real entitlements, quota reservations, and billing before open signup. Prevent concurrent uploads from overshooting a count-before-write quota.
 
@@ -132,7 +132,7 @@ Change: feature-specific startup validation, a single unambiguous readiness cont
 
 **16. P2 — API behaviour is fragmented.** Most anonymous session APIs return HTML login redirects before their JSON guards run; several CBAM handlers use page-auth redirects. Upstream failures, business validation failures, 404s, and transport timeouts are mapped differently by separate clients. Some CPR fetches have no explicit deadline. Standardise API authentication responses, typed request/response schemas, deadlines, error codes, and correlation IDs through one service client and route wrapper.
 
-**17. P2 — The deployment boundary still contains a second product.** Arbor uses Next 16/React 19; legacy Nucleos frontends use Next 14/React 18, separate locks, alternate login/state code, and two broad forwarding routes. The rollout document says a legacy frontend remains live while old supplier links expire. Preserve working old links during migration, then retire the duplicate surface. Until retirement, give each deployed app its own supported build, security scan, and ownership. Root lint currently applies Arbor's rules to those older apps while root TypeScript/Jest exclude them.
+**17. P2 — The deployment boundary still contains a second product.** arbor uses Next 16/React 19; legacy Nucleos frontends use Next 14/React 18, separate locks, alternate login/state code, and two broad forwarding routes. The rollout document says a legacy frontend remains live while old supplier links expire. Preserve working old links during migration, then retire the duplicate surface. Until retirement, give each deployed app its own supported build, security scan, and ownership. Root lint currently applies arbor's rules to those older apps while root TypeScript/Jest exclude them.
 
 **18. P2 — Security and operational documentation contains stale assertions.** WISP still says documents use Vercel Blob and migrations run during build. Actual document storage uses private Supabase storage, and `docs/DEPLOYMENT.md` explicitly separates migrations from builds. The root README is effectively one line. Update documentation to deployed reality, record named operational owners and recovery evidence, and link the current PRD inside the repository. Treat public residency, independent verification, and assurance claims as statements requiring deployment evidence.
 

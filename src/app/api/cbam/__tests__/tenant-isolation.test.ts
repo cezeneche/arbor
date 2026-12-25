@@ -1,7 +1,7 @@
 /**
  * Two organisations, one Nucleos service token.
  *
- * Nucleos sees every Arbor organisation as the same tenant, so these routes are
+ * Nucleos sees every arbor organisation as the same tenant, so these routes are
  * the only thing standing between organisation A and organisation B's CBAM
  * cases. Each test puts A's session against B's case (or a case nobody owns)
  * and checks the request is refused before anything reaches Nucleos.

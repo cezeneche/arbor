@@ -1,4 +1,4 @@
-// Refocus 4E.11: a person says a file Arbor thought held several documents is
+// Refocus 4E.11: a person says a file arbor thought held several documents is
 // one. The answer is kept with who gave it, on the reading it answers.
 import { NextRequest } from 'next/server'
 

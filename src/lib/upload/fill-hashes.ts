@@ -1,4 +1,4 @@
-// Fingerprints for documents uploaded before Arbor kept them (refocus 4E.9).
+// Fingerprints for documents uploaded before arbor kept them (refocus 4E.9).
 //
 // New uploads are fingerprinted as they arrive. Older ones are filled in here,
 // a batch at a time and oldest first, so each is compared only with documents

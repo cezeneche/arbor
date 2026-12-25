@@ -6,7 +6,7 @@ import { resolveGoodsLineAccess } from '@/lib/nucleos/goods-line-access'
 import { fetchDocumentBytes } from '@/lib/storage-retrieval'
 
 // The verifier's statement itself, for the organisation that owns it. Served
-// through Arbor rather than a public link, so the ownership check always runs.
+// through arbor rather than a public link, so the ownership check always runs.
 
 const NOT_FOUND = { error: 'This statement could not be found.' }
 

@@ -1,4 +1,4 @@
-// What an email brings into Arbor (refocus 4E.12). Not Layer 1/2/3: this is
+// What an email brings into arbor (refocus 4E.12). Not Layer 1/2/3: this is
 // transport, deciding only which files go on to be read.
 //
 // - Attachments are judged by their bytes, exactly as uploads are (the sender

@@ -1,6 +1,6 @@
 // Every table in public has row-level security on.
 //
-// Arbor reaches its tables only through Prisma, as their owner, which RLS
+// arbor reaches its tables only through Prisma, as their owner, which RLS
 // does not restrict (it is enabled, not forced). With RLS on and no policies,
 // any other role, such as Supabase's Data API roles, sees no rows at all.
 // Production had RLS switched on by hand on 7 November 2026; migration

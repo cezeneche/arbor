@@ -1,5 +1,5 @@
 // Layer 2 — the verifier's statement behind a carbon price relief claim:
-// stored in Arbor, recorded in Nucleos by reference.
+// stored in arbor, recorded in Nucleos by reference.
 //
 // The same order as the emissions statement: the file is stored and its row
 // written before Nucleos is told, so a Nucleos failure never loses a statement.

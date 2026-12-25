@@ -34,7 +34,7 @@ export async function loadOverview(entityId: string, userId: string, now: Date) 
       where: { entityId, documentId: { not: null }, submittedAt: { gte: since } },
       _min: { submittedAt: true },
     }),
-    // Values Arbor read, not typed: a read value keeps the text it was read from.
+    // Values arbor read, not typed: a read value keeps the text it was read from.
     prisma.dataRecord.count({
       where: {
         entityId,

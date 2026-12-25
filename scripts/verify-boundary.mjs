@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Prove the Arbor ↔ Nucleos boundary end to end, locally.
+// Prove the arbor ↔ Nucleos boundary end to end, locally.
 //
-// Every test on either side of this boundary uses a fake. Arbor's client is
+// Every test on either side of this boundary uses a fake. arbor's client is
 // tested against a stub fetch; Nucleos's endpoints are tested with a Python
 // TestClient. Neither proves the two agree — a field renamed on one side, a
 // constraint enforced on only one, or a serialisation difference would pass both
 // suites and fail the first time they actually spoke.
 //
-// This boots the real Nucleos service, points Arbor's real client at it over
+// This boots the real Nucleos service, points arbor's real client at it over
 // real HTTP, and checks the round trip. It needs no deployment and no cloud
 // account, which is only true because both sides now live in one repo.
 //
@@ -128,7 +128,7 @@ try {
   process.env.NUCLEOS_URL = BASE
   process.env.NUCLEOS_INTERNAL_TOKEN = token
 
-  // Arbor's real client, compiled with the repo's own TypeScript — the same
+  // arbor's real client, compiled with the repo's own TypeScript — the same
   // modules the Inngest pipeline calls. Compiled rather than reimplemented in
   // JS, because a hand-written stand-in would test the stand-in.
   // Inside the repo, so the compiled clients resolve their dependencies (such
@@ -410,7 +410,7 @@ try {
   )
 
   console.log('\n── Why this number? ──')
-  // The evidence Arbor files when it opens a case, built by the real builder,
+  // The evidence arbor files when it opens a case, built by the real builder,
   // must be accepted as Nucleos's EvidenceAtom: a 422 here means "Why this
   // number?" would have nothing to show for every case. The body wrapper
   // mirrors case-writer.ts's sendEvidence.

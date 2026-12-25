@@ -34,7 +34,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pro
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return err('Invalid credentials payload', 'VALIDATION_ERROR', 400)
 
-  // Provider base URLs are dialled by Arbor's own server during sync, so they get
+  // Provider base URLs are dialled by arbor's own server during sync, so they get
   // the same treatment as a webhook destination: reject anything that is not a
   // public https address before it is ever stored.
   for (const key of URL_CREDENTIAL_KEYS) {

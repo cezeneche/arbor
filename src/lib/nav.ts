@@ -26,7 +26,7 @@ export type NavLink = {
 // product already does.
 //
 // CBAM cases, consignments, goods lines, installations and declarations live
-// entirely under here. They are not records and are not pushed into Arbor's
+// entirely under here. They are not records and are not pushed into arbor's
 // record model.
 const CBAM: NavLink = { href: '/cbam', label: 'CBAM' }
 

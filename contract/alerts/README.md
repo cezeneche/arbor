@@ -1,7 +1,7 @@
 # Alert messages
 
-Every message Arbor or Nucleos posts to Slack, and every operations email, is
-built from one structure and rendered one way. Arbor renders Slack and email in
+Every message arbor or Nucleos posts to Slack, and every operations email, is
+built from one structure and rendered one way. arbor renders Slack and email in
 `src/lib/alerts/format.ts`; Nucleos renders Slack in
 `nucleos/api/ledger_app/services/alert_format.py`. Both are tested against
 `golden.json` in this folder, so the two cannot drift apart. Change the format
@@ -9,9 +9,9 @@ here first.
 
 Where alerts come from:
 
-- Arbor's own (`src/lib/alerts/send.ts`): keepalive failures, extraction drift,
+- arbor's own (`src/lib/alerts/send.ts`): keepalive failures, extraction drift,
   the Nucleos token expiry, new enquiries.
-- Sentry, for errors in either system: its alert rules post to Arbor's
+- Sentry, for errors in either system: its alert rules post to arbor's
   `/api/alerts/sentry`, which sends them in this format.
 - Nucleos's case workflow (review required, a failed pipeline step), straight to
   its own Slack webhook.
@@ -21,7 +21,7 @@ Where alerts come from:
 | Field         | Rule                                                                                                                                                              |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `severity`    | `critical` (someone must act now), `warning` (act soon), `info` (worth knowing), `resolved` (an earlier alert is over).                                           |
-| `source`      | The system that raised it: `Arbor`, `Nucleos`.                                                                                                                    |
+| `source`      | The system that raised it: `arbor`, `Nucleos`.                                                                                                                    |
 | `environment` | `production`, `preview`, `development`.                                                                                                                           |
 | `title`       | What is wrong or what happened, as a short sentence in sentence case with no full stop: "Sign-in is failing", not "ERROR: Auth Failure!". At most 150 characters. |
 | `summary`     | One or two plain sentences: what happened and what it affects. No stack traces, no raw error dumps.                                                               |
@@ -34,7 +34,7 @@ Where alerts come from:
 ## How it looks in Slack
 
 ```
-🔴 Action needed · Arbor · production
+🔴 Action needed · arbor · production
 Sign-in is failing
 The rate limiter cannot reach Redis, so every sign-in is refused.
 Service           Since
@@ -52,7 +52,7 @@ Check the Upstash database still exists in Vercel → Storage.
 
 ## Email
 
-Sent by Arbor only. Subject `[<source>] <label>: <title>`, with the environment
+Sent by arbor only. Subject `[<source>] <label>: <title>`, with the environment
 after the source when it is not production. Plain HTML in the same order as
 Slack, plus a plain-text part. Critical and warning alerts are emailed to
 platform admins; info and resolved go to Slack only.
@@ -60,4 +60,4 @@ platform admins; info and resolved go to Slack only.
 ## What stays out of messages
 
 Contact details, document contents and figures from customer records stay in
-Arbor. A message names the organisation or case and links to it.
+arbor. A message names the organisation or case and links to it.

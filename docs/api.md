@@ -1,6 +1,6 @@
-# Arbor API (v1)
+# arbor API (v1)
 
-This is for developers connecting their own systems to Arbor. Arbor holds verified data from difficult sources: figures, the typed facts around them (suppliers, references, dates, products), where each value was read, and the trust label of each. The API gives you everything the export screens give, by API key. Arbor does no calculations: you take the data and do your own calculations in your own tools.
+This is for developers connecting their own systems to arbor. arbor holds verified data from difficult sources: figures, the typed facts around them (suppliers, references, dates, products), where each value was read, and the trust label of each. The API gives you everything the export screens give, by API key. arbor does no calculations: you take the data and do your own calculations in your own tools.
 
 ## Keys and scopes
 
@@ -19,7 +19,7 @@ A key never reads another organisation's data without a grant, and never reads b
 
 ## What every value carries
 
-- **Figures** (`records`): `domain`, `fieldName`, `value` and `unit` (in Arbor's canonical unit; energy is in MJ), `originalValue` and `originalUnit` (as printed), and `periodStart` and `periodEnd`. Each also has:
+- **Figures** (`records`): `domain`, `fieldName`, `value` and `unit` (in arbor's canonical unit; energy is in MJ), `originalValue` and `originalUnit` (as printed), and `periodStart` and `periodEnd`. Each also has:
   - `trustTier` (`A`, `B` or `C`) and `trustLabel` (`Verified`, `Declared` or `Estimated`);
   - `confidenceScore` and `extractionMethod`;
   - `sourceText`: the text the value was read from;
@@ -71,7 +71,7 @@ Figures pushed from an ERP or accounting system. The body is `{ records: [...], 
 
 ### `POST /api/v1/documents` (`READ_WRITE`)
 
-Register a file you have already put in Arbor's storage under your organisation's folder. The body is `{ documentType, blobUrl, fileName, reportingPeriodEnd? }`. `blobUrl` is the file's path: your organisation's id, a slash, and a plain file name (letters, digits, dots, dashes and underscores). Any other path, including one that climbs out of your folder, is refused with `403`. Arbor reads the file and keeps it for a person to check.
+Register a file you have already put in arbor's storage under your organisation's folder. The body is `{ documentType, blobUrl, fileName, reportingPeriodEnd? }`. `blobUrl` is the file's path: your organisation's id, a slash, and a plain file name (letters, digits, dots, dashes and underscores). Any other path, including one that climbs out of your folder, is refused with `403`. arbor reads the file and keeps it for a person to check.
 
 ## Data other organisations have granted you
 
@@ -109,7 +109,7 @@ No path through the API shows more than the grant allows.
 
 ## Webhooks
 
-Settings → Webhooks sends signed events to your URL. Each delivery carries an `X-Arbor-Signature: sha256=<HMAC-SHA256 of the body under your secret>` header. A delivery your endpoint refuses is retried three times. If every retry fails, the subscription shows the failure in settings. The events are:
+Settings → Webhooks sends signed events to your URL. Each delivery carries an `x-arbor-signature: sha256=<HMAC-SHA256 of the body under your secret>` header. A delivery your endpoint refuses is retried three times. If every retry fails, the subscription shows the failure in settings. The events are:
 
 - `document.read`
 - `document.needs_review`

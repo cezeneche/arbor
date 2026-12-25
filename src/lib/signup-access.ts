@@ -1,4 +1,4 @@
-// Who may create an account. Arbor runs as an invite-only pilot: plans are
+// Who may create an account. arbor runs as an invite-only pilot: plans are
 // agreed directly and there is no self-service billing, so an open signup
 // form offered something that did not exist.
 //

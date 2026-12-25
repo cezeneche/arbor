@@ -49,7 +49,7 @@ function defaultDeps(): SendDeps {
   }
 }
 
-/** An Arbor alert with the source, environment and time filled in. */
+/** An arbor alert with the source, environment and time filled in. */
 export function arborAlert(
   fields: Omit<Alert, 'source' | 'environment' | 'at'>,
   env: Record<string, string | undefined> = process.env,

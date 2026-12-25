@@ -66,7 +66,7 @@ export const deliverWebhookFunction = inngest.createFunction(
       status = await step.run('post', async () => {
         const res = await safeFetch(sub.url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Arbor-Signature': signature },
+          headers: { 'Content-Type': 'application/json', 'x-arbor-signature': signature },
           body,
           timeoutMs: 10_000,
           maxBytes: 64_000,

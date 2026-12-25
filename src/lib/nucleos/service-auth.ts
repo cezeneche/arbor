@@ -1,14 +1,14 @@
-// The credential and correlation id every Arbor → Nucleos call carries.
+// The credential and correlation id every arbor → Nucleos call carries.
 //
 // One place builds them so every client sends the same thing: the credential,
 // and an x-request-id Nucleos logs against the request — so one failure can be
 // followed across both services' logs.
 //
-// The credential is Arbor's Vercel OIDC token, exchanged for Nucleos's
+// The credential is arbor's Vercel OIDC token, exchanged for Nucleos's
 // audience, when NUCLEOS_OIDC_AUDIENCE is set. Vercel issues it to every
 // function and refreshes it (it lives about two hours), and the exchange makes
 // it useless to anyone but Nucleos, so there is nothing to renew and no Nucleos
-// secret in Arbor. Nucleos pins it to this project and the production
+// secret in arbor. Nucleos pins it to this project and the production
 // environment (nucleos/api/shared_auth/vercel_service.py) and decides the
 // scopes itself.
 //
@@ -82,8 +82,8 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
  * When the service token expires. Read from the JWT's own claims without
- * verifying it — Arbor does not hold the signing key, and this is monitoring,
- * not authentication. Nothing in Arbor refreshes the token, so an expiry is a
+ * verifying it — arbor does not hold the signing key, and this is monitoring,
+ * not authentication. Nothing in arbor refreshes the token, so an expiry is a
  * date by which someone has to mint and set a new one.
  */
 export function serviceTokenExpiry(token: string, now: Date = new Date()): TokenExpiry {

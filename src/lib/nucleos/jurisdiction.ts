@@ -76,7 +76,7 @@ export function isCbamJurisdiction(value: unknown): value is CbamJurisdiction {
 /**
  * The entity's regime, or the default when it has not answered.
  *
- * The default is UK. Arbor is a UK-first product whose one sentence ends in an
+ * The default is UK. arbor is a UK-first product whose one sentence ends in an
  * HMRC return, so an entity that has never been asked is a UK importer until it
  * says otherwise. Defaulting to EU — as the hardcoded string did — silently put
  * every one of them under the wrong regime.

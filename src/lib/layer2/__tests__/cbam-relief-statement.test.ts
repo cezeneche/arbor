@@ -7,7 +7,7 @@ import {
 } from '../cbam-relief-statement'
 import { VerificationRejectedError } from '@/lib/nucleos/verification-client'
 
-// The verifier's statement behind a carbon price relief claim. Stored in Arbor,
+// The verifier's statement behind a carbon price relief claim. Stored in arbor,
 // recorded in Nucleos by reference against the claim that counts. As with the
 // emissions statement, a Nucleos failure never loses the file.
 

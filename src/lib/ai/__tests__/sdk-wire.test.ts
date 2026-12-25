@@ -33,7 +33,7 @@ async function failedCall(kind: keyof typeof AI_CALL_LIMITS) {
 }
 
 describe('Anthropic SDK on the wire', () => {
-  // Expected: API version 2026-10-21. Reason: the request rules Arbor's calls
+  // Expected: API version 2026-10-21. Reason: the request rules arbor's calls
   // were checked against (no sampling parameters, documents only in user
   // messages, no citations sent back) are that version's.
   it('sends API version 2026-10-21', async () => {
@@ -42,7 +42,7 @@ describe('Anthropic SDK on the wire', () => {
   })
 
   // Expected: the key as a bearer token, and no X-Api-Key. Reason: SDK 1.x moved
-  // it; anything between Arbor and the API that reads X-Api-Key would break.
+  // it; anything between arbor and the API that reads X-Api-Key would break.
   it('sends the API key as a bearer token', async () => {
     const { headers } = await failedCall('interactive')
     expect(headers[0].get('authorization')).toBe('Bearer sk-test')

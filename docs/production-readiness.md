@@ -1,7 +1,7 @@
 # Production readiness
 
 Audited 17 October 2026 against a 111-item checklist of production engineering
-concerns. Arbor runs on Vercel (Fluid Compute), Supabase Postgres, Upstash Redis,
+concerns. arbor runs on Vercel (Fluid Compute), Supabase Postgres, Upstash Redis,
 Inngest and Vercel Blob, with Nucleos as a separate service. Many items on the list
 are handled by that platform or do not apply at this scale. This file records which
 ones are covered and where, which are gaps, and the order the gaps are closed in.
@@ -17,7 +17,7 @@ The work is tracked as section E of `docs/engineering-todo.md`.
 | E3  | No backup the company controls                    | 83, 84, 85           | The database is the product, and it is on a free tier with no backups or point-in-time recovery. Supabase has already lost one project for us. A restore has never been tried.                                                                                                        |
 | E4  | AI calls on request paths have no timeout         | 11, 12, 89, 90       | `new Anthropic()` defaults to a 10-minute timeout with 2 retries. `/api/query/nl` calls it twice on the request path with no `maxDuration`. The readiness database check has no timeout of its own either.                                                                            |
 | E5  | CI does not catch schema or dependency drift      | 6, 81, 82, 108       | A `schema.prisma` change without a migration passes CI and fails in production (migrations are applied by hand, per `docs/DEPLOYMENT.md`). There is no Dependabot and `npm audit` was last run once, on 16 September.                                                                 |
-| E6  | Logs cannot be followed across a request          | 59, 60               | No request ID, no structured fields. A failed CBAM handoff cannot be traced from Arbor's log into Nucleos's.                                                                                                                                                                          |
+| E6  | Logs cannot be followed across a request          | 59, 60               | No request ID, no structured fields. A failed CBAM handoff cannot be traced from arbor's log into Nucleos's.                                                                                                                                                                          |
 | E7  | Cron secrets compared with `===`, in seven copies | 67                   | Not timing-safe, and seven copies of the same check drift. One helper with `timingSafeEqual`.                                                                                                                                                                                         |
 | E8  | Incidents and targets are not written down        | 63, 64, 65, 109, 111 | Two real incidents exist only in memory notes. No stated SLOs. The risk register (last reviewed June) does not list managed-service loss and says rate limiting fails open, which login does not.                                                                                     |
 
@@ -34,12 +34,12 @@ Owner actions, outside the code (each needs an account or a spend decision):
 | Checklist items                        | Where                                                                                                                                                             |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 Rate limiting                        | Upstash, `src/lib/rate-limit*.ts`, on 26 routes. Login fails closed; readiness and keepalive ping Redis.                                                          |
-| 6 CI/CD                                | `.github/workflows/ci.yml`: typecheck, lint, format, tests, build, contract drift, Nucleos suite on Postgres, Arbor–Nucleos boundary, brain. Skips fail the gate. |
+| 6 CI/CD                                | `.github/workflows/ci.yml`: typecheck, lint, format, tests, build, contract drift, Nucleos suite on Postgres, arbor–Nucleos boundary, brain. Skips fail the gate. |
 | 11 Timeouts                            | Nucleos clients, `src/lib/net/safe-fetch.ts`, readiness Nucleos probe (3 s). AI calls are E4.                                                                     |
 | 12, 13 Retries, exponential backoff    | `src/lib/layer2/serializable.ts` (backoff with jitter on write conflicts), Inngest `retries` on every function.                                                   |
 | 14 Idempotency                         | `Idempotency-Key` on `/api/v1/ingest`, shares, admin definitions.                                                                                                 |
 | 15–17 Queues, pub/sub, events          | Inngest: 8 functions, event-triggered.                                                                                                                            |
-| 18, 19 Distributed transactions, saga  | Arbor certifies first and Nucleos is a resumable second step: a failed handoff leaves the document certified and `cron/cbam-handoffs` resumes it.                 |
+| 18, 19 Distributed transactions, saga  | arbor certifies first and Nucleos is a resumable second step: a failed handoff leaves the document certified and `cron/cbam-handoffs` resumes it.                 |
 | 20 Dead-letter queues                  | Extraction has `onFailure`; webhook delivery records its last failure. The rest is E2.                                                                            |
 | 21 Cron jobs                           | `vercel.json`, 5 jobs, every one behind `CRON_SECRET`, failing closed.                                                                                            |
 | 25 Indexing                            | 63 `@@index` across 48 models.                                                                                                                                    |
@@ -51,7 +51,7 @@ Owner actions, outside the code (each needs an account or a spend decision):
 | 56, 57 Health checks                   | `/api/health/ready`: database, Redis, Nucleos (cold start told apart from down), env, service-token expiry.                                                       |
 | 58 Monitoring (extraction)             | Accuracy and calibration drift runs, edge-triggered alerts (`src/lib/monitoring`).                                                                                |
 | 67 Secrets                             | Env only, `.env*` ignored, production build refuses to start without required vars (`src/lib/production-env.ts`).                                                 |
-| 68, 69 IAM, OAuth                      | Roles, admin 2FA, entity-scoped hashed API keys, WorkOS SSO and SCIM, OIDC between Arbor and Nucleos.                                                             |
+| 68, 69 IAM, OAuth                      | Roles, admin 2FA, entity-scoped hashed API keys, WorkOS SSO and SCIM, OIDC between arbor and Nucleos.                                                             |
 | 70 Token rotation                      | `tokenVersion` revokes sessions; Nucleos uses Vercel-issued OIDC, nothing to rotate.                                                                              |
 | 71 TLS (clients)                       | Vercel, with HSTS preload. Database link is E1.                                                                                                                   |
 | 72 Encryption at rest                  | Supabase disk encryption; integration secrets and TOTP seeds AES-256-GCM in `src/lib/crypto`.                                                                     |
@@ -62,7 +62,7 @@ Owner actions, outside the code (each needs an account or a spend decision):
 | 79 XSS                                 | No `dangerouslySetInnerHTML`; CSP without `unsafe-eval` in production.                                                                                            |
 | 80 SSRF                                | `src/lib/net/ssrf-guard.ts` and `safe-fetch.ts`, re-checked per attempt and per redirect.                                                                         |
 | 81 Migrations                          | 58 Prisma migrations, additive-first. Drift check is E5.                                                                                                          |
-| 82, 102, 103 Schema and API versioning | `/api/v1`; the Arbor–Nucleos contract is generated and drift-checked; Nucleos results frozen by a versioned golden set.                                           |
+| 82, 102, 103 Schema and API versioning | `/api/v1`; the arbor–Nucleos contract is generated and drift-checked; Nucleos results frozen by a versioned golden set.                                           |
 | 101 Webhooks                           | Outbound HMAC-signed, inbound signatures verified.                                                                                                                |
 | 107 Build caching                      | npm and pip caches in CI; Vercel build cache.                                                                                                                     |
 | 109 Incidents                          | `docs/security/INCIDENT_RESPONSE.md`, including audit-chain compromise.                                                                                           |

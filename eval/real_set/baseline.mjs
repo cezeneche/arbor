@@ -22,7 +22,7 @@ console.log(`## Starting point (refocus 1.6)
 | Values that reach a usable record | ${b.reachRecord.stored} of ${b.reachRecord.expected} (${pct(b.reachRecord.stored, b.reachRecord.expected)}) |
 | Documents right after one unedited Save | ${b.rightAfterOneSave.right} of ${b.rightAfterOneSave.of} |
 | Corrections per document (values to type in or fix) | ${b.correctionsPerDocument.toFixed(1)} |
-| Arbor's reading time per document | median ${time(b.readingSeconds.median)}, slowest ${time(b.readingSeconds.slowest)} |
+| arbor's reading time per document | median ${time(b.readingSeconds.median)}, slowest ${time(b.readingSeconds.slowest)} |
 | Documents refused | ${b.refused.length}${b.refused.length ? ` (${b.refused.join(', ')})` : ''} |
 | Values marked unreadable | ${b.unreadable} |
 

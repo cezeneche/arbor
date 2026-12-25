@@ -164,7 +164,7 @@ test('pipeline', async () => {
   for (const c of spec.cases) {
     if (only && !only.includes(c.id)) continue
     const bytes = readFileSync(path.join(SET, 'inputs', c.file))
-    // As the upload routes do (refocus 4B.2): by content, and only kinds Arbor reads.
+    // As the upload routes do (refocus 4B.2): by content, and only kinds arbor reads.
     const kind = classifyFile(new Uint8Array(bytes))
     const type = 'kind' in kind && isAdmitted(kind.kind) ? kind.mime : null
     const started = Date.now()
@@ -198,7 +198,7 @@ test('pipeline', async () => {
     }
     uploaded.set(hash, c.file)
     const docId = `doc${c.id}`
-    // CHOOSE=none (refocus 4E.8): every file uploaded with "Let Arbor decide".
+    // CHOOSE=none (refocus 4E.8): every file uploaded with "Let arbor decide".
     const chosen = process.env.CHOOSE === 'none' ? 'OTHER' : c.type
     store.documents.set(docId, {
       id: docId,

@@ -1,6 +1,6 @@
 // The one list of parked features (refocus to-do 2.1).
 //
-// A parked feature does not serve Arbor's purpose (CLAUDE.md, the purpose rule),
+// A parked feature does not serve arbor's purpose (CLAUDE.md, the purpose rule),
 // so it is switched off with its code and data kept. Off is enforced on the
 // server, not only hidden:
 //   - its pages and API routes, crons included, are refused by the proxy;
@@ -32,7 +32,7 @@ export const PARKED: readonly ParkedFeature[] = [
     // 2.3. CBAM cases, returns, relief, the supplier emissions form, the case
     // handoff sweep, and the CBAM settings. A downstream compliance product,
     // switched off entirely by the owner (D3). Customs declarations and supplier
-    // invoices are still read and saved, by Arbor (2.2); no case is opened.
+    // invoices are still read and saved, by arbor (2.2); no case is opened.
     name: 'cbam',
     what: 'CBAM cases and returns, the supplier emissions form, and the CBAM settings',
     paths: [

@@ -3,7 +3,7 @@ name: Database backups
 # E3 of the production-readiness audit (docs/production-readiness.md): a backup
 # the company holds outside Supabase, proven restorable every night.
 #
-# For Arbor and Nucleos, scripts/backup/backup.sh dumps production (read only,
+# For arbor and Nucleos, scripts/backup/backup.sh dumps production (read only,
 # verified TLS), restores the dump into the scratch Postgres below, checks the
 # restore is whole and identical to production (scripts/backup/verify-restore.mjs),
 # encrypts it to the owner's age public key and uploads it to Cloudflare R2.

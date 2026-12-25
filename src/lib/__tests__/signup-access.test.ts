@@ -1,6 +1,6 @@
 import { checkSignupAccess } from '../signup-access'
 
-// Arbor is an invite-only pilot: plans are agreed directly and there is no
+// arbor is an invite-only pilot: plans are agreed directly and there is no
 // self-service billing, so an open signup form sold something that did not
 // exist. Signup takes an invite code unless it has been deliberately opened.
 describe('checkSignupAccess', () => {

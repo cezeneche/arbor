@@ -33,4 +33,4 @@ Nothing checked Nucleos on a schedule, and there were no users to notice.
 ## Still to do
 
 - Supabase Pro with point-in-time recovery at customer onboarding (owner action O3). Free projects still pause.
-- An uptime monitor on Arbor's `/api/health/ready`, which also checks Nucleos (O1).
+- An uptime monitor on arbor's `/api/health/ready`, which also checks Nucleos (O1).

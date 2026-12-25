@@ -59,7 +59,7 @@ describe('reportingPeriodEnd', () => {
   })
 })
 
-// Refocus 4A.5: a value typed in from a document Arbor could not read has no
+// Refocus 4A.5: a value typed in from a document arbor could not read has no
 // text behind it, so it is saved as Declared, never Verified.
 describe('figures typed in from an unreadable document', () => {
   it('are Declared on an ordinary bill', () => {

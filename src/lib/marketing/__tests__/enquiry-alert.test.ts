@@ -3,7 +3,7 @@ import { renderSlack } from '@/lib/alerts/format'
 
 // A new pilot or institutional enquiry is announced in Slack so it is not left
 // unseen in the database. Only the organisation, the kind of enquiry and a link
-// to the review page go to Slack; contact details stay in Arbor.
+// to the review page go to Slack; contact details stay in arbor.
 
 const ORIGINAL = { ...process.env }
 afterEach(() => {
@@ -54,7 +54,7 @@ describe('sendEnquiryAlert', () => {
   })
 
   // Expected: a pasted contact detail never reaches Slack. Reason: contact
-  // details stay in Arbor; only the organisation name is sent.
+  // details stay in arbor; only the organisation name is sent.
   it('sends no contact details', async () => {
     process.env.ENQUIRY_SLACK_WEBHOOK_URL = 'https://hooks.slack.test/x'
     const fetchImpl = jest.fn(async () => new Response('ok', { status: 200 }))

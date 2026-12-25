@@ -1,6 +1,6 @@
 // The public supplier form's server-side calls into Nucleos.
 //
-// This is the one surface a non-Arbor user sees. They have no account, no
+// This is the one surface a non-arbor user sees. They have no account, no
 // session, and no reason to trust an unexplained error — so every failure here
 // has to say something a supplier can act on.
 //

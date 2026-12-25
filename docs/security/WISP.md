@@ -1,7 +1,7 @@
 # Written Information Security Policy (WISP)
 
 **Owner:** Nucleos Compliance Ltd
-**Applies to:** Arbor — Operational Data Infrastructure Platform
+**Applies to:** arbor — Operational Data Infrastructure Platform
 **Status:** SOC 2 Type I evidence artefact (internal)
 **Last reviewed:** 21 December 2026 (file intake and parsing, refocus 5.6). Before that: June 2026
 
@@ -13,7 +13,7 @@ public-facing document. The public security summary lives at `/security`.
 ## 1. Purpose and scope
 
 This policy describes the security controls that protect operational data held in
-Arbor. It covers all production systems, all personnel with production access, and
+arbor. It covers all production systems, all personnel with production access, and
 all sub-processors listed in the DPA.
 
 ## 2. Access control (SOC 2 CC6)
@@ -72,9 +72,9 @@ all sub-processors listed in the DPA.
 
 - All changes go through pull requests with review.
 - Tests must pass with zero skips before deploy (deployment gate in `CLAUDE.md`).
-  CI (`.github/workflows/ci.yml`) runs Arbor's typecheck, lint, tests and build,
+  CI (`.github/workflows/ci.yml`) runs arbor's typecheck, lint, tests and build,
   the Nucleos suite against Postgres, the brain suite, contract drift and the
-  Arbor–Nucleos boundary check; the Python report is gated on failures and skips.
+  arbor–Nucleos boundary check; the Python report is gated on failures and skips.
 - Layer purity is enforced: no AI in Layers 2/3, no DB writes in Layer 1.
 
 ## 6. Risk mitigation (SOC 2 CC9)

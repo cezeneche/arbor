@@ -1,4 +1,4 @@
-// Refocus 4B.4–4B.8: a sheet's rows as what Arbor saves. Each data row is one
+// Refocus 4B.4–4B.8: a sheet's rows as what arbor saves. Each data row is one
 // event with its facts and figures; every value names its sheet and cell, in
 // the source text the audit entry covers; and nothing from a sheet a company
 // made itself is Verified (owner decision O4, 13 December 2026).

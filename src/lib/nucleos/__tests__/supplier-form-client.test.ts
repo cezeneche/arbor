@@ -5,7 +5,7 @@ import {
 } from '../supplier-form-client'
 import { NucleosUnavailableError } from '../extraction-client'
 
-// The one surface a non-Arbor user sees. They have no account and no reason to
+// The one surface a non-arbor user sees. They have no account and no reason to
 // trust an unexplained error, so every failure must say something actionable —
 // and nothing may leak the token or an upstream message.
 

@@ -1,8 +1,8 @@
 # CI — the CLAUDE.md deployment gate, for every service this repo deploys.
 #
 # Vercel only compiles. This is where each deployed thing is actually checked:
-# Arbor (types, lint, tests, production build, the Nucleos contract), Nucleos
-# (its full suite against a real Postgres, and the HTTP boundary with Arbor),
+# arbor (types, lint, tests, production build, the Nucleos contract), Nucleos
+# (its full suite against a real Postgres, and the HTTP boundary with arbor),
 # and the brain. A job that skips what it cannot run does not pass — the Python
 # report is gated on failures AND skips, see scripts/ci/check-pytest-report.py.
 name: CI
@@ -162,15 +162,15 @@ jobs:
       - name: Gate the report (failures and skips)
         run: python scripts/ci/check-pytest-report.py nucleos/pytest-report.xml
 
-      - name: Install Arbor (for the boundary check)
+      - name: Install arbor (for the boundary check)
         run: npm ci
 
-      - name: Arbor–Nucleos boundary
+      - name: arbor–Nucleos boundary
         run: npm run verify:boundary
 
   # The free messy-data test set (refocus to-do 1.4). Reads 34 invented
   # documents through the real pipeline with AI switched off and no key, so it
-  # calls no model and costs nothing, then fails the pull request if Arbor reads
+  # calls no model and costs nothing, then fails the pull request if arbor reads
   # or saves worse than eval/arbor_messy/floor.json. The floor only rises.
   messy-data:
     runs-on: ubuntu-latest
@@ -188,11 +188,11 @@ jobs:
           cache: pip
           cache-dependency-path: brain/requirements.txt
 
-      - name: Install Arbor
+      - name: Install arbor
         run: npm ci
 
       # run.sh starts the brain from its own virtual environment. Nucleos is not
-      # started: CBAM is switched off (refocus 2.3) and Arbor reads every
+      # started: CBAM is switched off (refocus 2.3) and arbor reads every
       # document itself.
       - name: Install the brain
         run: |

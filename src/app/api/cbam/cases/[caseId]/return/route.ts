@@ -12,8 +12,8 @@ import { getCbamCase } from '@/lib/nucleos/cases-client'
 // The regulatory output for a case: the HMRC return, or the EU registry XML.
 //
 // Streams the file straight through rather than parsing and re-serialising it.
-// A return is a document that gets filed; re-encoding it here would put Arbor
-// between the builder and the filing, and a byte Arbor changed is a byte the
+// A return is a document that gets filed; re-encoding it here would put arbor
+// between the builder and the filing, and a byte arbor changed is a byte the
 // engine's version stamp no longer accounts for.
 
 const bodySchema = z.object({

@@ -1,6 +1,6 @@
 // Warns the platform admins, in Slack and by email, before the Nucleos service token expires.
 //
-// Nucleos accepts only tokens that carry an expiry, and Arbor cannot mint a
+// Nucleos accepts only tokens that carry an expiry, and arbor cannot mint a
 // replacement: it does not hold the signing key. Readiness reports the date,
 // but only to whoever polls it, so without this the first sign of an expired
 // token is every CBAM call failing.

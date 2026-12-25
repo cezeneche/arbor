@@ -1,6 +1,6 @@
 import { buildCaseEvidence, type ReadField } from '../case-evidence'
 
-// What Arbor read from a document, as evidence Nucleos can file against the
+// What arbor read from a document, as evidence Nucleos can file against the
 // case. Keyed to Nucleos's own goods-line ids: a case gathers lines from several
 // documents, and "lines[0]" of two of them are different goods.
 

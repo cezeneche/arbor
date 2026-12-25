@@ -9,8 +9,8 @@ import type { LeftOut } from '@/lib/upload/inbound-email'
 // What an email brought in becomes documents (refocus 4E.12). The webhook has
 // already judged and stored the files (src/app/api/inbound-email); here each
 // becomes a Document within the upload allowance, checked for a repeat, and is
-// read as "Let Arbor decide". Whatever was left out, by the email check or the
-// allowance, is told to the organisation's own users, inside Arbor and by email.
+// read as "Let arbor decide". Whatever was left out, by the email check or the
+// allowance, is told to the organisation's own users, inside arbor and by email.
 // Nothing goes back to the sender: the address can be faked.
 interface StoredFile {
   path: string

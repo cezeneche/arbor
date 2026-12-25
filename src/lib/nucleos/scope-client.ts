@@ -4,7 +4,7 @@
 // me?" — before any document, any case, any commitment. It is the cheapest
 // useful thing the section can do, which is why it opens on it.
 //
-// Server-side only. The browser posts to an Arbor route, never to Nucleos.
+// Server-side only. The browser posts to an arbor route, never to Nucleos.
 
 import { NucleosUnavailableError, isNucleosConfigured } from './extraction-client'
 import { nucleosHeaders } from './service-auth'
@@ -28,7 +28,7 @@ export interface ScopeCheckResult {
   /** The provisions relied on. An answer without these is an opinion. */
   regulation_refs: string[]
   /**
-   * Annex VI world-average default, tCO2e per tonne. Added by Arbor's route from
+   * Annex VI world-average default, tCO2e per tonne. Added by arbor's route from
    * a second lookup — the scope endpoint does not return it. Null when the code
    * is out of scope, or when the lookup failed.
    */

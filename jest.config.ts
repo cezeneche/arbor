@@ -5,7 +5,7 @@ const config: Config = {
   moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
   testMatch: ['**/__tests__/**/*.test.ts', '**/__tests__/**/*.test.tsx'],
   // nucleos/ ships its own Next.js apps with their own test setups, and its
-  // Python suite runs under pytest. Arbor's jest covers Arbor.
+  // Python suite runs under pytest. arbor's jest covers arbor.
   testPathIgnorePatterns: ['/node_modules/', '<rootDir>/nucleos/'],
   // rootDir: ts-jest compiles with an output directory of its own, and
   // TypeScript 6 requires rootDir to be set explicitly whenever one is (TS5011).

@@ -1,7 +1,7 @@
-# Arbor — Defensibility Master Plan (12 Upgrades)
+# arbor — Defensibility Master Plan (12 Upgrades)
 
 > **Research record, not the roadmap (7 December 2026).** This plan no longer
-> decides what is built. Arbor's purpose and the order of all work are in
+> decides what is built. arbor's purpose and the order of all work are in
 > [`refocus-todo.md`](../refocus-todo.md), and the purpose rule in `CLAUDE.md`
 > decides what is left out. The upgrades below are kept as research. Several are
 > being parked or archived (refocus to-do Phases 2 and 3); none is extended unless
@@ -104,7 +104,7 @@ Grouped by pillar. Each carries a shipping target, a technology stack, and a kil
 
 **What it is.** Shannon entropy and mutual information used for two decisions: (a) at intake, to choose how to group fields into a schema that preserves signal and discards noise, and (b) at review time, to rank which field to ask the human to confirm next, prioritising expected information gain over the corpus's downstream query set.
 
-**Why.** Schema decisions become mathematically justifiable. SME review burden falls because Arbor stops asking about fields whose confirmation adds nothing.
+**Why.** Schema decisions become mathematically justifiable. SME review burden falls because arbor stops asking about fields whose confirmation adds nothing.
 
 **Stack.** scipy.stats.entropy, sklearn.feature_selection.mutual_info_* for the primitives; a custom scoring function for schema candidates; expected-information-gain ranker for review queue.
 
@@ -126,7 +126,7 @@ Grouped by pillar. Each carries a shipping target, a technology stack, and a kil
 ### 4. Property graph as primary representation  🟡
 *(your M2, adopted as first-class)*
 
-**What it is.** After Arbor writes a record to the relational store, it also writes nodes and edges to a graph representation: suppliers, installations, batches, buyers, documents, certificates, and the relationships between them. Both representations coexist; queries pick the one that fits.
+**What it is.** After arbor writes a record to the relational store, it also writes nodes and edges to a graph representation: suppliers, installations, batches, buyers, documents, certificates, and the relationships between them. Both representations coexist; queries pick the one that fits.
 
 **Why.** Multi-hop questions ("show me every buyer whose last-quarter certified supplier is a subsidiary of a sanctioned entity") are answerable in Cypher in one query and impossible cleanly in SQL. This is the foundation that makes any future aiOS reasoning layer actually intelligent instead of a fuzzy search.
 
@@ -172,7 +172,7 @@ Grouped by pillar. Each carries a shipping target, a technology stack, and a kil
 ### 8. Zero-knowledge proofs for predicate compliance  🟡 (statement layer live; SNARK engine 🕓)
 *(my #5)*
 
-**What it is.** Given the Merkle root as a public commitment, generate SNARK proofs that Arbor's records satisfy a threshold predicate ("Scope 1 < X", "no sanctioned origin", "renewable share > Y%") without revealing the records themselves. Buyer verifies the proof in milliseconds.
+**What it is.** Given the Merkle root as a public commitment, generate SNARK proofs that arbor's records satisfy a threshold predicate ("Scope 1 < X", "no sanctioned origin", "renewable share > Y%") without revealing the records themselves. Buyer verifies the proof in milliseconds.
 
 **Why.** Every buyer-facing compliance question that today requires exposing the underlying data becomes answerable without exposure. Privacy-preserving CDP, EcoVadis, B Corp re-certification, bank ESG questionnaires. A feature competitors cannot retrofit.
 
@@ -185,7 +185,7 @@ Grouped by pillar. Each carries a shipping target, a technology stack, and a kil
 ### 9. Graph flow consistency across the supply chain  🟡
 *(my #8, reframed under graph theory rather than physics)*
 
-**What it is.** Treat the supply chain as a directed flow network over the graph from Upgrade 4. At each node, enforce Kirchhoff-style balance: flow-in equals flow-out plus stored plus lost. Cross-tenant visibility means Arbor can detect double-counting (same lot certified to two buyers), impossible-capacity claims, and low-emission-certificate laundering — none of which are visible from any single tenant's records.
+**What it is.** Treat the supply chain as a directed flow network over the graph from Upgrade 4. At each node, enforce Kirchhoff-style balance: flow-in equals flow-out plus stored plus lost. Cross-tenant visibility means arbor can detect double-counting (same lot certified to two buyers), impossible-capacity claims, and low-emission-certificate laundering — none of which are visible from any single tenant's records.
 
 **Why.** This is the fraud detection layer nobody else in the carbon-data space can build, because nobody else holds the multi-buyer, multi-supplier graph.
 
@@ -224,13 +224,13 @@ Grouped by pillar. Each carries a shipping target, a technology stack, and a kil
 ### 12. Trust calibration and miscalibration-first UX  🟡
 *(your P1 + your P2, merged into a single human-factors pillar)*
 
-**What it is.** UI-level enforcement of appropriate trust. Every field shows its calibrated confidence prominently. Every field's provenance chain is one click away. Low-confidence records break the user's scanning pattern visually — never displayed identically to high-confidence records. Onboarding includes a mandatory ten-record review exercise mixing correct and incorrect Arbor outputs, trained-in scepticism before automation bias sets in. Correction events are logged, surfaced back to the user as agency reinforcement, and fed into the calibration pipeline (Upgrade 1) as ground-truth signal.
+**What it is.** UI-level enforcement of appropriate trust. Every field shows its calibrated confidence prominently. Every field's provenance chain is one click away. Low-confidence records break the user's scanning pattern visually — never displayed identically to high-confidence records. Onboarding includes a mandatory ten-record review exercise mixing correct and incorrect arbor outputs, trained-in scepticism before automation bias sets in. Correction events are logged, surfaced back to the user as agency reinforcement, and fed into the calibration pipeline (Upgrade 1) as ground-truth signal.
 
 **Why.** Every other upgrade in this plan produces calibrated numbers. Without a UX that respects them, users default to automation bias and the calibration is wasted. Skitka's finding — that miscalibrated trust is worse than no automation — makes this a first-class architectural concern.
 
 **Stack.** Next.js UI redesign; provenance chain rendering; visual-treatment specification for the low-confidence break-out state; onboarding-flow exercise; correction-event logging into Postgres.
 
-**Kill signal.** If A/B test after 30 days shows that users of the calibrated UI don't catch more Arbor errors than users of the pre-existing UI, the UI treatments aren't strong enough — escalate visual differentiation until they do.
+**Kill signal.** If A/B test after 30 days shows that users of the calibrated UI don't catch more arbor errors than users of the pre-existing UI, the UI treatments aren't strong enough — escalate visual differentiation until they do.
 
 ---
 
@@ -376,7 +376,7 @@ item below carries the concrete trigger that unparks it — do not start before 
 
 - **Upgrade 11** (categorical schema mapping) — below ~4 live regulatory schemas,
   bespoke pairwise translations are cheaper, clearer, and easier to debug; the
-  functorial abstraction is premature. Arbor is at 1–2 today.
+  functorial abstraction is premature. arbor is at 1–2 today.
   - **Unpark trigger:** the **third** regulatory schema goes live in production —
     write the framework instead of the fourth bespoke mapping. Three concrete
     instances is enough to validate the abstraction against, and a known fourth is

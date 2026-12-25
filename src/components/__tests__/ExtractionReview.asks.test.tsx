@@ -7,7 +7,7 @@ jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn(), refre
 import { ExtractionReview } from '../ExtractionReview'
 
 // What the document does not settle is asked, not assumed: its dates, and a unit
-// Arbor does not know. And a value is shown beside the words it was read from,
+// arbor does not know. And a value is shown beside the words it was read from,
 // because those are what the reviewer is confirming.
 
 const field = (

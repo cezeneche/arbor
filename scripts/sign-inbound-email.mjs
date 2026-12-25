@@ -4,7 +4,7 @@
 //
 // Neither Postmark nor SendGrid can compute a custom HMAC over the body they
 // send, so a signing step has always been required between the provider and
-// Arbor. The signature now covers `${timestamp}.${rawBody}` rather than the body
+// arbor. The signature now covers `${timestamp}.${rawBody}` rather than the body
 // alone: a body-only signature never expires, so one captured delivery could be
 // replayed for ever. The timestamp is inside the signed material, so it cannot
 // be moved to make an old capture look fresh.

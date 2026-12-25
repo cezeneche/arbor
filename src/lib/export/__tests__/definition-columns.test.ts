@@ -55,7 +55,7 @@ describe('CSV export carries the agreed definition', () => {
   })
 
   it('writes the agreement state, not just the definition', () => {
-    // The distinction that matters: Arbor said this, AND the buyer agreed it.
+    // The distinction that matters: arbor said this, AND the buyer agreed it.
     expect(formatRecordsAsCSV([record])).toContain('AGREED')
   })
 

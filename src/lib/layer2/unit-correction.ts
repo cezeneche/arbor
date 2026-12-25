@@ -1,6 +1,6 @@
 // Layer 2 — correcting records stored before every path used canonical units.
 //
-// A correction in Arbor is a new record that supersedes the old one, chained
+// A correction in arbor is a new record that supersedes the old one, chained
 // with its own audit entry. The original stays in the store, inactive, so the
 // history of what was recorded and when is intact. Nothing here edits a value.
 import type { DataDomain, ExtractionMethod, Prisma, TrustTier } from '@prisma/client'

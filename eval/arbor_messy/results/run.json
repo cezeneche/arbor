@@ -1206,7 +1206,7 @@
   "flagsOnRecords": [],
   "confirm": {
    "outcome": "refused",
-   "reason": "calorific_value: Arbor does not recognise this unit, so it could not convert the figure later."
+   "reason": "calorific_value: arbor does not recognise this unit, so it could not convert the figure later."
   }
  },
  {
@@ -1605,7 +1605,7 @@
   "flagsOnRecords": [],
   "confirm": {
    "outcome": "refused",
-   "reason": "quantity_mwh: Arbor does not recognise this unit, so it could not convert the figure later."
+   "reason": "quantity_mwh: arbor does not recognise this unit, so it could not convert the figure later."
   }
  },
  {
@@ -2448,7 +2448,7 @@
   "flagsOnRecords": [],
   "confirm": {
    "outcome": "refused",
-   "reason": "quantity_produced: Arbor does not recognise this unit, so it could not convert the figure later."
+   "reason": "quantity_produced: arbor does not recognise this unit, so it could not convert the figure later."
   }
  },
  {

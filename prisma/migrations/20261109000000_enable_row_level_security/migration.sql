@@ -3,7 +3,7 @@
 -- Production had it switched on by hand on 7 November 2026, with no policies,
 -- so a database rebuilt from these migrations did not match. This records it.
 --
--- Arbor reaches its tables only through Prisma, as their owner, and RLS that is
+-- arbor reaches its tables only through Prisma, as their owner, and RLS that is
 -- enabled but not forced does not restrict the owner, so the app is unaffected.
 -- Any other role, such as Supabase's Data API roles, sees no rows. A no-op in
 -- production, where every table already has it.

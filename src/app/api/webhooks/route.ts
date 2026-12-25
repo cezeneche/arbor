@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
   const parsed = createSchema.safeParse(body)
   if (!parsed.success) return err('Invalid request body', 'VALIDATION_ERROR', 400)
 
-  // The destination is dialled by Arbor's server, so it has to be somewhere a
+  // The destination is dialled by arbor's server, so it has to be somewhere a
   // tenant is entitled to reach: public https only, no private or link-local
   // address. Checked again at delivery time, because DNS can change afterwards.
   const destination = validateOutboundUrl(parsed.data.url)

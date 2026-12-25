@@ -1,5 +1,5 @@
 // Forwards to api.anthropic.com and writes each call's token usage to a file,
-// so cost and latency are measured without changing Arbor's code.
+// so cost and latency are measured without changing arbor's code.
 import http from 'node:http'
 import { appendFileSync, writeFileSync } from 'node:fs'
 const out = process.env.USAGE_FILE

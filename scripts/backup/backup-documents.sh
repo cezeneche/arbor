@@ -18,7 +18,7 @@
 #
 # Required: SUPABASE_S3_ENDPOINT (https://<ref>.storage.supabase.co/storage/v1/s3),
 # SUPABASE_S3_REGION, SUPABASE_S3_ACCESS_KEY_ID, SUPABASE_S3_SECRET_ACCESS_KEY,
-# SOURCE_URL (Arbor's backup database login), R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
+# SOURCE_URL (arbor's backup database login), R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
 # R2_SECRET_ACCESS_KEY, R2_BUCKET. Optional: R2_ENDPOINT, DOCUMENTS_BUCKET
 # (default documents), AGE_RECIPIENTS_FILE.
 set -euo pipefail

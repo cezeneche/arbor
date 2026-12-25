@@ -1,6 +1,6 @@
 // The views of the Requests section.
 //
-// Same quiet ?view= toggle Records and CBAM use. Arbor's design rules forbid
+// Same quiet ?view= toggle Records and CBAM use. arbor's design rules forbid
 // tabs; a toggle reads the same way without introducing a second navigation
 // pattern, and it keeps one primary action per screen.
 //

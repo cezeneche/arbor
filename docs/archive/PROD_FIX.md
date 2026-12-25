@@ -1,4 +1,4 @@
-# Production Hardening Plan — Arbor
+# Production Hardening Plan — arbor
 
 Security, reliability, and maintainability fixes identified in the July 2026 codebase
 review. Ordered so the two HIGH auth issues ship first. Every change follows the

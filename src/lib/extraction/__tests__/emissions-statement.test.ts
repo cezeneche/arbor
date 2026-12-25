@@ -1,6 +1,6 @@
 // Refocus 4E.2: a supplier's emissions statement is a document to read, not a
 // calculation to run. Its emissions are stored as the supplier declares them;
-// Arbor never multiplies, adds or derives one.
+// arbor never multiplies, adds or derives one.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { readEmissionsStatement } from '../emissions-statement'

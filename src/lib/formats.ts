@@ -1,4 +1,4 @@
-// What Arbor accepts at upload and how it reads each kind (refocus 4B.13), and
+// What arbor accepts at upload and how it reads each kind (refocus 4B.13), and
 // what it has shown it reads (refocus 5.1). The upload page, the public site and
 // the PRD all take the list from here, so they cannot drift apart.
 //
@@ -37,7 +37,7 @@ export interface FormatEntry {
   howRead: string
   /** The weakest evidence across its proven kinds. */
   testedOn: TestedOn
-  /** Named on the public site as something Arbor reads. */
+  /** Named on the public site as something arbor reads. */
   claimed: boolean
 }
 
@@ -109,7 +109,7 @@ export function formatsFrom(proven: Proven): FormatEntry[] {
 
 export const FORMATS: FormatEntry[] = formatsFrom((provenFile as { kinds: Proven }).kinds)
 
-/** The upload page's line: every kind Arbor has shown it reads, in plain words. */
+/** The upload page's line: every kind arbor has shown it reads, in plain words. */
 export function acceptedFormatsLine(formats: FormatEntry[] = FORMATS): string {
   const names = formats.map(f => f.name)
   return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`

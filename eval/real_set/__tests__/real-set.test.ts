@@ -65,13 +65,13 @@ describe('register', () => {
     expect(r.repeats).toEqual([{ name: 'bill copy.pdf', sameAs: '01' }])
   })
 
-  it('lists a file Arbor cannot read, without numbering it', () => {
+  it('lists a file arbor cannot read, without numbering it', () => {
     const r = register(
       [],
-      [{ name: 'notes.pages', sha256: sha('d'), bytes: 5, refused: 'not a kind Arbor reads' }],
+      [{ name: 'notes.pages', sha256: sha('d'), bytes: 5, refused: 'not a kind arbor reads' }],
     )
     expect(r.documents).toEqual([])
-    expect(r.refused).toEqual([{ name: 'notes.pages', reason: 'not a kind Arbor reads' }])
+    expect(r.refused).toEqual([{ name: 'notes.pages', reason: 'not a kind arbor reads' }])
   })
 })
 
@@ -202,7 +202,7 @@ describe('casesFromAnswers', () => {
       docs,
     )
     expect(problems).toEqual([
-      'row 2 (document 01): "BILLS" is not a kind of document Arbor knows',
+      'row 2 (document 01): "BILLS" is not a kind of document arbor knows',
       'row 2 (document 01): "31/02/2026" is not a date',
       'row 2 (document 01): "stone" is not a unit the scorer knows (use one of kg, tonnes, lbs, kwh, mwh, litres, m3, pcs, bundles)',
       'row 3 (document 02): good_or_bad must be "good" or "bad", not "maybe"',

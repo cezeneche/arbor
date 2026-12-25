@@ -1,7 +1,7 @@
 // active-learning review ranking. Pure: no DB, no network, no brain.
 //
 // Orders which field the human should confirm next by expected information gain,
-// so SME review burden falls: Arbor asks about the fields whose confirmation
+// so SME review burden falls: arbor asks about the fields whose confirmation
 // tells it the most, and stops leading with fields it is already sure about.
 //
 // This runs on the review render path (user-facing), where the brain must never

@@ -1,5 +1,5 @@
 // The original file, for the organisation that owns it (refocus 4F.4), so a
-// value can be shown where it was read. Served through Arbor so the ownership
+// value can be shown where it was read. Served through arbor so the ownership
 // check always runs, typed by its own bytes, never cached. Only a PDF or a
 // picture is shown in the page; anything else is sent as a download.
 import { NextResponse } from 'next/server'

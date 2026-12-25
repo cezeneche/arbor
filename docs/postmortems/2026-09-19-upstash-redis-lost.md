@@ -1,10 +1,10 @@
-# Arbor's Redis disappeared, and every sign-in failed
+# arbor's Redis disappeared, and every sign-in failed
 
-**Date:** found 19 September 2026 · **Duration:** unknown, until found · **Severity:** SEV-2 · **Affected:** everyone trying to sign in to Arbor
+**Date:** found 19 September 2026 · **Duration:** unknown, until found · **Severity:** SEV-2 · **Affected:** everyone trying to sign in to arbor
 
 ## What happened
 
-Arbor's Upstash Redis database, which backs the login rate limiter, stopped existing: its hostname (`busy-monkfish-150073.upstash.io`) no longer resolved. The rate limiter is built to **fail closed**, which is correct for a brute-force guard, so every sign-in was refused. The page said "Invalid email or password", so it looked like a wrong password rather than an outage.
+arbor's Upstash Redis database, which backs the login rate limiter, stopped existing: its hostname (`busy-monkfish-150073.upstash.io`) no longer resolved. The rate limiter is built to **fail closed**, which is correct for a brute-force guard, so every sign-in was refused. The page said "Invalid email or password", so it looked like a wrong password rather than an outage.
 
 ## Timeline (UTC)
 

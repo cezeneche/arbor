@@ -183,7 +183,7 @@ it('leaves a reading that failed for another reason to be retried', async () => 
   await expect(run('ELECTRICITY_BILL')).rejects.toThrow('out of memory')
 })
 
-// Refocus 2.2: with CBAM switched off, Arbor reads customs declarations and
+// Refocus 2.2: with CBAM switched off, arbor reads customs declarations and
 // supplier invoices itself, in the goods-line names review already uses.
 describe('a customs declaration with CBAM switched off', () => {
   const declaration = [
@@ -220,7 +220,7 @@ describe('a customs declaration with CBAM switched off', () => {
   })
 })
 
-// Refocus 4A.5: a document Arbor cannot read is never a dead end. The person
+// Refocus 4A.5: a document arbor cannot read is never a dead end. The person
 // types the figures in beside it; they are saved as Declared, against it.
 describe('a document arbor cannot read', () => {
   it('gives an unreadable customs declaration empty goods-line fields to type into, and says why', async () => {

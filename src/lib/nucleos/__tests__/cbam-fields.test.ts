@@ -186,7 +186,7 @@ describe('CBAM field names', () => {
 // Tier A means the record can be confirmed against the document it came from.
 // The rule read presence only, so a CBAM document whose every value arrived
 // without the text it was read from was certified Verified — the one claim
-// Arbor makes, asserted about values nobody can check.
+// arbor makes, asserted about values nobody can check.
 describe('cbamCompulsoryFieldsPresent, given what each value can be confirmed against', () => {
   const values = () =>
     new Map([

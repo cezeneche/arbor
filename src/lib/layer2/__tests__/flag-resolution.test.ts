@@ -1,7 +1,7 @@
 import { checkFlagResolution, resolveFlag, type FlaggedRecord, type OpenFlag } from '../flag-resolution'
 
 // A supplier settles a flag on one of their own records, from Review. Two
-// outcomes, both written the way Arbor writes everything:
+// outcomes, both written the way arbor writes everything:
 //
 //   keep    — the value stands. The flag is resolved with the supplier's note,
 //             and the note goes into the audit chain (PRD 12.3 "Accepted").

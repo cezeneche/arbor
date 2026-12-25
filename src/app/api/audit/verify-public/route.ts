@@ -6,7 +6,7 @@ import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
 import { getClientIp } from '@/lib/rate-limit-pure'
 
 // Public, unauthenticated audit-package verification. An external auditor holding
-// a generated package can check it without an Arbor account. Returns no records
+// a generated package can check it without an arbor account. Returns no records
 // and no PII, and always responds 200 so the status code never reveals whether an
 // entityId exists.
 //
@@ -16,7 +16,7 @@ import { getClientIp } from '@/lib/rate-limit-pure'
 //   contentsMatchHash  — the package in your hands still hashes to the value it
 //                        carries. This is the tamper check, and it needs the
 //                        contents; a hash quoted on its own cannot provide it.
-//   hashIssuedByArbor  — Arbor's log records issuing that hash for that entity.
+//   hashIssuedByArbor  — arbor's log records issuing that hash for that entity.
 //   entityChainIntact  — the entity's audit chain verifies *right now*. This is
 //                        about the entity today, not about the package, which was
 //                        a snapshot. A later break elsewhere in the chain does not

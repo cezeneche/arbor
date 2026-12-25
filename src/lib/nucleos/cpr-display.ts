@@ -4,7 +4,7 @@
 // relief needs independent verification of the carbon price paid. Presenting it
 // as though it counted would be worse than not showing it.
 //
-// Arbor's design rules already forbid confident styling on uncertain data. This
+// arbor's design rules already forbid confident styling on uncertain data. This
 // applies that rule to a signal that is not a confidence score: verification is
 // binary and external, not a probability, so it cannot go through trustDisplay.
 // It sits alongside it, using the same visual vocabulary.

@@ -3,7 +3,7 @@
 --
 -- Recording the seal is what separates "that chain ended here, and we know its
 -- final state" from "that chain is missing". Without it, the absence of Nucleos
--- entries in Arbor's chain would be indistinguishable from their deletion —
+-- entries in arbor's chain would be indistinguishable from their deletion —
 -- which is precisely the distinction the audit chain exists to support.
 
 CREATE TABLE "ForeignChainSeal" (

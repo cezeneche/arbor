@@ -165,7 +165,7 @@ model User {
   tokenVersion             Int       @default(0)
   // Set false by SCIM deprovision; all auth checks require true.
   isActive                 Boolean   @default(true)
-  // Platform operator (Arbor staff). Gates cross-tenant /api/admin surfaces.
+  // Platform operator (arbor staff). Gates cross-tenant /api/admin surfaces.
   // Distinct from the tenant-level ADMIN role, which only governs a user's own
   // entity. Never set by self-service — granted out of band. Default false.
   isPlatformAdmin          Boolean   @default(false)
@@ -280,7 +280,7 @@ model Document {
 
 // How a confirmed CBAM document reached the case it produced.
 //
-// NOT a mirror of the case. Cases are Nucleos's domain state and Arbor holds no
+// NOT a mirror of the case. Cases are Nucleos's domain state and arbor holds no
 // copy — this row is a correlation handle and the record of one handoff: which
 // document, which case, under which regime, and what did not land. The contract
 // says the same thing about document ids going the other way.
@@ -1063,7 +1063,7 @@ enum AgreementStatus {
 }
 
 // BILATERAL DEFINITION AGREEMENT
-// A published definition is Arbor's declaration. An agreed one is a fact about
+// A published definition is arbor's declaration. An agreed one is a fact about
 // two organisations: this supplier and this buyer are both on record that they
 // mean the same thing by a field. Only the second makes a number safely
 // comparable across their systems.
@@ -1155,7 +1155,7 @@ model AuditEntry {
 // data, so attaching them to real entities would have meant guessing which
 // company each belonged to. But a chain that simply stops, with no record of
 // where it stopped, is indistinguishable from one that was truncated — so its
-// final state is committed here as the origin marker of Arbor's own chain.
+// final state is committed here as the origin marker of arbor's own chain.
 //
 // Not entity-scoped, because it is not a fact about any one entity.
 model ForeignChainSeal {
@@ -1386,7 +1386,7 @@ enum NotificationType {
   FLAG_ASSIGNED // a data-quality flag was routed to you to resolve
   FLAG_OVERDUE // a flag passed its resolution deadline and was escalated
   BUYER_DISPUTE_ANSWERED // the supplier kept or corrected a value you disputed
-  EMAIL_NOT_ACCEPTED // files or text an email brought that Arbor did not take in, and why
+  EMAIL_NOT_ACCEPTED // files or text an email brought that arbor did not take in, and why
 }
 
 // SECTOR BENCHMARK

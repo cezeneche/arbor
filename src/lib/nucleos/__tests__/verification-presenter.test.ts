@@ -2,7 +2,7 @@ import { latestStatements, presentVerification, type StatementSummary } from '..
 
 // A supplier's emissions figure goes on a return as actual, verified data only
 // once an accredited verifier's statement has been accepted. Nucleos holds the
-// status; Arbor holds the statement. This decides what the goods line says and
+// status; arbor holds the statement. This decides what the goods line says and
 // which action it offers — never more than one at a time.
 
 const statement = (over: Partial<StatementSummary> = {}): StatementSummary => ({
@@ -63,7 +63,7 @@ describe('presentVerification', () => {
     expect(v.detail).toContain('Covers the wrong installation.')
   })
 
-  // The file is safe in Arbor but Nucleos was not told. Retrying is the only
+  // The file is safe in arbor but Nucleos was not told. Retrying is the only
   // useful action; accepting a statement Nucleos has not recorded would fail.
   it('offers a retry when the statement has not reached the case yet', () => {
     const v = presentVerification(

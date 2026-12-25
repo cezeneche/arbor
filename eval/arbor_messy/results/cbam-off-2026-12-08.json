@@ -1789,7 +1789,7 @@
   "jobError": null,
   "confirmedType": "FUEL_RECEIPT",
   "truncated": false,
-  "notes": "This is a photo or a scan, and Arbor cannot read pictures of text yet.",
+  "notes": "This is a photo or a scan, and arbor cannot read pictures of text yet.",
   "docFlags": null,
   "quality": null,
   "fields": [
@@ -1900,7 +1900,7 @@
   "jobError": null,
   "confirmedType": "DELIVERY_NOTE",
   "truncated": false,
-  "notes": "This is a photo or a scan, and Arbor cannot read pictures of text yet.",
+  "notes": "This is a photo or a scan, and arbor cannot read pictures of text yet.",
   "docFlags": null,
   "quality": null,
   "fields": [
@@ -1989,7 +1989,7 @@
    "reason": "unreadable"
   },
   "threw": null,
-  "jobError": "This is a photo or a scan, and Arbor cannot read pictures of text yet.",
+  "jobError": "This is a photo or a scan, and arbor cannot read pictures of text yet.",
   "confirmedType": null,
   "truncated": null,
   "notes": null,
@@ -2017,7 +2017,7 @@
    "reason": "unreadable"
   },
   "threw": null,
-  "jobError": "This is a photo or a scan, and Arbor cannot read pictures of text yet.",
+  "jobError": "This is a photo or a scan, and arbor cannot read pictures of text yet.",
   "confirmedType": null,
   "truncated": null,
   "notes": null,
@@ -2049,7 +2049,7 @@
   "jobError": null,
   "confirmedType": "ELECTRICITY_BILL",
   "truncated": false,
-  "notes": "This is a photo or a scan, and Arbor cannot read pictures of text yet.",
+  "notes": "This is a photo or a scan, and arbor cannot read pictures of text yet.",
   "docFlags": null,
   "quality": null,
   "fields": [
@@ -2205,7 +2205,7 @@
   "jobError": null,
   "confirmedType": "PRODUCTION_LOG",
   "truncated": false,
-  "notes": "This is a photo or a scan, and Arbor cannot read pictures of text yet.",
+  "notes": "This is a photo or a scan, and arbor cannot read pictures of text yet.",
   "docFlags": null,
   "quality": null,
   "fields": [

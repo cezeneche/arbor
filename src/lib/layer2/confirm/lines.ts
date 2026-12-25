@@ -1,4 +1,4 @@
-// A document's lines as what Arbor saves (refocus 4E.1). Pure.
+// A document's lines as what arbor saves (refocus 4E.1). Pure.
 //
 // Each line is its own event (a delivery line, an invoice line, a purchase),
 // with its description as a typed fact and its quantity as a figure, and the

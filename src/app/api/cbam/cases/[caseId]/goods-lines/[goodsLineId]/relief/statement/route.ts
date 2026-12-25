@@ -5,7 +5,7 @@ import { resolveGoodsLineAccess } from '@/lib/nucleos/goods-line-access'
 import { defaultReliefStatementDeps, submitReliefStatement } from '@/lib/layer2/cbam-relief-statement'
 
 // Add the verifier's statement behind a goods line's relief claim. Stored in
-// Arbor; Nucleos records it by reference on the claim that counts. Any user
+// arbor; Nucleos records it by reference on the claim that counts. Any user
 // with write access may add one.
 
 const STATUS = { NOT_PDF: 415, TOO_LARGE: 413, INVALID: 400, REFUSED: 409, UNAVAILABLE: 502 } as const

@@ -1,14 +1,14 @@
-# Arbor — SME Vision Implementation Plan
+# arbor — SME Vision Implementation Plan
 
 **Premise:** the engine (ingest → certify → store → share) is built. What's missing is
 everything *between the database and the human* — the surfaces that make an SME upload
 once and never think about a data request again.
 
 **Framing (the door we enter through):**
-> Arbor is where you keep the documents that prove your business does what it says —
+> arbor is where you keep the documents that prove your business does what it says —
 > so you only ever answer the question once.
 
-**Architecture rule that constrains every core below:** Arbor holds and *assembles*
+**Architecture rule that constrains every core below:** arbor holds and *assembles*
 certified data; it does not perform sustainability calculations. Pre-fill and exports
 select, format, and unit-consistently assemble stored records with trust tiers attached.
 They never apply emission factors or derive new metrics — that stays in the customer's tool.
@@ -63,7 +63,7 @@ with a trust tier shown per answer.
 ## Core 2 — Signed shareable export
 
 **Goal:** the SME shares a record set as a link; a buyer/auditor opens it, sees the
-records + certification, and verifies the audit chain **without an Arbor account**.
+records + certification, and verifies the audit chain **without an arbor account**.
 
 ### Design
 - Reuse Gap-4 `packageIntegrityHash` + `/api/audit/verify-public`.

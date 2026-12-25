@@ -112,7 +112,7 @@ const cdpClimate: QuestionnaireTemplate = {
 //
 // Each covers the OPERATIONAL subset of its framework and says so. EcoVadis,
 // SMETA and B Corp are mostly policy questions — is there a written grievance
-// procedure, who sits on the board — and Arbor holds no answer to any of them.
+// procedure, who sits on the board — and arbor holds no answer to any of them.
 // It holds metered, document-backed operational figures, so those are the
 // questions here.
 //

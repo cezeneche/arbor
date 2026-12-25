@@ -23,7 +23,7 @@ export function confirmFieldErrors(
   const fieldDefs = DOCUMENT_FIELD_DEFINITIONS[documentType] ?? []
   // A CBAM document's field names are generated, one set per goods line, so no
   // fixed definition list can contain them. Checking them against the customs
-  // declaration's list rejected every one as a field Arbor does not read — which
+  // declaration's list rejected every one as a field arbor does not read — which
   // is why no Nucleos-extracted document could be confirmed at all.
   const knownFieldNames = new Set(fieldDefs.map(f => f.name))
 

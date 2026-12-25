@@ -1,4 +1,4 @@
-# Arbor — Document Field Admissibility Specification
+# arbor — Document Field Admissibility Specification
 
 **Version:** 1.1 **DRAFT, awaiting the owner's approval** (refocus item 5.4)
 **Replaces:** v1.0 (May 2026), which lives in the project memory. Until the owner approves this draft, v1.0 is the spec; nothing in the code changed to make this draft.
@@ -605,7 +605,7 @@ Each rule names the code that applies it and the tests that prove it.
 
 ### B1. Spreadsheets and exports a company made itself are Declared
 
-A spreadsheet (`.xlsx`, `.xls`, OpenDocument, CSV) or a structured or legacy export (XML, JSON, EDI, dBase, a fixed-width table) that the company made itself is always **Declared** (owner decision O4, 13 December 2026), whatever it contains. It is not a third party's document, so nothing in it is document-verified. It is saved row by row through a column mapping a person confirms once per layout. Each row is an event; each mapped value is a figure or a fact; every other value is kept as a fact with its cell. A row whose figure has no date, or whose unit Arbor does not know, is held back with the reason, without blocking the rest.
+A spreadsheet (`.xlsx`, `.xls`, OpenDocument, CSV) or a structured or legacy export (XML, JSON, EDI, dBase, a fixed-width table) that the company made itself is always **Declared** (owner decision O4, 13 December 2026), whatever it contains. It is not a third party's document, so nothing in it is document-verified. It is saved row by row through a column mapping a person confirms once per layout. Each row is an event; each mapped value is a figure or a fact; every other value is kept as a fact with its cell. A row whose figure has no date, or whose unit arbor does not know, is held back with the reason, without blocking the rest.
 
 - Code: `src/lib/layer2/sheet-save.ts`, `src/lib/sheets/read-sheet.ts`
 - Tests:
@@ -616,7 +616,7 @@ A spreadsheet (`.xlsx`, `.xls`, OpenDocument, CSV) or a structured or legacy exp
 
 ### B2. Pictures, and values that cannot be read
 
-A scan or photo is read with OCR on Arbor's own servers. Every value read from a picture is marked for the person to check, at the confidence of the line it came from. A value from a line Arbor was barely sure of is left **empty**, to be typed in from the picture: a value that cannot be recovered is marked unreadable, never guessed. Where a picture could make a figure a thousand times too big or small, both readings are shown. A figure the person types in, where the document gave nothing, is **Declared**, whatever file is attached. A figure that was read, with its text recorded, and confirmed by the person can still be **Verified** under Part A.
+A scan or photo is read with OCR on arbor's own servers. Every value read from a picture is marked for the person to check, at the confidence of the line it came from. A value from a line arbor was barely sure of is left **empty**, to be typed in from the picture: a value that cannot be recovered is marked unreadable, never guessed. Where a picture could make a figure a thousand times too big or small, both readings are shown. A figure the person types in, where the document gave nothing, is **Declared**, whatever file is attached. A figure that was read, with its text recorded, and confirmed by the person can still be **Verified** under Part A.
 
 - Code: `src/lib/extraction/picture-fields.ts`, `src/lib/layer2/certification-policy.ts`
 - Tests:
@@ -651,7 +651,7 @@ EDI, dBase and fixed-width tables are exports, and fall under B1: always Declare
 
 ### B5. "Is it yours?"
 
-When the account holder, buyer or importer printed on a document is another organisation (a shortened form of the organisation's own name does not count), Arbor asks: "This is addressed to X. Is it yours?" Nothing is saved until the person answers. **No** saves nothing. **Yes** saves the document and writes the answer as its own entry in the audit chain. The name still does not match the registered entity, which is a critical flag, so the records are **Declared**.
+When the account holder, buyer or importer printed on a document is another organisation (a shortened form of the organisation's own name does not count), arbor asks: "This is addressed to X. Is it yours?" Nothing is saved until the person answers. **No** saves nothing. **Yes** saves the document and writes the answer as its own entry in the audit chain. The name still does not match the registered entity, which is a critical flag, so the records are **Declared**.
 
 - Code: `src/lib/layer2/confirm/check.ts`, `src/app/api/documents/[id]/confirm/route.ts`, `src/lib/extraction/admissibility.ts`
 - Tests:

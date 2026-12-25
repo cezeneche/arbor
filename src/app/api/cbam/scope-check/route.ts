@@ -3,7 +3,7 @@ import { requireAuth } from '@/lib/auth-helpers'
 import { checkCbamScope } from '@/lib/nucleos/scope-client'
 import { lookupDefaultValues } from '@/lib/nucleos/default-value-client'
 
-// Scope-check proxy. The browser posts here; Arbor calls Nucleos server-side.
+// Scope-check proxy. The browser posts here; arbor calls Nucleos server-side.
 //
 // Authenticated: this sits inside the portal, unlike the public supplier form.
 

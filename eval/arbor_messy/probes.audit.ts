@@ -1,4 +1,4 @@
-// Deterministic probes of Arbor's pure functions. No AI, no database.
+// Deterministic probes of arbor's pure functions. No AI, no database.
 import { parseNumericValue } from '@/lib/parse-numeric'
 import { resolveUnit } from '@/lib/layer2/canonical-measurement'
 import { documentPeriod, NUMERIC_FIELDS } from '@/lib/review/review-policy'

@@ -1,5 +1,5 @@
 // Uploads (refocus 4H.11, owner, 25 December 2026): where files are added, and
-// every document added, page by page. Checking what Arbor read happens on
+// every document added, page by page. Checking what arbor read happens on
 // Records, in the review list above the saved records.
 import Link from 'next/link'
 import { getSessionUser } from '@/lib/session'

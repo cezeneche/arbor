@@ -162,7 +162,7 @@ export const extractDocumentFunction = inngest.createFunction(
       })
     })
 
-    // "Let Arbor decide" (refocus 4E.8) arrives as OTHER: the kind is recognised
+    // "Let arbor decide" (refocus 4E.8) arrives as OTHER: the kind is recognised
     // from what the document says, and used when sure.
     let documentType = (event.data as { documentType: string }).documentType
     const currentType = () => documentType
@@ -297,7 +297,7 @@ export const extractDocumentFunction = inngest.createFunction(
       return { success: false, reason: 'low_quality', quality: quality.quality }
     }
 
-    // With CBAM switched off (refocus 2.2, 2.3), Arbor reads these documents
+    // With CBAM switched off (refocus 2.2, 2.3), arbor reads these documents
     // itself, from their own text, in the same goods-line names Nucleos uses, so
     // review, confirm and the tier policy are unchanged. Nothing reaches Nucleos.
     if (isCbamRelevant(documentType) && !cbamSwitchedOn()) {
@@ -358,7 +358,7 @@ export const extractDocumentFunction = inngest.createFunction(
     }
 
     // CBAM documents are structured by Nucleos, which owns that domain logic.
-    // Arbor transcribes the document and sends text; no bytes cross the boundary.
+    // arbor transcribes the document and sends text; no bytes cross the boundary.
     //
     // Fails closed. Unlike the brain, Nucleos is not an enhancement — it is the
     // only thing that turns a CBAM document into CBAM structure. Degrading here

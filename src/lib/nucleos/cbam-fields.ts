@@ -1,6 +1,6 @@
 // The field names a Nucleos CBAM extraction produces, and what each one is for.
 //
-// Arbor's other document types have a fixed field list per type, declared in
+// arbor's other document types have a fixed field list per type, declared in
 // `field-definitions.ts`. A CBAM document does not: a customs declaration has
 // as many goods lines as it has goods, so its field names are generated —
 // `lines[0].cn_code`, `lines[1].net_mass_kg` — and no fixed list can enumerate
@@ -48,7 +48,7 @@ export const CBAM_GOODS_LINE_FIELDS: readonly string[] = [
   'direct_embedded_kgco2e',
   'indirect_embedded_kgco2e',
   'emissions_method',
-  // Read by Arbor's own goods-line reader (refocus 4A.4) so a net mass above it
+  // Read by arbor's own goods-line reader (refocus 4A.4) so a net mass above it
   // can be caught. Not a measured record of its own.
   'gross_mass_kg',
 ] as const

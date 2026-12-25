@@ -1,6 +1,6 @@
 // Recording a foreign chain's final state.
 //
-// Since the Nucleos integration, Arbor's chain is the only one accepting writes. The Nucleos CBAM
+// Since the Nucleos integration, arbor's chain is the only one accepting writes. The Nucleos CBAM
 // chain was not imported — none of its entries backed a filed declaration or was
 // shown to a supplier or auditor, and its cases were sample data, so attaching
 // them to real entities would have meant guessing which company each belonged
@@ -10,7 +10,7 @@
 // that stops with no record of where it stopped is indistinguishable from one
 // that was truncated, and "entries are missing" is the single accusation this
 // system is built to be able to answer. So its final state is committed here,
-// as the origin marker of Arbor's own chain.
+// as the origin marker of arbor's own chain.
 
 import { prisma } from '@/lib/prisma'
 
@@ -85,7 +85,7 @@ export async function recordForeignChainSeal(input: ForeignChainSealInput) {
 /**
  * Every sealed chain, for the audit package.
  *
- * An audit package that showed Arbor's chain alone would present it as though it
+ * An audit package that showed arbor's chain alone would present it as though it
  * began from nothing. These are what say otherwise.
  */
 export async function listForeignChainSeals() {

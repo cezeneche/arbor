@@ -22,7 +22,7 @@ export function isCbamRelevant(documentType: string): boolean {
 
 /**
  * Whether CBAM is switched on for this deployment (refocus 2.3: it is parked).
- * While it is off, these documents are still read and saved, by Arbor, in the
+ * While it is off, these documents are still read and saved, by arbor, in the
  * same goods-line names; no case is opened and nothing reaches Nucleos.
  */
 export function cbamSwitchedOn(env: Record<string, string | undefined> = process.env): boolean {

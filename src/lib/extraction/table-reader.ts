@@ -4,7 +4,7 @@
 // Nothing in the file is run: a formula is read by the result the file stored
 // and marked as one, and links to other files are never followed. Nothing is
 // cut off without saying so: a file over a limit is refused in plain words.
-// Numbers and dates are read with Arbor's own readers, so a sheet and a PDF are
+// Numbers and dates are read with arbor's own readers, so a sheet and a PDF are
 // read by one set of rules, and a reading the file does not settle is marked
 // to be asked about rather than guessed.
 
@@ -130,7 +130,7 @@ function readTextNumber(c: TableCell, decimal: '.' | ','): void {
   }
 }
 
-/** Reads each text cell's number or date, column by column, with Arbor's own readers. */
+/** Reads each text cell's number or date, column by column, with arbor's own readers. */
 export function finish(sheet: TableSheet, decimal: '.' | ','): TableSheet {
   const width = Math.max(0, ...sheet.rows.map(r => r.length))
   for (let col = 0; col < width; col++) {

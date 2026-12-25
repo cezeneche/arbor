@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 /**
- * A supplier shares records with a buyer by the buyer's Arbor ID. The sharing
+ * A supplier shares records with a buyer by the buyer's arbor ID. The sharing
  * form said the buyer could find it in their settings; settings never showed it.
  */
 import React from 'react'

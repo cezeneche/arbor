@@ -15,7 +15,7 @@ describe('sentryOptions', () => {
     expect(o.environment).toBe(environment)
   })
 
-  // Expected: an EU DSN. Reason: Arbor's error data must stay in the EU region
+  // Expected: an EU DSN. Reason: arbor's error data must stay in the EU region
   // (nucleos-7q, Frankfurt); a US DSN here would move it.
   it('reports to the EU region', () => {
     expect(new URL(sentryOptions({}).dsn!).hostname).toMatch(/\.ingest\.de\.sentry\.io$/)

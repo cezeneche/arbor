@@ -1,5 +1,5 @@
 #!/bin/bash
-# Refocus 1.6: measure Arbor on the real-document set. Free: no AI, no key.
+# Refocus 1.6: measure arbor on the real-document set. Free: no AI, no key.
 #
 #   eval/real_set/measure.sh ~/arbor-real-set            the half open to look at
 #   eval/real_set/measure.sh ~/arbor-real-set held-back  the held-back half: at gates only
@@ -7,7 +7,7 @@
 #
 # Runs the same reading as the free test set (eval/arbor_messy/run.sh --no-ai),
 # scores it against expected/cases.json (built by answers.mjs) and writes, in
-# <folder>/results/: <half>-<date>.json (what Arbor read), -scores.md (the full
+# <folder>/results/: <half>-<date>.json (what arbor read), -scores.md (the full
 # scores, per format included) and -baseline.md (the five numbers of 1.6).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
