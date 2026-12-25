@@ -9,11 +9,18 @@ export interface WaitingItem {
   reasons: string[]
 }
 
-export function WaitingList({ items }: { items: WaitingItem[] }) {
+/** title: null when the page gives the list its own heading (Records, 4H.11). */
+export function WaitingList({
+  items,
+  title = 'Also waiting for you',
+}: {
+  items: WaitingItem[]
+  title?: string | null
+}) {
   if (items.length === 0) return null
   return (
-    <section aria-label="Also waiting for you" style={{ marginBottom: spacing[4] }}>
-      <h2 style={{ ...textStyles.sectionTitle, margin: `0 0 ${spacing[2]}` }}>Also waiting for you</h2>
+    <section aria-label={title ?? 'To review'} style={{ marginBottom: spacing[4] }}>
+      {title && <h2 style={{ ...textStyles.sectionTitle, margin: `0 0 ${spacing[2]}` }}>{title}</h2>}
       <ul
         style={{
           listStyle: 'none',
@@ -52,7 +59,7 @@ export function WaitingList({ items }: { items: WaitingItem[] }) {
                 textDecoration: 'none',
               }}
             >
-              Open
+              Check →
             </Link>
           </li>
         ))}

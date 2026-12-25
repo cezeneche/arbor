@@ -1,52 +1,108 @@
-// The first screen (refocus 4H.10, owner, 25 December 2026): documents and
-// records at a glance, and one main button for what needs doing next. Pure; the
-// page counts and passes the numbers.
-import { DOCUMENTS_PAGE } from './workspace'
+// The Overview (refocus 4H.10, reworked in 4H.11; owner, 25 December 2026):
+// what needs urgent attention first, each with its own button; then the totals;
+// then a few numbers that save the business time, cost or effort. Every number
+// is measured from what is stored, never estimated. Pure; the page counts.
 
-export interface DocumentCounts {
-  /** Documents by status, as the database holds them. */
-  byStatus: Partial<Record<string, number>>
-  /** Waiting documents that are the same file as an earlier one. */
-  sameFileWaiting: number
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+export interface AttentionInput {
+  /** Tasks past their deadline, earliest first. */
+  overdue: { title: string; deadline: string; href: string }[]
+  waiting: number
+  duplicates: number
+  couldNotRead: number
+  savedWithProblem: number
+  emailsNotTaken: number
 }
 
-const n = (c: Partial<Record<string, number>>, ...statuses: string[]) =>
-  statuses.reduce((sum, s) => sum + (c[s] ?? 0), 0)
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
+export interface AttentionItem {
+  /** Urgent: late, or blocking data from being saved or trusted. */
+  urgent: boolean
+  text: string
+  action: { label: string; href: string }
+}
 
-export function overviewSummary(docs: DocumentCounts, tiers: { A: number; B: number; C: number }) {
-  const c = docs.byStatus
-  const documents = {
-    added: Object.entries(c).reduce((sum, [s, v]) => sum + (s === 'WITHDRAWN' ? 0 : (v ?? 0)), 0),
-    saved: n(c, 'ACCEPTED'),
-    waiting: n(c, 'REVIEW_REQUIRED'),
-    sameFile: docs.sameFileWaiting,
-    reading: n(c, 'PENDING', 'EXTRACTING'),
-    couldNotRead: n(c, 'REJECTED'),
+const day = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+export function attentionItems(a: AttentionInput): AttentionItem[] {
+  const items: AttentionItem[] = a.overdue.map(t => ({
+    urgent: true,
+    text: `Overdue since ${day(t.deadline)}: ${t.title}`,
+    action: { label: 'Open', href: t.href },
+  }))
+  if (a.couldNotRead > 0)
+    items.push({
+      urgent: true,
+      text: `${plural(a.couldNotRead, 'document', 'documents')} could not be read`,
+      action: { label: 'See them', href: '/uploads?documents=open' },
+    })
+  if (a.savedWithProblem > 0)
+    items.push({
+      urgent: true,
+      text: `${plural(a.savedWithProblem, 'saved figure has', 'saved figures have')} a problem`,
+      action: {
+        label: a.savedWithProblem === 1 ? 'Settle it' : 'Settle them',
+        href: '/records?show=saved#review',
+      },
+    })
+  if (a.duplicates > 0)
+    items.push({
+      urgent: false,
+      text: `${plural(a.duplicates, 'document', 'documents')} may be ${a.duplicates === 1 ? 'a duplicate' : 'duplicates'}`,
+      action: { label: 'Check', href: '/records?show=duplicates#review' },
+    })
+  if (a.waiting > 0)
+    items.push({
+      urgent: false,
+      text: `${plural(a.waiting, 'document', 'documents')} waiting to be checked`,
+      action: { label: a.waiting === 1 ? 'Check it' : 'Check them', href: '/records#review' },
+    })
+  if (a.emailsNotTaken > 0)
+    items.push({
+      urgent: false,
+      text: `${plural(a.emailsNotTaken, 'emailed file was', 'emailed files were')} not taken in`,
+      action: { label: 'See why', href: '/uploads#notices' },
+    })
+  return items
+}
+
+/** Documents stored (any not removed) and figures saved. */
+export function overviewTotals(byStatus: Partial<Record<string, number>>, figuresSaved: number) {
+  const documentsStored = Object.entries(byStatus).reduce(
+    (sum, [status, n]) => sum + (status === 'WITHDRAWN' ? 0 : (n ?? 0)),
+    0,
+  )
+  return { documentsStored, figuresSaved }
+}
+
+const HOUR = 3_600_000
+const DAY = 24 * HOUR
+
+/** A span as a person says it: hours under a day, otherwise days. */
+function span(ms: number): string {
+  if (ms < DAY) return plural(Math.max(1, Math.round(ms / HOUR)), 'hour', 'hours')
+  return plural(Math.round(ms / DAY), 'day', 'days')
+}
+
+export interface ThirtyDayInput {
+  /** Each saved document: when it was uploaded and when its records were written. */
+  saved: { uploadedAt: Date; savedAt: Date }[]
+  /** Values saved in the last 30 days that Arbor read (they carry the text they were read from). */
+  valuesRead: number
+  /** When the document waiting longest arrived; null when none waits. */
+  oldestWaitingSince: Date | null
+}
+
+export function lastThirtyDays(input: ThirtyDayInput, now: Date) {
+  const since = now.getTime() - 30 * DAY
+  const recent = input.saved.filter(s => s.savedAt.getTime() >= since)
+  const waits = recent.map(s => s.savedAt.getTime() - s.uploadedAt.getTime()).sort((a, b) => a - b)
+  return {
+    documentsSaved: recent.length,
+    valuesRead: input.valuesRead,
+    /** The middle time from upload to saved. */
+    uploadToSaved: waits.length ? span(waits[Math.floor(waits.length / 2)]) : null,
+    oldestWaiting: input.oldestWaitingSince ? span(now.getTime() - input.oldestWaitingSince.getTime()) : null,
   }
-  const records = {
-    stored: tiers.A + tiers.B + tiers.C,
-    verified: tiers.A,
-    declared: tiers.B,
-    estimated: tiers.C,
-  }
-  const next =
-    documents.waiting > 0
-      ? {
-          headline: `${plural(documents.waiting, 'document needs', 'documents need')} you`,
-          action: { label: 'Check them', href: `${DOCUMENTS_PAGE}#review` },
-        }
-      : documents.added === 0
-        ? {
-            headline: 'Nothing added yet.',
-            action: { label: 'Upload your first documents', href: DOCUMENTS_PAGE },
-          }
-        : {
-            headline:
-              documents.reading > 0
-                ? `Nothing needs you. ${plural(documents.reading, 'document is', 'documents are')} being read.`
-                : 'Nothing needs you.',
-            action: { label: 'Upload documents', href: DOCUMENTS_PAGE },
-          }
-  return { documents, records, next }
 }

@@ -23,7 +23,7 @@ const RECORDS: ParentLink = { href: '/records', label: 'Records' }
 const EXPORT: ParentLink = { href: '/export', label: 'Export' }
 const SUPPLY_CHAIN: ParentLink = { href: '/supply-chain', label: 'Entity network' }
 const QUESTIONNAIRES: ParentLink = { href: '/questionnaires', label: 'Questionnaires' }
-const DOCUMENTS: ParentLink = { href: '/documents#review', label: 'Documents' }
+const REVIEW_LIST: ParentLink = { href: '/records#review', label: 'Records' }
 
 /**
  * Path prefix → the screen it sits underneath. A path matches a key when it is
@@ -58,7 +58,7 @@ export const PORTAL_PARENTS: Record<string, ParentLink> = {
 const PATTERN_PARENTS: { test: RegExp; parent: ParentLink }[] = [
   { test: /^\/questionnaires\/[^/]+$/, parent: QUESTIONNAIRES },
   { test: /^\/supply-chain\/[^/]+\/records$/, parent: SUPPLY_CHAIN },
-  { test: /^\/upload\/[^/]+\/(review|source)$/, parent: DOCUMENTS },
+  { test: /^\/upload\/[^/]+\/(review|source)$/, parent: REVIEW_LIST },
 ]
 
 function normalise(pathname: string): string {

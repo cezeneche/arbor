@@ -1,4 +1,4 @@
-// Refocus 4H.6, 4H.10: one menu for every role. Overview, Documents, Records,
+// Refocus 4H.6, 4H.10: one menu for every role. Overview, Uploads, Records,
 // Export, Settings; staff pages are reached from Settings; CBAM, while it is
 // switched on and in use, before Settings. The old addresses light the section they now
 // belong to.
@@ -12,7 +12,7 @@ describe('the menu', () => {
   })
 
   it('is the same for a supplier and a buyer', () => {
-    const menu = ['Overview', 'Documents', 'Records', 'Export', 'Settings']
+    const menu = ['Overview', 'Uploads', 'Records', 'Export', 'Settings']
     expect(labels(getNavLinks('SUPPLIER'))).toEqual(menu)
     expect(labels(getNavLinks('BUYER'))).toEqual(menu)
   })
@@ -20,7 +20,7 @@ describe('the menu', () => {
   it('staff see the same menu: their pages are reached from Settings (4H.10)', () => {
     expect(labels(getNavLinks('SUPPLIER', { isPlatformAdmin: true }))).toEqual([
       'Overview',
-      'Documents',
+      'Uploads',
       'Records',
       'Export',
       'Settings',
@@ -32,7 +32,7 @@ describe('the menu', () => {
     process.env.ARBOR_FEATURES_ON = 'cbam'
     expect(labels(getNavLinks('SUPPLIER', { showCbam: true }))).toEqual([
       'Overview',
-      'Documents',
+      'Uploads',
       'Records',
       'Export',
       'CBAM',
@@ -48,10 +48,10 @@ describe('isLinkActive', () => {
 
   it('old addresses light the section they belong to, and only that one', () => {
     expect(active('/overview')).toEqual(['Overview'])
-    expect(active('/upload')).toEqual(['Documents'])
-    expect(active('/documents')).toEqual(['Documents'])
-    expect(active('/upload/doc-1/review')).toEqual(['Documents'])
-    expect(active('/upload/doc-1/source')).toEqual(['Documents'])
+    expect(active('/upload')).toEqual(['Uploads'])
+    expect(active('/uploads')).toEqual(['Uploads'])
+    expect(active('/upload/doc-1/review')).toEqual(['Records'])
+    expect(active('/upload/doc-1/source')).toEqual(['Records'])
     expect(active('/records')).toEqual(['Records'])
     expect(active('/definitions')).toEqual(['Records'])
     expect(active('/admin/enquiries')).toEqual(['Settings'])

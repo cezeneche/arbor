@@ -100,16 +100,16 @@ export default async function OnboardingPage({
         <p style={textStyles.sectionSubtitle}>
           Your account can look but not add files. Ask an admin in your organisation to add one, then find it
           in{' '}
-          <Link href="/documents" style={{ color: colours.navy, textDecoration: 'none' }}>
-            Documents
+          <Link href="/uploads" style={{ color: colours.navy, textDecoration: 'none' }}>
+            Uploads
           </Link>
           .
         </p>
       )}
       <p style={{ ...textStyles.caption, margin: `${spacing[2]} 0 0` }}>
         Or go to{' '}
-        <Link href="/documents" style={{ color: colours.navy, textDecoration: 'none' }}>
-          Documents
+        <Link href="/uploads" style={{ color: colours.navy, textDecoration: 'none' }}>
+          Uploads
         </Link>{' '}
         and start there. No knowledge of emissions or reporting is needed.
       </p>

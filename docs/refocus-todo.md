@@ -953,6 +953,32 @@ Each item is its own pull request. First search for every import, route caller, 
     - **Updated with it:** the tests that pinned the old menu, back links and copy; the plain-English check, which now covers the new screens; and the PRD (§15, §16, §17.4, §17.6 and the 1.5 change log).
     - Gate 4H still waits on 4H.8 and 4H.9.
 
+- [x] **4H.11 Uploads, review on Records, and an Overview of what matters** (M; owner, 25 December 2026, after seeing 4H.10). Asked for:
+  - Documents is called Uploads;
+  - the review list moves to Records, which must be simple to navigate;
+  - the Overview drops unrelated sections and shows documents stored, what needs urgent attention, and what saves the business time, cost or effort.
+  - The owner chose the layouts from mock-ups: "Attention + key numbers" and "Search, review, records".
+  - Done when: the menu and both pages are as chosen, every number is measured, and old addresses still arrive.
+  - Evidence (25 Dec 2026):
+    - **Menu:** Overview, Uploads, Records, Export, Settings.
+    - **Uploads** (`/uploads`): the upload box, notices about emailed files, and the history of every document.
+    - **Records**, top to bottom:
+      - one Download button and the search;
+      - "To review": compact rows (file, reason, "Check →") with the Show dropdown, then saved figures with a problem. The section is hidden when nothing waits;
+      - the saved figures, with the filters folded under "Filter" until wanted. Suppliers see five plain columns; buyers keep domain, confidence and flags, as the design rules require;
+      - quiet links at the foot: what these mean, trends, the audit package.
+    - **Removed from Records:** the quality summary and the view toggles.
+    - **Overview:**
+      - "Needs attention": overdue deadlines, documents that could not be read, saved figures with a problem, possible duplicates, documents waiting, and emailed files not taken in, each with its own button;
+      - documents stored and figures saved;
+      - the last 30 days: documents saved, values read rather than typed (a read value keeps its source text), the middle time from upload to saved, and the oldest document waiting.
+    - **Removed from the Overview:** the Verified/Declared breakdown, data by kind, and recent documents.
+    - **Tests:**
+      - Logic: `src/lib/workspace/overview.ts`, 5 tests.
+      - A new real-database test (`src/lib/__dbtests__/workspace-queries.dbtest.ts`) runs the Overview's and the review list's exact queries. It finds the waiting document and its possible duplicate, and counts 3 documents stored, 1 figure, 2 values read, 3 days upload to saved, and 6 days oldest waiting.
+    - **Old addresses:** `/documents` goes to Uploads, or to the review list when it carried a choice; `/review` goes to `/records#review`. Every emailed link is still checked to arrive.
+    - Gate 4H still waits on 4H.8 and 4H.9.
+
 **Gate 4H.**
 
 ---

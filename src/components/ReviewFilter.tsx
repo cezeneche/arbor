@@ -1,5 +1,5 @@
 'use client'
-// The dropdown above the review list on Documents (refocus 4H.10): one kind of
+// The dropdown above the review list on Records (refocus 4H.10, 4H.11): one kind of
 // problem, duplicates among them, or one kind of document. Changing it shows
 // that part of the list at once; without JavaScript, the button does.
 import { useRouter } from 'next/navigation'
@@ -11,7 +11,7 @@ export function ReviewFilter({ options, value }: { options: ReviewOption[]; valu
   const groups = ['Problem', 'Kind of document'] as const
   return (
     <form
-      action="/documents#review"
+      action="/records#review"
       method="get"
       style={{ display: 'flex', gap: spacing[1], alignItems: 'center' }}
     >
@@ -29,7 +29,7 @@ export function ReviewFilter({ options, value }: { options: ReviewOption[]; valu
         id="review-show"
         name="show"
         value={value}
-        onChange={e => router.push(`/documents?show=${encodeURIComponent(e.target.value)}#review`)}
+        onChange={e => router.push(`/records?show=${encodeURIComponent(e.target.value)}#review`)}
         style={{
           padding: '6px 8px',
           fontSize: typography.sizes.sm,

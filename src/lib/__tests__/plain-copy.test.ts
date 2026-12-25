@@ -34,7 +34,7 @@ const SUPPLIER_SCREENS = [
   'src/app/(portal)/upload/page.tsx',
   'src/app/(portal)/upload/[id]/review/page.tsx',
   'src/app/(portal)/review/page.tsx',
-  'src/app/(portal)/documents',
+  'src/app/(portal)/uploads',
   'src/app/(portal)/dashboard',
   'src/app/(portal)/onboarding',
   'src/app/(portal)/inbound-requests',

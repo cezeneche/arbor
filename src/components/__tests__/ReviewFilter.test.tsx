@@ -20,5 +20,5 @@ it('lists everything, then problems and kinds under their headings, and shows th
   expect(screen.getByRole('group', { name: 'Problem' })).toHaveTextContent('Duplicates (2)')
   expect(screen.getByRole('group', { name: 'Kind of document' })).toHaveTextContent('Gas Bill (1)')
   fireEvent.change(select, { target: { value: 'duplicates' } })
-  expect(push).toHaveBeenCalledWith('/documents?show=duplicates#review')
+  expect(push).toHaveBeenCalledWith('/records?show=duplicates#review')
 })

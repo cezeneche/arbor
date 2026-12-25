@@ -42,7 +42,7 @@ it('shows the record, the problem, and the three ways to settle it', () => {
   expect(screen.getByRole('button', { name: 'Keep this value' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Upload a corrected document' })).toHaveAttribute(
     'href',
-    '/documents',
+    '/uploads',
   )
 })
 
