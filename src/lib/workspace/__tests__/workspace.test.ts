@@ -26,7 +26,7 @@ describe('the menu', () => {
     expect(active('/records')).toBe('Records')
     expect(active('/definitions')).toBe('Records')
     expect(active('/shares')).toBe('Export')
-    expect(active('/settings/api-keys')).toBe('Export')
+    expect(active('/settings/api-keys')).toBe('Settings')
     expect(active('/settings')).toBe('Settings')
     expect(active('/admin/enquiries')).toBe('Settings')
   })

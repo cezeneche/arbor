@@ -9,11 +9,7 @@ import type { NavLink } from '@/lib/nav'
 const OVERVIEW: NavLink = { href: '/overview', label: 'Overview' }
 const UPLOADS: NavLink = { href: '/uploads', label: 'Uploads', match: ['/upload'] }
 const RECORDS: NavLink = { href: '/records', label: 'Records', match: ['/definitions', '/supply-chain'] }
-const EXPORT: NavLink = {
-  href: '/export',
-  label: 'Export',
-  match: ['/shares', '/access', '/settings/api-keys', '/settings/webhooks'],
-}
+const EXPORT: NavLink = { href: '/export', label: 'Export', match: ['/shares', '/access'] }
 const SETTINGS: NavLink = { href: '/settings', label: 'Settings', match: ['/admin'] }
 
 /** The same for every role; staff reach their pages from Settings. */
@@ -25,8 +21,6 @@ export function workspaceLinkActive(link: NavLink, pathname: string): boolean {
   // Checking one document belongs to Records, where the review list is,
   // though its address sits under /upload.
   if (/^\/upload\/[^/]+\/(review|source)(?:\/|$)/.test(pathname)) return link.href === '/records'
-  // The key and webhook settings belong to Export, not Settings.
-  if (link.href === '/settings' && /^\/settings\/(api-keys|webhooks)(?:\/|$)/.test(pathname)) return false
   const prefixes = [link.href, ...(link.match ?? [])]
   return prefixes.some(p => pathname === p || pathname.startsWith(p + '/'))
 }

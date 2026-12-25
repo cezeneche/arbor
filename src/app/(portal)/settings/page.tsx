@@ -176,36 +176,60 @@ export default async function SettingsPage() {
           <TwoFactorSetup enabled={user.twoFactorEnabled} isAdmin={sessionRole === 'ADMIN'} />
         </div>
 
-        {/* Integrations */}
+        {/* Connect your systems: API keys and webhooks (moved here from Export, 4H.11). */}
         <div style={sectionStyle}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <p style={textStyles.sectionTitle}>Integrations &amp; API keys</p>
-              <p style={{ ...textStyles.sectionSubtitle, marginTop: '4px' }}>
-                Connect your ERP or accounting system to push data into arbor automatically.
-              </p>
-            </div>
-            <Link
-              href="/settings/api-keys"
-              style={{
-                padding: '6px 14px',
-                fontSize: typography.sizes.xs,
-                fontWeight: typography.weights.medium,
-                color: colours.navy,
-                backgroundColor: 'transparent',
-                border: `1px solid ${colours.border}`,
-                borderRadius: '4px',
-                textDecoration: 'none',
-                letterSpacing: typography.tracking.wide,
-                whiteSpace: 'nowrap' as const,
-              }}
-            >
-              Manage
-            </Link>
+          <p style={textStyles.sectionTitle}>Connect your systems</p>
+          <p style={{ ...textStyles.sectionSubtitle, margin: `4px 0 ${spacing[2]}` }}>
+            Read and send data from your own tools, and be told when a document is read or saved.
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {[
+              {
+                href: '/settings/api-keys',
+                label: 'API keys',
+                desc: 'Let your ERP or accounting system read your records, or send figures in.',
+              },
+              {
+                href: '/settings/webhooks',
+                label: 'Webhooks',
+                desc: 'Signed messages to your systems when a document is read or saved, or access changes.',
+              },
+            ].map(row => (
+              <div
+                key={row.href}
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: spacing[2],
+                }}
+              >
+                <div>
+                  <p style={textStyles.rowTitle}>{row.label}</p>
+                  <p style={{ ...textStyles.caption, margin: '2px 0 0' }}>{row.desc}</p>
+                </div>
+                <Link
+                  href={row.href}
+                  style={{
+                    padding: '6px 14px',
+                    fontSize: typography.sizes.xs,
+                    fontWeight: typography.weights.medium,
+                    color: colours.navy,
+                    border: `1px solid ${colours.border}`,
+                    borderRadius: '4px',
+                    textDecoration: 'none',
+                    letterSpacing: typography.tracking.wide,
+                    whiteSpace: 'nowrap' as const,
+                  }}
+                >
+                  Manage
+                </Link>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Admin-only: connectors, webhooks, SSO */}
+        {/* Admin-only: connectors, SSO */}
         {sessionRole === 'ADMIN' && (
           <div style={sectionStyle}>
             <p style={{ ...textStyles.sectionTitle, marginBottom: spacing[2] }}>Administration</p>
@@ -215,11 +239,6 @@ export default async function SettingsPage() {
                   href: '/settings/integrations',
                   label: 'ERP & customs integrations',
                   desc: 'Connect CDS, SAP, or NetSuite to pull data automatically.',
-                },
-                {
-                  href: '/settings/webhooks',
-                  label: 'Webhooks',
-                  desc: 'Receive signed callbacks on certified records and access changes.',
                 },
                 {
                   href: '/settings/sso',

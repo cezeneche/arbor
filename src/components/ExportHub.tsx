@@ -1,5 +1,6 @@
-// The Export hub (refocus 4H.4): every way data leaves Arbor, each reachable in
-// two steps from the menu. Server-renderable: links only.
+// The Export hub (refocus 4H.4, reshaped in 4H.11): downloading your data, and
+// sharing it with a customer, each one click from the menu. Connecting your own
+// systems (API keys, webhooks) lives in Settings. Server-renderable: links only.
 import Link from 'next/link'
 import { colours, spacing, textStyles, typography } from '@/lib/design-system'
 
@@ -18,21 +19,11 @@ const ACTIONS: {
     ],
   },
   {
-    title: 'Share links',
-    what: 'A frozen copy of chosen figures for someone outside Arbor, with a way to check it was not changed.',
-    links: [{ href: '/shares', label: 'Make or revoke a share link' }],
-  },
-  {
-    title: 'Who has access',
-    what: 'The organisations you have given access to your data, and what they can see.',
-    links: [{ href: '/access', label: 'See or revoke access' }],
-  },
-  {
-    title: 'Connect your systems',
-    what: 'Read your data from your own tools, and be told when a document is read or saved.',
+    title: 'Share with a customer',
+    what: 'A fixed copy by link, or ongoing access for an organisation on Arbor. You can revoke either at any time.',
     links: [
-      { href: '/settings/api-keys', label: 'API keys' },
-      { href: '/settings/webhooks', label: 'Webhooks' },
+      { href: '/shares', label: 'Send a share link' },
+      { href: '/access', label: 'Give or revoke access' },
     ],
   },
 ]
